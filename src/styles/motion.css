@@ -1,0 +1,124 @@
+/*
+ * OLIVED — motion inside the sections: the pieces that make up a section (cards, steps,
+ * stats, list rows, links, charts) arrive one after another and answer the pointer.
+ * Loaded last. Movement uses the `translate` / `scale` properties, so it adds to the
+ * `transform` the reveal animations and layouts already use instead of replacing it.
+ * Everything sits behind prefers-reduced-motion: no-preference.
+ */
+@layer components {
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- Arrival: items in a list follow their section, one after another ---------- */
+  :is(
+    .reveal.is-visible:is(.pl-process, .plb-steps, .bulk-stats, .mn-final-stats, .faq-list),
+    .reveal.is-visible :is(.feature-list, .orzeta-note-grid, .plb-points, .orz-web-points, .oil-certs, .cert-strip, .orzeta-chip-row, .orzeta-format-list, .bulk-bars)
+  ) > * {
+    animation: motion-rise 0.75s var(--ease-spring) backwards;
+    animation-delay: calc(0.12s + var(--motion-i, 0) * 0.07s);
+  }
+  :is(.pl-process, .plb-steps, .bulk-stats, .mn-final-stats, .faq-list, .feature-list, .orzeta-note-grid,
+      .plb-points, .orz-web-points, .oil-certs, .cert-strip, .orzeta-chip-row, .orzeta-format-list, .bulk-bars) > * {
+    &:nth-child(2) { --motion-i: 1; }
+    &:nth-child(3) { --motion-i: 2; }
+    &:nth-child(4) { --motion-i: 3; }
+    &:nth-child(5) { --motion-i: 4; }
+    &:nth-child(6) { --motion-i: 5; }
+    &:nth-child(7) { --motion-i: 6; }
+    &:nth-child(n + 8) { --motion-i: 7; }
+  }
+
+  /* Bulk chart: each bar grows from its start once the chart is on screen */
+  .bulk-chart.reveal.is-visible :is(.bulk-bar-fill, .bulk-bar-range) {
+    transform-origin: left center;
+    animation: grow-x 1.1s var(--ease-spring) backwards;
+    animation-delay: calc(0.35s + var(--motion-i, 0) * 0.08s);
+  }
+  [dir="rtl"] .bulk-chart.reveal.is-visible :is(.bulk-bar-fill, .bulk-bar-range) { transform-origin: right center; }
+  .bulk-chart.reveal.is-visible .bulk-bar-range { animation-delay: calc(0.75s + var(--motion-i, 0) * 0.08s); }
+
+  /* Home: blocks rise a little as they come into focus, not only fade */
+  .ld [data-rv] {
+    translate: 0 22px;
+    transition: opacity 0.8s ease, filter 0.8s ease, translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s ease;
+  }
+  .ld [data-rv][data-in] { translate: none; }
+
+  /* ---------- Cards lift under the pointer ---------- */
+  :is(.orzeta-note-card, .orzeta-format-card, .bulk-stats li, .ld-glass, .ld-grove-stat) {
+    transition: translate 0.45s var(--ease-spring), box-shadow 0.45s ease, border-color 0.3s ease, background 0.3s ease;
+  }
+  :is(.orzeta-note-card, .orzeta-format-card, .bulk-stats li):hover {
+    translate: 0 -6px;
+    box-shadow: var(--shadow-md);
+    border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+  :is(.ld .ld-glass, .ld .ld-glass[data-in]):hover { translate: 0 -5px; background: rgba(96, 104, 78, 0.66); }
+  :is(.ld .ld-grove-stat, .ld .ld-grove-stat[data-in]):hover { translate: 0 -4px; }
+  .ld .ld-card[data-in]:hover { translate: 0 -4px; }
+
+  /* Stat numbers swell slightly */
+  .bulk-stats strong, .mn-fstat-num { display: inline-block; transition: scale 0.45s var(--ease-spring), color 0.3s ease; }
+  .bulk-stats li:hover strong { scale: 1.08; color: var(--olive-green, #55643a); }
+  .mn-fstat:hover .mn-fstat-num { scale: 1.08; }
+
+  /* ---------- Steps: the number springs and the title takes the accent ---------- */
+  .pl-step::before,
+  .plb-step-n { transition: scale 0.45s var(--ease-spring), translate 0.45s var(--ease-spring), color 0.3s ease; }
+  .pl-step:hover::before,
+  .plb-steps li:hover .plb-step-n { scale: 1.18; translate: 0 -3px; }
+  :is(.pl-step h4, .plb-steps h3, .feature-text h4, .orzeta-note-card h4) { transition: color 0.3s ease; }
+  :is(.pl-step:hover h4, .plb-steps li:hover h3, .feature-item:hover .feature-text h4, .orzeta-note-card:hover h4) { color: var(--gold); }
+
+  /* ---------- Rows: icons tilt, rows slide a touch ---------- */
+  .feature-icon { transition: scale 0.45s var(--ease-spring), rotate 0.45s var(--ease-spring); }
+  .feature-item:hover .feature-icon { scale: 1.14; rotate: -8deg; }
+  :is(.feature-text, .contact-info-item > *) { transition: translate 0.4s var(--ease-spring); }
+  :is(.feature-item:hover .feature-text, .contact-info-item:hover > *) { translate: 6px 0; }
+  [dir="rtl"] :is(.feature-item:hover .feature-text, .contact-info-item:hover > *) { translate: -6px 0; }
+  .faq-question { transition: color 0.3s ease, padding-inline-start 0.4s var(--ease-spring); }
+  .faq-question:hover { color: var(--gold); padding-inline-start: 6px; }
+
+  /* Lists of points: the marker grows on hover */
+  :is(.plb-points, .orz-web-points, .orzeta-format-list) li { transition: translate 0.4s var(--ease-spring); }
+  :is(.plb-points, .orz-web-points, .orzeta-format-list) li:hover { translate: 4px 0; }
+  [dir="rtl"] :is(.plb-points, .orz-web-points, .orzeta-format-list) li:hover { translate: -4px 0; }
+
+  /* Certificates and chips */
+  :is(.oil-cert, .orzeta-chip) { transition: translate 0.4s var(--ease-spring), scale 0.4s var(--ease-spring); }
+  .oil-cert:hover { scale: 1.1; }
+  .orzeta-chip:hover { translate: 0 -2px; }
+
+  /* ---------- Links ---------- */
+  .footer-links a { display: inline-block; transition: color var(--t-fast) ease, translate 0.35s var(--ease-spring); }
+  .footer-links a:hover { translate: 5px 0; }
+  [dir="rtl"] .footer-links a:hover { translate: -5px 0; }
+  .ld .ld-link { transition: text-underline-offset 0.35s var(--ease-spring), color 0.3s ease, opacity 0.8s ease, filter 0.8s ease, translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ld .ld-link:hover { text-underline-offset: 9px; }
+  .text-link { transition: color var(--t-fast) ease, border-color var(--t-fast) ease, letter-spacing 0.35s ease; }
+  .text-link:hover { letter-spacing: 0.01em; }
+
+  /* ---------- The WhatsApp button breathes now and then ---------- */
+  .whatsapp-float::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid #25d366;
+    opacity: 0;
+    pointer-events: none;
+    animation: motion-ping 4.5s ease-out 3s infinite;
+  }
+  .whatsapp-float:hover::before { animation: none; }
+}
+
+@keyframes motion-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-ping {
+  0% { opacity: 0.55; scale: 1; }
+  45%, 100% { opacity: 0; scale: 1.55; }
+}
+
+}
