@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import certEuOrganic from "@/assets/images/cert-eu-organic.jpg";
 import certUsdaOrganic from "@/assets/images/cert-usda-organic.jpg";
 import evooConventional from "@/assets/images/evoo-conventional.jpg";
 import evooOrganic from "@/assets/images/evoo-organic.png";
-import formatDrums from "@/assets/images/format-drums.png";
-import formatFlexitank from "@/assets/images/format-flexitank.jpg";
-import formatIbc from "@/assets/images/format-ibc.png";
 import { BulkPrefillProvider, PrefillLink } from "@/components/forms/BulkPrefill";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { GradeTabs } from "@/components/widgets/GradeTabs";
 import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import photoBarrels from "@/assets/images/bulk/barrels.webp";
+import photoVessel from "@/assets/images/bulk/bulk-vessel.webp";
+import photoCarton from "@/assets/images/bulk/carton-totes.webp";
+import photoFlexitank from "@/assets/images/bulk/flexitank.webp";
+import photoIbc from "@/assets/images/bulk/ibc-tote.webp";
+import photoTanker from "@/assets/images/bulk/road-tanker.webp";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -22,16 +25,28 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// `value` is the English option the bulk form sends to the backend; text comes from the dictionary.
-const formats = [
-  { value: "Flexitank", image: formatFlexitank },
-  { value: "IBC 1000L", image: formatIbc },
-  { value: "Food-Grade Drums", image: formatDrums },
+// In the catalogue's order. `value` is the English option the bulk form sends to the backend; the text
+// comes from the dictionary. Litres per load come from the catalogue: 21 totes of 999–1,041 L or
+// 120 barrels of 208–220 L per 40′ container, a 22,000–25,000 L flexitank, a 30,000 L road tanker.
+const formats: { value: string; photo: StaticImageData; litres: [number, number] | null }[] = [
+  { value: "Carton Totes", photo: photoCarton, litres: [21 * 999, 21 * 1041] },
+  { value: "Food-Grade Drums", photo: photoBarrels, litres: [120 * 208, 120 * 220] },
+  { value: "IBC 1000L", photo: photoIbc, litres: [21 * 999, 21 * 1041] },
+  { value: "Flexitank", photo: photoFlexitank, litres: [22000, 25000] },
+  { value: "Road Tanker", photo: photoTanker, litres: [30000, 30000] },
+  { value: "Bulk Shipment", photo: photoVessel, litres: null },
 ];
+/** 500 t of olive oil at 0.916 kg/L, rounded to the thousand. */
+const VESSEL_LITRES = Math.round(500_000 / 0.916 / 1000) * 1000;
+const CHART_MAX = 32000;
 
 export default async function BulkOliveOilPage() {
-  const { t } = await getDictionary();
+  const { t, locale } = await getDictionary();
   const b = t.bulk;
+  const n = (value: number) => value.toLocaleString(locale === "fr" ? "fr-FR" : "en-US");
+  const litres = ([low, high]: [number, number]) => (low === high ? `≈ ${n(low)} L` : `${n(low)}–${n(high)} L`);
+  const tanker = formats.find((f) => f.value === "Road Tanker")!.litres![1];
+  const chartNote = b.analysis.chartNote.replace("{vessel}", n(VESSEL_LITRES)).replace("{times}", String(Math.round(VESSEL_LITRES / tanker)));
 
   // NOTE: the organic claims and EU/USDA logos below need a certificate number,
   // certifying body and validity date before publication. Kept as on the current site pending that proof.
@@ -115,26 +130,92 @@ export default async function BulkOliveOilPage() {
           <div className="section-header centered reveal">
             <span className="eyebrow-dark">{b.formats.eyebrow}</span>
             <h2>{b.formats.title}</h2>
+            <p className="lead">{b.formats.lead}</p>
           </div>
-          <div className="card-grid card-grid-3 mt-12">
+          <div className="bulk-formats mt-12">
             {formats.map((f, i) => {
-              const text = b.formats.items[i];
+              const text = b.formats.items[i]!;
               return (
-                <div key={f.value} className={i === 0 ? "format-card reveal" : `format-card reveal reveal-delay-${i}`}>
-                  <div className="format-card-media">
-                    <Image src={f.image} alt={text.alt} sizes="(max-width: 768px) 100vw, 33vw" />
+                <article key={f.value} className={`bulk-format reveal${i % 3 ? ` reveal-delay-${i % 3}` : ""}`}>
+                  <div className="bulk-format-photo">
+                    <Image src={f.photo} alt={text.alt} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw" placeholder="blur" />
                   </div>
-                  <div className="format-card-body">
-                    <h4>{text.name}</h4>
+                  <div className="bulk-format-body">
+                    <h3>{text.name}</h3>
+                    <p className="bulk-format-best">{b.formats.labels.best}: <strong>{text.best}</strong></p>
                     <p>{text.text}</p>
+                    <dl className="bulk-format-specs">
+                      <div><dt>{b.formats.labels.capacity}</dt><dd>{text.capacity}</dd></div>
+                      <div><dt>{b.formats.labels.pallet}</dt><dd>{text.pallet}</dd></div>
+                      <div><dt>{b.formats.labels.container}</dt><dd>{text.container}</dd></div>
+                    </dl>
                     <PrefillLink className="btn btn-outline" prefill={{ format: f.value }}>
                       {b.formats.ask}
                     </PrefillLink>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
+        </div>
+      </section>
+
+      <section className="section" id="choose-format">
+        <div className="container">
+          <div className="section-header centered reveal">
+            <span className="eyebrow-dark">{b.analysis.eyebrow}</span>
+            <h2>{b.analysis.title}</h2>
+            <p className="lead">{b.analysis.lead}</p>
+          </div>
+          <div className="bulk-analysis mt-12">
+            <figure className="bulk-chart reveal">
+              <figcaption>{b.analysis.chartTitle}</figcaption>
+              <table className="sr-only">
+                <caption>{b.analysis.tableCaption}</caption>
+                <thead><tr><th>{b.analysis.tableFormat}</th><th>{b.analysis.tableLitres}</th></tr></thead>
+                <tbody>
+                  {formats.filter((f) => f.litres).map((f) => (
+                    <tr key={f.value}><th>{b.formats.items[formats.indexOf(f)]!.name}</th><td dir="ltr">{litres(f.litres!)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="bulk-bars" aria-hidden="true">
+                {formats.filter((f) => f.litres).map((f) => {
+                  const [low, high] = f.litres!;
+                  const name = b.formats.items[formats.indexOf(f)]!.name;
+                  return (
+                    <div key={f.value} className="bulk-bar" title={`${name}: ${litres(f.litres!)}`}>
+                      <span className="bulk-bar-name">{name}</span>
+                      <span className="bulk-bar-track">
+                        <span className="bulk-bar-fill" style={{ width: `${(low / CHART_MAX) * 100}%` }} />
+                        {high > low && <span className="bulk-bar-range" style={{ insetInlineStart: `${(low / CHART_MAX) * 100}%`, width: `${((high - low) / CHART_MAX) * 100}%` }} />}
+                      </span>
+                      <span className="bulk-bar-value" dir="ltr">{litres(f.litres!)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="bulk-chart-note">{chartNote}</p>
+            </figure>
+
+            <div className="bulk-guide reveal reveal-delay-1">
+              <h3>{b.analysis.guideTitle}</h3>
+              <ol>
+                {b.analysis.guide.map((row) => (
+                  <li key={row.volume}>
+                    <span className="bulk-guide-volume">{row.volume}</span>
+                    <span className="bulk-guide-format">{row.format}</span>
+                    <span className="bulk-guide-why">{row.why}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+          <ul className="bulk-stats reveal">
+            {b.analysis.stats.map((stat) => (
+              <li key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></li>
+            ))}
+          </ul>
         </div>
       </section>
 

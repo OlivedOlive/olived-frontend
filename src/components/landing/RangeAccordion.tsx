@@ -5,16 +5,20 @@ import { useState, type ReactNode } from "react";
 import { icons } from "./parts";
 
 type Row = { name: string; role: string; use: string; text: string; detail: string };
+type Pack = { title: string; text: string; alt: string };
 
 /**
  * The ORZETA range: packaging tabs on top, one row per signature below. One row is open at a
- * time; the tabs change the formats shown in the open row.
+ * time; the tabs change the bottle photo, the formats and the packaging note in the open row.
+ * A tab without its own photo (glass) shows each signature's bottle.
  */
 export function RangeAccordion({
   rows,
   images,
   tabs,
   formats,
+  packs,
+  packImages,
   useLabel,
   formatsLabel,
   heading,
@@ -24,6 +28,8 @@ export function RangeAccordion({
   images: StaticImageData[];
   tabs: string[];
   formats: string[];
+  packs: Pack[];
+  packImages: (StaticImageData | null)[];
   useLabel: string;
   formatsLabel: string;
   heading: ReactNode;
@@ -63,8 +69,13 @@ export function RangeAccordion({
               <div className="ld-row-body">
                 <div>
                   <div className="ld-row-inner">
-                    <div className={`ld-row-photo ${stages[i]}`}>
-                      <Image src={images[i]} alt="" sizes="160px" />
+                    <div className={`ld-row-photo ${packImages[tab] ? `ld-stage-pack-${tab}` : stages[i]}`}>
+                      {packImages[tab] ? (
+                        <Image key={tab} src={packImages[tab]} alt={packs[tab]?.alt ?? ""} sizes="(max-width: 900px) 60vw, 320px" className="ld-pack-photo" />
+                      ) : (
+                        <Image key={tab} src={images[i]} alt="" sizes="160px" />
+                      )}
+                      <span className="ld-pack-chip">{packs[tab]?.title ?? tabs[tab]}</span>
                     </div>
                     <div className="ld-row-copy">
                       <p>{row.text}</p>
@@ -84,6 +95,7 @@ export function RangeAccordion({
                           <dd>{formats[tab]}</dd>
                         </div>
                       </dl>
+                      {packs[tab] && <p key={tab} className="ld-pack-note">{packs[tab].text}</p>}
                     </div>
                   </div>
                 </div>

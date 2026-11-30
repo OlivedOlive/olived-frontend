@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import grovesHarvest from "@/assets/images/groves-harvest.jpg";
 import millennialTrees from "@/assets/images/millennial-trees.jpg";
+import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { rich } from "@/i18n/rich";
@@ -119,7 +120,7 @@ export default async function MaisonPage() {
           TODO: replace the background with a macro olive-oil pour or tasting scene. */}
       <section className="mn-philosophy" id="terroir">
         <div className="mn-philosophy-bg">
-          <Image src={millennialTrees} alt="" fill sizes="100vw" className="object-cover" />
+          <Image src={oliveBranchSea} alt="" fill sizes="100vw" className="object-cover" />
         </div>
         <div className="mn-philosophy-overlay" />
         <div className="container">

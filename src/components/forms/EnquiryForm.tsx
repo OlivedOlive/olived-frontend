@@ -21,7 +21,8 @@ type OptionValue = keyof FormText["options"];
 const VOLUME_RANGES: OptionValue[] = ["Under 5 MT", "5 – 20 MT", "20 – 100 MT", "100 – 500 MT", "500 MT +"];
 const OIL_CATEGORIES: OptionValue[] = ["Extra Virgin Olive Oil", "Not sure yet"];
 const ORGANIC_PREFERENCES: OptionValue[] = ["Conventional", "Organic", "No preference"];
-const FORMATS: OptionValue[] = ["Flexitank", "IBC 1000L", "Food-Grade Drums", "Not sure yet"];
+// In the catalogue's order. The English values are what the backend receives.
+const FORMATS: OptionValue[] = ["Carton Totes", "Food-Grade Drums", "IBC 1000L", "Flexitank", "Road Tanker", "Bulk Shipment", "Not sure yet"];
 
 const BUTTON: Record<EnquirySource, string> = {
   home: "btn btn-gold",
@@ -32,6 +33,9 @@ const BUTTON: Record<EnquirySource, string> = {
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; mailed: boolean } | { kind: "error"; message: string };
 
 /** One form, three variants — matching the three forms of the static site. */
+/** Milliseconds since a moment (0: since 1970, that is the current time), read when the form is used. */
+const msSince = (start: number) => Date.now() - start;
+
 export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText }) {
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
@@ -43,6 +47,9 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
   // Contact page: radio on home, checkboxes on contact.
   const [interests, setInterests] = useState<Interest[]>([]);
   const successRef = useRef<HTMLDivElement>(null);
+  // When the form appeared, to tell a person (who takes a while) from a bot (which sends at once).
+  const openedAt = useRef(0);
+  useEffect(() => { openedAt.current = msSince(0); }, []);
 
   // The success panel is shorter than the form: bring it into view and announce it.
   useEffect(() => {
@@ -65,7 +72,9 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
       country: str("country"),
       volume: str("volume"),
       message: str("message"),
-      website: str("website"),
+      // The trap field's name is one autofill does not know; the API still calls it "website".
+      website: str("hp_ref_x7"),
+      fillMs: openedAt.current ? msSince(openedAt.current) : undefined,
     };
     if (source === "home") {
       const choice = str("interest") as Interest | "";
@@ -167,12 +176,15 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
 
   return (
     <form onSubmit={onSubmit} noValidate aria-busy={sending}>
-      {/* Anti-spam honeypot: invisible to people, filled in by bots. */}
+      {/* Anti-spam honeypot: invisible to people, filled in by bots. Never name it "website", "url" or the
+          like: browsers autofill such fields, and the real visitor's enquiry is then dropped as spam. */}
       <input
         type="text"
-        name="website"
+        name="hp_ref_x7"
         tabIndex={-1}
         autoComplete="off"
+        data-1p-ignore
+        data-lpignore="true"
         aria-hidden="true"
         // Hidden in place: an off-screen offset would widen right-to-left pages.
         className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0 [clip-path:inset(50%)]"

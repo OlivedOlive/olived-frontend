@@ -2,20 +2,31 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import bulkHarvest from "@/assets/images/bulk-olives-harvest.jpg";
+import bulkVessel from "@/assets/images/bulk/bulk-vessel.webp";
 import evoo from "@/assets/images/evoo-conventional.jpg";
 import flexitank from "@/assets/images/format-flexitank.jpg";
 import heritage from "@/assets/images/heritage.jpg";
 import laboratory from "@/assets/images/laboratory.jpg";
-import mill1 from "@/assets/images/mill-1.jpg";
+import orzetaPet from "@/assets/images/orzeta-pet.webp";
+import orzetaTin from "@/assets/images/orzeta-tin.webp";
 import privateLabel from "@/assets/images/private-label.png";
 import millennialTrees from "@/assets/images/millennial-trees.jpg";
 import qualityHero from "@/assets/images/quality-hero.jpg";
+import groves from "@/assets/images/groves-harvest.jpg";
+import greenOlives from "@/assets/images/story/green-olives.webp";
+import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
+import harvestTrailer from "@/assets/images/story/harvest-trailer.webp";
+import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
+import olivesHandCrate from "@/assets/images/story/olives-hand-crate.webp";
+import orzetaGroveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Faq } from "@/components/landing/Faq";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 import { icons, Lines, SplitButton, Tag } from "@/components/landing/parts";
 import { Process } from "@/components/landing/Process";
 import { RangeAccordion } from "@/components/landing/RangeAccordion";
+import { StoryTimeline } from "@/components/landing/StoryTimeline";
+import { Wordmark } from "@/components/landing/Wordmark";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -57,14 +68,19 @@ const organizationJsonLd = (description: string) => ({
 });
 
 // Numbers and links stay here; their labels come from the dictionary in the same order.
-const offerLinks = ["/bulk-olive-oil", "/packaged-products", "/contact"];
+const offerLinks = ["/bulk-olive-oil", "/packaged-products", "/private-label"];
 const offerIcons = [icons.plus, icons.leaf, icons.doc];
 const edgeIcons = [icons.leaf, icons.scale, icons.check, icons.globe];
-const figures = [{ target: 1500 }, { target: 3000 }, { target: 900 }, { target: 40, suffix: "+" }];
-const processThumbs = [mill1, bulkHarvest, evoo, laboratory, flexitank];
+const processThumbs = [olivesHandCrate, bulkHarvest, evoo, laboratory, bulkVessel];
 const rangeImages = [orzetaBottles.sun, orzetaBottles.grove, orzetaBottles.organic];
 
+/** One photo per packaging tab; glass (null) shows each signature's own bottle. */
+const packImages = [null, orzetaPet, orzetaTin];
+
 const formatNumber = (n: number) => n.toLocaleString("en-US");
+
+/** One photo per chapter of the story, in the order of the dictionary's chapters. */
+const STORY_PHOTOS = [oliveTreeSunset, harvestLadder, greenOlives, harvestTrailer, orzetaGroveCrates];
 
 /**
  * The home page: a hero, eight numbered sections and the quote form. The scroll behaviour
@@ -115,44 +131,53 @@ export default async function HomePage() {
             </SplitButton>
           </div>
         </div>
-        <p className="ld-wordmark" aria-hidden="true">
-          {l.wordmark}
-        </p>
+        <Wordmark text={l.wordmark} />
       </section>
 
-      {/* ===== 01 THE HOUSE ===== */}
+      {/* ===== 01 THE HOUSE: the grove, then our story ===== */}
       <section className="ld-section ld-house">
         <div className="ld-center" data-rv-group>
           <Tag n={1}>{l.house.tag}</Tag>
+          <Lines lines={l.house.title} />
         </div>
-        <div className="ld-island" data-rv-group>
-          <div className="ld-stat ld-stat-left" data-rv>
-            <strong>
-              <span className="count-up" data-target={1500}>
-                {formatNumber(1500)}
-              </span>{" "}
-              {l.house.left.unit}
-            </strong>
-            <p>{l.house.left.text}</p>
+
+        {/* The grove opens from a rounded window to the full width as it scrolls into view. */}
+        <div className="ld-grove" data-grove>
+          <div className="ld-grove-frame">
+            <Image src={groves} alt={l.house.groveAlt} fill sizes="100vw" className="ld-grove-img" />
+            <div className="ld-grove-shade" />
           </div>
-          <div className="ld-island-art" data-rv>
-            <OrzetaBottles />
-          </div>
-          <div className="ld-stat ld-stat-right" data-rv>
-            <strong>
-              <span className="count-up" data-target={3000}>
-                {formatNumber(3000)}
-              </span>{" "}
-              {l.house.right.unit}
-            </strong>
-            <p>{l.house.right.text}</p>
-          </div>
+          <p className="ld-grove-caption">{l.house.caption}</p>
+          <ul className="ld-grove-stats" data-rv-group>
+            {l.house.stats.map((stat) => (
+              <li key={stat.unit} className="ld-grove-stat" data-rv>
+                <strong>
+                  <span className="count-up" data-target={stat.value}>{formatNumber(stat.value)}</span>
+                  {stat.unit === "+" ? "+" : <> {stat.unit}</>}
+                </strong>
+                <span>{stat.text}</span>
+              </li>
+            ))}
+          </ul>
         </div>
+
         <p className="ld-bigtext" data-scrolltext>
           {l.house.text.split(" ").map((word, i) => (
             <span key={i}>{word} </span>
           ))}
         </p>
+
+        {/* Our story: a rail of years and one chapter at a time. */}
+        <div className="ld-story">
+          <div className="ld-center" data-rv-group>
+            <p className="ld-story-tag" data-rv>{l.house.storyTag}</p>
+          </div>
+          <div data-rv-group>
+            <div data-rv>
+              <StoryTimeline chapters={l.house.chapters} photos={STORY_PHOTOS} labels={l.house.storyNav} />
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ===== 02 OUR OFFER ===== */}
@@ -206,6 +231,8 @@ export default async function HomePage() {
           images={rangeImages}
           tabs={l.range.tabs}
           formats={l.range.formats}
+          packs={l.range.packs}
+          packImages={packImages}
           useLabel={l.range.useLabel}
           formatsLabel={l.range.formatsLabel}
           heading={
@@ -238,38 +265,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ===== 06 THE FIGURES ===== */}
-      <section className="ld-section">
-        <div data-rv-group>
-          <Tag n={6}>{l.figures.tag}</Tag>
-        </div>
-        <div className="ld-figures" data-rv-group>
-          {figures.map((f, i) => (
-            <div key={l.figures.labels[i]} data-rv>
-              <strong className="count-up" data-target={f.target} data-suffix={f.suffix}>
-                {formatNumber(f.target)}
-                {f.suffix}
-              </strong>
-              <span>{l.figures.labels[i]}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== 07 HELP ===== */}
+      {/* ===== 06 HELP ===== */}
       <section className="ld-section ld-help">
         <div className="ld-center" data-rv-group>
-          <Tag n={7}>{l.help.tag}</Tag>
+          <Tag n={6}>{l.help.tag}</Tag>
           <Lines lines={l.help.title} soft />
         </div>
         <Faq items={t.bulk.faq.items} />
       </section>
 
-      {/* ===== 08 GET STARTED + QUOTE FORM ===== */}
+      {/* ===== 07 GET STARTED + QUOTE FORM ===== */}
       <section className="ld-start ld-photo scroll-mt-[100px]" id="export-enquiry">
         <Image src={heritage} alt="" fill sizes="100vw" data-parallax />
         <div className="ld-start-panel" data-rv-group>
-          <Tag n={8} light>
+          <Tag n={7} light>
             {l.start.tag}
           </Tag>
           <Lines lines={[l.start.title]} />
