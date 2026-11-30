@@ -29,6 +29,7 @@ export async function Footer() {
             <div className="footer-links">
               <Link href={href("/bulk-olive-oil")}>{t.footer.bulkOliveOil}</Link>
               <Link href={href("/packaged-products")}>{t.footer.packagedProducts}</Link>
+              <Link href={href("/private-label")}>{t.footer.privateLabel}</Link>
             </div>
           </div>
 

@@ -12,6 +12,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  * - `.ld-lines`: heading lines slide up from a mask
  * - `[data-scrolltext]`: words turn from light to dark as the paragraph crosses the screen
  * - `[data-parallax]`: large images drift slower than the page
+ * - `[data-grove]`: the photo opens from a rounded window to the full width (`--open`, 0 to 1)
  *
  * Smooth scrolling and the auto-hiding header are site-wide: see layout/SmoothScroll.tsx.
  */
@@ -26,6 +27,7 @@ export function LandingEffects() {
 
     if (reduced || !("IntersectionObserver" in window)) {
       reveals.forEach(show);
+      root.querySelectorAll<HTMLElement>("[data-grove]").forEach((el) => el.style.setProperty("--open", "1"));
       root.querySelectorAll<HTMLElement>("[data-scrolltext] span").forEach((w) => (w.style.opacity = "1"));
       return;
     }
@@ -54,6 +56,7 @@ export function LandingEffects() {
       words: Array.from(el.querySelectorAll<HTMLElement>("span")),
     }));
     const parallax = Array.from(root.querySelectorAll<HTMLElement>("[data-parallax]"));
+    const groves = Array.from(root.querySelectorAll<HTMLElement>("[data-grove]"));
 
     let ticking = false;
     const update = () => {
@@ -66,6 +69,12 @@ export function LandingEffects() {
         words.forEach((w, i) => {
           w.style.opacity = String(0.22 + 0.78 * clamp(progress * words.length - i));
         });
+      }
+
+      for (const el of groves) {
+        // Fully open when its top reaches a fifth of the way down the screen.
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--open", String(clamp((vh - rect.top) / (vh * 0.8)).toFixed(3)));
       }
 
       for (const img of parallax) {

@@ -8,7 +8,7 @@ import logoWhite from "@/assets/images/logo-olived-white.png";
 import logoBlack from "@/assets/images/logo-olived-black.png";
 import { localizeHref, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { lightHeaderRoutes, navItems } from "@/lib/site";
+import { lightHeaderRoutes, navItems, orzetaSite } from "@/lib/site";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -107,6 +107,10 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["common"] 
                   </Link>
                 );
               })}
+              <a href={orzetaSite.href} target="_blank" rel="noopener" className="nav-item nav-item-external">
+                {t.nav[orzetaSite.key]}
+                <span aria-hidden="true">↗</span>
+              </a>
             </nav>
 
             <div className="header-actions">
@@ -154,6 +158,9 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["common"] 
             {t.nav[item.key]}
           </Link>
         ))}
+        <a href={orzetaSite.href} target="_blank" rel="noopener" className="mobile-nav-link" onClick={() => closeMenu(false)}>
+          {t.nav[orzetaSite.key]} <span aria-hidden="true">↗</span>
+        </a>
         <div className="mobile-nav-cta">
           <Link href={quoteHref} className="btn btn-primary" onClick={() => closeMenu(false)}>
             {t.requestQuote}

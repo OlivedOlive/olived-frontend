@@ -5,6 +5,7 @@ import { ArrowSmall } from "@/components/icons";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { orzetaSite } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -239,6 +240,35 @@ export default async function PackagedProductsPage() {
                 </ul>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-cream" id="orzeta-website">
+        <div className="container">
+          <div className="orz-web">
+            <div className="orz-web-copy reveal">
+              <span className="eyebrow-dark">{p.website.eyebrow}</span>
+              <h2>{p.website.title}</h2>
+              <p className="lead">{p.website.text}</p>
+              <ul className="orz-web-points">
+                {p.website.points.map((point) => <li key={point}>{point}</li>)}
+              </ul>
+              <a href={orzetaSite.href} target="_blank" rel="noopener" className="btn btn-primary">
+                {p.website.button} <span aria-hidden="true">↗</span>
+                <span className="sr-only">({p.website.newTab})</span>
+              </a>
+            </div>
+            <a href={orzetaSite.href} target="_blank" rel="noopener" className="orz-web-window reveal reveal-delay-1" aria-label={`${p.website.button} (${p.website.newTab})`}>
+              <span className="orz-web-bar" aria-hidden="true">
+                <span><i /><i /><i /></span>
+                <b>orzeta.com</b>
+              </span>
+              <span className="orz-web-stage">
+                <OrzetaBottles alts={p.website.alts} />
+                <span className="orz-web-tag">Sun · Grove · Organic</span>
+              </span>
+            </a>
           </div>
         </div>
       </section>

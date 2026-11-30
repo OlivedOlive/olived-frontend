@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import grovesHarvest from "@/assets/images/groves-harvest.jpg";
-import millennialTrees from "@/assets/images/millennial-trees.jpg";
+import groveRows from "@/assets/images/story/grove-rows-tunisia.webp";
+import olivesHandCrate from "@/assets/images/story/olives-hand-crate.webp";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { ContainerIcon, PhoneIcon, ShieldCheckIcon } from "@/components/icons";
 import { PageHero } from "@/components/PageHero";
@@ -26,7 +26,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHero image={grovesHarvest} eyebrow={c.hero.eyebrow} title={c.hero.title} lead={c.hero.lead} />
+      <PageHero image={groveRows} eyebrow={c.hero.eyebrow} title={c.hero.title} lead={c.hero.lead} />
 
       <section className="section">
         <div className="container">
@@ -81,7 +81,7 @@ export default async function ContactPage() {
             </div>
             <div className="split-image reveal reveal-delay-2 relative min-h-[480px]">
               <Image
-                src={millennialTrees}
+                src={olivesHandCrate}
                 alt={c.distributor.imageAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
