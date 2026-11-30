@@ -138,15 +138,46 @@ export function textHeight(e: LabelElement, content: DesignContent) {
 
 const textual = (e: LabelElement) => e.type === "text" || e.type === "field";
 
-/** Text blocks grow and shrink with their wording, like text frames set to auto-height. */
+/**
+ * The narrowest width a text block can take without a word running past its edges, in millimetres:
+ * the widest single word (words never break), with the letter spacing and the padding.
+ * Barcodes and tables size themselves, so they need nothing here.
+ */
+function minTextWidth(e: LabelElement, content: DesignContent) {
+  if (e.table || barcodeOf(e, content)) return 0;
+  const ctx = measure();
+  const px = (e.size ?? 9) * PT * 10;
+  ctx.font = fontOf(e, px);
+  let widest = 0;
+  for (const word of elementText(e, content).split(/\s+/)) {
+    if (!word) continue;
+    widest = Math.max(widest, ctx.measureText(word).width + Array.from(word).length * (e.tracking ?? 0) * px);
+  }
+  return widest ? widest / 10 + (e.padding ?? 0) * 2 + .4 : 0;
+}
+
+/**
+ * Text blocks follow their wording, like text frames set to auto-height: the height fits the lines,
+ * and the frame widens when a word would not fit, so the text never spills out of its selection.
+ * A wider frame grows from its alignment: centred text stays centred, right-aligned text keeps its right edge.
+ */
 export function fitLayout(layout: Layout, content: DesignContent): Layout {
   let changed = false;
   const elements = layout.elements.map((e) => {
     if (!textual(e)) return e;
-    const h = Math.max(1, Math.round(textHeight(e, content) * 100) / 100);
-    if (Math.abs(h - e.h) < .01) return e;
+    let next = e;
+    const need = Math.ceil(minTextWidth(e, content) * 20) / 20;
+    if (need > e.w + .01) {
+      const grow = need - e.w;
+      const arabic = ARABIC_FIRST.test(elementText(e, content));
+      const align = e.align ?? (arabic ? "right" : "left");
+      const x = align === "center" ? e.x - grow / 2 : align === "right" ? e.x - grow : e.x;
+      next = { ...next, w: need, x: Math.round(x * 20) / 20 };
+    }
+    const h = Math.max(1, Math.round(textHeight(next, content) * 100) / 100);
+    if (next === e && Math.abs(h - e.h) < .01) return e;
     changed = true;
-    return { ...e, h };
+    return { ...next, h };
   });
   return changed ? { ...layout, elements } : layout;
 }
