@@ -18,6 +18,8 @@ export interface EnquiryPayload {
   targetSpec?: string;
   message?: string;
   website?: string;
+  /** Milliseconds between the form appearing and being sent; tells a person from a bot. */
+  fillMs?: number;
 }
 
 export type FieldErrors = Partial<Record<keyof EnquiryPayload | "form", string>>;
