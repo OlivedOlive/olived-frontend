@@ -33,12 +33,30 @@ export function SplitButton({ href, children, light }: { href: string; children:
 }
 
 /** A heading whose lines slide up one after the other. The second line can be greyer. */
-export function Lines({ lines, as: As = "h2", soft }: { lines: string[]; as?: "h1" | "h2"; soft?: boolean }) {
+/** A line with the first letter of each word in its own span, to colour it. */
+function withInitials(line: string) {
+  return line.split(/(\s+)/).map((word, i) => {
+    if (!word.trim()) return word;
+    const [first = "", ...rest] = Array.from(word);
+    return (
+      <span key={i}>
+        <span className="ld-initial">{first}</span>
+        {rest.join("")}
+      </span>
+    );
+  });
+}
+
+/**
+ * Heading lines that slide up from a mask. `initials` lists the lines whose words start with a
+ * coloured letter (not for Arabic: a letter on its own would break the joined script).
+ */
+export function Lines({ lines, as: As = "h2", soft, initials = [] }: { lines: string[]; as?: "h1" | "h2"; soft?: boolean; initials?: number[] }) {
   return (
     <As className={soft ? "ld-lines ld-lines-soft" : "ld-lines"}>
-      {lines.map((line) => (
+      {lines.map((line, i) => (
         <span className="ld-line" key={line}>
-          <span>{line}</span>
+          <span>{initials.includes(i) ? withInitials(line) : line}</span>
         </span>
       ))}
     </As>

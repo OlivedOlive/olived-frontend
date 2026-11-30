@@ -114,7 +114,7 @@ export default async function HomePage() {
       <section className="ld-hero ld-photo" id="home">
         <Image src="/hero-poster.webp" alt="" fill priority sizes="100vw" data-parallax />
         <div className="ld-hero-top" data-rv-group>
-          <Lines as="h1" lines={l.hero.title} />
+          <Lines as="h1" lines={l.hero.title} initials={locale === "ar" ? [] : [1]} />
           <Link href={href("/maison")} className="ld-link" data-rv>
             {l.hero.link} <span aria-hidden="true">→</span>
           </Link>

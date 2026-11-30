@@ -183,6 +183,8 @@ html[lang="ar"] .ld { font-family: var(--font-body); }
 }
 .ld-hero h1 .ld-line:nth-child(2) { font-style: italic; color: var(--gold-light); }
 html[lang="ar"] .ld-hero h1 .ld-line:nth-child(2) { font-style: normal; }
+/* The first letter of each word on the second line takes its own colour. */
+.ld-hero h1 .ld-initial { color: #c5ed69; }
 .ld-link {
   display: inline-block;
   margin-top: 22px;
