@@ -281,7 +281,8 @@ export function Wordmark({ text }: { text: string }) {
   }, []);
 
   return (
-    <p ref={rootRef} className="ld-wordmark" aria-hidden="true">
+    // dir="ltr": each letter is its own inline block, and a right-to-left page (Arabic) would lay them out reversed.
+    <p ref={rootRef} className="ld-wordmark" aria-hidden="true" dir="ltr">
       {letters.map((ch, i) => {
         const [x, y, r] = SCATTER[i % SCATTER.length]!;
         return (

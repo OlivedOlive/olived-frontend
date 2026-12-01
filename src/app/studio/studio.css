@@ -90,6 +90,8 @@
   background: #efe8d8;
 }
 .studio-brand-image img { object-fit: contain; }
+/* A product photo on white: multiplied, its white background takes the panel colour. */
+.studio-brand-image.is-white img { mix-blend-mode: multiply; }
 .studio-segment { display: flex; align-items: center; gap: .25rem; }
 .studio-segment button {
   padding: .45rem .68rem;

@@ -12,7 +12,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "media-src 'self' https://videos.pexels.com", // hero video; remove once it is self-hosted
-  `connect-src 'self' ${apiOrigin}${isDev ? " ws:" : ""}`,
+  // blob: lets three.js read the label pictures packed inside the 3D bottle models (GLTFLoader fetches them).
+  `connect-src 'self' blob: ${apiOrigin}${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

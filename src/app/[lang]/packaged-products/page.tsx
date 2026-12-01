@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowSmall } from "@/components/icons";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
+import { OrzetaViewer3D } from "@/components/widgets/OrzetaViewer3D";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { orzetaSite } from "@/lib/site";
@@ -179,6 +180,29 @@ export default async function PackagedProductsPage() {
                 </Link>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section o3d-section" id="bottles-3d">
+        <div className="container">
+          <div className="section-header centered reveal">
+            <span className="eyebrow-dark">{p.viewer3d.eyebrow}</span>
+            <h2>{p.viewer3d.title}</h2>
+            <p className="lead">{p.viewer3d.lead}</p>
+          </div>
+          <div className="reveal reveal-delay-1">
+            <OrzetaViewer3D
+              labels={p.viewer3d.labels}
+              items={(["sun", "grove", "organic"] as const).map((key) => ({
+                key,
+                title: p.collection[key].title,
+                kicker: p.collection[key].kicker,
+                text: p.collection[key].text,
+                alt: p.website.alts[key],
+                poster: orzetaBottles[key],
+              }))}
+            />
           </div>
         </div>
       </section>

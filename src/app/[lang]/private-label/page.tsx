@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { StudioShowcase } from "@/components/landing/StudioShowcase";
-import privateLabelBottles from "@/assets/images/private-label.png";
+import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
 import shotFront from "@/assets/images/private-label/studio-front.jpg";
 import shotProduct from "@/assets/images/private-label/studio-product.jpg";
 import shotProjects from "@/assets/images/private-label/studio-projects.jpg";
@@ -47,7 +46,9 @@ export default async function PrivateLabelPage() {
             </div>
           </div>
           <div className="plb-hero-media reveal reveal-delay-1">
-            <Image src={privateLabelBottles} alt={p.hero.imageAlt} sizes="(max-width: 900px) 100vw, 50vw" priority />
+            <div style={{ background: "#F4EFE3", aspectRatio: "4 / 3", display: "grid", placeItems: "center", padding: "8%" }}>
+              <PrivateLabelMark locale={locale} id="plb-hero-mark" title={p.hero.imageAlt} />
+            </div>
           </div>
         </div>
       </section>

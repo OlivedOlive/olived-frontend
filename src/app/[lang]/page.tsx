@@ -9,7 +9,7 @@ import heritage from "@/assets/images/heritage.jpg";
 import laboratory from "@/assets/images/laboratory.jpg";
 import orzetaPet from "@/assets/images/orzeta-pet.webp";
 import orzetaTin from "@/assets/images/orzeta-tin.webp";
-import privateLabel from "@/assets/images/private-label.png";
+import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
 import millennialTrees from "@/assets/images/millennial-trees.jpg";
 import qualityHero from "@/assets/images/quality-hero.jpg";
 import groves from "@/assets/images/groves-harvest.jpg";
@@ -205,8 +205,8 @@ export default async function HomePage() {
           <div className="ld-tile ld-bottles" data-rv>
             <OrzetaBottles alts={{ sun: l.offer.photoAlts[1], grove: "", organic: "" }} />
           </div>
-          <div className="ld-tile ld-photo" data-rv>
-            <Image src={privateLabel} alt={l.offer.photoAlts[2]} fill loading="eager" sizes="(max-width: 900px) 100vw, 25vw" />
+          <div className="ld-tile ld-photo" data-rv style={{ background: "#F4EFE3", display: "grid", placeItems: "center", padding: "10%" }}>
+            <PrivateLabelMark locale={locale} id="home-pl-mark" title={l.offer.photoAlts[2]} />
           </div>
           {offerCard(2)}
         </div>

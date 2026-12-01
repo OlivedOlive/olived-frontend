@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import orzeta from "@/assets/images/orzeta-grove.webp";
 import oussoul from "@/assets/images/studio/oussoul.webp";
-import privateLabel from "@/assets/images/private-label.png";
+import privateLabel from "@/assets/images/studio/private-label-bottle.webp";
 import { PackagingPreview } from "@/components/studio/PackagingPreview";
 import { Steps } from "@/components/studio/Steps";
 import { fillCopy } from "@/lib/studio/label-artwork";
@@ -15,7 +15,8 @@ import type { DesignContent, Market, PanelFace, Product } from "@/lib/studio/typ
 const PATHS = [
   { id: "orzeta", title: "ORZETA", description: "Sun, Grove and Organic", image: orzeta },
   { id: "oussoul", title: "Oussoul / أصول", description: "Black and gold collection", image: oussoul },
-  { id: "private", title: "Private label", description: "Design under your own brand", image: privateLabel },
+  // A product photo on white: its white background is blended into the panel colour (studio.css).
+  { id: "private", title: "Private label", description: "Design under your own brand", image: privateLabel, white: true },
 ] as const;
 
 const PALETTES: Record<string, { primary: string; secondary: string }> = {
@@ -104,7 +105,7 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
               disabled={!products.some((p) => p.slug.startsWith(item.id) && p.variants.some((v) => v.templates.length))}
               onClick={() => { setPath(item.id); setProductId(""); setVariantId(""); }}
               className="studio-brand-card text-left">
-              <div className="studio-brand-image">
+              <div className={"white" in item ? "studio-brand-image is-white" : "studio-brand-image"}>
                 <Image src={item.image} alt="" fill sizes="(min-width: 640px) 33vw, 100vw" />
               </div>
               <span className="block text-lg font-semibold">{item.title}</span>
