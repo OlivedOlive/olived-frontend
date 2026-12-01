@@ -1,0 +1,503 @@
+"use client";
+
+import Image, { type StaticImageData } from "next/image";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import type * as THREE_NS from "three";
+
+export type Signature = "sun" | "grove" | "organic";
+export type Shape = "marasca" | "dorica";
+
+type Labels = {
+  canvas: string; // "{name}, 3D model you can turn"
+  hint: string;
+  loading: string;
+  error: string;
+  left: string;
+  right: string;
+  zoomIn: string;
+  zoomOut: string;
+  reset: string;
+  pause: string;
+  play: string;
+  shape: string; // name of the bottle switch, for screen readers
+  shapes: Record<Shape, string>;
+};
+
+type Item = { key: Signature; title: string; kicker: string; text: string; alt: string; poster: StaticImageData };
+
+const SHAPES: Shape[] = ["marasca", "dorica"];
+const SIGNATURES: Signature[] = ["sun", "grove", "organic"];
+const modelUrl = (shape: Shape, sig: Signature) => `/models/orzeta/${shape}-${sig}.glb`;
+/** Oil fill level per bottle, in metres from the base: just below where the neck starts. */
+const FILL_TOP: Record<Shape, number> = { marasca: 0.236, dorica: 0.224 };
+const DOTS: Record<Signature, string> = { sun: "#e98a2c", grove: "#1f4a33", organic: "#e9dfc4" };
+/** The glow behind each bottle (matches .o3d-stage-* in components.css). */
+const GLOWS: Record<Signature, string> = { sun: "#f7d7a6", grove: "#cfe0c2", organic: "#f3ecd8" };
+
+/**
+ * The stage background, painted inside the 3D scene rather than behind the canvas: the glass
+ * shows what is behind it, and with an empty scene it would show black.
+ */
+function backdrop(THREE: typeof THREE_NS, glow: string, dark: boolean) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  const base = ctx.createLinearGradient(0, 0, 0, 512);
+  base.addColorStop(0, dark ? "#2a3122" : "#f7f2e8");
+  base.addColorStop(1, dark ? "#171c13" : "#e7dfcc");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 512, 512);
+  const halo = ctx.createRadialGradient(256, 215, 10, 256, 215, 260);
+  halo.addColorStop(0, dark ? "rgba(255,240,210,0.35)" : "#ffffff");
+  halo.addColorStop(0.35, glow + (dark ? "66" : "cc"));
+  halo.addColorStop(1, glow + "00");
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, 512, 512);
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+// A long lens, like product photography: little perspective distortion.
+const FOV = 16;
+const MIN_ZOOM = 1;
+// The label picture is 2048 px around the whole bottle: closer than this, its small print turns soft.
+const MAX_ZOOM = 1.9;
+const PITCH_MIN = -6;
+const PITCH_MAX = 30;
+const AUTO_SPEED = 14; // degrees per second
+
+type View = { yaw: number; pitch: number; zoom: number };
+const START: View = { yaw: -28, pitch: 7, zoom: 1 };
+
+/** The live three.js pieces, kept out of React state. */
+type Stage = {
+  THREE: typeof THREE_NS;
+  renderer: THREE_NS.WebGLRenderer;
+  scene: THREE_NS.Scene;
+  camera: THREE_NS.PerspectiveCamera;
+  turntable: THREE_NS.Group;
+  load: (shape: Shape, sig: Signature) => Promise<THREE_NS.Object3D>;
+  dispose: () => void;
+};
+
+/**
+ * The three ORZETA bottles in 3D. Visitors drag (or use the arrow keys) to turn the bottle, zoom with
+ * the buttons, and pick a signature from the list. Three.js and the models only load once the
+ * viewer comes near the screen; until then, and if WebGL is missing, the bottle photo shows.
+ */
+export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Labels }) {
+  const [active, setActive] = useState<Signature>(items[0]!.key);
+  const [shape, setShape] = useState<Shape>("marasca");
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [playing, setPlaying] = useState(true);
+  const [near, setNear] = useState(false);
+  const [stageOn, setStageOn] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stage = useRef<Stage | null>(null);
+  const view = useRef<View>({ ...START });
+  const target = useRef<View>({ ...START });
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const playingRef = useRef(true);
+  const item = items.find((i) => i.key === active)!;
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
+  // Start when the viewer is about to be seen.
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e!.isIntersecting && setNear(true), { rootMargin: "300px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Build the scene once.
+  useEffect(() => {
+    if (!near) return;
+    let cancelled = false;
+    let frame = 0;
+
+    void (async () => {
+      const [THREE, { RoomEnvironment }, { GLTFLoader }] = await Promise.all([
+        import("three"),
+        import("three/addons/environments/RoomEnvironment.js"),
+        import("three/addons/loaders/GLTFLoader.js"),
+      ]);
+      const canvas = canvasRef.current;
+      if (cancelled || !canvas) return;
+      let renderer: THREE_NS.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      } catch {
+        setStatus("error");
+        return;
+      }
+      // Rendered at 2x even on standard screens, so the small print on the label stays as sharp as it can.
+      renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 2), 2.5));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      renderer.localClippingEnabled = true; // the oil is cut at its fill level
+      const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const environment = pmrem.fromScene(new RoomEnvironment(), 0.07, 0.1, 100, { size: 128 });
+      scene.environment = environment.texture;
+      // The same light as the Studio preview.
+      scene.environmentIntensity = 0.86;
+      scene.add(new THREE.HemisphereLight("#fff8e9", "#5b6245", 0.62));
+      const key = new THREE.DirectionalLight("#fff7e2", 1.15);
+      key.position.set(-3, 5, 4);
+      scene.add(key);
+
+      const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 20);
+      const turntable = new THREE.Group();
+      scene.add(turntable);
+
+      // A soft round shadow under the bottle.
+      const shade = document.createElement("canvas");
+      shade.width = shade.height = 128;
+      const ctx = shade.getContext("2d")!;
+      const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 64);
+      g.addColorStop(0, "rgba(30,36,22,0.45)");
+      g.addColorStop(0.55, "rgba(30,36,22,0.14)");
+      g.addColorStop(1, "rgba(30,36,22,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      const shadowTex = new THREE.CanvasTexture(shade);
+      const shadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.2, 0.2),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.0005;
+      scene.add(shadow);
+
+      const loader = new GLTFLoader();
+      const cache = new Map<string, Promise<THREE_NS.Object3D>>();
+      const models: THREE_NS.Object3D[] = [];
+      const load = (sh: Shape, sig: Signature) => {
+        const k = `${sh}-${sig}`;
+        let p = cache.get(k);
+        if (!p) {
+          p = loader.loadAsync(modelUrl(sh, sig)).then(({ scene: model }) => {
+            // Centre it on the turntable, standing on the floor.
+            const box = new THREE.Box3().setFromObject(model);
+            const centre = box.getCenter(new THREE.Vector3());
+            model.position.x -= centre.x;
+            model.position.z -= centre.z;
+            model.position.y -= box.min.y;
+            finish(model, THREE, maxAnisotropy, FILL_TOP[sh]);
+            models.push(model);
+            return model;
+          });
+          cache.set(k, p);
+        }
+        return p;
+      };
+
+      const resize = () => {
+        const { clientWidth: w, clientHeight: h } = canvas;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      const ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+      resize();
+
+      let last = performance.now();
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const t = target.current;
+        if (playingRef.current && !drag.current) t.yaw += AUTO_SPEED * dt;
+        const v = view.current;
+        const ease = 1 - Math.pow(0.0015, dt);
+        v.yaw += (t.yaw - v.yaw) * ease;
+        v.pitch += (t.pitch - v.pitch) * ease;
+        v.zoom += (t.zoom - v.zoom) * ease;
+        turntable.rotation.y = (v.yaw * Math.PI) / 180;
+        // Orbit the camera up and down around the middle of the bottle.
+        const height = 0.31;
+        const fit = (height * 0.66) / Math.tan(((FOV / 2) * Math.PI) / 180);
+        const distance = fit / v.zoom;
+        const pitch = (v.pitch * Math.PI) / 180;
+        // Aimed a little below the middle, so the bottle sits above the toolbar; zooming moves towards the label.
+        const focusY = height * 0.44 + (v.zoom - 1) * 0.012;
+        camera.position.set(0, focusY + Math.sin(pitch) * distance, Math.cos(pitch) * distance);
+        camera.lookAt(0, focusY, 0);
+        renderer.render(scene, camera);
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+
+      stage.current = {
+        THREE,
+        renderer,
+        scene,
+        camera,
+        turntable,
+        load,
+        dispose: () => {
+          ro.disconnect();
+          cancelAnimationFrame(frame);
+          shadowTex.dispose();
+          shadow.geometry.dispose();
+          (shadow.material as THREE_NS.Material).dispose();
+          environment.dispose();
+          (scene.background as THREE_NS.Texture | null)?.dispose?.();
+          pmrem.dispose();
+          [scene, ...models].forEach((root) => root.traverse((o) => {
+            const mesh = o as THREE_NS.Mesh;
+            mesh.geometry?.dispose();
+            const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+            mats.forEach((m) => {
+              Object.values(m).forEach((v) => (v as THREE_NS.Texture)?.isTexture && (v as THREE_NS.Texture).dispose());
+              m.dispose();
+            });
+          }));
+          renderer.dispose();
+        },
+      };
+      // No turning on its own for visitors who prefer less motion.
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
+      setStageOn(true);
+    })().catch(() => !cancelled && setStatus("error"));
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      stage.current?.dispose();
+      stage.current = null;
+      setStageOn(false);
+    };
+  }, [near]);
+
+  // Show the chosen bottle, with a little turn as it arrives.
+  useEffect(() => {
+    const s = stage.current;
+    if (!stageOn || !s) return;
+    let cancelled = false;
+    const slow = window.setTimeout(() => !cancelled && setStatus((st) => (st === "ready" ? st : "loading")), 0);
+    s.load(shape, active)
+        .then((model) => {
+          if (cancelled) return;
+          s.turntable.clear();
+          s.turntable.add(model);
+          const old = s.scene.background as THREE_NS.Texture | null;
+          s.scene.background = backdrop(s.THREE, GLOWS[active], document.documentElement.dataset.theme === "dark");
+          old?.dispose?.();
+          view.current.yaw = target.current.yaw - 70;
+          setStatus("ready");
+          // Fetch the other signatures in this bottle in the background, so switching is instant.
+          for (const k of SIGNATURES) if (k !== active) void s.load(shape, k).catch(() => {});
+        })
+        .catch(() => !cancelled && setStatus("error"));
+    return () => {
+      cancelled = true;
+      window.clearTimeout(slow);
+    };
+  }, [active, shape, stageOn]);
+
+  /* ---- Controls ---- */
+  const turn = (deg: number) => {
+    setPlaying(false);
+    target.current.yaw += deg;
+  };
+  const zoom = (by: number) => {
+    target.current.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, target.current.zoom * by));
+  };
+  const reset = () => {
+    const yaw = Math.round(target.current.yaw / 360) * 360 + START.yaw;
+    target.current = { ...START, yaw };
+  };
+  const onDown = (e: PointerEvent<HTMLCanvasElement>) => {
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setPlaying(false);
+  };
+  const onMove = (e: PointerEvent<HTMLCanvasElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    target.current.yaw += (e.clientX - d.x) * 0.5;
+    target.current.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, target.current.pitch + (e.clientY - d.y) * 0.3));
+    d.x = e.clientX;
+    d.y = e.clientY;
+  };
+  const onUp = () => {
+    drag.current = null;
+  };
+  const onKey = (e: KeyboardEvent<HTMLCanvasElement>) => {
+    const map: Record<string, () => void> = {
+      ArrowLeft: () => turn(-20),
+      ArrowRight: () => turn(20),
+      ArrowUp: () => (target.current.pitch = Math.min(PITCH_MAX, target.current.pitch + 6)),
+      ArrowDown: () => (target.current.pitch = Math.max(PITCH_MIN, target.current.pitch - 6)),
+      "+": () => zoom(1.2),
+      "=": () => zoom(1.2),
+      "-": () => zoom(1 / 1.2),
+      "0": reset,
+    };
+    const fn = map[e.key];
+    if (fn) {
+      e.preventDefault();
+      fn();
+    }
+  };
+
+  return (
+    <div className="o3d" ref={boxRef}>
+      <div className={`o3d-stage o3d-stage-${active}`}>
+        <div className={`o3d-poster${status === "ready" ? " is-hidden" : ""}`} aria-hidden={status === "ready"}>
+          <Image src={item.poster} alt={status === "ready" ? "" : item.alt} sizes="(min-width: 900px) 30vw, 60vw" loading="eager" />
+        </div>
+        <canvas
+          ref={canvasRef}
+          className={`o3d-canvas${status === "ready" ? " is-ready" : ""}`}
+          tabIndex={0}
+          role="img"
+          aria-label={labels.canvas.replace("{name}", `${item.title}, ${labels.shapes[shape]}`)}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onDoubleClick={reset}
+          onKeyDown={onKey}
+        />
+        {status === "loading" && (
+          <p className="o3d-status" role="status">
+            <span className="o3d-spinner" aria-hidden="true" />
+            {labels.loading}
+          </p>
+        )}
+        {status === "error" && <p className="o3d-status" role="status">{labels.error}</p>}
+        <div className="o3d-shapes" role="radiogroup" aria-label={labels.shape}>
+          {SHAPES.map((sh) => (
+            <button
+              key={sh}
+              type="button"
+              role="radio"
+              aria-checked={sh === shape}
+              className={sh === shape ? "is-on" : undefined}
+              onClick={() => setShape(sh)}
+            >
+              <span className={`o3d-shape-icon o3d-shape-${sh}`} aria-hidden="true" />
+              {labels.shapes[sh]}
+            </button>
+          ))}
+        </div>
+        {status === "ready" && (
+          <>
+            <p className="o3d-hint" aria-hidden="true">
+              <span className="o3d-hand">⟲</span> {labels.hint}
+            </p>
+            <div className="o3d-tools">
+              <button type="button" onClick={() => turn(-45)} aria-label={labels.left}><span aria-hidden="true">↺</span></button>
+              <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? labels.pause : labels.play}>
+                <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
+              </button>
+              <button type="button" onClick={() => turn(45)} aria-label={labels.right}><span aria-hidden="true">↻</span></button>
+              <span className="o3d-sep" aria-hidden="true" />
+              <button type="button" onClick={() => zoom(1 / 1.25)} aria-label={labels.zoomOut}><span aria-hidden="true">−</span></button>
+              <button type="button" onClick={() => zoom(1.25)} aria-label={labels.zoomIn}><span aria-hidden="true">+</span></button>
+              <button type="button" onClick={reset} aria-label={labels.reset}><span aria-hidden="true">⤾</span></button>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="o3d-list" role="tablist" aria-orientation="vertical">
+        {items.map((i) => (
+          <button
+            key={i.key}
+            type="button"
+            role="tab"
+            aria-selected={i.key === active}
+            className={`o3d-tab${i.key === active ? " is-on" : ""}`}
+            onClick={() => setActive(i.key)}
+          >
+            <span className="o3d-dot" style={{ background: DOTS[i.key] }} aria-hidden="true" />
+            <span className="o3d-tab-copy">
+              <span className="o3d-kicker">{i.kicker}</span>
+              <span className="o3d-title">{i.title}</span>
+              <span className="o3d-text">{i.text}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+/**
+ * Tunes a loaded bottle to look like the Studio preview (components/studio/BottleScene.tsx and its
+ * supplier models): thin, clear amber-green glass with golden oil inside, and a label that stays sharp
+ * at every angle. The ORZETA models have one thick glass body and no oil, so the oil is added here:
+ * a slightly smaller copy of the glass, cut at the fill level.
+ */
+function finish(model: THREE_NS.Object3D, THREE: typeof THREE_NS, maxAnisotropy: number, fillTop: number) {
+  let glass: THREE_NS.Mesh | null = null;
+  model.traverse((o) => {
+    const mesh = o as THREE_NS.Mesh;
+    if (!mesh.isMesh) return;
+    const material = mesh.material as THREE_NS.MeshPhysicalMaterial;
+    if (material.map) {
+      // The label: filtered for oblique views, and drawn in front of the glass it wraps.
+      material.map.anisotropy = maxAnisotropy;
+      material.map.needsUpdate = true;
+      material.roughness = 0.53;
+      material.polygonOffset = true;
+      material.polygonOffsetFactor = -2;
+      material.polygonOffsetUnits = -2;
+      mesh.renderOrder = 2;
+    } else if (material.transmission > 0) {
+      // The Studio's "Antique amber-green glass".
+      material.color = new THREE.Color().setRGB(0.25, 0.21, 0.078, THREE.SRGBColorSpace);
+      material.roughness = 0.16;
+      material.transmission = 0.96;
+      material.ior = 1.51;
+      material.thickness = 0.004;
+      material.attenuationColor = new THREE.Color().setRGB(0.45, 0.37, 0.12, THREE.SRGBColorSpace);
+      material.attenuationDistance = 0.005;
+      material.clearcoat = 1;
+      material.clearcoatRoughness = 0.1;
+      glass = mesh;
+    }
+    material.needsUpdate = true;
+  });
+
+  const body = glass as THREE_NS.Mesh | null;
+  if (!body) return;
+  // The Studio's "Golden olive oil", inside the glass up to the fill level.
+  const oil = new THREE.Mesh(
+    body.geometry,
+    new THREE.MeshPhysicalMaterial({
+      name: "Golden olive oil",
+      color: new THREE.Color().setRGB(0.76, 0.48, 0.085, THREE.SRGBColorSpace),
+      roughness: 0.18,
+      transmission: 0.47,
+      ior: 1.47,
+      thickness: 0.038,
+      attenuationColor: new THREE.Color().setRGB(0.87, 0.59, 0.12, THREE.SRGBColorSpace),
+      attenuationDistance: 0.075,
+      side: THREE.DoubleSide,
+      clippingPlanes: [new THREE.Plane(new THREE.Vector3(0, -1, 0), fillTop)],
+    }),
+  );
+  oil.name = "Olive oil";
+  oil.position.copy(body.position);
+  oil.quaternion.copy(body.quaternion);
+  oil.scale.copy(body.scale).multiply(new THREE.Vector3(0.94, 0.985, 0.94));
+  oil.position.y += 0.003;
+  // Shares the glass geometry; disposing it twice is harmless.
+  body.parent?.add(oil);
+}
