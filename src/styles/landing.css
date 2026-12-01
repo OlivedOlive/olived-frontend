@@ -229,6 +229,14 @@ html[lang="ar"] .ld-hero h1 .ld-line:nth-child(2) { font-style: normal; }
 /* The wordmark plays: letters fly in on load (inner span), lean away from the cursor
    (outer span, --mx/--my/--mr/--ms from Wordmark.tsx), and each click plays the next effect. */
 .ld-wordmark { z-index: 3; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* The wordmark is set dir="ltr" (see Wordmark.tsx), so its logical inset would flip to the right on Arabic
+   pages, onto the quote card: keep it on the left there, where it sat before. */
+[dir="rtl"] .ld-wordmark { inset-inline-end: auto; left: var(--ld-pad); }
+/* Arabic pages drop letter spacing everywhere (theme.css), as it breaks the joined script; the wordmark is
+   Latin, so it keeps its tight setting. */
+html[lang="ar"] body .ld-wordmark, html[lang="ar"] body .ld-wordmark * { letter-spacing: -0.04em !important; }
+/* Arabic pages swap the display face for Amiri (theme.css); the wordmark stays in the Latin serif of the logo. */
+html[lang="ar"] .ld-wordmark { font-family: var(--font-serif-face), Georgia, "Times New Roman", serif; }
 .ld-wm-l, .ld-wm-in { display: inline-block; transform-origin: 50% 80%; }
 .ld-wm-l { transition: color 0.35s ease, text-shadow 0.35s ease; }
 .ld-wm-l.is-near { color: var(--gold-light); text-shadow: 0 0.04em 0.18em rgb(0 0 0 / 0.35); }
