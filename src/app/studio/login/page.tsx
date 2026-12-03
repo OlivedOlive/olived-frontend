@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthForm } from "@/components/studio/AuthForm";
 import { RedirectIfLoggedIn } from "@/components/studio/RedirectIfLoggedIn";
+import { getStudioI18n } from "@/lib/studio/i18n/server";
 
-export const metadata: Metadata = { title: "Log in" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { m } = await getStudioI18n();
+  return { title: m.meta.login };
+}
 
 export default function LoginPage() {
   return (

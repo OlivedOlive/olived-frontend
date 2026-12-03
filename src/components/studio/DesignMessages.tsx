@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ago, NotificationItem, useNotifications, type StudioNotification } from "@/components/studio/NotificationBell";
+import { NotificationItem, useAgo, useNotifications, type StudioNotification } from "@/components/studio/NotificationBell";
+import { useStudioI18n } from "@/lib/studio/i18n/client";
+import type { StudioLocale } from "@/lib/studio/i18n/config";
+import { intlLocale } from "@/lib/studio/i18n/format";
+import type { Messages } from "@/lib/studio/i18n/messages/en";
 import { postJson } from "@/lib/studio/post";
 import { useRouter } from "next/navigation";
 
@@ -12,6 +16,8 @@ type Message = { id: string; authorName: string; fromStaff: boolean; body: strin
  * design for this side: "/designs/ID" for the client, "/admin/designs/ID" for the OLIVED team.
  */
 export function DesignMessages({ path, side, canWrite = true }: { path: string; side: "client" | "staff"; canWrite?: boolean }) {
+  const { m: t } = useStudioI18n();
+  const ago = useAgo();
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -50,16 +56,16 @@ export function DesignMessages({ path, side, canWrite = true }: { path: string; 
 
   const mine = (m: Message) => (side === "staff" ? m.fromStaff : !m.fromStaff);
   return (
-    <section id="messages" className="studio-thread" aria-label="Messages">
+    <section id="messages" className="studio-thread" aria-label={t.thread.region}>
       <div className="studio-thread-head">
-        <strong>{side === "staff" ? "Messages with the client" : "Messages with the OLIVED team"}</strong>
-        <span>{side === "staff" ? "The client is told in the Studio." : "The OLIVED team is told in the Studio."}</span>
+        <strong>{side === "staff" ? t.thread.withClient : t.thread.withTeam}</strong>
+        <span>{side === "staff" ? t.thread.clientTold : t.thread.teamTold}</span>
       </div>
       <div className="studio-thread-list">
-        {messages === null ? <p className="studio-thread-empty">Loading…</p>
+        {messages === null ? <p className="studio-thread-empty">{t.common.loading}</p>
           : messages.length === 0 ? (
             <p className="studio-thread-empty">
-              {side === "staff" ? "No messages yet. Ask the client a question or explain a change." : "No messages yet. Ask the OLIVED team anything about this design."}
+              {side === "staff" ? t.thread.emptyStaff : t.thread.emptyClient}
             </p>
           ) : messages.map((m) => (
             <div key={m.id} className="studio-bubble" data-mine={mine(m)} data-staff={m.fromStaff}>
@@ -71,12 +77,12 @@ export function DesignMessages({ path, side, canWrite = true }: { path: string; 
       </div>
       {canWrite && (
         <form className="studio-thread-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-          <textarea className="input py-2" rows={2} maxLength={4000} value={text} placeholder="Write a message…" aria-label="Message"
+          <textarea className="input py-2" rows={2} maxLength={4000} value={text} placeholder={t.thread.placeholder} aria-label={t.thread.label}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void send(); } }} />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-mid">Ctrl + Enter to send</span>
-            <button type="submit" className="studio-cta min-h-10" disabled={busy || !text.trim()}>{busy ? "Sending…" : "Send"}</button>
+            <span className="text-xs text-mid">{t.thread.hint}</span>
+            <button type="submit" className="studio-cta min-h-10" disabled={busy || !text.trim()}>{busy ? t.common.sending : t.thread.send}</button>
           </div>
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         </form>
@@ -88,9 +94,12 @@ export function DesignMessages({ path, side, canWrite = true }: { path: string; 
 /** The full list of the user's notifications, with an unread filter. */
 export function NotificationsList() {
   const router = useRouter();
+  const { locale, m } = useStudioI18n();
+  const t = m.notes;
   const { items, unread, markRead } = useNotifications(100);
   const [only, setOnly] = useState<"all" | "unread">("all");
   const shown = (items ?? []).filter((n) => only === "all" || !n.readAt);
+  const groups = groupByDay(shown, locale, t);
   function open(item: StudioNotification) {
     if (!item.readAt) void markRead([item.id]);
     if (item.link) router.push(item.link);
@@ -98,17 +107,48 @@ export function NotificationsList() {
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="studio-segment" aria-label="Show">
-          <button type="button" aria-pressed={only === "all"} onClick={() => setOnly("all")}>All</button>
-          <button type="button" aria-pressed={only === "unread"} onClick={() => setOnly("unread")}>Unread{unread ? ` (${unread})` : ""}</button>
+        <div className="studio-segment" aria-label={t.filter}>
+          <button type="button" aria-pressed={only === "all"} onClick={() => setOnly("all")}>{t.all}</button>
+          <button type="button" aria-pressed={only === "unread"} onClick={() => setOnly("unread")}>{t.unread}{unread ? ` (${unread})` : ""}</button>
         </div>
-        {unread > 0 && <button type="button" className="btn btn-outline min-h-10" onClick={() => void markRead()}>Mark all as read</button>}
+        {unread > 0 && <button type="button" className="btn btn-outline min-h-10" onClick={() => void markRead()}>{t.markAll}</button>}
       </div>
       <div className="studio-notes-page">
-        {items === null ? <p className="studio-bell-empty">Loading…</p>
-          : shown.length === 0 ? <p className="studio-bell-empty">{only === "unread" ? "Everything is read." : "No notifications yet."}</p>
-          : shown.map((item) => <NotificationItem key={item.id} item={item} onOpen={open} />)}
+        {items === null ? <p className="studio-bell-empty">{m.common.loading}</p>
+          : shown.length === 0 ? (
+            <div className="studio-notes-empty">
+              <span aria-hidden="true">{only === "unread" ? "✓" : "🔔"}</span>
+              <strong>{only === "unread" ? t.caughtUp : t.noneYet}</strong>
+              <p>{only === "unread" ? t.caughtUpText : t.noneYetText}</p>
+            </div>
+          )
+          : groups.map(([day, list]) => (
+            <section key={day} aria-label={day}>
+              <h2 className="studio-notes-day">{day}</h2>
+              {list.map((item) => <NotificationItem key={item.id} item={item} onOpen={open} />)}
+            </section>
+          ))}
       </div>
     </div>
   );
+}
+
+/** "Today", "Yesterday", the weekday this week, then the date: the list reads like an inbox. */
+function dayLabel(value: string, locale: StudioLocale, t: Messages["notes"], now = new Date()) {
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((start(now) - start(new Date(value))) / 86_400_000);
+  if (days <= 0) return t.today;
+  if (days === 1) return t.yesterday;
+  const tag = intlLocale(locale);
+  if (days < 7) return new Date(value).toLocaleDateString(tag, { weekday: "long" });
+  return new Date(value).toLocaleDateString(tag, { day: "numeric", month: "long", year: days > 300 ? "numeric" : undefined });
+}
+
+function groupByDay(list: StudioNotification[], locale: StudioLocale, t: Messages["notes"]): [string, StudioNotification[]][] {
+  const groups = new Map<string, StudioNotification[]>();
+  for (const item of list) {
+    const label = dayLabel(item.createdAt, locale, t);
+    groups.set(label, [...(groups.get(label) ?? []), item]);
+  }
+  return [...groups.entries()];
 }

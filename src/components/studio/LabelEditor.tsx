@@ -36,6 +36,8 @@ const round = (value: number, step = .1) => Math.round(value / step) * step;
  * rotate and restyle; they can add their own text, logos and shapes. Positions are in millimetres on the
  * real label, with folds, the safety margin and snapping shown while dragging.
  */
+type SideTab = "block" | "text" | "colours" | "layers";
+
 export function LabelEditor({
   content, template, line, editable, fields, onChange, focus, header, footer, sidebar, market, fieldHelp,
 }: {
@@ -67,6 +69,9 @@ export function LabelEditor({
   const [draft, setDraft] = useState<Layout | null>(null);
   const shown = draft ?? layout;
   const [selected, setSelected] = useState<string | null>(null);
+  // The side panel's tab. `seen` is the block that was selected when a tab was picked: selecting
+  // another block opens the "Block" tab by itself.
+  const [tabState, setTabState] = useState<{ tab: SideTab; seen: string | null }>({ tab: "text", seen: null });
   // Each step opens with its panels at a comfortable size, whatever the size of the label.
   const [zoom, setZoom] = useState(1);
   const [guides, setGuides] = useState<Guide[]>([]);
@@ -114,6 +119,8 @@ export function LabelEditor({
   }
   const settleIn = (layout: Layout, id: string, prefer?: number): Layout => ({ ...layout, elements: layout.elements.map((e) => (e.id === id ? settle(e, prefer) : e)) });
   const element = shown.elements.find((e) => e.id === selected) ?? null;
+  const view: SideTab = element && selected !== tabState.seen ? "block" : tabState.tab === "block" && !element ? "text" : tabState.tab;
+  const showTab = (tab: SideTab) => setTabState({ tab, seen: selected });
   const placed = new Set(shown.elements.filter((e) => e.field).map((e) => e.field!));
   const labelOf = (key: string) => fields.find((f) => f.key === key)?.label ?? key;
 
@@ -189,10 +196,12 @@ export function LabelEditor({
       setMenu(null);
       if (block) {
         setSelected(block.id);
+        setTabState({ tab: "block", seen: null });
         if (allowed.includes(panelAt(block.x + block.w / 2))) setActive(panelAt(block.x + block.w / 2));
         setTimeout(() => focusText(document.getElementById(`fill-le-${detail.field}`) ?? document.getElementById("le-text")), 60);
       } else {
         setSelected(null);
+        setTabState({ tab: "text", seen: null });
         setTimeout(() => focusText(document.getElementById(`fill-${detail.field}`) ?? document.getElementById(`field-${detail.field}`)), 60);
       }
     };
@@ -582,7 +591,17 @@ export function LabelEditor({
       </div>
 
         <aside className="ws-side card grid content-start gap-3 text-sm">
-          {element ? (
+          <div className="le-tabs" role="tablist" aria-label="Side panel">
+            {element && (
+              <button type="button" role="tab" aria-selected={view === "block"} onClick={() => showTab("block")}>Block</button>
+            )}
+            {(["text", "colours", "layers"] as const).map((tab) => (
+              <button key={tab} type="button" role="tab" aria-selected={view === tab} onClick={() => showTab(tab)}>
+                {tab === "text" ? "Text" : tab === "colours" ? "Colours" : "Layers"}
+              </button>
+            ))}
+          </div>
+          {view === "block" && element ? (
             <fieldset className="grid gap-3" disabled={!editable}>
               <div className="flex items-center justify-between gap-2">
                 <input className="input min-h-9 px-2 text-sm font-semibold" aria-label="Element name" maxLength={60}
@@ -757,10 +776,13 @@ export function LabelEditor({
                 <button type="button" className="le-tool le-mini text-danger" disabled={element.locked} onClick={() => remove(element.id)} title="Delete">Delete</button>
               </div>
             </fieldset>
-          ) : (
+          ) : view === "text" ? (
             <fieldset className="grid gap-3" disabled={!editable}>
+              <p className="le-tip">Click a block on the label to edit it. Drag to move, use the handles to resize or rotate. Arrow keys nudge 0.5 mm (Shift: 5 mm), Alt turns snapping off.</p>
               {sidebar}
-              <p className="text-xs text-mid">Click a block on the label to edit it. Drag to move, use the handles to resize or rotate. Arrow keys nudge 0.5 mm (Shift: 5 mm), Alt turns snapping off.</p>
+            </fieldset>
+          ) : view === "colours" ? (
+            <fieldset className="grid gap-3" disabled={!editable}>
               <h3 className="text-xs font-semibold">Panel backgrounds</h3>
               {panels.map((panel) => (
                 <div key={panel}>{colour(PANEL_NAMES[panel], shown.backgrounds?.[panel] ?? content.colors.primary, (v) =>
@@ -771,11 +793,10 @@ export function LabelEditor({
                 Use the front colour on all panels
               </button>
             </fieldset>
-          )}
-
-          <div className="grid gap-1 border-t border-line pt-3">
-            <h3 className="text-xs font-semibold">Layers</h3>
-            <ul className="grid max-h-64 gap-0.5 overflow-auto" role="listbox" aria-label="Layers">
+          ) : (
+          <div className="grid gap-1">
+            <p className="le-tip">Every block on this side, top first. Click one to edit it; ● hides it, 🔓 locks it.</p>
+            <ul className="grid gap-0.5" role="listbox" aria-label="Layers">
               {[...shown.elements].reverse().filter(inFocus).map((e) => (
                 <li key={e.id} className="le-layer" role="option" aria-selected={e.id === selected} onClick={() => setSelected(e.id)}>
                   <span className="w-4 text-center text-xs text-mid">{e.type === "image" ? "▣" : e.type === "shape" ? "▭" : e.type === "field" ? "¶" : "T"}</span>
@@ -790,6 +811,7 @@ export function LabelEditor({
               ))}
             </ul>
           </div>
+          )}
         </aside>
 
       {menu && (

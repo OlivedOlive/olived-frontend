@@ -89,7 +89,8 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
           ))}
         </span>
       )}
-      {market && <BarcodeGuide market={market} olivedBrand={olivedBrand} open={!status.ok && digits.length < 6} />}
+      {/* Closed until asked for: open, it made the side panel very long. */}
+      {market && <BarcodeGuide market={market} olivedBrand={olivedBrand} open={false} />}
     </span>
   );
 }

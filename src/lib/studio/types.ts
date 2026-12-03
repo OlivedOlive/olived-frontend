@@ -1,9 +1,37 @@
 export type Role = "CLIENT_MEMBER" | "CLIENT_ADMIN" | "OLIVED_REVIEWER" | "OLIVED_ADMIN";
 export type DesignStatus = "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED";
 
+export type BusinessType = "IMPORTER" | "DISTRIBUTOR" | "RETAILER" | "BRAND_OWNER" | "FOOD_SERVICE" | "OTHER";
+
+export const BUSINESS_TYPE_LABEL: Record<BusinessType, string> = {
+  IMPORTER: "Importer",
+  DISTRIBUTOR: "Distributor / wholesaler",
+  RETAILER: "Retailer / supermarket",
+  BRAND_OWNER: "Brand owner",
+  FOOD_SERVICE: "Restaurant / food service",
+  OTHER: "Other",
+};
+
+export type StudioUser = { id: string; email: string; name: string; username: string | null; avatarUrl: string | null };
+
+/** The company of the logged-in user, with the business details its admin keeps up to date. */
+export type Company = {
+  id: string;
+  name: string;
+  legalName: string | null;
+  businessType: BusinessType | null;
+  taxId: string | null;
+  address: string | null;
+  city: string | null;
+  postalCode: string | null;
+  country: string | null;
+  phone: string | null;
+  website: string | null;
+};
+
 export type Me = {
-  user: { id: string; email: string; name: string };
-  organization: { id: string; name: string };
+  user: StudioUser;
+  organization: Company;
   role: Role;
 };
 

@@ -1,13 +1,16 @@
+"use client";
+
+import { useStudioI18n } from "@/lib/studio/i18n/client";
 import type { DesignStatus } from "@/lib/studio/types";
 
-const STATUS: Record<DesignStatus, { label: string; className: string }> = {
-  DRAFT: { label: "Draft", className: "text-mid" },
-  SUBMITTED: { label: "Submitted", className: "text-gold" },
-  CHANGES_REQUESTED: { label: "Changes needed", className: "text-danger" },
-  APPROVED: { label: "Approved", className: "text-success" },
+const TONE: Record<DesignStatus, string> = {
+  DRAFT: "text-mid",
+  SUBMITTED: "text-gold",
+  CHANGES_REQUESTED: "text-danger",
+  APPROVED: "text-success",
 };
 
 export function StatusBadge({ status }: { status: DesignStatus }) {
-  const { label, className } = STATUS[status];
-  return <span className={`text-sm font-medium ${className}`}>{label}</span>;
+  const { m } = useStudioI18n();
+  return <span className={`text-sm font-medium ${TONE[status]}`}>{m.status[status]}</span>;
 }

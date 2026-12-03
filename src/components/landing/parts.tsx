@@ -1,5 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Cinzel } from "next/font/google";
+
+// The first letters of the hero title: engraved Roman capitals, against the italic serif of the line.
+const initialFace = Cinzel({ subsets: ["latin"], weight: "600", display: "swap" });
 
 /** The two-part pill that opens every section: a number chip and a label. */
 export function Tag({ n, children, light }: { n: number; children: ReactNode; light?: boolean }) {
@@ -40,7 +44,7 @@ function withInitials(line: string) {
     const [first = "", ...rest] = Array.from(word);
     return (
       <span key={i}>
-        <span className="ld-initial">{first}</span>
+        <span className={`ld-initial ${initialFace.className}`}>{first}</span>
         {rest.join("")}
       </span>
     );

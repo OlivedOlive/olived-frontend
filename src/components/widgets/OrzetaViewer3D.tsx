@@ -67,6 +67,12 @@ const MAX_ZOOM = 1.9;
 const PITCH_MIN = -6;
 const PITCH_MAX = 30;
 const AUTO_SPEED = 14; // degrees per second
+/**
+ * Resolution, as a multiple of CSS pixels. While the bottle moves, a lighter one keeps the page
+ * smooth (motion hides the difference); once it stops, one sharp frame is drawn for the label.
+ */
+const MOVING_RATIO = 1.5;
+const STILL_RATIO = 2;
 
 type View = { yaw: number; pitch: number; zoom: number };
 const START: View = { yaw: -28, pitch: 7, zoom: 1 };
@@ -79,6 +85,7 @@ type Stage = {
   camera: THREE_NS.PerspectiveCamera;
   turntable: THREE_NS.Group;
   load: (shape: Shape, sig: Signature) => Promise<THREE_NS.Object3D>;
+  wake: () => void;
   dispose: () => void;
 };
 
@@ -101,10 +108,13 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
   const target = useRef<View>({ ...START });
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const playingRef = useRef(true);
+  /** Set when something changed that the next frame must show (model, background, size). */
+  const dirty = useRef(true);
   const item = items.find((i) => i.key === active)!;
 
   useEffect(() => {
     playingRef.current = playing;
+    stage.current?.wake();
   }, [playing]);
 
   // Start when the viewer is about to be seen.
@@ -138,7 +148,12 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         return;
       }
       // Rendered at 2x even on standard screens, so the small print on the label stays as sharp as it can.
-      renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 2), 2.5));
+      const dpr = window.devicePixelRatio || 1;
+      let movingRatio = MOVING_RATIO;
+      const stillRatio = Math.min(Math.max(dpr, STILL_RATIO), 2);
+      renderer.setPixelRatio(movingRatio);
+      // The glass and oil see the scene behind them through an extra pass; half size is plenty for that.
+      renderer.transmissionResolutionScale = 0.5;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.18;
       renderer.localClippingEnabled = true; // the oil is cut at its fill level
@@ -208,18 +223,71 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        dirty.current = true;
       };
       const ro = new ResizeObserver(resize);
       ro.observe(canvas);
       resize();
 
+      // Draw only while the viewer is on screen, and only when the picture changes.
+      let onScreen = false;
+      let ratio = movingRatio;
+      let stillSince = 0;
       let last = performance.now();
+      // Frame pacing: if this device can't keep up, the moving picture gets lighter, step by step.
+      let pace = 1 / 60;
+      let slowFor = 0;
+      // While the page scrolls, the bottle is drawn every other frame so the scroll gets the GPU first.
+      let scrolledAt = 0;
+      let skip = false;
+      const onScroll = () => (scrolledAt = performance.now());
+      window.addEventListener("scroll", onScroll, { passive: true });
+      const setRatio = (r: number) => {
+        if (r === ratio) return;
+        ratio = r;
+        renderer.setPixelRatio(r);
+        resize();
+      };
       const tick = (now: number) => {
+        frame = 0;
+        if (!onScreen) return;
+        frame = requestAnimationFrame(tick);
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         const t = target.current;
-        if (playingRef.current && !drag.current) t.yaw += AUTO_SPEED * dt;
         const v = view.current;
+        const moving =
+          (playingRef.current && !drag.current) ||
+          !!drag.current ||
+          Math.abs(t.yaw - v.yaw) > 0.02 ||
+          Math.abs(t.pitch - v.pitch) > 0.02 ||
+          Math.abs(t.zoom - v.zoom) > 0.0005;
+        if (moving) {
+          stillSince = 0;
+          // Below ~45 frames a second for a full second: draw the moving bottle at a lower resolution.
+          pace += (dt - pace) * 0.1;
+          slowFor = pace > 1 / 45 ? slowFor + dt : 0;
+          if (slowFor > 1 && movingRatio > 1) {
+            movingRatio = Math.max(1, movingRatio - 0.25);
+            slowFor = 0;
+          }
+          setRatio(movingRatio);
+          if (now - scrolledAt < 150) {
+            skip = !skip;
+            // Skipped: the next drawn frame makes up the time, so the turn keeps its speed.
+            if (skip) {
+              last = now - dt * 1000;
+              return;
+            }
+          }
+        } else {
+          stillSince ||= now;
+          // Settled for a moment: one sharp frame, then nothing until something changes.
+          if (now - stillSince > 180 && ratio !== stillRatio) setRatio(stillRatio);
+          else if (!dirty.current) return;
+        }
+        dirty.current = false;
+        if (playingRef.current && !drag.current) t.yaw += AUTO_SPEED * dt;
         const ease = 1 - Math.pow(0.0015, dt);
         v.yaw += (t.yaw - v.yaw) * ease;
         v.pitch += (t.pitch - v.pitch) * ease;
@@ -235,9 +303,22 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         camera.position.set(0, focusY + Math.sin(pitch) * distance, Math.cos(pitch) * distance);
         camera.lookAt(0, focusY, 0);
         renderer.render(scene, camera);
+      };
+      const start = () => {
+        if (frame || !onScreen) return;
+        last = performance.now();
         frame = requestAnimationFrame(tick);
       };
-      frame = requestAnimationFrame(tick);
+      const seen = new IntersectionObserver(([e]) => {
+        onScreen = !!e?.isIntersecting;
+        if (onScreen) start();
+      });
+      seen.observe(canvas);
+      // Wakes the loop after a pause (drag, buttons, a new bottle).
+      const wake = () => {
+        dirty.current = true;
+        start();
+      };
 
       stage.current = {
         THREE,
@@ -246,8 +327,11 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         camera,
         turntable,
         load,
+        wake,
         dispose: () => {
           ro.disconnect();
+          seen.disconnect();
+          window.removeEventListener("scroll", onScroll);
           cancelAnimationFrame(frame);
           shadowTex.dispose();
           shadow.geometry.dispose();
@@ -265,6 +349,8 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
             });
           }));
           renderer.dispose();
+          // Give the GPU context back now, not whenever the browser gets to it.
+          renderer.forceContextLoss();
         },
       };
       // No turning on its own for visitors who prefer less motion.
@@ -286,6 +372,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
     const s = stage.current;
     if (!stageOn || !s) return;
     let cancelled = false;
+    let prefetch = 0;
     const slow = window.setTimeout(() => !cancelled && setStatus((st) => (st === "ready" ? st : "loading")), 0);
     s.load(shape, active)
         .then((model) => {
@@ -296,14 +383,18 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
           s.scene.background = backdrop(s.THREE, GLOWS[active], document.documentElement.dataset.theme === "dark");
           old?.dispose?.();
           view.current.yaw = target.current.yaw - 70;
+          s.wake();
           setStatus("ready");
-          // Fetch the other signatures in this bottle in the background, so switching is instant.
-          for (const k of SIGNATURES) if (k !== active) void s.load(shape, k).catch(() => {});
+          // Fetch the other signatures in this bottle once the page is quiet, so switching is instant.
+          prefetch = window.setTimeout(() => {
+            for (const k of SIGNATURES) if (k !== active) void s.load(shape, k).catch(() => {});
+          }, 2500);
         })
         .catch(() => !cancelled && setStatus("error"));
     return () => {
       cancelled = true;
       window.clearTimeout(slow);
+      window.clearTimeout(prefetch);
     };
   }, [active, shape, stageOn]);
 
@@ -311,18 +402,22 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
   const turn = (deg: number) => {
     setPlaying(false);
     target.current.yaw += deg;
+    stage.current?.wake();
   };
   const zoom = (by: number) => {
     target.current.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, target.current.zoom * by));
+    stage.current?.wake();
   };
   const reset = () => {
     const yaw = Math.round(target.current.yaw / 360) * 360 + START.yaw;
     target.current = { ...START, yaw };
+    stage.current?.wake();
   };
   const onDown = (e: PointerEvent<HTMLCanvasElement>) => {
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
     setPlaying(false);
+    stage.current?.wake();
   };
   const onMove = (e: PointerEvent<HTMLCanvasElement>) => {
     const d = drag.current;
@@ -350,6 +445,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
     if (fn) {
       e.preventDefault();
       fn();
+      stage.current?.wake();
     }
   };
 

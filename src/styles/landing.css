@@ -181,10 +181,10 @@ html[lang="ar"] .ld { font-family: var(--font-body); }
   letter-spacing: -0.02em;
   line-height: 1.02;
 }
-.ld-hero h1 .ld-line:nth-child(2) { font-style: italic; color: var(--gold-light); }
+.ld-hero h1 .ld-line:nth-child(2) { font-style: italic; color: var(--gold-light); font-size: 1.2em; line-height: 0.98; }
 html[lang="ar"] .ld-hero h1 .ld-line:nth-child(2) { font-style: normal; }
-/* The first letter of each word on the second line takes its own colour. */
-.ld-hero h1 .ld-initial { color: #c5ed69; }
+/* The first letter of each word on the second line: same gold, upright decorative capitals. */
+.ld-hero h1 .ld-initial { font-style: normal; font-size: 0.9em; letter-spacing: 0; }
 .ld-link {
   display: inline-block;
   margin-top: 22px;
