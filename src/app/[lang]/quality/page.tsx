@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import fdaLogo from "@/assets/images/certs/fda-logo.svg";
 import iocLogo from "@/assets/images/certs/ioc-logo.png";
 import onhLogo from "@/assets/images/certs/onh-logo.png";
 import sgsLogo from "@/assets/images/certs/sgs-logo.svg";
@@ -31,6 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const millImages = [mill1, mill2, mill3, mill4];
 
 // As listed in the 2026 catalogue. Names stay as they appear on the certificates.
+const fdaBadge = { en: "FDA-registered facility", fr: "Site enregistré FDA", ar: "منشأة مسجّلة لدى FDA" } as const;
+
 const certifications = ["ISO 22000", "EU Organic", "USDA Organic", "IOC Compliance", "Halal"];
 
 export default async function QualityPage() {
@@ -55,9 +56,8 @@ export default async function QualityPage() {
           <div className="cert-badge-plate">
             <Image src={onhLogo} alt="Office National de l'Huile (ONH)" />
           </div>
-          <div className="cert-badge-plate">
-            <Image src={fdaLogo} alt="U.S. Food & Drug Administration (FDA)" />
-          </div>
+          {/* Text, not the FDA logo: the agency does not allow its logo to be used by registered firms. */}
+          <div className="cert-badge-plate is-wordmark">{fdaBadge[locale]}</div>
         </div>
       </PageHero>
 

@@ -22,7 +22,7 @@ function pickLocale(request: NextRequest): Locale {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
-  // OLIVED Studio (app/studio) is English only and has no language prefix.
+  // OLIVED Studio (app/studio) has no language prefix: its language is a cookie (lib/studio/i18n).
   const isStudio = pathname === "/studio" || pathname.startsWith("/studio/");
   // Files (favicon.svg, og-image.jpg, robots.txt…) are served as they are.
   if (hasLocale || isStudio || /\.[a-z0-9]+$/i.test(pathname)) return;

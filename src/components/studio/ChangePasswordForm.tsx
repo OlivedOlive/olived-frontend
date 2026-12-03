@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { postJson } from "@/lib/studio/post";
 
 /** Changes the signed-in user's password; the current one confirms it is them. Other logins end. */
 export function ChangePasswordForm() {
+  const { m } = useStudioI18n();
+  const t = m.password;
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -17,7 +20,7 @@ export function ChangePasswordForm() {
     event.preventDefault();
     setMessage(null);
     if (password !== confirm) {
-      setFields({ confirm: "The two passwords are not the same." });
+      setFields({ confirm: m.common.passwordsDiffer });
       return;
     }
     setBusy(true);
@@ -32,7 +35,7 @@ export function ChangePasswordForm() {
     setCurrent("");
     setPassword("");
     setConfirm("");
-    setMessage({ tone: "good", text: "✓ Password changed. Other devices where you were logged in are logged out." });
+    setMessage({ tone: "good", text: t.changed });
   }
 
   const input = (name: string, label: string, value: string, set: (v: string) => void, autoComplete: string, hint?: React.ReactNode) => (
@@ -47,17 +50,17 @@ export function ChangePasswordForm() {
 
   return (
     <form onSubmit={submit} className="grid gap-4">
-      {input("current", "Current password", current, setCurrent, "current-password")}
-      {input("password", "New password", password, setPassword, "new-password",
-        <span className="studio-auth-hint" data-ok={password.length >= 10}>{password.length >= 10 ? "✓ Long enough" : "At least 10 characters. Avoid your name or email."}</span>)}
-      {input("confirm", "New password again", confirm, setConfirm, "new-password",
-        confirm ? <span className="studio-auth-hint" data-ok={confirm === password}>{confirm === password ? "✓ The same" : "Not the same yet"}</span> : null)}
+      {input("current", t.current, current, setCurrent, "current-password")}
+      {input("password", t.new, password, setPassword, "new-password",
+        <span className="studio-auth-hint" data-ok={password.length >= 10}>{password.length >= 10 ? m.common.longEnough : m.common.passwordHint}</span>)}
+      {input("confirm", t.again, confirm, setConfirm, "new-password",
+        confirm ? <span className="studio-auth-hint" data-ok={confirm === password}>{confirm === password ? m.common.same : m.common.notSame}</span> : null)}
       <label className="flex items-center gap-2 text-sm text-mid">
-        <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show passwords
+        <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> {t.show}
       </label>
       {message && <p role="status" className={message.tone === "good" ? "studio-auth-ok" : "studio-auth-alert"}>{message.text}</p>}
       <button type="submit" className="studio-cta justify-self-start" disabled={busy}>
-        {busy ? <><span className="studio-spinner" aria-hidden="true" />Saving…</> : "Change password"}
+        {busy ? <><span className="studio-spinner" aria-hidden="true" />{m.common.saving}</> : t.submit}
       </button>
     </form>
   );

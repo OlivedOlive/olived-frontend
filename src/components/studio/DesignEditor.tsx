@@ -14,6 +14,7 @@ import { PackagingPreview, PARTS } from "@/components/studio/PackagingPreview";
 import { Steps, type ProjectStep } from "@/components/studio/Steps";
 import { defaultPanel, fillCopy, getPackaging } from "@/lib/studio/label-artwork";
 import { requestField } from "@/lib/studio/focus-field";
+import { sendLabelSnapshot } from "@/lib/studio/label-snapshot";
 import { enlargeText, fitLayout, labelSize, layoutOf, placeFields } from "@/lib/studio/layout";
 import { postJson } from "@/lib/studio/post";
 import type { Artwork, CheckResult, DesignContent, DesignDetail, PackagePart, Panel, PanelFace } from "@/lib/studio/types";
@@ -128,6 +129,8 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
     setBusy(true);
     const saved = !dirty || (await save());
     if (saved && action === "submit") {
+      // The flat label goes with the email to OLIVED; the design is sent even if the picture is not.
+      await sendLabelSnapshot(design.id, content, design.template);
       const result = await postJson(`/designs/${design.id}/submit`);
       if (!result.ok) setMessage(result.error);
       else {

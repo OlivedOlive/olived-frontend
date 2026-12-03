@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { startTransition } from "react";
+import { useStudioI18n } from "@/lib/studio/i18n/client";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   const router = useRouter();
+  const { m } = useStudioI18n();
 
   function retry() {
     startTransition(() => {
@@ -15,15 +17,13 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
 
   return (
     <main className="mx-auto grid min-h-screen max-w-md content-center gap-4 px-4">
-      <h1 className="text-4xl">Studio could not load</h1>
-      <p className="text-mid">
-        Try loading this page again. If it still fails, reload the page to get the latest Studio files.
-      </p>
+      <h1 className="text-4xl">{m.error.title}</h1>
+      <p className="text-mid">{m.error.text}</p>
       <button type="button" className="btn justify-self-start" onClick={retry}>
-        Try again
+        {m.error.retry}
       </button>
       <button type="button" className="btn btn-outline justify-self-start" onClick={() => window.location.reload()}>
-        Reload page
+        {m.error.reload}
       </button>
     </main>
   );

@@ -2,6 +2,16 @@ export type PostResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string; fields: Record<string, string> };
 
+/** The two errors made here, in the reader's language. StudioI18nProvider sets them. */
+const errors = {
+  generic: "Something went wrong. Please try again.",
+  network: "We could not reach the studio. Check your connection and try again.",
+};
+export function setPostErrors(generic: string, network: string) {
+  errors.generic = generic;
+  errors.network = network;
+}
+
 /** Sends a change to the Studio API from the browser. next.config.ts forwards /api/studio to olived-backend. */
 export async function postJson<T = unknown>(path: string, body?: unknown): Promise<PostResult<T>> {
   try {
@@ -12,8 +22,8 @@ export async function postJson<T = unknown>(path: string, body?: unknown): Promi
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) return { ok: true, data };
-    return { ok: false, error: data.error ?? "Something went wrong. Please try again.", fields: data.fields ?? {} };
+    return { ok: false, error: data.error ?? errors.generic, fields: data.fields ?? {} };
   } catch {
-    return { ok: false, error: "We could not reach the studio. Check your connection and try again.", fields: {} };
+    return { ok: false, error: errors.network, fields: {} };
   }
 }
