@@ -14,7 +14,7 @@ import qualityHero from "@/assets/images/quality-hero.jpg";
 import { AwardIcon } from "@/components/icons";
 import { PageHero } from "@/components/PageHero";
 import { MillCarousel } from "@/components/widgets/MillCarousel";
-import { alternates, localizeHref } from "@/i18n/config";
+import { alternates, localizeHref, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { rich } from "@/i18n/rich";
 
@@ -30,7 +30,16 @@ export async function generateMetadata(): Promise<Metadata> {
 const millImages = [mill1, mill2, mill3, mill4];
 
 // As listed in the 2026 catalogue. Names stay as they appear on the certificates.
-const fdaBadge = { en: "FDA-registered facility", fr: "Site enregistré FDA", ar: "منشأة مسجّلة لدى FDA" } as const;
+const fdaBadge: Record<Locale, string> = {
+  en: "FDA-registered facility",
+  fr: "Site enregistré FDA",
+  de: "FDA-registrierter Betrieb",
+  ar: "منشأة مسجّلة لدى FDA",
+  ja: "FDA登録施設",
+  ru: "Предприятие зарегистрировано в FDA",
+  "zh-Hant": "FDA註冊工廠",
+  ko: "FDA 등록 시설",
+};
 
 const certifications = ["ISO 22000", "EU Organic", "USDA Organic", "IOC Compliance", "Halal"];
 

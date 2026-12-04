@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { glassModelFor } from "@/lib/studio/bottle-models";
+import { useEditorText } from "@/lib/studio/i18n/editor-client";
+import { fmt } from "@/lib/studio/i18n/format";
 import { FACES, LABEL_SIZE } from "@/lib/studio/label-artwork";
 import type { PackagePart, PanelFace } from "@/lib/studio/types";
 
@@ -409,6 +411,7 @@ function createModel(model: THREE.Group, { format, volume, part, artwork, offset
 }
 
 export function BottleScene(props: Properties) {
+  const t = useEditorText().preview;
   const host = useRef<HTMLDivElement>(null);
   const instance = useRef<Renderer | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -845,7 +848,7 @@ export function BottleScene(props: Properties) {
   return (
     <div ref={wrapper} className="studio-3d" data-fullscreen={fullscreen}>
     <div className="studio-model-canvas" ref={host} role="img" tabIndex={0}
-      aria-label={`Rotatable ${part === "unit" ? format : part} preview. Drag to rotate, scroll to zoom, right-drag to pan, double-click to reset. Arrow keys rotate, plus and minus zoom.`}
+      aria-label={fmt(t.scene, { name: part === "unit" ? format : t.parts[part] })}
       onContextMenu={(event) => event.preventDefault()}
       onDoubleClick={reset}
       onKeyDown={(event) => {
@@ -924,24 +927,24 @@ export function BottleScene(props: Properties) {
         gesture.current = null;
       }}>
       {!available && <p className="p-6 text-sm text-mid">3D is unavailable in this browser. Use the flat label or product reference.</p>}
-      {available && referenceModel && referenceFailed && <p className="p-3 text-xs text-mid">Reference model unavailable. Showing editable artwork.</p>}
+      {available && referenceModel && referenceFailed && <p className="p-3 text-xs text-mid">{t.referenceMissing}</p>}
     </div>
     {available && (<>
       {hint && (
         <p className="studio-3d-hint" aria-hidden="true">
-          Drag to rotate · Scroll or pinch to zoom · Right-drag to pan · Double-click to reset
+          {t.sceneHint}
         </p>
       )}
-      <div className="studio-3d-tools" role="toolbar" aria-label="3D view">
-        <button type="button" onClick={() => zoomBy(1 / 1.25)} disabled={zoomPercent <= MIN_ZOOM * 100} aria-label="Zoom out" title="Zoom out (−)">−</button>
-        <button type="button" className="studio-3d-zoom" onClick={() => { target.current.zoom = 1; clampPan(); animate(); }} title="Zoom to 100%">{zoomPercent}%</button>
-        <button type="button" onClick={() => zoomBy(1.25)} disabled={zoomPercent >= MAX_ZOOM * 100} aria-label="Zoom in" title="Zoom in (+)">+</button>
+      <div className="studio-3d-tools" role="toolbar" aria-label={t.sceneTools}>
+        <button type="button" onClick={() => zoomBy(1 / 1.25)} disabled={zoomPercent <= MIN_ZOOM * 100} aria-label={t.zoomOut} title={t.zoomOutTitle}>−</button>
+        <button type="button" className="studio-3d-zoom" onClick={() => { target.current.zoom = 1; clampPan(); animate(); }} title={t.zoom100}>{zoomPercent}%</button>
+        <button type="button" onClick={() => zoomBy(1.25)} disabled={zoomPercent >= MAX_ZOOM * 100} aria-label={t.zoomIn} title={t.zoomInTitle}>+</button>
         <span className="studio-3d-sep" />
-        <button type="button" onClick={reset} title="Reset view (0 or double-click)" aria-label="Reset view">⟲</button>
-        <button type="button" onClick={toggleSpin} aria-pressed={spinning} title="Turntable (R)" aria-label="Turntable">{spinning ? "❚❚" : "▶"}</button>
+        <button type="button" onClick={reset} title={t.resetTitle} aria-label={t.reset}>⟲</button>
+        <button type="button" onClick={toggleSpin} aria-pressed={spinning} title={t.turntableTitle} aria-label={t.turntable}>{spinning ? "❚❚" : "▶"}</button>
         <button type="button" onClick={() => (fullscreen ? document.exitFullscreen() : wrapper.current?.requestFullscreen())?.catch(() => {})}
-          title={fullscreen ? "Exit full screen" : "Full screen"} aria-label={fullscreen ? "Exit full screen" : "Full screen"}>{fullscreen ? "⤡" : "⤢"}</button>
-        <button type="button" onClick={snapshot} title="Save a PNG of this view" aria-label="Save image">⤓</button>
+          title={fullscreen ? t.exitFullscreen : t.fullscreen} aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}>{fullscreen ? "⤡" : "⤢"}</button>
+        <button type="button" onClick={snapshot} title={t.snapshot} aria-label={t.saveImage}>⤓</button>
       </div>
     </>)}
     </div>

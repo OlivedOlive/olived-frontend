@@ -5,14 +5,21 @@ import { DesignEditor } from "@/components/studio/DesignEditor";
 import { Loading } from "@/components/studio/Loading";
 import { StatusBadge } from "@/components/studio/StatusBadge";
 import { apiGet } from "@/lib/studio/api";
+import { EDITOR } from "@/lib/studio/i18n/editor";
+import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
+import { getStudioI18n } from "@/lib/studio/i18n/server";
 import type { DesignDetail } from "@/lib/studio/types";
 
-export const metadata: Metadata = { title: "Design" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getStudioI18n();
+  return { title: EDITOR[locale].pages.designMeta };
+}
 
 // Everything here depends on the design id, so the whole page streams in behind one boundary.
-export default function DesignPage({ params }: PageProps<"/studio/designs/[id]">) {
+export default async function DesignPage({ params }: PageProps<"/studio/designs/[id]">) {
+  const { locale } = await getStudioI18n();
   return (
-    <Suspense fallback={<Loading label="Loading the design…" lines={4} />}>
+    <Suspense fallback={<Loading label={EDITOR[locale].pages.loadingDesign} lines={4} />}>
       <Design params={params} />
     </Suspense>
   );
@@ -20,22 +27,28 @@ export default function DesignPage({ params }: PageProps<"/studio/designs/[id]">
 
 async function Design({ params }: { params: PageProps<"/studio/designs/[id]">["params"] }) {
   const { id } = await params;
-  const { design } = await apiGet<{ design: DesignDetail }>(`/designs/${encodeURIComponent(id)}`);
+  const [{ design }, { locale }] = await Promise.all([
+    apiGet<{ design: DesignDetail }>(`/designs/${encodeURIComponent(id)}`),
+    getStudioI18n(),
+  ]);
+  const text = EDITOR[locale];
 
   return (
-    <div className="studio-wide grid gap-4">
-      <div>
-        <Link href="/studio/designs" className="studio-back">← My designs</Link>
-        <div className="flex flex-wrap items-center gap-4">
-          <h1 className="text-4xl">{design.name}</h1>
-          <StatusBadge status={design.status} />
+    <EditorI18nProvider messages={text}>
+      <div className="studio-wide grid gap-4">
+        <div>
+          <Link href="/studio/designs" className="studio-back">{text.pages.myDesigns}</Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <h1 className="text-4xl">{design.name}</h1>
+            <StatusBadge status={design.status} />
+          </div>
+          <p className="mt-1 text-sm text-mid">
+            {design.template.variant.product.name}, {design.template.variant.name}, {design.template.name},{" "}
+            {design.market.name}
+          </p>
         </div>
-        <p className="mt-1 text-sm text-mid">
-          {design.template.variant.product.name}, {design.template.variant.name}, {design.template.name},{" "}
-          {design.market.name}
-        </p>
+        <DesignEditor design={design} />
       </div>
-      <DesignEditor design={design} />
-    </div>
+    </EditorI18nProvider>
   );
 }

@@ -9,6 +9,9 @@ import { ColorField } from "@/components/studio/ColorField";
 import { defaultBarHeight, MIN_BAR_MM, MODULE_MM, moduleFor, nominalBarHeight, symbolModules } from "@/lib/studio/barcode";
 import { FOCUS_FIELD_EVENT, focusText, type FocusFieldDetail } from "@/lib/studio/focus-field";
 import { FONTS, loadFonts } from "@/lib/studio/fonts";
+import { useStudioI18n } from "@/lib/studio/i18n/client";
+import { useEditorText } from "@/lib/studio/i18n/editor-client";
+import { fmt, plur } from "@/lib/studio/i18n/format";
 import {
   barcodeOf, fitLayout, inkFor, labelSize, newId, prepare, PT, renderLabel, SAFE_MARGIN, templateLayout, textHeight,
   type LabelElement, type Layout,
@@ -27,7 +30,6 @@ const BASE_PX_PER_MM = 4;
 const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const HANDLE_POS: Record<Handle, [number, number]> = { nw: [0, 0], n: [.5, 0], ne: [1, 0], e: [1, .5], se: [1, 1], s: [.5, 1], sw: [0, 1], w: [0, .5] };
 const CURSOR: Record<Handle, string> = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", ne: "nesw-resize", sw: "nesw-resize", nw: "nwse-resize", se: "nwse-resize" };
-const PANEL_NAMES = { back: "Left side · Product information", front: "Front", right: "Right side · Nutrition" } as const;
 const textual = (e: LabelElement) => e.type === "text" || e.type === "field";
 const round = (value: number, step = .1) => Math.round(value / step) * step;
 
@@ -59,6 +61,12 @@ export function LabelEditor({
   fields: { key: string; label: string }[];
   onChange: (content: DesignContent) => void;
 }) {
+  const t = useEditorText().label;
+  const { locale } = useStudioI18n();
+  const PANEL_NAMES = t.panelNames;
+  const PANEL_LABEL = t.panels;
+  const moveTo = (n: number) => fmt(t.moveTo, { panel: t.panelsInSentence[n]! });
+  const alignName = { left: t.alignLeft, center: t.alignCenter, right: t.alignRight };
   const size = labelSize(template);
   const saved = content.artwork?.layout?.unit;
   // Text frames are measured with the real typefaces, so the starting layout waits for them.
@@ -102,7 +110,6 @@ export function LabelEditor({
   const panelAt = (x: number) => Math.min(2, Math.max(0, Math.floor(x / third)));
   // The panel being worked on: new text, fields, logos and shapes are added there.
   const [active, setActive] = useState(focus === "sides" ? 0 : 1);
-  const PANEL_LABEL = ["Left side", "Front", "Right side"];
 
   /**
    * Keeps an element on the panels of this step. Dropped on another panel, it moves onto the nearest
@@ -254,10 +261,10 @@ export function LabelEditor({
     const left = panelAt(at.x) * third;
     return { x: Math.round(Math.min(Math.max(at.x - w / 2, left + 1), left + third - w - 1) * 20) / 20, y: Math.round(Math.max(1, at.y) * 20) / 20 };
   };
-  const addText = (at?: Point) => add({ type: "text", name: "Text", text: "Your text", ...placeAt(frontWidth, at, size.height * .45), w: frontWidth, h: 5, font: "roboto-condensed", size: 10, color: ink, align: "center" });
+  const addText = (at?: Point) => add({ type: "text", name: t.newTextName, text: t.newText, ...placeAt(frontWidth, at, size.height * .45), w: frontWidth, h: 5, font: "roboto-condensed", size: 10, color: ink, align: "center" });
   const addField = (key: string, at?: Point) => add({ type: "field", field: key, name: labelOf(key), ...placeAt(frontWidth, at, size.height * .45), w: frontWidth, h: 5, font: "roboto-condensed", size: 6.5, color: ink, lineHeight: 1.2, ...(key === "nutrition" ? { table: true } : {}) });
   const addShape = (shape: "rect" | "ellipse" | "line", at?: Point) => add({
-    type: "shape", shape, name: shape === "rect" ? "Rectangle" : shape === "ellipse" ? "Ellipse" : "Line",
+    type: "shape", shape, name: shape === "rect" ? t.shapeBox : shape === "ellipse" ? t.shapeEllipse : t.shapeLine,
     ...placeAt(frontWidth, at, size.height * .4), w: frontWidth, h: shape === "line" ? 1 : 20,
     ...(shape === "line" ? { stroke: ink, strokeWidth: .3 } : { fill: content.colors.secondary }), radius: 0,
   });
@@ -287,7 +294,7 @@ export function LabelEditor({
   function duplicate(id: string) {
     const source = layout.elements.find((e) => e.id === id);
     if (!source) return;
-    const copy = { ...source, id: newId(), name: `${source.name ?? source.type} copy`, x: source.x + 3, y: source.y + 3, locked: false };
+    const copy = { ...source, id: newId(), name: fmt(t.copyName, { name: source.name ?? source.type }), x: source.x + 3, y: source.y + 3, locked: false };
     commit({ ...layout, elements: [...layout.elements, copy] });
     setSelected(copy.id);
   }
@@ -475,54 +482,54 @@ export function LabelEditor({
     <ColorField label={label} value={value} onChange={onSet} clearable={clearable} swatches={swatches} />
   );
 
-  const mm = (value: number) => `${(Math.round(value * 10) / 10).toLocaleString()} mm`;
+  const mm = (value: number) => fmt(t.mm, { n: (Math.round(value * 10) / 10).toLocaleString(locale === "ar" ? "ar-u-nu-latn" : locale) });
   const xHeightMm = element && textual(element) ? (element.size ?? 9) * PT * .5 : 0;
   const empty = (e: LabelElement) => e.type === "field" && !content.fields[e.field ?? ""]?.trim();
   const unplaced = fields.filter((f) => !placed.has(f.key) && f.key !== "destinationCountry");
 
   return (
-    <section className="le-root" aria-label="Label editor">
+    <section className="le-root" aria-label={t.region}>
       <div className="ws-center card grid content-start gap-3">
       {header}
       <div className="le-toolbar">
         {allowed.length > 1 && (
-          <span className="studio-segment rounded-lg border border-line bg-white p-0.5" aria-label="Add to panel">
-            <span className="px-2 text-xs font-semibold text-mid">Add to</span>
+          <span className="studio-segment rounded-lg border border-line bg-white p-0.5" aria-label={t.addToPanel}>
+            <span className="px-2 text-xs font-semibold text-mid">{t.addTo}</span>
             {allowed.map((n) => (
               <button key={n} type="button" aria-pressed={active === n} onClick={() => setActive(n)}>{PANEL_LABEL[n]}</button>
             ))}
           </span>
         )}
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => addText()}>＋ Text</button>
-        <label className="le-tool">＋ Field
+        <button type="button" className="le-tool" disabled={!editable} onClick={() => addText()}>{t.addText}</button>
+        <label className="le-tool">{t.addField}
           <select className="max-w-40 bg-transparent text-xs" disabled={!editable} value="" onChange={(e) => e.target.value && addField(e.target.value)}>
-            <option value="">{unplaced.length ? `${unplaced.length} not on the label` : "Choose"}</option>
+            <option value="">{unplaced.length ? plur(locale, t.notOnLabel, unplaced.length) : t.choose}</option>
             {unplaced.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
-            {fields.filter((f) => placed.has(f.key)).map((f) => <option key={f.key} value={f.key}>{f.label} (again)</option>)}
+            {fields.filter((f) => placed.has(f.key)).map((f) => <option key={f.key} value={f.key}>{fmt(t.again, { name: f.label })}</option>)}
           </select>
         </label>
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => setLibrary("add")}>＋ Logo / image</button>
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("rect")}>▭ Box</button>
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("ellipse")}>◯ Ellipse</button>
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("line")}>― Line</button>
+        <button type="button" className="le-tool" disabled={!editable} onClick={() => setLibrary("add")}>{t.addImage}</button>
+        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("rect")}>{t.box}</button>
+        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("ellipse")}>{t.ellipse}</button>
+        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("line")}>{t.line}</button>
         <span className="mx-1 h-6 w-px bg-line" />
-        <button type="button" className="le-tool" disabled={!editable || !undo.length} onClick={doUndo} title="Undo (Ctrl+Z)">↶ Undo</button>
-        <button type="button" className="le-tool" disabled={!editable || !redo.length} onClick={doRedo} title="Redo (Ctrl+Y)">↷ Redo</button>
+        <button type="button" className="le-tool" disabled={!editable || !undo.length} onClick={doUndo} title={t.undoTitle}>{t.undo}</button>
+        <button type="button" className="le-tool" disabled={!editable || !redo.length} onClick={doRedo} title={t.redoTitle}>{t.redo}</button>
         <span className="mx-1 h-6 w-px bg-line" />
-        <button type="button" className="le-tool" onClick={() => setZoom((z) => Math.max(.5, round(z - .25, .25)))} aria-label="Zoom out">−</button>
-        <button type="button" className="le-tool w-16 justify-center" onClick={() => setZoom(1)} title="Reset zoom">{Math.round(zoom * 100)}%</button>
-        <button type="button" className="le-tool" onClick={() => setZoom((z) => Math.min(4, round(z + .25, .25)))} aria-label="Zoom in">+</button>
-        <button type="button" className="le-tool" aria-pressed={showGuides} onClick={() => setShowGuides((v) => !v)}>Guides</button>
+        <button type="button" className="le-tool" onClick={() => setZoom((z) => Math.max(.5, round(z - .25, .25)))} aria-label={t.zoomOut}>−</button>
+        <button type="button" className="le-tool w-16 justify-center" onClick={() => setZoom(1)} title={t.resetZoom}>{Math.round(zoom * 100)}%</button>
+        <button type="button" className="le-tool" onClick={() => setZoom((z) => Math.min(4, round(z + .25, .25)))} aria-label={t.zoomIn}>+</button>
+        <button type="button" className="le-tool" aria-pressed={showGuides} onClick={() => setShowGuides((v) => !v)}>{t.guides}</button>
         {saved && editable && (
           <button type="button" className="le-tool" onClick={() => {
-            if (window.confirm("Go back to the market template layout? Your arrangement is replaced (Undo brings it back).")) {
+            if (window.confirm(t.restoreConfirm)) {
               setUndo((list) => [...list, layout]);
               const next = { ...content.artwork!, layout: { ...content.artwork?.layout } };
               delete next.layout.unit;
               onChange({ ...content, artwork: next });
               setSelected(null);
             }
-          }}>Restore template layout</button>
+          }}>{t.restore}</button>
         )}
       </div>
 
@@ -537,7 +544,7 @@ export function LabelEditor({
             if (x >= 0 && x <= size.width && allowed.includes(panelAt(x))) setActive(panelAt(x));
           }}>
           <div className="le-page" style={{ width: size.width * scale, height: size.height * scale }}>
-            <canvas ref={canvas} role="img" aria-label="Unit label artwork" />
+            <canvas ref={canvas} role="img" aria-label={t.artwork} />
             <div className="le-overlay">
               {showGuides && (<>
                 <div className="le-fold" style={{ left: (size.width / 3) * scale }} />
@@ -546,13 +553,13 @@ export function LabelEditor({
                 {panels.map((panel) => (
                   <span key={panel} className="le-ruler" style={{ left: ((panel === "back" ? 0 : panel === "front" ? 1 : 2) * size.width / 3) * scale + 4, top: -16 }}>{PANEL_NAMES[panel]}</span>
                 ))}
-                <span className="le-ruler" style={{ right: 0, bottom: -16 }}>{size.width} × {size.height} mm</span>
+                <span className="le-ruler" style={{ right: 0, bottom: -16 }} dir="ltr">{size.width} × {size.height} mm</span>
               </>)}
               {focus === "sides" && (
-                <div className="le-dim" style={{ left: third * scale, width: third * scale }}>Front<br />(step 3)</div>
+                <div className="le-dim" style={{ left: third * scale, width: third * scale }}>{t.frontStep}<br />{t.stepThree}</div>
               )}
               {focus === "front" && [0, 2].map((n) => (
-                <div key={n} className="le-dim" style={{ left: n * third * scale, width: third * scale }}>{n ? "Right side" : "Left side"}<br />(step 4)</div>
+                <div key={n} className="le-dim" style={{ left: n * third * scale, width: third * scale }}>{PANEL_LABEL[n]}<br />{t.stepFour}</div>
               ))}
               {allowed.length > 1 && (
                 <div className="le-active" style={{ left: active * third * scale, width: third * scale }} aria-hidden="true" />
@@ -574,7 +581,7 @@ export function LabelEditor({
                       <span key={hd} className="le-handle" style={{ left: `${HANDLE_POS[hd][0] * 100}%`, top: `${HANDLE_POS[hd][1] * 100}%`, cursor: CURSOR[hd] }}
                         onPointerDown={(event) => begin(event, { kind: "resize", id: e.id, handle: hd, start: toMm(event), origin: e, before: layout })} />
                     ))}
-                    <span className="le-rotate" title="Rotate (Shift: 15° steps)"
+                    <span className="le-rotate" title={t.rotate}
                       onPointerDown={(event) => begin(event, { kind: "rotate", id: e.id, centre: { x: e.x + e.w / 2, y: e.y + e.h / 2 }, origin: e, before: layout })} />
                   </>)}
                 </div>
@@ -591,26 +598,26 @@ export function LabelEditor({
       </div>
 
         <aside className="ws-side card grid content-start gap-3 text-sm">
-          <div className="le-tabs" role="tablist" aria-label="Side panel">
+          <div className="le-tabs" role="tablist" aria-label={t.sidePanel}>
             {element && (
-              <button type="button" role="tab" aria-selected={view === "block"} onClick={() => showTab("block")}>Block</button>
+              <button type="button" role="tab" aria-selected={view === "block"} onClick={() => showTab("block")}>{t.tabBlock}</button>
             )}
             {(["text", "colours", "layers"] as const).map((tab) => (
               <button key={tab} type="button" role="tab" aria-selected={view === tab} onClick={() => showTab(tab)}>
-                {tab === "text" ? "Text" : tab === "colours" ? "Colours" : "Layers"}
+                {tab === "text" ? t.tabText : tab === "colours" ? t.tabColours : t.tabLayers}
               </button>
             ))}
           </div>
           {view === "block" && element ? (
             <fieldset className="grid gap-3" disabled={!editable}>
               <div className="flex items-center justify-between gap-2">
-                <input className="input min-h-9 px-2 text-sm font-semibold" aria-label="Element name" maxLength={60}
+                <input className="input min-h-9 px-2 text-sm font-semibold" aria-label={t.elementName} maxLength={60}
                   value={element.name ?? ""} placeholder={element.field ? labelOf(element.field) : element.type}
                   onChange={(e) => patch(element.id, { name: e.target.value })} />
-                <button type="button" className="le-tool le-mini" onClick={() => setSelected(null)} aria-label="Deselect">✕</button>
+                <button type="button" className="le-tool le-mini" onClick={() => setSelected(null)} aria-label={t.deselect}>✕</button>
               </div>
               {element.type === "field" && (
-                <label className="field studio-field-with-help text-xs"><span className="studio-field-head">{labelOf(element.field ?? "")} <span className="font-normal text-mid">(the same text as in the form)</span></span>
+                <label className="field studio-field-with-help text-xs"><span className="studio-field-head">{labelOf(element.field ?? "")} <span className="font-normal text-mid">{t.sameText}</span></span>
                   {fieldHelp?.(element.field ?? "")}
                   <textarea id="le-text" className="input py-1.5 text-sm" rows={4} maxLength={2000} value={content.fields[element.field ?? ""] ?? ""}
                     onChange={(e) => {
@@ -646,29 +653,29 @@ export function LabelEditor({
                 };
                 return (
                   <div className="studio-barcode-panel">
-                    <span className="ws-section-title">Barcode size</span>
+                    <span className="ws-section-title">{t.barcodeSize}</span>
                     <div className="grid grid-cols-2 gap-2">
-                      {num("Size", percent, setSize, { unit: "%", step: 5, min: 60, max: 200 })}
-                      {num("Bar height", bar, (v) => patch(element.id, { barHeight: Math.min(60, Math.max(MIN_BAR_MM, v)) }), { unit: "mm", step: .5, min: MIN_BAR_MM, max: 60 })}
+                      {num(t.size, percent, setSize, { unit: "%", step: 5, min: 60, max: 200 })}
+                      {num(t.barHeight, bar, (v) => patch(element.id, { barHeight: Math.min(60, Math.max(MIN_BAR_MM, v)) }), { unit: "mm", step: .5, min: MIN_BAR_MM, max: 60 })}
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {[80, 100, 120].map((p) => (
                         <button key={p} type="button" className="le-tool le-mini" aria-pressed={percent === p} onClick={() => setSize(p)}>{p}%</button>
                       ))}
-                      <button type="button" className="le-tool le-mini" onClick={() => patch(element.id, { barHeight: undefined })} title="Half the GS1 height">Short bars</button>
-                      <button type="button" className="le-tool le-mini" onClick={() => patch(element.id, { barHeight: Math.round(nominalBarHeight(code, moduleMm) * 10) / 10 })} title="The full GS1 height">Full height</button>
+                      <button type="button" className="le-tool le-mini" onClick={() => patch(element.id, { barHeight: undefined })} title={t.shortBarsTitle}>{t.shortBars}</button>
+                      <button type="button" className="le-tool le-mini" onClick={() => patch(element.id, { barHeight: Math.round(nominalBarHeight(code, moduleMm) * 10) / 10 })} title={t.fullHeightTitle}>{t.fullHeight}</button>
                     </div>
-                    <span className="ws-section-title">Number under the bars</span>
+                    <span className="ws-section-title">{t.numberUnder}</span>
                     <div className="flex flex-wrap gap-1">
-                      <button type="button" className="le-tool le-mini" aria-pressed={(element.barcodeStyle ?? "gs1") === "gs1"} onClick={() => patch(element.id, { barcodeStyle: "gs1" })}>Retail (GS1)</button>
-                      <button type="button" className="le-tool le-mini" aria-pressed={element.barcodeStyle === "simple"} onClick={() => patch(element.id, { barcodeStyle: "simple" })}>Simple, centred</button>
+                      <button type="button" className="le-tool le-mini" aria-pressed={(element.barcodeStyle ?? "gs1") === "gs1"} onClick={() => patch(element.id, { barcodeStyle: "gs1" })}>{t.retailGs1}</button>
+                      <button type="button" className="le-tool le-mini" aria-pressed={element.barcodeStyle === "simple"} onClick={() => patch(element.id, { barcodeStyle: "simple" })}>{t.simpleCentred}</button>
                     </div>
-                    <span className="text-xs text-mid">Drag the sides of the block to change the size, and its top or bottom to change the bar height.</span>
+                    <span className="text-xs text-mid">{t.barcodeTip}</span>
                   </div>
                 );
               })()}
               {element.type === "text" && (
-                <label className="field text-xs">Text
+                <label className="field text-xs">{t.text}
                   <textarea id="le-text" className="input py-1.5 text-sm" rows={3} maxLength={2000} value={element.text ?? ""}
                     onChange={(e) => patch(element.id, { text: e.target.value })} />
                 </label>
@@ -676,49 +683,49 @@ export function LabelEditor({
               <div className="grid grid-cols-2 gap-2">
                 {num("X", element.x, (v) => patch(element.id, { x: v }), { unit: "mm" })}
                 {num("Y", element.y, (v) => patch(element.id, { y: v }), { unit: "mm" })}
-                {num("Width", element.w, (v) => patch(element.id, { w: Math.max(1, v) }), { unit: "mm", min: 1 })}
-                {textual(element) ? <p className="self-end pb-2 text-xs text-mid">Height {mm(element.h)} (fits the text)</p>
-                  : num("Height", element.h, (v) => patch(element.id, { h: Math.max(.5, v) }), { unit: "mm", min: .5 })}
-                {num("Rotation", element.rotation ?? 0, (v) => patch(element.id, { rotation: Math.max(-360, Math.min(360, v)) }), { unit: "°", step: 1 })}
-                {num("Opacity", Math.round((element.opacity ?? 1) * 100), (v) => patch(element.id, { opacity: Math.max(0, Math.min(1, v / 100)) }), { unit: "%", step: 5, min: 0, max: 100 })}
+                {num(t.width, element.w, (v) => patch(element.id, { w: Math.max(1, v) }), { unit: "mm", min: 1 })}
+                {textual(element) ? <p className="self-end pb-2 text-xs text-mid">{fmt(t.heightFits, { mm: mm(element.h) })}</p>
+                  : num(t.height, element.h, (v) => patch(element.id, { h: Math.max(.5, v) }), { unit: "mm", min: .5 })}
+                {num(t.rotation, element.rotation ?? 0, (v) => patch(element.id, { rotation: Math.max(-360, Math.min(360, v)) }), { unit: "°", step: 1 })}
+                {num(t.opacity, Math.round((element.opacity ?? 1) * 100), (v) => patch(element.id, { opacity: Math.max(0, Math.min(1, v / 100)) }), { unit: "%", step: 5, min: 0, max: 100 })}
               </div>
 
               {textual(element) && (<>
-                <label className="field text-xs">Typeface
+                <label className="field text-xs">{t.typeface}
                   <select className="input min-h-9 px-2 text-sm" value={element.font ?? "roboto-condensed"} onChange={(e) => patch(element.id, { font: e.target.value })}>
                     {[...new Set(FONTS.map((f) => f.group))].map((group) => (
-                      <optgroup key={group} label={group}>
+                      <optgroup key={group} label={t.fontGroups[group] ?? group}>
                         {FONTS.filter((f) => f.group === group).map((f) => <option key={f.key} value={f.key} style={{ fontFamily: f.family }}>{f.label}</option>)}
                       </optgroup>
                     ))}
                   </select>
                 </label>
                 <div className="grid grid-cols-2 gap-2">
-                  {num("Size", element.size ?? 9, (v) => patch(element.id, { size: Math.max(3, Math.min(300, v)) }), { unit: "pt", step: .5, min: 3 })}
-                  <label className="field text-xs">Weight
+                  {num(t.size, element.size ?? 9, (v) => patch(element.id, { size: Math.max(3, Math.min(300, v)) }), { unit: "pt", step: .5, min: 3 })}
+                  <label className="field text-xs">{t.weight}
                     <select className="input min-h-9 px-2 text-sm" value={element.weight ?? 400} onChange={(e) => patch(element.id, { weight: Number(e.target.value) as LabelElement["weight"] })}>
-                      <option value={400}>Regular</option><option value={500}>Medium</option><option value={600}>Semibold</option><option value={700}>Bold</option>
+                      <option value={400}>{t.regular}</option><option value={500}>{t.medium}</option><option value={600}>{t.semibold}</option><option value={700}>{t.bold}</option>
                     </select>
                   </label>
-                  {num("Line height", element.lineHeight ?? 1.22, (v) => patch(element.id, { lineHeight: Math.max(.7, Math.min(3, v)) }), { step: .05 })}
-                  {num("Letter spacing", Math.round((element.tracking ?? 0) * 1000), (v) => patch(element.id, { tracking: Math.max(-.1, Math.min(.6, v / 1000)) }), { step: 10, unit: "‰" })}
+                  {num(t.lineHeight, element.lineHeight ?? 1.22, (v) => patch(element.id, { lineHeight: Math.max(.7, Math.min(3, v)) }), { step: .05 })}
+                  {num(t.letterSpacing, Math.round((element.tracking ?? 0) * 1000), (v) => patch(element.id, { tracking: Math.max(-.1, Math.min(.6, v / 1000)) }), { step: 10, unit: "‰" })}
                 </div>
-                <p className="text-xs text-mid">Letters about {mm(xHeightMm)} high (x-height). Market minimums are checked in the checklist.</p>
+                <p className="text-xs text-mid">{fmt(t.xHeight, { mm: mm(xHeightMm) })}</p>
                 <div className="flex flex-wrap gap-1">
                   {(["left", "center", "right"] as const).map((a) => (
                     <button key={a} type="button" className="le-tool le-mini" aria-pressed={(element.align ?? "left") === a} onClick={() => patch(element.id, { align: a })}>
-                      {a === "left" ? "⟸" : a === "center" ? "≡" : "⟹"}<span className="sr-only">Align {a}</span>
+                      {a === "left" ? "⟸" : a === "center" ? "≡" : "⟹"}<span className="sr-only">{alignName[a]}</span>
                     </button>
                   ))}
                   <button type="button" className="le-tool le-mini font-bold" aria-pressed={(element.weight ?? 400) >= 700} onClick={() => patch(element.id, { weight: (element.weight ?? 400) >= 700 ? 400 : 700 })}>B</button>
                   <button type="button" className="le-tool le-mini italic" aria-pressed={Boolean(element.italic)} onClick={() => patch(element.id, { italic: !element.italic })}>I</button>
                   <button type="button" className="le-tool le-mini" aria-pressed={Boolean(element.uppercase)} onClick={() => patch(element.id, { uppercase: !element.uppercase })}>AA</button>
-                  <button type="button" className="le-tool le-mini" aria-pressed={Boolean(element.table)} onClick={() => patch(element.id, { table: !element.table })} title="Two columns: text, tab, value">Table</button>
+                  <button type="button" className="le-tool le-mini" aria-pressed={Boolean(element.table)} onClick={() => patch(element.id, { table: !element.table })} title={t.tableTitle}>{t.table}</button>
                 </div>
-                {colour("Text colour", element.color, (v) => patch(element.id, { color: v ?? "#1c1a16" }))}
+                {colour(t.textColour, element.color, (v) => patch(element.id, { color: v ?? "#1c1a16" }))}
                 <div className="grid grid-cols-2 gap-2">
-                  {colour("Box fill", element.fill, (v) => patch(element.id, { fill: v }), true)}
-                  {num("Box padding", element.padding ?? 0, (v) => patch(element.id, { padding: Math.max(0, Math.min(20, v)) }), { unit: "mm", min: 0 })}
+                  {colour(t.boxFill, element.fill, (v) => patch(element.id, { fill: v }), true)}
+                  {num(t.boxPadding, element.padding ?? 0, (v) => patch(element.id, { padding: Math.max(0, Math.min(20, v)) }), { unit: "mm", min: 0 })}
                 </div>
               </>)}
 
@@ -726,32 +733,32 @@ export function LabelEditor({
                 <div className="flex gap-1">
                   {(["rect", "ellipse", "line"] as const).map((s) => (
                     <button key={s} type="button" className="le-tool le-mini" aria-pressed={(element.shape ?? "rect") === s} onClick={() => patch(element.id, { shape: s })}>
-                      {s === "rect" ? "Box" : s === "ellipse" ? "Ellipse" : "Line"}
+                      {s === "rect" ? t.shapeBox : s === "ellipse" ? t.shapeEllipse : t.shapeLine}
                     </button>
                   ))}
                 </div>
-                {element.shape !== "line" && colour("Fill", element.fill, (v) => patch(element.id, { fill: v }), true)}
-                {colour("Outline", element.stroke, (v) => patch(element.id, { stroke: v }), true)}
+                {element.shape !== "line" && colour(t.fill, element.fill, (v) => patch(element.id, { fill: v }), true)}
+                {colour(t.outline, element.stroke, (v) => patch(element.id, { stroke: v }), true)}
                 <div className="grid grid-cols-2 gap-2">
-                  {num("Outline width", element.strokeWidth ?? .3, (v) => patch(element.id, { strokeWidth: Math.max(0, Math.min(20, v)) }), { unit: "mm", step: .05, min: 0 })}
-                  {element.shape !== "line" && element.shape !== "ellipse" && num("Corner radius", element.radius ?? 0, (v) => patch(element.id, { radius: Math.max(0, Math.min(100, v)) }), { unit: "mm", min: 0 })}
+                  {num(t.outlineWidth, element.strokeWidth ?? .3, (v) => patch(element.id, { strokeWidth: Math.max(0, Math.min(20, v)) }), { unit: "mm", step: .05, min: 0 })}
+                  {element.shape !== "line" && element.shape !== "ellipse" && num(t.cornerRadius, element.radius ?? 0, (v) => patch(element.id, { radius: Math.max(0, Math.min(100, v)) }), { unit: "mm", min: 0 })}
                 </div>
               </>)}
 
               {element.type === "image" && (
-                <button type="button" className="le-tool justify-self-start" onClick={() => setLibrary("replace")}>Replace image…</button>
+                <button type="button" className="le-tool justify-self-start" onClick={() => setLibrary("replace")}>{t.replaceImage}</button>
               )}
 
               {allowed.length > 1 && (
                 <div className="grid gap-1">
-                  <span className="text-xs font-medium">Panel</span>
+                  <span className="text-xs font-medium">{t.panel}</span>
                   <div className="flex flex-wrap gap-1">
                     {allowed.map((n) => {
                       const here = panelAt(element.x + element.w / 2);
                       return (
                         <button key={n} type="button" className="le-tool le-mini" aria-pressed={here === n} disabled={element.locked || here === n}
                           onClick={() => { patch(element.id, { x: element.x + (n - here) * third }); setActive(n); }}>
-                          {here === n ? PANEL_LABEL[n] : `Move to ${PANEL_LABEL[n]!.toLowerCase()}`}
+                          {here === n ? PANEL_LABEL[n] : moveTo(n)}
                         </button>
                       );
                     })}
@@ -759,44 +766,44 @@ export function LabelEditor({
                 </div>
               )}
               <div className="grid gap-1">
-                <span className="text-xs font-medium">Align on its panel</span>
+                <span className="text-xs font-medium">{t.alignOnPanel}</span>
                 <div className="flex flex-wrap gap-1">
                   {(["left", "center", "right", "top", "middle", "bottom"] as const).map((where) => (
-                    <button key={where} type="button" className="le-tool le-mini capitalize" disabled={element.locked} onClick={() => alignTo(element.id, where)}>{where}</button>
+                    <button key={where} type="button" className="le-tool le-mini" disabled={element.locked} onClick={() => alignTo(element.id, where)}>{t.align[where]}</button>
                   ))}
                 </div>
               </div>
               <div className="flex flex-wrap gap-1">
-                <button type="button" className="le-tool le-mini" onClick={() => reorder(element.id, "top")} title="Bring to front">⇈</button>
-                <button type="button" className="le-tool le-mini" onClick={() => reorder(element.id, "up")} title="Bring forward">↑</button>
-                <button type="button" className="le-tool le-mini" onClick={() => reorder(element.id, "down")} title="Send backward">↓</button>
-                <button type="button" className="le-tool le-mini" onClick={() => reorder(element.id, "bottom")} title="Send to back">⇊</button>
-                <button type="button" className="le-tool le-mini" aria-pressed={Boolean(element.locked)} onClick={() => patch(element.id, { locked: !element.locked })}>{element.locked ? "Locked" : "Lock"}</button>
-                <button type="button" className="le-tool le-mini" onClick={() => duplicate(element.id)} title="Duplicate (Ctrl+D)">Duplicate</button>
-                <button type="button" className="le-tool le-mini text-danger" disabled={element.locked} onClick={() => remove(element.id)} title="Delete">Delete</button>
+                <button type="button" className="le-tool le-mini" onClick={() => reorder(element.id, "top")} title={t.bringToFront}>⇈</button>
+                <button type="button" className="le-tool le-mini" onClick={() => reorder(element.id, "up")} title={t.bringForward}>↑</button>
+                <button type="button" className="le-tool le-mini" onClick={() => reorder(element.id, "down")} title={t.sendBackward}>↓</button>
+                <button type="button" className="le-tool le-mini" onClick={() => reorder(element.id, "bottom")} title={t.sendToBack}>⇊</button>
+                <button type="button" className="le-tool le-mini" aria-pressed={Boolean(element.locked)} onClick={() => patch(element.id, { locked: !element.locked })}>{element.locked ? t.locked : t.lock}</button>
+                <button type="button" className="le-tool le-mini" onClick={() => duplicate(element.id)} title={t.duplicateTitle}>{t.duplicate}</button>
+                <button type="button" className="le-tool le-mini text-danger" disabled={element.locked} onClick={() => remove(element.id)} title={t.delete}>{t.delete}</button>
               </div>
             </fieldset>
           ) : view === "text" ? (
             <fieldset className="grid gap-3" disabled={!editable}>
-              <p className="le-tip">Click a block on the label to edit it. Drag to move, use the handles to resize or rotate. Arrow keys nudge 0.5 mm (Shift: 5 mm), Alt turns snapping off.</p>
+              <p className="le-tip">{t.textTip}</p>
               {sidebar}
             </fieldset>
           ) : view === "colours" ? (
             <fieldset className="grid gap-3" disabled={!editable}>
-              <h3 className="text-xs font-semibold">Panel backgrounds</h3>
+              <h3 className="text-xs font-semibold">{t.backgrounds}</h3>
               {panels.map((panel) => (
                 <div key={panel}>{colour(PANEL_NAMES[panel], shown.backgrounds?.[panel] ?? content.colors.primary, (v) =>
                   commit({ ...layout, backgrounds: { ...layout.backgrounds, [panel]: v ?? content.colors.primary } }))}</div>
               ))}
               <button type="button" className="le-tool justify-self-start" onClick={() =>
                 commit({ ...layout, backgrounds: { back: shown.backgrounds?.front ?? content.colors.primary, front: shown.backgrounds?.front ?? content.colors.primary, right: shown.backgrounds?.front ?? content.colors.primary } })}>
-                Use the front colour on all panels
+                {t.frontColourAll}
               </button>
             </fieldset>
           ) : (
           <div className="grid gap-1">
-            <p className="le-tip">Every block on this side, top first. Click one to edit it; ● hides it, 🔓 locks it.</p>
-            <ul className="grid gap-0.5" role="listbox" aria-label="Layers">
+            <p className="le-tip">{t.layersTip}</p>
+            <ul className="grid gap-0.5" role="listbox" aria-label={t.layers}>
               {[...shown.elements].reverse().filter(inFocus).map((e) => (
                 <li key={e.id} className="le-layer" role="option" aria-selected={e.id === selected} onClick={() => setSelected(e.id)}>
                   <span className="w-4 text-center text-xs text-mid">{e.type === "image" ? "▣" : e.type === "shape" ? "▭" : e.type === "field" ? "¶" : "T"}</span>
@@ -804,8 +811,8 @@ export function LabelEditor({
                     {e.name || (e.field ? labelOf(e.field) : e.text?.slice(0, 30) || e.type)}
                   </span>
                   {editable && (<>
-                    <button type="button" title={e.hidden ? "Show" : "Hide"} onClick={(event) => { event.stopPropagation(); patch(e.id, { hidden: !e.hidden }); }}>{e.hidden ? "◌" : "●"}</button>
-                    <button type="button" title={e.locked ? "Unlock" : "Lock"} onClick={(event) => { event.stopPropagation(); patch(e.id, { locked: !e.locked }); }}>{e.locked ? "🔒" : "🔓"}</button>
+                    <button type="button" title={e.hidden ? t.show : t.hide} onClick={(event) => { event.stopPropagation(); patch(e.id, { hidden: !e.hidden }); }}>{e.hidden ? "◌" : "●"}</button>
+                    <button type="button" title={e.locked ? t.unlock : t.lock} onClick={(event) => { event.stopPropagation(); patch(e.id, { locked: !e.locked }); }}>{e.locked ? "🔒" : "🔓"}</button>
                   </>)}
                 </li>
               ))}
@@ -815,7 +822,7 @@ export function LabelEditor({
         </aside>
 
       {menu && (
-        <div ref={menuBox} className="le-menu" role="menu" aria-label={menu.id ? "Block actions" : "Add to the label"}
+        <div ref={menuBox} className="le-menu" role="menu" aria-label={menu.id ? t.blockActions : t.addToLabel}
           style={{ left: menu.x, top: menu.y }} onContextMenu={(event) => event.preventDefault()} onKeyDown={menuKeys}>
       {(() => {
         const target = shown.elements.find((e) => e.id === menu.id) ?? null;
@@ -848,21 +855,21 @@ export function LabelEditor({
           <>
             {target ? (<>
               <p className="le-menu-title">{target.name || (target.field ? labelOf(target.field) : target.type)}</p>
-              {textual(target) && item("Edit text", () => setTimeout(() => document.getElementById("le-text")?.focus(), 30), "Double-click")}
-              {target.type === "image" && item("Replace image…", () => setLibrary("replace"))}
-              <div className="le-menu-row" role="group" aria-label="Size">
-                <span>Size</span>
-                <button type="button" onClick={() => grow(1 / 1.1)} aria-label="Smaller">−</button>
-                <span className="le-menu-value">{textual(target) ? `${target.size ?? 9} pt` : `${Math.round(target.w * 10) / 10} mm`}</span>
-                <button type="button" onClick={() => grow(1.1)} aria-label="Bigger">+</button>
+              {textual(target) && item(t.editText, () => setTimeout(() => document.getElementById("le-text")?.focus(), 30), t.doubleClick)}
+              {target.type === "image" && item(t.replaceImage, () => setLibrary("replace"))}
+              <div className="le-menu-row" role="group" aria-label={t.size}>
+                <span>{t.size}</span>
+                <button type="button" onClick={() => grow(1 / 1.1)} aria-label={t.smaller}>−</button>
+                <span className="le-menu-value">{textual(target) ? fmt(t.pt, { n: target.size ?? 9 }) : fmt(t.mm, { n: Math.round(target.w * 10) / 10 })}</span>
+                <button type="button" onClick={() => grow(1.1)} aria-label={t.bigger}>+</button>
               </div>
               {textual(target) && (
-                <div className="le-menu-row" role="group" aria-label="Style">
+                <div className="le-menu-row" role="group" aria-label={t.style}>
                   <button type="button" className="font-bold" aria-pressed={(target.weight ?? 400) >= 700} onClick={() => patch(target.id, { weight: (target.weight ?? 400) >= 700 ? 400 : 700 })}>B</button>
                   <button type="button" className="italic" aria-pressed={Boolean(target.italic)} onClick={() => patch(target.id, { italic: !target.italic })}>I</button>
                   <button type="button" aria-pressed={Boolean(target.uppercase)} onClick={() => patch(target.id, { uppercase: !target.uppercase })}>AA</button>
                   {(["left", "center", "right"] as const).map((a) => (
-                    <button key={a} type="button" aria-pressed={(target.align ?? "left") === a} onClick={() => patch(target.id, { align: a })} aria-label={`Align ${a}`}>
+                    <button key={a} type="button" aria-pressed={(target.align ?? "left") === a} onClick={() => patch(target.id, { align: a })} aria-label={alignName[a]}>
                       {a === "left" ? "⟸" : a === "center" ? "≡" : "⟹"}
                     </button>
                   ))}
@@ -870,60 +877,60 @@ export function LabelEditor({
               )}
               {colourKey && (
                 <div className="le-menu-colours">
-                  <span>{colourKey === "color" ? "Text colour" : colourKey === "stroke" ? "Line colour" : "Fill"}</span>
+                  <span>{colourKey === "color" ? t.textColour : colourKey === "stroke" ? t.lineColour : t.fill}</span>
                   <div className="studio-swatches">
                     {[...new Set(swatches.map((c) => c.toLowerCase()))].slice(0, 6).map((c) => (
-                      <button key={c} type="button" style={{ background: c }} aria-pressed={c === colourValue} aria-label={`Use ${c.toUpperCase()}`} onClick={() => setColour(c)} />
+                      <button key={c} type="button" style={{ background: c }} aria-pressed={c === colourValue} aria-label={fmt(t.use, { colour: c.toUpperCase() })} onClick={() => setColour(c)} />
                     ))}
-                    <button type="button" className="le-menu-more" onClick={() => setMenuColour((v) => !v)} aria-expanded={menuColour}>HEX / RGB…</button>
+                    <button type="button" className="le-menu-more" onClick={() => setMenuColour((v) => !v)} aria-expanded={menuColour}>{t.hexRgb}</button>
                   </div>
-                  {menuColour && <ColorField label="Colour" value={colourValue} onChange={setColour} clearable={colourKey !== "color"} swatches={swatches} compact />}
+                  {menuColour && <ColorField label={t.colour} value={colourValue} onChange={setColour} clearable={colourKey !== "color"} swatches={swatches} compact />}
                 </div>
               )}
               <hr />
               {allowed.length > 1 && allowed.filter((n) => n !== panelAt(target.x + target.w / 2)).map((n) =>
-                item(`Move to ${PANEL_LABEL[n]!.toLowerCase()}`, () => { patch(target.id, { x: target.x + (n - panelAt(target.x + target.w / 2)) * third }); setActive(n); }, undefined, target.locked))}
-              {item("Centre on its panel", () => alignTo(target.id, "center"), undefined, target.locked)}
-              {item("Bring to front", () => reorder(target.id, "top"))}
-              {item("Send to back", () => reorder(target.id, "bottom"))}
+                item(moveTo(n), () => { patch(target.id, { x: target.x + (n - panelAt(target.x + target.w / 2)) * third }); setActive(n); }, undefined, target.locked))}
+              {item(t.centreOnPanel, () => alignTo(target.id, "center"), undefined, target.locked)}
+              {item(t.bringToFront, () => reorder(target.id, "top"))}
+              {item(t.sendToBack, () => reorder(target.id, "bottom"))}
               <hr />
-              {item("Duplicate", () => duplicate(target.id), "Ctrl+D")}
-              {item(target.locked ? "Unlock" : "Lock", () => patch(target.id, { locked: !target.locked }))}
-              {item(target.hidden ? "Show" : "Hide", () => patch(target.id, { hidden: !target.hidden }))}
-              {item("Delete", () => remove(target.id), "Del", target.locked)}
+              {item(t.duplicate, () => duplicate(target.id), "Ctrl+D")}
+              {item(target.locked ? t.unlock : t.lock, () => patch(target.id, { locked: !target.locked }))}
+              {item(target.hidden ? t.show : t.hide, () => patch(target.id, { hidden: !target.hidden }))}
+              {item(t.delete, () => remove(target.id), "Del", target.locked)}
             </>) : (<>
-              <p className="le-menu-title">{onStep ? `Add to the ${PANEL_LABEL[panel]!.toLowerCase()}` : "This panel is designed in another step"}</p>
-              {item("Text here", () => addText(here), undefined, !onStep)}
-              {item("Logo or image here…", () => addImageAt(here), undefined, !onStep)}
+              <p className="le-menu-title">{onStep ? fmt(t.addToThe, { panel: t.panelsInSentence[panel]! }) : t.otherStep}</p>
+              {item(t.textHere, () => addText(here), undefined, !onStep)}
+              {item(t.imageHere, () => addImageAt(here), undefined, !onStep)}
               {unplaced.length > 0 && (
                 <div className="le-menu-fields">
-                  <span>Field here</span>
+                  <span>{t.fieldHere}</span>
                   {unplaced.slice(0, 8).map((f) => (
                     <button key={f.key} type="button" role="menuitem" className="le-menu-item" disabled={!onStep} onClick={run(() => addField(f.key, here))}>{f.label}</button>
                   ))}
                 </div>
               )}
-              <div className="le-menu-row" role="group" aria-label="Shapes">
-                <span>Shape</span>
-                <button type="button" disabled={!onStep} onClick={run(() => addShape("rect", here))} title="Box">▭</button>
-                <button type="button" disabled={!onStep} onClick={run(() => addShape("ellipse", here))} title="Ellipse">◯</button>
-                <button type="button" disabled={!onStep} onClick={run(() => addShape("line", here))} title="Line">―</button>
+              <div className="le-menu-row" role="group" aria-label={t.shapes}>
+                <span>{t.shape}</span>
+                <button type="button" disabled={!onStep} onClick={run(() => addShape("rect", here))} title={t.shapeBox}>▭</button>
+                <button type="button" disabled={!onStep} onClick={run(() => addShape("ellipse", here))} title={t.shapeEllipse}>◯</button>
+                <button type="button" disabled={!onStep} onClick={run(() => addShape("line", here))} title={t.shapeLine}>―</button>
               </div>
               {onStep && (
                 <div className="le-menu-colours">
-                  <span>{PANEL_LABEL[panel]} background</span>
+                  <span>{fmt(t.panelBackground, { panel: PANEL_LABEL[panel]! })}</span>
                   <div className="studio-swatches">
                     {[...new Set(swatches.map((c) => c.toLowerCase()))].slice(0, 6).map((c) => (
-                      <button key={c} type="button" style={{ background: c }} aria-pressed={c === colourValue} aria-label={`Use ${c.toUpperCase()}`} onClick={() => setColour(c)} />
+                      <button key={c} type="button" style={{ background: c }} aria-pressed={c === colourValue} aria-label={fmt(t.use, { colour: c.toUpperCase() })} onClick={() => setColour(c)} />
                     ))}
-                    <button type="button" className="le-menu-more" onClick={() => setMenuColour((v) => !v)} aria-expanded={menuColour}>HEX / RGB…</button>
+                    <button type="button" className="le-menu-more" onClick={() => setMenuColour((v) => !v)} aria-expanded={menuColour}>{t.hexRgb}</button>
                   </div>
-                  {menuColour && <ColorField label="Background" value={colourValue} onChange={setColour} swatches={swatches} compact />}
+                  {menuColour && <ColorField label={t.background} value={colourValue} onChange={setColour} swatches={swatches} compact />}
                 </div>
               )}
               <hr />
-              {item("Undo", doUndo, "Ctrl+Z", !undo.length)}
-              {item("Redo", doRedo, "Ctrl+Y", !redo.length)}
+              {item(t.undoItem, doUndo, "Ctrl+Z", !undo.length)}
+              {item(t.redoItem, doRedo, "Ctrl+Y", !redo.length)}
             </>)}
           </>
         );
@@ -932,7 +939,7 @@ export function LabelEditor({
       )}
 
       {library && <AssetLibrary onPick={pickImage} onClose={() => { setImageAt(undefined); setLibrary(null); }}
-        extra={[{ name: "Oussoul mark", url: oussoulMark.src }]} />}
+        extra={[{ name: t.oussoulMark, url: oussoulMark.src }]} />}
     </section>
   );
 }

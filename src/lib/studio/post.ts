@@ -1,6 +1,6 @@
 export type PostResult<T> =
   | { ok: true; data: T }
-  | { ok: false; error: string; fields: Record<string, string> };
+  | { ok: false; error: string; fields: Record<string, string>; status?: number };
 
 /** The two errors made here, in the reader's language. StudioI18nProvider sets them. */
 const errors = {
@@ -22,7 +22,7 @@ export async function postJson<T = unknown>(path: string, body?: unknown): Promi
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) return { ok: true, data };
-    return { ok: false, error: data.error ?? errors.generic, fields: data.fields ?? {} };
+    return { ok: false, error: data.error ?? errors.generic, fields: data.fields ?? {}, status: res.status };
   } catch {
     return { ok: false, error: errors.network, fields: {} };
   }

@@ -186,82 +186,149 @@ export function fitLayout(layout: Layout, content: DesignContent): Layout {
 
 /** Field keys in the order of the real ORZETA labels, per panel. */
 const BACK = ["foodType", "storage", "ingredients", "producer", "organicControl", "productionDate", "bestBefore", "lot", "destinationCountry", "marks"];
-const FRONT = ["productName", "productNameFr", "productNameAr", "origin", "claim"];
 const RIGHT = ["categoryStatement", "nutrition"];
 const BOXED = ["importer", "barcode"];
 
 /**
- * The label as the market template lays it out, as editable elements: the back information panel,
- * the front with the logo, and the nutrition panel, like the supplied ORZETA artwork.
+ * The smallest point size the starting layout uses. 9 pt in Roboto Condensed gives a 1.6 mm x-height,
+ * the strictest market minimum (US and Canada), so a new label passes the text height check everywhere.
+ */
+export const MIN_TEMPLATE_PT = 9;
+
+/** Body text size of a wrap panel this wide, in points: in proportion to the panel, never under the minimum. */
+export const templateBodySize = (panelMm: number) => Math.max(MIN_TEMPLATE_PT, Math.round(panelMm * TEMPLATE_TEXT_SIZE / 100 / PT * 10) / 10);
+/** A side column too long for a small label steps down to this size at most (a 1.2 mm x-height, the EU minimum). */
+const SMALLEST_TEMPLATE_PT = 6.5;
+
+/**
+ * The label as the market template lays it out, as editable elements: the information panel on the left,
+ * the front with a clear order (brand, product name, origin and claim, net quantity at the foot), and the
+ * nutrition panel on the right. Headings use display typefaces and body text a condensed one, so the eye
+ * finds the product name first. Every block stays inside its panel.
  */
 export function templateLayout(content: DesignContent, template: Template & { variant?: { product: { slug: string } } }, line: string): Layout {
   const { width, height } = labelSize(template);
   const panel = width / 3;
-  const margin = panel * .07;
+  const margin = Math.max(SAFE_MARGIN + .4, panel * .07);
   const inner = panel - margin * 2;
-  const body = panel * TEMPLATE_TEXT_SIZE / 100 / PT; // points
+  const body = templateBodySize(panel);
+  const top = SAFE_MARGIN + 1;
+  const gap = body * PT * .4;
   const ink = inkFor(content, line);
-  const base = { font: "roboto-condensed", size: Math.round(body * 10) / 10, color: ink, lineHeight: 1.2 };
+  const base = { font: "roboto-condensed", size: body, color: ink, lineHeight: 1.15 };
   const has = (key: string) => Boolean(content.fields[key]?.trim());
   const elements: LabelElement[] = [];
+  /** Lowers a heading's size until its longest word fits the panel, never under the minimum. */
+  const fitSize = (e: LabelElement) => {
+    let size = e.size ?? body;
+    while (size > MIN_TEMPLATE_PT && minTextWidth({ ...e, size }, content) > e.w) size = Math.max(MIN_TEMPLATE_PT, Math.round((size - .5) * 10) / 10);
+    return size;
+  };
   const add = (e: Omit<LabelElement, "id" | "h"> & { h?: number }) => {
     // Stable ids, so the starting layout keeps its selection while the client fills in fields.
     const element = { id: `t${elements.length}`, h: 1, ...e } as LabelElement;
+    if (textual(element)) element.size = fitSize(element);
     element.h = e.h ?? Math.max(2, textHeight(element, content));
     elements.push(element);
     return element;
   };
-  const stack = (keys: string[], left: number, start: number, extra: (key: string) => Partial<LabelElement> = () => ({})) => {
+  const stack = (keys: string[], left: number, start: number, size: number, extra: (key: string) => Partial<LabelElement> = () => ({})) => {
     let y = start;
     for (const key of keys.filter(has)) {
-      const e = add({ type: "field", field: key, x: left, y, w: inner, ...base, ...extra(key) });
-      y += e.h + body * PT * .55;
+      const e = add({ type: "field", field: key, x: left, y, w: inner, ...base, size, ...extra(key) });
+      y += e.h + size * PT * .4;
     }
     return y;
   };
+  /**
+   * Lays out a side column at the body size, then a half point smaller each time it would run off the
+   * foot of the label, down to the smallest size, so a small label keeps every block on the label.
+   */
+  const fitColumn = (build: (size: number) => number) => {
+    const mark = elements.length;
+    for (let size = body; ; size = Math.max(SMALLEST_TEMPLATE_PT, Math.round((size - .5) * 10) / 10)) {
+      elements.length = mark;
+      if (build(size) <= height - SAFE_MARGIN || size <= SMALLEST_TEMPLATE_PT) return;
+    }
+  };
 
-  // Back panel: information, then the importer and barcode in white boxes.
-  let y = stack(BACK, margin, height * .05);
-  for (const key of BOXED.filter(has)) {
-    const e = add({ type: "field", field: key, x: margin, y, w: inner, ...base, color: "#1c1a16", fill: "#ffffff", padding: 1.4 });
-    y += e.h + body * PT * .7;
-  }
+  // Left side: product information, then the importer and barcode in white boxes.
+  fitColumn((size) => {
+    let y = stack(BACK, margin, top, size);
+    for (const key of BOXED.filter(has)) {
+      const e = add({ type: "field", field: key, x: margin, y, w: inner, ...base, size, color: "#1c1a16", fill: "#ffffff", padding: 1.2, radius: .6 });
+      y += e.h + size * PT * .55;
+    }
+    return y;
+  });
 
-  // Front panel: logo, names, origin and claim, then the line signature and the net quantity at the foot.
+  // Front: brand (or logo), a short rule, the product names, origin and claim; net quantity at the foot.
+  const fx = panel + margin;
+  const centred = { x: fx, w: inner, align: "center" as const };
   const logo = getArtworkLogo(content, line, template.variant?.product.slug ?? "");
-  let front = height * .1;
+  let front = top + panel * .06;
   if (logo) {
-    const logoHeight = panel * .62;
-    add({ type: "image", name: "Logo", src: logo, x: width / 2 - panel * .35, y: front, w: panel * .7, h: logoHeight });
-    front += logoHeight + panel * .08;
+    const logoHeight = panel * .55;
+    add({ type: "image", name: "Logo", src: logo, x: width / 2 - panel * .32, y: front, w: panel * .64, h: logoHeight });
+    front += logoHeight + gap * 2;
   } else if (has("brandName")) {
-    const e = add({ type: "field", field: "brandName", name: "Brand", x: panel + margin, y: height * .12, w: inner, ...base, size: body * 2.6, weight: 700, align: "center" });
-    front = e.y + e.h + panel * .08;
-  }
-  stack(FRONT, panel + margin, front, (key) => ({
-    align: "center",
-    ...(key.startsWith("productName") ? { size: Math.round(body * 1.45), weight: 700 } : {}),
-    ...(key === "claim" ? { weight: 700, color: content.colors.secondary } : {}),
-  }));
-  if (line) {
-    add({
-      type: "text", name: "Signature", text: line[0]!.toUpperCase() + line.slice(1) + " Signature",
-      x: panel + margin, y: height * .76, w: inner, ...base, size: Math.round(body * 1.2), italic: true, weight: 700,
-      align: "center", color: content.colors.secondary, font: "cormorant",
+    const e = add({
+      type: "field", field: "brandName", name: "Brand", y: front, ...centred, ...base,
+      font: "playfair", size: Math.round(body * 2.1), weight: 700, uppercase: true, tracking: .06, lineHeight: 1.05,
     });
+    front = e.y + e.h + gap * 1.5;
   }
+  add({
+    type: "shape", shape: "line", name: "Rule", x: width / 2 - panel * .14, y: front, w: panel * .28, h: .6,
+    stroke: content.colors.secondary, strokeWidth: .25, opacity: .8,
+  });
+  front += .6 + gap * 2.5;
+  const names: [string, Partial<LabelElement>][] = [
+    ["productName", { font: "montserrat", size: Math.round(body * 1.45 * 2) / 2, weight: 700, lineHeight: 1.08 }],
+    ["productNameFr", { font: "montserrat", size: Math.round(body * 1.1 * 2) / 2, weight: 500, lineHeight: 1.1 }],
+    ["productNameAr", { font: "noto-naskh-arabic", size: Math.round(body * 1.3 * 2) / 2, weight: 700, lineHeight: 1.2 }],
+  ];
+  for (const [key, style] of names.filter(([key]) => has(key))) {
+    const e = add({ type: "field", field: key, y: front, ...centred, ...base, ...style });
+    front = e.y + e.h + gap;
+  }
+  front += gap * 2;
+  if (has("origin")) {
+    const e = add({ type: "field", field: "origin", y: front, ...centred, ...base, uppercase: true, tracking: .05 });
+    front = e.y + e.h + gap * 2;
+  }
+  if (has("claim")) {
+    add({ type: "field", field: "claim", y: front, ...centred, ...base, font: "playfair", italic: true, size: Math.round(body * 1.1 * 2) / 2, color: content.colors.secondary });
+  }
+  // The foot of the front, from the bottom up: net quantity, then the line signature above it.
+  let foot = height - SAFE_MARGIN - 1;
   if (has("netQuantity")) {
-    add({ type: "field", field: "netQuantity", x: panel + margin, y: height * .87, w: inner, ...base, size: Math.round(body * 1.45), weight: 700, align: "center" });
+    const quantity = { type: "field" as const, field: "netQuantity", y: 0, ...centred, ...base, font: "montserrat", size: Math.round(body * 1.5 * 2) / 2, weight: 700 as const };
+    const h = Math.max(2, textHeight({ id: "", h: 1, ...quantity, size: fitSize({ id: "", h: 1, ...quantity }) }, content));
+    foot -= h;
+    add({ ...quantity, y: foot });
+    foot -= gap * 1.5;
+  }
+  if (line) {
+    const signature = {
+      type: "text" as const, name: "Signature", text: line[0]!.toUpperCase() + line.slice(1) + " Signature", y: 0, ...centred, ...base,
+      size: Math.round(body * 1.2), italic: true, weight: 700 as const, color: content.colors.secondary, font: "cormorant",
+    };
+    const h = Math.max(2, textHeight({ id: "", h: 1, ...signature }, content));
+    add({ ...signature, y: foot - h });
   }
 
-  // Right panel: brand, category statement, nutrition table and website.
-  let right = height * .05;
-  if (has("brandName")) {
-    const e = add({ type: "field", field: "brandName", name: "Brand", x: panel * 2 + margin, y: right, w: inner, ...base, size: Math.round(body * 1.9), weight: 700 });
-    right += e.h + body * PT * .6;
-  }
-  right = stack(RIGHT, panel * 2 + margin, right, (key) => (key === "nutrition" ? { table: true } : { size: Math.round(body * .92 * 10) / 10 }));
-  if (line) add({ type: "text", name: "Website", text: "www.orzeta.com", x: panel * 2 + margin, y: right, w: inner, ...base, size: Math.round(body * .92 * 10) / 10 });
+  // Right side: brand, category statement, nutrition table and website.
+  fitColumn((size) => {
+    let right = top;
+    if (has("brandName")) {
+      const e = add({ type: "field", field: "brandName", name: "Brand", x: panel * 2 + margin, y: right, w: inner, ...base, font: "playfair", size: Math.round(Math.max(body, size) * 1.6), weight: 700 });
+      right += e.h + gap * 1.5;
+    }
+    right = stack(RIGHT, panel * 2 + margin, right, size, (key) => (key === "nutrition" ? { table: true } : {}));
+    if (line) right = add({ type: "text", name: "Website", text: "www.orzeta.com", x: panel * 2 + margin, y: right, w: inner, ...base, size }).y + 4;
+    return right;
+  });
 
   return { elements };
 }
@@ -451,7 +518,7 @@ export function placeFields(
       ? { ...model, id: newId() }
       : {
         id: newId(), type: "field", field: key, name: label, x: panel * third + margin, y: height * .1, w: third - margin * 2, h: 5,
-        font: "roboto-condensed", size: Math.round(third * TEMPLATE_TEXT_SIZE / 100 / PT * 10) / 10, color: inkFor(content, line), lineHeight: 1.2,
+        font: "roboto-condensed", size: templateBodySize(third), color: inkFor(content, line), lineHeight: 1.15,
         ...(key === "nutrition" ? { table: true } : {}),
       };
     block = { ...block, h: Math.max(2, textHeight(block, content)) };

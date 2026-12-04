@@ -76,12 +76,17 @@ export type Artwork = {
   layout?: { unit?: import("./layout").Layout };
 };
 
-export type Issue = { field: string; message: string; severity?: "warning" };
+/** A check message as an id and its values, so the Studio can show it in the reader's language. */
+export type CheckSay = { id: string; values?: Record<string, string | number> };
+export type Issue = { field: string; message: string; severity?: "warning"; say?: CheckSay };
 export type CheckResult = {
   label: string;
   status: "pass" | "error" | "warning" | "unverified";
   message: string;
   field?: string;
+  say?: CheckSay;
+  /** The check is named after this field (or is a layout check: "fold", "margin"). */
+  labelKey?: string;
   /** "notPlaced": the field has its text but no block on the label. "textSize": blocks too small. */
   code?: "notPlaced" | "textSize";
   /** For "textSize": the point size each field's block needs in its typeface. */

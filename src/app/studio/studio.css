@@ -216,7 +216,9 @@
 .le-active { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 2px #5f8a3a66; background: #5f8a3a0a; pointer-events: none; }
 
 /* Design workspace: settings on the left, the label in the middle, checks and 3D on the right. */
-.studio-wide { width: min(calc(100vw - 2rem), 1720px); margin-left: calc(50% - min(calc(50vw - 1rem), 860px)); }
+/* Wider than the page column and centred on the screen. margin-inline-start, not margin-left: in right-to-left
+   languages the browser ignores margin-left on an over-wide block, and the page would spill off the left. */
+.studio-wide { width: min(calc(100vw - 2rem), 1720px); margin-inline-start: calc(50% - min(calc(50vw - 1rem), 860px)); }
 .studio-workspace { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "center" "side" "right"; }
 .le-root { display: contents; }
 .ws-center { grid-area: center; }
@@ -454,6 +456,25 @@ a.admin-bar:hover { background: #eef0e0; }
 .studio-projects-summary span[data-tone="review"] { background: #f3e6c8; color: #7a5a22; }
 .studio-projects-summary span[data-tone="approved"] { background: #e3ecd6; color: #3d6a2f; }
 .studio-projects { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.studio-projects > li { position: relative; }
+/* The team on the account page */
+.studio-team { display: grid; gap: .5rem; }
+.studio-team-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .65rem .8rem; border: 1px solid var(--color-line); border-radius: .9rem; background: #fffdf7; }
+.studio-team-who { display: grid; flex: 1 1 12rem; min-width: 0; gap: .1rem; }
+.studio-team-who > * { overflow: hidden; text-overflow: ellipsis; }
+.studio-team-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.studio-team-role { padding: .1rem .55rem; border-radius: 999px; background: #eef0e0; color: var(--color-olive); font-size: .75rem; font-weight: 700; }
+.studio-team-invite { padding-top: .9rem; border-top: 1px solid var(--color-line); }
+.studio-team-link { display: grid; gap: .5rem; padding: .8rem; border: 1px dashed var(--color-leaf); border-radius: .9rem; background: #f6f3e7; }
+/* Copy and Delete on a design card: top right, over the picture, shown on hover and on keyboard focus. */
+.studio-project-tools { position: absolute; right: .7rem; top: .7rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .3rem; max-width: 70%; opacity: 0; transition: opacity .15s; }
+.studio-projects > li:hover .studio-project-tools, .studio-project-tools:focus-within, .studio-project-tools:has([role="alert"]) { opacity: 1; }
+@media (hover: none) { .studio-project-tools { opacity: 1; } }
+.studio-project-tools button { padding: .15rem .6rem; border: 1px solid var(--color-line); border-radius: 999px; background: #fffdf7; font-size: .72rem; font-weight: 700; color: var(--color-olive); box-shadow: 0 2px 6px #2a281a1f; }
+.studio-project-tools button:hover:not(:disabled) { border-color: var(--color-leaf); }
+.studio-project-tools button.is-danger { color: var(--color-danger); }
+.studio-project-tools button:disabled { opacity: .6; }
+.studio-project-tools-error { flex-basis: 100%; padding: .3rem .5rem; border-radius: .5rem; background: #fffdf7; font-size: .72rem; color: var(--color-danger); box-shadow: 0 2px 6px #2a281a1f; }
 .studio-project, .studio-project-new {
   display: grid; height: 100%; overflow: hidden; border: 1px solid var(--color-line); border-radius: 1.1rem; background: #fffdf7;
   box-shadow: 0 8px 22px #3a36200d; transition: transform .18s, box-shadow .18s, border-color .18s;

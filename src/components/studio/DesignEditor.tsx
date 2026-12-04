@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AssetLibrary } from "@/components/studio/AssetLibrary";
 import { BarcodeHint } from "@/components/studio/BarcodeHint";
 import { PlaceholderFill } from "@/components/studio/PlaceholderFill";
@@ -12,14 +12,20 @@ import { LabelEditor } from "@/components/studio/LabelEditor";
 import { MarketChecklist } from "@/components/studio/MarketChecklist";
 import { PackagingPreview, PARTS } from "@/components/studio/PackagingPreview";
 import { Steps, type ProjectStep } from "@/components/studio/Steps";
+import { checkMessage, fieldName } from "@/lib/studio/check-text";
 import { defaultPanel, fillCopy, getPackaging } from "@/lib/studio/label-artwork";
 import { requestField } from "@/lib/studio/focus-field";
+import { useEditorText } from "@/lib/studio/i18n/editor-client";
+import { useStudioI18n } from "@/lib/studio/i18n/client";
+import { fmt, plur } from "@/lib/studio/i18n/format";
 import { sendLabelSnapshot } from "@/lib/studio/label-snapshot";
 import { enlargeText, fitLayout, labelSize, layoutOf, placeFields } from "@/lib/studio/layout";
 import { postJson } from "@/lib/studio/post";
 import type { Artwork, CheckResult, DesignContent, DesignDetail, PackagePart, Panel, PanelFace } from "@/lib/studio/types";
 
 const CHECK_INTERVAL_MS = 3000;
+/** Changes are saved by themselves this long after the last one. */
+const AUTOSAVE_MS = 2500;
 const EMPTY_ARTWORK: Artwork = { font: "serif", panels: {} };
 /** Fields printed on the front of the label; every other label field goes on the left or right side. */
 const FRONT_KEYS = ["brandName", "productName", "productNameFr", "productNameAr", "origin", "claim", "netQuantity"];
@@ -27,19 +33,22 @@ const FRONT_KEYS = ["brandName", "productName", "productNameFr", "productNameAr"
 const DETAIL_KEYS = ["saleLocation", "salesChannel", "destinationCountry"];
 const stepOf = (key: string): ProjectStep => (DETAIL_KEYS.includes(key) ? "details" : FRONT_KEYS.includes(key) ? "front" : "sides");
 const ORDER: ProjectStep[] = ["details", "front", "sides", "review"];
-const OPTIONAL_FIELDS = [
-  { key: "ingredients", label: "Ingredients" },
-  { key: "nutrition", label: "Nutrition statement" },
-  { key: "lot", label: "Lot and date coding" },
-  { key: "barcode", label: "Barcode / GTIN reference" },
-];
+const OPTIONAL_KEYS = ["ingredients", "nutrition", "lot", "barcode"];
+/** The values stored for the sales channel; the page shows each in the reader's language. */
+const CHANNELS = ["Retail", "Online", "Food service", "Wholesale"];
+
+type SaveState = { state: "idle" | "saving" | "saved" } | { state: "error"; error: string };
 
 /**
  * A packaging project, step by step: the sale details, the front of the label, its left and right sides,
- * then the 3D check and the submission. Moving between steps saves the work.
+ * then the 3D check and the submission. Changes save by themselves a moment after the last one, and
+ * leaving the page with changes still unsaved saves them first (or asks).
  */
 export function DesignEditor({ design }: { design: DesignDetail }) {
   const router = useRouter();
+  const t = useEditorText();
+  const e = t.editor;
+  const { locale } = useStudioI18n();
   const version = design.versions[0];
   const [content, setContent] = useState<DesignContent>(
     version?.content ?? { fields: {}, colors: { primary: "#1c1a16", secondary: "#e8d9bc" } },
@@ -47,6 +56,7 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [autosave, setAutosave] = useState<SaveState>({ state: "idle" });
   const [part, setPart] = useState<PackagePart>("retail");
   const [face, setFace] = useState<PanelFace>("front");
   const [library, setLibrary] = useState(false);
@@ -54,13 +64,17 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
   const [sent, setSent] = useState(false);
   // The latest live check, so each text box shows whether it passes now, not at the last submission.
   const [live, setLive] = useState<CheckResult[] | null>(null);
+  // The newest content and whether it is saved, for the autosave and the leave-page guard.
+  const latest = useRef({ content, dirty });
+  useEffect(() => { latest.current = { content, dirty }; });
 
   const rules = design.market.ruleSets[0]?.rules;
-  const requiredFields = rules?.requiredFields ?? [];
+  const requiredFields = (rules?.requiredFields ?? []).map((f) => ({ key: f.key, label: fieldName(t, f.key, f.label) }));
+  const marketLabel = (key: string) => rules?.requiredFields.find((f) => f.key === key)?.label;
   const artwork = content.artwork ?? EMPTY_ARTWORK;
   const { line, slug, volume } = getPackaging(design.template);
   const organic = slug.includes("organic");
-  const extraFields = [...OPTIONAL_FIELDS, ...(organic ? [{ key: "organicControl", label: "Organic control body and mark" }] : [])];
+  const extraFields = [...OPTIONAL_KEYS, ...(organic ? ["organicControl"] : [])].map((key) => ({ key, label: fieldName(t, key) }));
   const fields = [...requiredFields, ...extraFields.filter((field) => !requiredFields.some(({ key }) => key === field.key))];
   const templateCopy = fillCopy(rules?.copy ?? {}, volume);
   const emptyWithTemplate = fields.filter(({ key }) => templateCopy[key] && !content.fields[key]?.trim());
@@ -104,21 +118,77 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
     } } });
   }
 
-  async function save() {
-    const result = await postJson(`/designs/${design.id}/versions`, { content });
-    if (!result.ok) {
-      setMessage(result.error);
-      return false;
+  /**
+   * Saves the newest content. A manual save adds a version; an autosave updates the latest unsent one.
+   * Changes made while it was on its way stay unsaved, and the next autosave takes them.
+   */
+  const saving = useRef<Promise<boolean> | null>(null);
+  async function save(auto = false): Promise<boolean> {
+    if (saving.current) await saving.current;
+    const outgoing = latest.current.content;
+    const run = postJson(`/designs/${design.id}/versions`, { content: outgoing, autosave: auto }).then((result) => {
+      if (!result.ok) {
+        setAutosave({ state: "error", error: result.error });
+        if (!auto) setMessage(result.error);
+        return false;
+      }
+      if (latest.current.content === outgoing) setDirty(false);
+      setAutosave({ state: auto ? "saved" : "idle" });
+      return true;
+    });
+    saving.current = run;
+    try {
+      return await run;
+    } finally {
+      if (saving.current === run) saving.current = null;
     }
-    setDirty(false);
-    return true;
   }
+
+  // Autosave: a moment after the last change.
+  useEffect(() => {
+    if (!dirty || !editable || busy) return;
+    const timer = setTimeout(() => {
+      setAutosave({ state: "saving" });
+      void save(true);
+    }, AUTOSAVE_MS);
+    return () => clearTimeout(timer);
+  }, [content, dirty, editable, busy]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Closing the tab or reloading with unsaved changes: the browser asks first.
+  useEffect(() => {
+    if (!editable) return;
+    const onLeave = (event: BeforeUnloadEvent) => {
+      if (!latest.current.dirty && !saving.current) return;
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, [editable]);
+
+  // A link inside the Studio with unsaved changes: save, then go; if saving fails, ask.
+  useEffect(() => {
+    if (!editable) return;
+    const onClick = (event: MouseEvent) => {
+      if (!latest.current.dirty || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || (url.pathname === window.location.pathname && url.hash)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      void save(true).then((ok) => {
+        if (ok || window.confirm(e.leaveConfirm)) router.push(url.pathname + url.search + url.hash);
+      });
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [editable]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Moving to another step keeps the work: unsaved changes are saved first. */
   async function goTo(next: ProjectStep) {
     if (dirty && editable) {
       setBusy(true);
-      await save();
+      await save(true);
       setBusy(false);
     }
     setStep(next);
@@ -127,19 +197,22 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
 
   async function run(action: "save" | "submit") {
     setBusy(true);
-    const saved = !dirty || (await save());
+    const saved = !latest.current.dirty || (await save());
     if (saved && action === "submit") {
       // The flat label goes with the email to OLIVED; the design is sent even if the picture is not.
       await sendLabelSnapshot(design.id, content, design.template);
-      const result = await postJson(`/designs/${design.id}/submit`);
+      const result = await postJson<{ design: { status: DesignDetail["status"] } }>(`/designs/${design.id}/submit`);
       if (!result.ok) setMessage(result.error);
-      else {
+      else if (result.data.design.status === "CHANGES_REQUESTED") {
+        // The market check ran at once and found problems: the design is the client's again.
+        setMessage(e.checkSentBack);
+      } else {
         setSent(true);
         setStep("review");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } else if (saved) {
-      setMessage("Saved.");
+      setMessage(e.savedMessage);
     }
     router.refresh();
     setBusy(false);
@@ -152,7 +225,7 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
   const variant = design.template.variant;
   const openField = (key: string) => setStep(stepOf(key));
   /** Sides of the label, by position: 0 left side, 1 front, 2 right side. */
-  const SIDE_NAMES = ["left side", "front", "right side"];
+  const SIDE_NAMES = [e.sideLeft, e.sideFront, e.sideRight];
   const fallbackPanel = (key: string): 0 | 1 | 2 => (stepOf(key) === "front" ? 1 : key === "nutrition" || key === "categoryStatement" ? 2 : 0);
 
   /** Enlarges the blocks the text height check names, then says what changed. */
@@ -160,8 +233,7 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
     const { layout, grown } = enlargeText(layoutOf(content, design.template, line), content, sizes, labelSize(design.template).width);
     if (!grown) return;
     change({ ...content, artwork: { ...artwork, layout: { ...artwork.layout, unit: layout } } });
-    const biggest = Math.max(...Object.values(sizes));
-    setMessage(`Enlarged ${grown} block${grown > 1 ? "s" : ""} to at least ${biggest} pt; blocks below moved down. Check that everything still fits on its side.`);
+    setMessage(plur(locale, e.enlarged, grown, { size: Math.max(...Object.values(sizes)) }));
   }
 
   /** Puts fields that have text but no block back on the label, then shows the first one selected. */
@@ -172,10 +244,12 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
     change({ ...content, artwork: { ...artwork, layout: { ...artwork.layout, unit: layout } } });
     const first = keys[0]!;
     const sides = [...new Set(keys.map((key) => {
-      const block = layout.elements.find((e) => e.field === key);
+      const block = layout.elements.find((item) => item.field === key);
       return block ? SIDE_NAMES[Math.min(2, Math.floor(((block.x + block.w / 2) / (Number(design.template.widthMm) || 170)) * 3))] : "";
-    }).filter(Boolean))];
-    setMessage(`Added ${keys.length > 1 ? `${keys.length} blocks` : wanted[0]!.label ?? "the block"} to the ${sides.join(" and ")}. Move it where you like.`);
+    }).filter(Boolean))].join(e.and);
+    setMessage(keys.length > 1
+      ? plur(locale, e.placedMany, keys.length, { sides })
+      : fmt(e.placedOne, { name: wanted[0]!.label ?? e.theBlock, sides }));
     setStep(stepOf(first));
     requestField(first);
   }
@@ -195,15 +269,16 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
           ...content,
           fields: { ...content.fields, ...Object.fromEntries(stepEmpty.map(({ key }) => [key, templateCopy[key]])) },
         })}>
-          Fill {stepEmpty.length} empty field{stepEmpty.length > 1 ? "s" : ""} with the {design.market.name} wording
+          {plur(locale, e.fillEmpty, stepEmpty.length, { market: design.market.name })}
         </button>
       )}
       {stepFields.map(({ key, label }) => {
         const own = live?.filter((r) => r.field === key) ?? [];
         const problem = live ? own.find((r) => r.status === "error") ?? own.find((r) => r.status === "warning") : undefined;
+        const stored = issues.find((i) => i.field === key);
         const issue = live
-          ? problem && { message: problem.message, severity: problem.status === "warning" ? "warning" as const : undefined }
-          : issues.find((i) => i.field === key);
+          ? problem && { message: checkMessage(t, problem, label, marketLabel), severity: problem.status === "warning" ? "warning" as const : undefined }
+          : stored && { message: checkMessage(t, stored, label, marketLabel), severity: stored.severity };
         const value = content.fields[key] ?? "";
         return (
           <label key={key} className="field studio-field-with-help">
@@ -212,7 +287,7 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
             <textarea id={`field-${key}`} className="input py-2"
               rows={Math.min(10, Math.max(1, value.split("\n").length, Math.ceil(value.length / 48)))}
               value={value} disabled={!editable || busy} maxLength={2000} placeholder={templateCopy[key]}
-              onChange={(e) => change({ ...content, fields: { ...content.fields, [key]: e.target.value } })} />
+              onChange={(event) => change({ ...content, fields: { ...content.fields, [key]: event.target.value } })} />
             {editable && (
               <PlaceholderFill text={value} idKey={key} onChange={(text) => change({ ...content, fields: { ...content.fields, [key]: text } })} />
             )}
@@ -223,30 +298,38 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
             )}
             {problem?.code === "notPlaced" && editable ? (
               <span className="flex flex-wrap items-center gap-2 font-normal text-danger">
-                Not on the label.
-                <button type="button" className="studio-place" disabled={busy} onClick={(e) => { e.preventDefault(); placeMissing([key]); }}>＋ Add to label</button>
+                {e.notOnLabel}
+                <button type="button" className="studio-place" disabled={busy} onClick={(event) => { event.preventDefault(); placeMissing([key]); }}>{e.addToLabel}</button>
               </span>
             ) : issue ? <span className={`font-normal ${issue.severity === "warning" ? "text-gold" : "text-danger"}`}>{issue.message}</span>
-              : live && own.length > 0 && <span className="font-normal text-success">✓ OK for {design.market.name}</span>}
+              : live && own.length > 0 && <span className="font-normal text-success">{fmt(e.okFor, { market: design.market.name })}</span>}
           </label>
         );
       })}
     </div>
   );
 
+  const saveLabel = dirty ? e.save : e.saved;
+  const autosaveNote = autosave.state === "saving" ? e.autosaving
+    : autosave.state === "saved" && !dirty ? e.autosaved
+      : autosave.state === "error" ? fmt(e.autosaveFailed, { error: autosave.error }) : "";
+
   const navigation = (
     <div className="ws-bar">
-      {previous && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => goTo(previous)}>← Back</button>}
-      {editable && <button type="button" className="btn btn-outline" disabled={busy || !dirty} onClick={() => run("save")}>{dirty ? "Save" : "Saved ✓"}</button>}
-      {message && <p role="status" className="text-sm text-mid">{message}</p>}
+      {previous && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => goTo(previous)}>{e.back}</button>}
+      {editable && <button type="button" className="btn btn-outline" disabled={busy || !dirty} onClick={() => run("save")}>{saveLabel}</button>}
+      {message ? <p role="status" className="text-sm text-mid">{message}</p>
+        : autosaveNote && <p role="status" className={`text-xs ${autosave.state === "error" ? "text-danger" : "text-mid"}`}>{autosaveNote}</p>}
       <span className="ws-spacer" />
       {next && (
         <button type="button" className="btn" disabled={busy} onClick={() => goTo(next)}>
-          Next: {next === "front" ? "design the front" : next === "sides" ? "left and right sides" : "3D check"} →
+          {next === "front" ? e.nextFront : next === "sides" ? e.nextSides : e.nextReview}
         </button>
       )}
     </div>
   );
+
+  const sentBackByCheck = design.status === "CHANGES_REQUESTED" && !review && validation && !validation.passed;
 
   return (
     <div className="grid gap-4">
@@ -254,44 +337,46 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
 
       {design.status === "CHANGES_REQUESTED" && review && (
         <p role="status" className="rounded-xl border border-danger/30 bg-white p-3 text-sm text-danger">
-          The OLIVED team asked for changes{review.comment ? `: ${review.comment}` : "."}
+          {review.comment ? fmt(e.changesAskedWith, { comment: review.comment }) : e.changesAsked}
         </p>
+      )}
+      {sentBackByCheck && (
+        <p role="status" className="rounded-xl border border-danger/30 bg-white p-3 text-sm text-danger">{e.checkSentBack}</p>
       )}
       {rules?.draft && (
         <p role="note" className="rounded-xl border border-gold/40 bg-sand p-3 text-sm">
-          <strong>Draft market.</strong> This template comes from label photos and has not been verified yet. Confirm every statement with your importer before printing.
+          <strong>{e.draftMarketTitle}</strong> {e.draftMarket}
         </p>
       )}
 
       {step === "details" && (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="card grid gap-4">
-            <h2 className="text-3xl">Details</h2>
+            <h2 className="text-3xl">{e.detailsTitle}</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt className="text-mid">Product</dt><dd>{variant.product.name}</dd>
-              <dt className="text-mid">Format</dt><dd>{variant.name} · {design.template.name}</dd>
-              <dt className="text-mid">Market</dt><dd>{design.market.name} · {design.market.languages.join(" / ") || "languages to confirm"}</dd>
+              <dt className="text-mid">{e.product}</dt><dd>{variant.product.name}</dd>
+              <dt className="text-mid">{e.format}</dt><dd>{variant.name} · {design.template.name}</dd>
+              <dt className="text-mid">{e.market}</dt><dd>{design.market.name} · {design.market.languages.join(" / ") || e.languagesToConfirm}</dd>
             </dl>
             <fieldset className="grid gap-3" disabled={!editable || busy}>
-              <label className="field">Sales location or retailer
-                <input id="field-saleLocation" className="input" value={content.fields.saleLocation ?? ""} maxLength={160} placeholder="City, store or distributor"
-                  onChange={(e) => change({ ...content, fields: { ...content.fields, saleLocation: e.target.value } })} />
+              <label className="field">{e.saleLocation}
+                <input id="field-saleLocation" className="input" value={content.fields.saleLocation ?? ""} maxLength={160} placeholder={e.saleLocationPlaceholder}
+                  onChange={(event) => change({ ...content, fields: { ...content.fields, saleLocation: event.target.value } })} />
               </label>
-              <label className="field">Sales channel
+              <label className="field">{e.salesChannel}
                 <select id="field-salesChannel" className="input" value={content.fields.salesChannel ?? ""}
-                  onChange={(e) => change({ ...content, fields: { ...content.fields, salesChannel: e.target.value } })}>
-                  <option value="">Choose a channel</option>
-                  <option value="Retail">Retail</option><option value="Online">Online</option>
-                  <option value="Food service">Food service</option><option value="Wholesale">Wholesale</option>
+                  onChange={(event) => change({ ...content, fields: { ...content.fields, salesChannel: event.target.value } })}>
+                  <option value="">{t.channels.choose}</option>
+                  {CHANNELS.map((channel) => <option key={channel} value={channel}>{t.channels[channel] ?? channel}</option>)}
                 </select>
               </label>
               {fieldList}
               <div className="grid grid-cols-2 gap-4">
                 {(["primary", "secondary"] as const).map((key) => (
                   <label key={key} className="field">
-                    {key === "primary" ? "Label colour" : "Accent colour"}
+                    {key === "primary" ? e.labelColour : e.accentColour}
                     <input type="color" className="input cursor-pointer p-1" value={content.colors[key]}
-                      onChange={(e) => change({ ...content, colors: { ...content.colors, [key]: e.target.value } })} />
+                      onChange={(event) => change({ ...content, colors: { ...content.colors, [key]: event.target.value } })} />
                   </label>
                 ))}
               </div>
@@ -306,23 +391,19 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
       {(step === "front" || step === "sides") && (
         <div className="studio-workspace">
           <LabelEditor key={step} focus={step} content={content} template={design.template} line={line} editable={editable && !busy}
-            market={marketRef} fieldHelp={(key) => helpFor(key, fields.find((f) => f.key === key)?.label ?? key)}
+            market={marketRef} fieldHelp={(key) => helpFor(key, fields.find((f) => f.key === key)?.label ?? fieldName(t, key))}
             fields={stepFields} onChange={change}
             header={
               <div className="ws-head">
-                <h2>{step === "front" ? "Design the front" : "Design the left and right sides"}</h2>
-                <p>
-                  {step === "front"
-                    ? "Brand, logo, product name and net quantity: the side that faces the shopper. Click a block to move, resize or restyle it."
-                    : "Product information, importer and barcode on the left; nutrition on the right. Pick the side under “Add to” before adding text or a logo."}
-                </p>
+                <h2>{step === "front" ? e.frontTitle : e.sidesTitle}</h2>
+                <p>{step === "front" ? e.frontLead : e.sidesLead}</p>
               </div>
             }
             footer={navigation}
             sidebar={
               <div className="grid gap-3">
                 <StepGuide step={step} />
-                <h3 className="ws-section-title">{step === "front" ? "Text on the front" : "Text on the sides"}</h3>
+                <h3 className="ws-section-title">{step === "front" ? e.frontFields : e.sidesFields}</h3>
                 {fieldList}
                 <hr className="border-line" />
               </div>
@@ -330,13 +411,14 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
           <div className="ws-right">
             {editable && (
               <div className="card p-4">
-                <MarketChecklist designId={design.id} content={content} only={stepFields.map(({ key }) => key)}
-                  onField={openField} onResults={setLive} onPlace={editable ? placeMissing : undefined} onTextSize={editable ? fixTextSize : undefined} title={`Checks for ${step === "front" ? "the front" : "the sides"}`} />
+                <MarketChecklist designId={design.id} content={content} only={stepFields.map(({ key }) => key)} marketLabel={marketLabel}
+                  onField={openField} onResults={setLive} onPlace={editable ? placeMissing : undefined} onTextSize={editable ? fixTextSize : undefined}
+                  title={step === "front" ? e.checksFront : e.checksSides} />
               </div>
             )}
             <PackagingPreview key={step} content={content} template={design.template} part="unit" face={face} onFace={setFace}
               marketCode={design.market.code} initialView="3d" initialYaw={step === "front" ? 0 : 90}
-              title={step === "front" ? "Front on the bottle" : "Sides on the bottle"} />
+              title={step === "front" ? e.frontOnBottle : e.sidesOnBottle} />
           </div>
         </div>
       )}
@@ -344,67 +426,67 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
       {step === "review" && (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <div className="card grid content-start gap-4">
-            <h2 className="text-3xl">3D check & submit</h2>
-            <p className="text-sm text-mid">Turn the bottle to check every side. When the checklist is complete, submit the design: the OLIVED team reviews it before printing.</p>
-            {editable && <MarketChecklist designId={design.id} content={content} onField={openField} onResults={setLive} onPlace={placeMissing} onTextSize={fixTextSize} />}
+            <h2 className="text-3xl">{e.reviewTitle}</h2>
+            <p className="text-sm text-mid">{e.reviewLead}</p>
+            {editable && <MarketChecklist designId={design.id} content={content} marketLabel={marketLabel} onField={openField} onResults={setLive} onPlace={placeMissing} onTextSize={fixTextSize} />}
             <DesignMessages path={`/designs/${design.id}`} side="client" />
             <p className="text-sm text-mid">
-              The checks guide compliance with {design.market.name}&apos;s labelling rules. The destination&apos;s regulatory sign-off is still required before printing.
-              {rules?.source && <> <a href={rules.source} target="_blank" rel="noreferrer" className="underline">Official source</a>.</>}
+              {fmt(e.complianceNote, { market: design.market.name })}
+              {rules?.source && <> <a href={rules.source} target="_blank" rel="noreferrer" className="underline">{e.officialSource}</a>.</>}
             </p>
             {design.template.kind === "BOTTLE_LABEL" && (
               <details>
-                <summary className="cursor-pointer text-sm font-medium">Label height on the bottle</summary>
+                <summary className="cursor-pointer text-sm font-medium">{e.labelHeight}</summary>
                 <fieldset className="mt-3 grid gap-3" disabled={!editable || busy}>
-                  <label className="field">Label top offset · {labelFit.offset}%
+                  <label className="field">{fmt(e.labelOffset, { n: labelFit.offset })}
                     <input type="range" min={0} max={Math.min(55, 100 - labelFit.height)} value={labelFit.offset}
-                      onChange={(e) => change({ ...content, artwork: { ...artwork, labelFit: { ...labelFit, offset: Number(e.target.value) } } })} />
+                      onChange={(event) => change({ ...content, artwork: { ...artwork, labelFit: { ...labelFit, offset: Number(event.target.value) } } })} />
                   </label>
-                  <label className="field">Label height · {labelFit.height}%
+                  <label className="field">{fmt(e.labelHeightValue, { n: labelFit.height })}
                     <input type="range" min={30} max={Math.min(90, 100 - labelFit.offset)} value={labelFit.height}
-                      onChange={(e) => change({ ...content, artwork: { ...artwork, labelFit: { ...labelFit, height: Number(e.target.value) } } })} />
+                      onChange={(event) => change({ ...content, artwork: { ...artwork, labelFit: { ...labelFit, height: Number(event.target.value) } } })} />
                   </label>
                 </fieldset>
               </details>
             )}
             <details>
-              <summary className="cursor-pointer text-sm font-medium">Retail box and shipping case (optional)</summary>
+              <summary className="cursor-pointer text-sm font-medium">{e.boxAndCase}</summary>
               <fieldset className="mt-3 grid gap-3" disabled={!editable || busy}>
-                <div className="studio-segment flex-wrap" aria-label="Packaging component">
-                  {PARTS.filter((item) => item.id !== "unit").map((item) => (
-                    <button type="button" aria-pressed={part === item.id} key={item.id} onClick={() => { setPart(item.id); setFace("front"); }}>{item.name}</button>
+                <div className="studio-segment flex-wrap" aria-label={e.packagingComponent}>
+                  {PARTS.filter((item) => item !== "unit").map((item) => (
+                    <button type="button" aria-pressed={part === item} key={item} onClick={() => { setPart(item); setFace("front"); }}>{t.preview.parts[item]}</button>
                   ))}
                 </div>
-                <label className="field"><span className="capitalize">{face} text</span>
-                  <textarea className="input py-2" rows={4} maxLength={500} value={panel.text} onChange={(e) => changePanel({ ...panel, text: e.target.value })} />
+                <label className="field"><span>{fmt(e.faceText, { face: e.faces[face] ?? face })}</span>
+                  <textarea className="input py-2" rows={4} maxLength={500} value={panel.text} onChange={(event) => changePanel({ ...panel, text: event.target.value })} />
                 </label>
                 {(["x", "y", "size"] as const).map((key) => (
                   <label className="field" key={key}>
-                    {key === "x" ? "Horizontal placement" : key === "y" ? "Vertical placement" : "Type scale"} · {panel[key]}%
+                    {fmt(key === "x" ? e.horizontal : key === "y" ? e.vertical : e.typeScale, { n: panel[key] })}
                     <input type="range" min={key === "size" ? 4 : 5} max={key === "size" ? 22 : 95} step="1"
-                      value={panel[key]} onChange={(e) => changePanel({ ...panel, [key]: Number(e.target.value) })} />
+                      value={panel[key]} onChange={(event) => changePanel({ ...panel, [key]: Number(event.target.value) })} />
                   </label>
                 ))}
-                <label className="field">Typeface
-                  <select className="input" value={artwork.font} onChange={(e) => change({ ...content, artwork: { ...artwork, font: e.target.value as Artwork["font"] } })}>
-                    <option value="serif">Serif</option><option value="sans">Sans serif</option><option value="mono">Monospace</option>
+                <label className="field">{e.typeface}
+                  <select className="input" value={artwork.font} onChange={(event) => change({ ...content, artwork: { ...artwork, font: event.target.value as Artwork["font"] } })}>
+                    <option value="serif">{e.fontSerif}</option><option value="sans">{e.fontSans}</option><option value="mono">{e.fontMono}</option>
                   </select>
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className="btn btn-outline" onClick={() => setLibrary(true)}>{artwork.logo ? "Change box logo" : "Choose a box logo"}</button>
+                  <button type="button" className="btn btn-outline" onClick={() => setLibrary(true)}>{artwork.logo ? e.changeBoxLogo : e.chooseBoxLogo}</button>
                   {artwork.logo && <button type="button" className="btn btn-outline" onClick={() => {
                     const remaining = { ...artwork };
                     delete remaining.logo;
                     change({ ...content, artwork: remaining });
-                  }}>Remove logo</button>}
+                  }}>{e.removeLogo}</button>}
                 </div>
                 {(artwork.logo || line || slug === "oussoul" || content.fields.brandName === "Oussoul") && (
                   <div className="grid gap-3">
                     {(["x", "y", "size"] as const).map((key) => (
-                      <label className="field" key={key}>{key === "x" ? "Logo horizontal" : key === "y" ? "Logo vertical" : "Logo scale"} · {logoPlacement[key]}%
+                      <label className="field" key={key}>{fmt(key === "x" ? e.logoHorizontal : key === "y" ? e.logoVertical : e.logoScale, { n: logoPlacement[key] })}
                         <input type="range" min={key === "x" ? 15 : key === "y" ? 0 : 8} max={key === "x" ? 85 : key === "y" ? 80 : 70}
-                          value={logoPlacement[key]} onChange={(e) => change({ ...content, artwork: {
-                            ...artwork, logoPlacement: { ...logoPlacement, [key]: Number(e.target.value) },
+                          value={logoPlacement[key]} onChange={(event) => change({ ...content, artwork: {
+                            ...artwork, logoPlacement: { ...logoPlacement, [key]: Number(event.target.value) },
                           } })} />
                       </label>
                     ))}
@@ -422,29 +504,28 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
               <div role="status" className="studio-done">
                 <span className="studio-done-icon" aria-hidden="true">✓</span>
                 <div className="grid gap-1">
-                  <strong>{design.status === "APPROVED" ? "Finished: approved by the OLIVED team" : "Sent for review"}</strong>
+                  <strong>{design.status === "APPROVED" ? e.approvedTitle : e.sentTitle}</strong>
                   <span className="text-sm">
-                    {design.status === "APPROVED"
-                      ? review?.comment || "Your packaging is approved and ready for the print files."
-                      : "The OLIVED team checks every design and will answer here. You can follow it from your Studio dashboard."}
+                    {design.status === "APPROVED" ? review?.comment || e.approvedText : e.sentText}
                   </span>
                   <span className="mt-2 flex flex-wrap gap-2">
-                    <Link href="/studio/designs" className="btn">← Back to my Studio</Link>
-                    <Link href="/studio/designs/new" className="btn btn-outline">Start a new design</Link>
+                    <Link href="/studio/designs" className="btn">{e.backToStudio}</Link>
+                    <Link href="/studio/designs/new" className="btn btn-outline">{e.startNew}</Link>
                   </span>
                 </div>
               </div>
             )}
-            {checking && <p role="status" className="text-sm text-mid">Checking this design against the market rules…</p>}
+            {checking && <p role="status" className="text-sm text-mid">{e.checking}</p>}
             {design.status === "SUBMITTED" && validation?.passed && (
-              <p role="status" className="text-sm text-success">Checklist complete. Waiting for review by the OLIVED team.</p>
+              <p role="status" className="text-sm text-success">{e.waiting}</p>
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => goTo("sides")}>← Back</button>
-              {editable && <button type="button" className="btn" disabled={busy} onClick={() => run("submit")}>Submit for review</button>}
-              {editable && <button type="button" className="btn btn-outline" disabled={busy || !dirty} onClick={() => run("save")}>{dirty ? "Save" : "Saved"}</button>}
-              {message && <p role="status" className="text-sm text-mid">{message}</p>}
-              <Link href="/studio/designs" className="ml-auto text-sm font-medium text-olive underline-offset-4 hover:underline">My designs</Link>
+              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => goTo("sides")}>{e.back}</button>
+              {editable && <button type="button" className="btn" disabled={busy} onClick={() => run("submit")}>{e.submit}</button>}
+              {editable && <button type="button" className="btn btn-outline" disabled={busy || !dirty} onClick={() => run("save")}>{dirty ? e.save : e.savedShort}</button>}
+              {message ? <p role="status" className="text-sm text-mid">{message}</p>
+                : autosaveNote && <p role="status" className="text-xs text-mid">{autosaveNote}</p>}
+              <Link href="/studio/designs" className="ms-auto text-sm font-medium text-olive underline-offset-4 hover:underline">{e.myDesigns}</Link>
             </div>
           </div>
           <PackagingPreview key="review" content={content} template={design.template} part="unit" face={face} onFace={setFace}

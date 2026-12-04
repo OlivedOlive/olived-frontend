@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { AdminDesign as AdminDesignFull } from "@/components/studio/AdminDesignCard";
 import { LabelThumb } from "@/components/studio/LabelThumb";
+import { AdminEnquiryAction } from "@/components/studio/AdminEnquiryAction";
 import { AdminUsers } from "@/components/studio/AdminUsers";
 import { DesignFilters } from "@/components/studio/DesignFilters";
 import { Loading } from "@/components/studio/Loading";
@@ -41,7 +42,17 @@ type Organization = {
   designStatus: StatusCounts;
 };
 
-const TABS = ["designs", "users", "system", "organizations"] as const;
+/** A message sent from the website's contact and quote forms. */
+type Enquiry = {
+  id: string; source: string; fullName: string; company: string; email: string; phone: string; country: string;
+  interests: unknown; volume: string; oilCategory: string; organicPreference: string; format: string; targetSpec: string;
+  message: string; mailed: boolean; handledAt: string | null; receivedAt: string;
+};
+type EnquiryPage = { enquiries: Enquiry[]; total: number; open: number };
+const ENQUIRY_STATES = [["open", "To answer"], ["handled", "Answered"], ["all", "All"]] as const;
+type EnquiryState = (typeof ENQUIRY_STATES)[number][0];
+
+const TABS = ["designs", "enquiries", "users", "system", "organizations"] as const;
 type Tab = (typeof TABS)[number];
 const STATUS_LABEL: Record<DesignStatus, string> = { DRAFT: "Drafts", SUBMITTED: "Submitted", CHANGES_REQUESTED: "Changes requested", APPROVED: "Approved" };
 
@@ -87,13 +98,21 @@ export default function AdminPage({ searchParams }: PageProps<"/studio/admin">) 
 async function Dashboard({ searchParams }: { searchParams: Promise<Query> }) {
   const query = await searchParams;
   const tab: Tab = TABS.includes(query.tab as Tab) ? (query.tab as Tab) : "designs";
-  const overview = await apiGet<Overview>("/admin/overview");
+  // The enquiries count is optional: before `npm run db:deploy` creates their table, the rest still works.
+  const [overview, enquiries] = await Promise.all([
+    apiGet<Overview>("/admin/overview"),
+    apiGet<EnquiryPage>("/admin/enquiries?take=1&state=open").catch(() => null),
+  ]);
   const { designs, users, organizations, system } = overview;
   const problems = system.jobs.FAILED + system.markets.filter((m) => m.active && m.ruleVersion === null).length;
   const href = (next: Tab) => (next === "designs" ? "?" : `?tab=${next}`);
 
   const cards: { id: Tab; label: string; icon: string; value: string; note: string }[] = [
     { id: "designs", label: "Designs", icon: "◧", value: number(designs.byStatus.SUBMITTED), note: `to review · ${number(designs.total)} in all` },
+    {
+      id: "enquiries", label: "Enquiries", icon: "✉", value: enquiries ? number(enquiries.open) : "–",
+      note: enquiries ? `to answer · ${number(enquiries.total)} in all` : "not set up yet",
+    },
     { id: "users", label: "Users", icon: "◉", value: number(users.total), note: `+${number(users.thisWeek)} this week · ${number(users.staff)} staff` },
     { id: "system", label: "System", icon: "⚙", value: problems ? `${problems}` : "OK", note: problems ? `issue${problems > 1 ? "s" : ""} to look at` : `database ${system.databaseMs} ms` },
     { id: "organizations", label: "Organisations", icon: "▦", value: number(organizations.total), note: `+${number(organizations.thisMonth)} this month` },
@@ -114,6 +133,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Query> }) {
 
       <section className="admin-panel card" aria-label={cards.find((c) => c.id === tab)?.label}>
         {tab === "designs" && <DesignsTab overview={overview} query={query} />}
+        {tab === "enquiries" && <EnquiriesTab query={query} />}
         {tab === "users" && <UsersTab overview={overview} searchParams={searchParams} />}
         {tab === "system" && <SystemTab overview={overview} />}
         {tab === "organizations" && <OrganizationsTab overview={overview} query={query} />}
@@ -323,6 +343,93 @@ function DesignTile({ design }: { design: AdminDesign }) {
         </span>
       </Link>
     </li>
+  );
+}
+
+// --- Website enquiries ----------------------------------------------------------------------------
+
+/** What a list field of an enquiry holds, as text. */
+const listText = (value: unknown) => (Array.isArray(value) ? value.filter((v) => typeof v === "string").join(", ") : "");
+
+async function EnquiriesTab({ query }: { query: Query }) {
+  const state: EnquiryState = ENQUIRY_STATES.some(([id]) => id === query.state) ? (query.state as EnquiryState) : "open";
+  const search = typeof query.q === "string" ? query.q.trim().slice(0, 160) : "";
+  const take = shownCount(query, "enquiries", 20);
+  const result = await apiGet<EnquiryPage>(
+    `/admin/enquiries?take=${take}&state=${state}${search ? `&q=${encodeURIComponent(search)}` : ""}`,
+  ).catch(() => null);
+  const link = (next: EnquiryState) => `?tab=enquiries${next === "open" ? "" : `&state=${next}`}${search ? `&q=${encodeURIComponent(search)}` : ""}`;
+
+  if (!result) {
+    return (
+      <p className="admin-alert" role="status">
+        ⚠ The enquiries could not be loaded. If this is a new installation, run <code>npm run db:deploy</code> in olived-backend
+        to create their table. Until then, new enquiries are still emailed and kept in the backend&apos;s data folder.
+      </p>
+    );
+  }
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav className="flex flex-wrap gap-1.5" aria-label="Enquiry status">
+          {ENQUIRY_STATES.map(([id, label]) => (
+            <Link key={id} href={link(id)} scroll={false} className="admin-chip" aria-current={state === id ? "true" : undefined}>
+              {label}{id === "open" ? ` · ${number(result.open)}` : ""}
+            </Link>
+          ))}
+        </nav>
+        <form className="flex flex-wrap gap-2" role="search">
+          <input type="hidden" name="tab" value="enquiries" />
+          {state !== "open" && <input type="hidden" name="state" value={state} />}
+          <input className="input min-h-10 max-w-sm" type="search" name="q" defaultValue={search} placeholder="Name, company, email or country" aria-label="Search enquiries" />
+          <button type="submit" className="btn min-h-10">Search</button>
+          {search && <Link href={`?tab=enquiries${state === "open" ? "" : `&state=${state}`}`} className="btn btn-outline min-h-10">Clear</Link>}
+        </form>
+      </div>
+      {result.enquiries.length === 0 ? (
+        <p className="admin-ok">{state === "open" && !search ? "✓ Every enquiry has been answered." : "No enquiries found."}</p>
+      ) : (
+        <ul className="grid gap-2" id="enquiries">
+          {result.enquiries.map((enquiry) => {
+            const interests = listText(enquiry.interests);
+            const facts: [string, string][] = [
+              ["Interested in", interests], ["Volume", enquiry.volume], ["Oil", enquiry.oilCategory], ["Organic", enquiry.organicPreference],
+              ["Format", enquiry.format], ["Target specification", enquiry.targetSpec], ["Phone", enquiry.phone], ["Form", enquiry.source],
+            ];
+            return (
+              <li key={enquiry.id}>
+                <details className="admin-org">
+                  <summary>
+                    <span className="grid min-w-0">
+                      <span className="truncate font-semibold">{enquiry.fullName} <span className="font-normal text-mid">· {enquiry.company}</span></span>
+                      <span className="text-xs text-mid">{dateTime(enquiry.receivedAt)} · {enquiry.country}{interests ? ` · ${interests}` : ""}</span>
+                    </span>
+                    <span className="admin-org-counts">
+                      {!enquiry.mailed && <span className="admin-pill admin-pill-bad" title="The notification email to the team was not sent">Not emailed</span>}
+                      {enquiry.handledAt ? <span className="admin-pill admin-pill-good">Answered</span> : <span className="admin-pill">To answer</span>}
+                    </span>
+                  </summary>
+                  <div className="grid gap-4 pt-3 md:grid-cols-[1fr_auto]">
+                    <div className="grid content-start gap-3">
+                      <p className="text-sm"><a className="underline" href={`mailto:${enquiry.email}`}>{enquiry.email}</a></p>
+                      <dl className="admin-facts">
+                        {facts.filter(([, value]) => value).map(([label, value]) => (
+                          <span key={label} className="contents"><dt>{label}</dt><dd>{value}</dd></span>
+                        ))}
+                      </dl>
+                      {enquiry.message && <p className="whitespace-pre-line rounded-lg bg-sand p-3 text-sm">{enquiry.message}</p>}
+                      {enquiry.handledAt && <p className="text-xs text-mid">Marked answered {dateTime(enquiry.handledAt)}.</p>}
+                    </div>
+                    <AdminEnquiryAction id={enquiry.id} handled={Boolean(enquiry.handledAt)} />
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <ShowMore query={query} param="enquiries" shown={result.enquiries.length} total={result.total} anchor="enquiries" />
+    </div>
   );
 }
 

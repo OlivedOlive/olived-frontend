@@ -3,15 +3,23 @@ import { Suspense } from "react";
 import { Loading } from "@/components/studio/Loading";
 import { NewDesignForm } from "@/components/studio/NewDesignForm";
 import { apiGet } from "@/lib/studio/api";
+import { EDITOR } from "@/lib/studio/i18n/editor";
+import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
+import { getStudioI18n } from "@/lib/studio/i18n/server";
 import type { Market, Product } from "@/lib/studio/types";
 
-export const metadata: Metadata = { title: "New design" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getStudioI18n();
+  return { title: EDITOR[locale].pages.newMeta };
+}
 
-export default function NewDesignPage() {
+export default async function NewDesignPage() {
+  const { locale } = await getStudioI18n();
+  const t = EDITOR[locale].pages;
   return (
     <div className="grid gap-6">
-      <h1 className="text-5xl">New packaging project</h1>
-      <Suspense fallback={<Loading label="Loading the catalog…" />}>
+      <h1 className="text-5xl">{t.newTitle}</h1>
+      <Suspense fallback={<Loading label={t.loadingCatalog} />}>
         <CatalogForm />
       </Suspense>
     </div>
@@ -19,13 +27,19 @@ export default function NewDesignPage() {
 }
 
 async function CatalogForm() {
-  const [{ products }, { markets }] = await Promise.all([
+  const [{ products }, { markets }, { locale }] = await Promise.all([
     apiGet<{ products: Product[] }>("/catalog/products"),
     apiGet<{ markets: Market[] }>("/catalog/markets"),
+    getStudioI18n(),
   ]);
+  const text = EDITOR[locale];
 
   if (products.length === 0 || markets.length === 0) {
-    return <p className="text-mid">The catalog is not ready yet. Please check back soon.</p>;
+    return <p className="text-mid">{text.pages.catalogNotReady}</p>;
   }
-  return <NewDesignForm products={products} markets={markets} />;
+  return (
+    <EditorI18nProvider messages={text}>
+      <NewDesignForm products={products} markets={markets} />
+    </EditorI18nProvider>
+  );
 }

@@ -4,8 +4,13 @@ import grovesHarvest from "@/assets/images/groves-harvest.jpg";
 import { PageHero } from "@/components/PageHero";
 import { localeDir, localizeHref, locales } from "@/i18n/config";
 import ar from "@/i18n/dictionaries/ar";
+import de from "@/i18n/dictionaries/de";
 import en from "@/i18n/dictionaries/en";
 import fr from "@/i18n/dictionaries/fr";
+import ja from "@/i18n/dictionaries/ja";
+import ko from "@/i18n/dictionaries/ko";
+import ru from "@/i18n/dictionaries/ru";
+import zhHant from "@/i18n/dictionaries/zh-Hant";
 import "./globals.css";
 
 const serif = Instrument_Serif({
@@ -23,10 +28,10 @@ const sans = Instrument_Sans({
 
 export const metadata: Metadata = { title: "404 | OLIVED" };
 
-const dictionaries = { en, fr, ar };
+const dictionaries = { en, fr, de, ar, ja, ru, "zh-Hant": zhHant, ko };
 
 // The root layout sits under [lang], so unmatched URLs land here, outside it, and the
-// language is unknown: the page speaks all three and links to each home page.
+// language is unknown: the page speaks every language and links to each home page.
 export default function GlobalNotFound() {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { getPackaging } from "@/lib/studio/label-artwork";
 import { labelSize, layoutOf, prepare, renderLabel } from "@/lib/studio/layout";
 import type { DesignContent, Template } from "@/lib/studio/types";
@@ -11,7 +12,9 @@ type ThumbTemplate = Template & { variant?: { volumeMl: number; product: { slug:
  * A small picture of the flat unit label (left side, front, right side), drawn from the design itself, so
  * it always matches the editor. It is drawn when it scrolls into view, at the pixels it covers on screen.
  */
-export function LabelThumb({ content, template }: { content: DesignContent; template: ThumbTemplate }) {
+export function LabelThumb({ content, template, label }: { content: DesignContent; template: ThumbTemplate; label?: string }) {
+  const editorText = useEditorText();
+  const thumbLabel = label ?? editorText.preview.thumb;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
@@ -51,6 +54,6 @@ export function LabelThumb({ content, template }: { content: DesignContent; temp
 
   return (
     <canvas ref={canvas} className="studio-thumb" data-ready={ready} width={size.width * 2} height={size.height * 2}
-      style={{ aspectRatio: `${size.width} / ${size.height}` }} role="img" aria-label="Flat label: left side, front and right side" />
+      style={{ aspectRatio: `${size.width} / ${size.height}` }} role="img" aria-label={thumbLabel} />
   );
 }

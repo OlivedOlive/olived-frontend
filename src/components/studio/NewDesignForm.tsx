@@ -8,16 +8,21 @@ import oussoul from "@/assets/images/studio/oussoul.webp";
 import privateLabel from "@/assets/images/studio/private-label-bottle.webp";
 import { PackagingPreview } from "@/components/studio/PackagingPreview";
 import { Steps } from "@/components/studio/Steps";
+import { useEditorText } from "@/lib/studio/i18n/editor-client";
+import { fmt } from "@/lib/studio/i18n/format";
 import { fillCopy } from "@/lib/studio/label-artwork";
 import { postJson } from "@/lib/studio/post";
 import type { DesignContent, Market, PanelFace, Product } from "@/lib/studio/types";
 
+/** The brand paths; their titles and descriptions are in the editor catalog. */
 const PATHS = [
-  { id: "orzeta", title: "ORZETA", description: "Sun, Grove and Organic", image: orzeta },
-  { id: "oussoul", title: "Oussoul / أصول", description: "Black and gold collection", image: oussoul },
+  { id: "orzeta", image: orzeta },
+  { id: "oussoul", image: oussoul },
   // A product photo on white: its white background is blended into the panel colour (studio.css).
-  { id: "private", title: "Private label", description: "Design under your own brand", image: privateLabel, white: true },
+  { id: "private", image: privateLabel, white: true },
 ] as const;
+
+const CHANNELS = ["Retail", "Online", "Food service", "Wholesale"];
 
 const PALETTES: Record<string, { primary: string; secondary: string }> = {
   "orzeta-sun": { primary: "#f65318", secondary: "#102c23" },
@@ -27,6 +32,8 @@ const PALETTES: Record<string, { primary: string; secondary: string }> = {
 };
 
 export function NewDesignForm({ products, markets }: { products: Product[]; markets: Market[] }) {
+  const text = useEditorText();
+  const t = text.newDesign;
   const router = useRouter();
   const [path, setPath] = useState<string>(PATHS.find(({ id }) => products.some((p) => p.slug.startsWith(id)))?.id ?? "catalog");
   const [productId, setProductId] = useState("");
@@ -99,42 +106,42 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
       </div>
       {step === "product" && (<>
         <fieldset className="grid gap-3 sm:grid-cols-3">
-          <legend className="mb-3 text-sm font-semibold">1. Choose the brand</legend>
+          <legend className="mb-3 text-sm font-semibold">{t.chooseBrand}</legend>
           {PATHS.map((item) => (
             <button key={item.id} type="button" aria-pressed={path === item.id}
               disabled={!products.some((p) => p.slug.startsWith(item.id) && p.variants.some((v) => v.templates.length))}
               onClick={() => { setPath(item.id); setProductId(""); setVariantId(""); }}
-              className="studio-brand-card text-left">
+              className="studio-brand-card text-start">
               <div className={"white" in item ? "studio-brand-image is-white" : "studio-brand-image"}>
                 <Image src={item.image} alt="" fill sizes="(min-width: 640px) 33vw, 100vw" />
               </div>
-              <span className="block text-lg font-semibold">{item.title}</span>
-              <span className="text-sm text-mid">{item.description}</span>
+              <span className="block text-lg font-semibold">{t.paths[item.id].title}</span>
+              <span className="text-sm text-mid">{t.paths[item.id].description}</span>
             </button>
           ))}
         </fieldset>
-        {path === "catalog" && <p className="text-sm text-mid">Load the OLIVED catalog to enable the brand collections.</p>}
+        {path === "catalog" && <p className="text-sm text-mid">{t.noCatalog}</p>}
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_1fr]">
           <div className="card grid gap-5">
-            <h2 className="text-2xl">2. Choose the product and the bottle</h2>
-            <label className="field">Product
+            <h2 className="text-2xl">{t.chooseProduct}</h2>
+            <label className="field">{t.product}
               <select className="input" value={product?.id ?? ""} onChange={(e) => { setProductId(e.target.value); setVariantId(""); }}>
                 {available.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
               </select>
             </label>
-            <label className="field">Format and capacity
+            <label className="field">{t.format}
               <select className="input" value={variant?.id ?? ""} onChange={(e) => { setVariantId(e.target.value); setPackagingId(""); }}>
                 {variants.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
               </select>
             </label>
-            <label className="field">Packaging
+            <label className="field">{t.packaging}
               <select className="input" value={template?.id ?? ""} onChange={(e) => setPackagingId(e.target.value)}>
                 {variant?.templates.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>
             </label>
             {product?.description && <p className="text-sm text-mid">{product.description}</p>}
             <button type="button" className="btn justify-self-start" disabled={!variant || !template} onClick={() => setStep("details")}>
-              Next: details →
+              {t.nextDetails}
             </button>
           </div>
           {preview}
@@ -143,31 +150,31 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
       {step === "details" && (
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_1fr]">
           <div className="card grid gap-5">
-            <h2 className="text-2xl">Where will you sell it?</h2>
+            <h2 className="text-2xl">{t.whereSell}</h2>
             <p className="text-sm text-mid">{product?.name} · {variant?.name} · {template?.name}</p>
-            <label className="field">Destination market
+            <label className="field">{t.market}
               <select className="input" value={marketId} onChange={(e) => setMarketId(e.target.value)} required>
-                {markets.map((item) => <option value={item.id} key={item.id}>{item.name}{item.draft ? " (draft)" : ""}</option>)}
+                {markets.map((item) => <option value={item.id} key={item.id}>{item.name}{item.draft ? t.draft : ""}</option>)}
               </select>
-              <span className="text-xs text-mid">The label starts with this market&apos;s required wording{market?.languages.length ? ", in " + market.languages.join(" / ") : ""}.</span>
+              <span className="text-xs text-mid">{market?.languages.length ? fmt(t.marketHintLanguages, { languages: market.languages.join(" / ") }) : t.marketHint}</span>
             </label>
-            <label className="field">Sales location or retailer
-              <input className="input" value={saleLocation} onChange={(e) => setSaleLocation(e.target.value)} maxLength={160} required placeholder="City, store or distributor" />
+            <label className="field">{text.editor.saleLocation}
+              <input className="input" value={saleLocation} onChange={(e) => setSaleLocation(e.target.value)} maxLength={160} required placeholder={text.editor.saleLocationPlaceholder} />
             </label>
-            <label className="field">Sales channel
+            <label className="field">{text.editor.salesChannel}
               <select className="input" value={salesChannel} onChange={(e) => setSalesChannel(e.target.value)} required>
-                <option value="" disabled>Choose a channel</option>
-                <option>Retail</option><option>Online</option><option>Food service</option><option>Wholesale</option>
+                <option value="" disabled>{text.channels.choose}</option>
+                {CHANNELS.map((channel) => <option key={channel} value={channel}>{text.channels[channel] ?? channel}</option>)}
               </select>
             </label>
-            <label className="field">Project name <span className="font-normal text-mid">(optional)</span>
+            <label className="field">{t.projectName} <span className="font-normal text-mid">{t.optional}</span>
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={160}
-                placeholder={product && market ? `${product.name} · ${market.name}` : "e.g. Grove · France launch"} />
+                placeholder={product && market ? `${product.name} · ${market.name}` : t.projectExample} />
             </label>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <div className="flex flex-wrap gap-3">
-              <button type="button" className="btn btn-outline" onClick={() => setStep("product")}>← Back</button>
-              <button type="submit" className="btn" disabled={busy || !variant}>{busy ? "Creating…" : "Next: design the front →"}</button>
+              <button type="button" className="btn btn-outline" onClick={() => setStep("product")}>{t.back}</button>
+              <button type="submit" className="btn" disabled={busy || !variant}>{busy ? t.creating : t.nextFront}</button>
             </div>
           </div>
           {preview}

@@ -3,7 +3,12 @@ import type { Locale } from "@/i18n/config";
 const LABEL: Record<Locale, string> = {
   en: "PRIVATE LABEL",
   fr: "MARQUE PRIVÉE",
+  de: "EIGENMARKE",
   ar: "علامة خاصة",
+  ja: "プライベートブランド",
+  ru: "ЧАСТНАЯ МАРКА",
+  "zh-Hant": "自有品牌",
+  ko: "자체 브랜드",
 };
 
 const BOTTLE =
@@ -15,7 +20,8 @@ const BOTTLE =
  */
 export function PrivateLabelMark({ locale, id, title }: { locale: Locale; id: string; title: string }) {
   const g = (name: string) => `${id}-${name}`;
-  const isArabic = locale === "ar";
+  // Arabic and the East Asian scripts are set without letter spacing, a little larger.
+  const isArabic = locale === "ar" || locale === "ja" || locale === "zh-Hant" || locale === "ko";
 
   return (
     <svg viewBox="0 0 360 200" role="img" aria-label={title} direction="ltr" style={{ display: "block", width: "100%", height: "auto" }}>
