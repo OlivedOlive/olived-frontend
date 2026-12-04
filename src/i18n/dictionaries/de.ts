@@ -212,6 +212,45 @@ const de: Dictionary = {
         card: { title: "Individuelles Exportangebot erhalten", text: "Antwort innerhalb von 24 Geschäftsstunden", button: "Angebot anfordern" },
         bottleAlt: "ORZETA Grove Signature natives Olivenöl extra",
       },
+      tunisia: {
+        tag: "Tunesien",
+        title: ["Tunesien,", "ein Land des Olivenöls"],
+        caption: "Olivenbäume zwischen antiken Steinen · Tunesien",
+        groveAlt: "Olivenbäume zwischen den Steinruinen einer antiken Stadt in Tunesien",
+        stats: [
+          { value: 80, unit: "Mio.", text: "Olivenbäume im ganzen Land" },
+          { value: 30, unit: "%", text: "Der Agrarfläche mit Olivenbäumen bepflanzt" },
+          { value: 2500, unit: "+", text: "Jahre Olivenölherstellung" },
+        ],
+        text: "Tunesiens Geschichte mit dem Olivenbaum reicht fast dreitausend Jahre zurück. Vom phönizischen Karthago über die römischen Städte bis zu den weiten Hainen von Sfax hat der Olivenbaum das Land, seine Wirtschaft und seine Menschen geprägt. Heute zählt Tunesien zu den führenden Olivenölproduzenten der Welt, doch Olivenöl war hier nie nur eine Ernte: Es ist Erbe, Handwerk und Lebensart, weitergegeben von Generation zu Generation. Aus diesem Erbe ist OLIVED entstanden.",
+        storyTag: "Olivenöl im Lauf der Zeit",
+        chapters: [
+          {
+            year: "um 800 v. Chr.",
+            title: "Die Phönizier und Karthago",
+            text: "Phönizische Seefahrer siedeln an der Küste und gründen Karthago. Der Olivenanbau breitet sich aus, und Mago von Karthago schreibt ein Werk über die Landwirtschaft, das Rom später ins Lateinische übersetzen ließ.",
+            alt: "Ein Olivenzweig voller grüner Oliven über dem Mittelmeer",
+          },
+          {
+            year: "Römerzeit",
+            title: "Öl für Rom",
+            text: "Das römische Afrika wird eine der großen Olivenölquellen des Reiches. Sein Reichtum lässt Städte wie Thysdrus entstehen, das heutige El Jem, mit einem der größten Amphitheater der römischen Welt.",
+            alt: "Ein uralter Olivenbaum bei Sonnenuntergang an einem Mittelmeerhang",
+          },
+          {
+            year: "19. Jahrhundert",
+            title: "Der Olivenwald von Sfax",
+            text: "Rund um Sfax werden Olivenbäume in weiten Reihen gepflanzt, passend zum trockenen Klima, bis die Ebene zu einem der größten Olivenwälder der Welt wird.",
+            alt: "Endlose Reihen von Olivenbäumen in der Ebene von Sfax",
+          },
+          {
+            year: "Heute",
+            title: "Ein Weltmarktführer",
+            text: "Mit mehr als 80 Millionen Olivenbäumen zählt Tunesien zu den führenden Olivenölexporteuren der Welt. Die Ernte ist noch immer ein Familienfest.",
+            alt: "Eine Tunesierin in traditioneller Kleidung siebt frisch gepflückte Oliven bei der Ernte",
+          },
+        ],
+      },
       house: {
         tag: "Das Haus",
         title: ["Eine tunesische Geschichte,", "verwurzelt im Olivenhain"],
@@ -227,12 +266,6 @@ const de: Dictionary = {
         storyNav: { previous: "Vorheriges Kapitel", next: "Nächstes Kapitel" },
         chapters: [
           {
-            year: "Antike",
-            title: "Ein Land, vom Olivenbaum geprägt",
-            text: "Phönizier, Karthager und Römer pflanzten auf diesem Land Olivenbäume. Seit Jahrtausenden presst Tunesien Olivenöl.",
-            alt: "Ein uralter Olivenbaum bei Sonnenuntergang an einem Mittelmeerhang",
-          },
-          {
             year: "1916",
             title: "Eine Familie von Olivenbauern",
             text: "Die Olivenbautradition unserer Familie beginnt. Mit jeder Ernte wird das Wissen weitergegeben, über vier Generationen.",
@@ -240,14 +273,8 @@ const de: Dictionary = {
           },
           {
             year: "2006",
-            title: "Die ersten Exporte",
-            text: "Unser tunesisches natives Olivenöl extra beginnt zu reisen, und wir arbeiten mit Importeuren im Ausland zusammen.",
-            alt: "Frisch geerntete grüne Oliven mit ihren Blättern",
-          },
-          {
-            year: "2018",
             title: "OLIVED wird gegründet",
-            text: "Ein Haus für die ganze Kette: Ernte, kalte Extraktion, kontrollierte Lagerung und Lieferung. Eine Quelle, vom Hain bis zur Flasche.",
+            text: "OLIVED wird in der Region Sfax gegründet, und unser tunesisches natives Olivenöl extra beginnt zu reisen. Ein Haus für die ganze Kette: Ernte, kalte Extraktion, kontrollierte Lagerung und Export.",
             alt: "Ein Anhänger voller frisch gepflückter Oliven im Hain",
           },
           {

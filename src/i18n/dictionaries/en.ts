@@ -214,6 +214,45 @@ const en = {
         card: { title: "Get a tailored export offer", text: "A reply within 24 business hours", button: "Request a quote" },
         bottleAlt: "ORZETA Grove Signature extra virgin olive oil",
       },
+      tunisia: {
+        tag: "Tunisia",
+        title: ["Tunisia,", "a land of olive oil"],
+        caption: "Olive trees among ancient stones · Tunisia",
+        groveAlt: "Olive trees growing among the stone ruins of an ancient town in Tunisia",
+        stats: [
+          { value: 80, unit: "M", text: "Olive trees across the country" },
+          { value: 30, unit: "%", text: "Of farmland planted with olive trees" },
+          { value: 2500, unit: "+", text: "Years of olive oil making" },
+        ],
+        text: "Tunisia’s olive story spans nearly three thousand years. From Phoenician Carthage to the Roman cities and the vast groves of Sfax, the olive tree has shaped its land, its economy and its people. Today the country ranks among the world’s leading olive oil producers, yet here oil has never been just a crop: it is a heritage, a craft and a way of life, passed from one generation to the next. OLIVED was born from that legacy.",
+        storyTag: "Olive oil through the ages",
+        chapters: [
+          {
+            year: "c. 800 BC",
+            title: "The Phoenicians and Carthage",
+            text: "Phoenician sailors settle the coast and found Carthage. Olive growing spreads, and Mago of Carthage writes a treatise on farming that Rome later had translated into Latin.",
+            alt: "An olive branch heavy with green olives above the Mediterranean Sea",
+          },
+          {
+            year: "Roman era",
+            title: "Oil for Rome",
+            text: "Roman Africa becomes one of the empire's great sources of olive oil. Its wealth raises cities such as Thysdrus, today El Jem, with one of the largest amphitheatres of the Roman world.",
+            alt: "An ancient olive tree at sunset on a Mediterranean hillside",
+          },
+          {
+            year: "19th century",
+            title: "The olive forest of Sfax",
+            text: "Around Sfax, olive trees are planted in wide rows suited to the dry climate, until the plain becomes one of the largest olive forests in the world.",
+            alt: "Endless rows of olive trees across the plain of Sfax",
+          },
+          {
+            year: "Today",
+            title: "A world leader",
+            text: "With more than 80 million olive trees, Tunisia ranks among the world's leading olive oil exporters. The harvest is still a family celebration.",
+            alt: "A Tunisian woman in traditional dress sifting freshly picked olives at the harvest",
+          },
+        ],
+      },
       house: {
         tag: "The house",
         title: ["A Tunisian story,", "rooted in the olive grove"],
@@ -229,12 +268,6 @@ const en = {
         storyNav: { previous: "Previous chapter", next: "Next chapter" },
         chapters: [
           {
-            year: "Antiquity",
-            title: "A land shaped by the olive tree",
-            text: "Phoenicians, Carthaginians and Romans planted olive trees on this land. For millennia, Tunisia has pressed olive oil.",
-            alt: "An ancient olive tree at sunset on a Mediterranean hillside",
-          },
-          {
             year: "1916",
             title: "A family of olive growers",
             text: "Our family's olive heritage begins. Each harvest passes the know-how on, over four generations.",
@@ -242,14 +275,8 @@ const en = {
           },
           {
             year: "2006",
-            title: "The first exports",
-            text: "Our Tunisian extra virgin olive oil starts to travel, and we begin working with importers abroad.",
-            alt: "Freshly harvested green olives with their leaves",
-          },
-          {
-            year: "2018",
             title: "OLIVED is founded",
-            text: "One house for the whole chain: harvest, cold extraction, controlled storage and delivery. One source, from the grove to the bottle.",
+            text: "OLIVED is founded in the Sfax region and our Tunisian extra virgin olive oil starts to travel. One house for the whole chain: harvest, cold extraction, controlled storage and export.",
             alt: "A trailer full of freshly picked olives in the grove",
           },
           {

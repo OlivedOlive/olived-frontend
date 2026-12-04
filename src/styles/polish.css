@@ -105,12 +105,6 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* The header slides away on scroll down and returns on scroll up */
-.site-header.nav-autohide {
-  transition: padding var(--t-speed) var(--ease), background var(--t-speed) var(--ease), box-shadow var(--t-speed) var(--ease), transform 0.45s var(--ease);
-}
-.site-header.nav-hidden:not(.is-menu-open) { transform: translateY(-110%); }
-
 @media (prefers-reduced-motion: no-preference) {
 
   /* Sections rise into place. An animation, not a transition: card hover transitions used

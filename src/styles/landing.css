@@ -823,6 +823,219 @@ li[data-open] > :is(.ld-row-body, .ld-faq-body) { grid-template-rows: 1fr; }
   .ld-hero-card { bottom: calc(var(--ld-pad) + 15vw); }
 }
 
+/* ---- 02 The house: the OLIVED story on a dark panel, with chapter panels that open (HouseStory.tsx) ---- */
+.ld-olived {
+  --olv-ink: #eceee6;
+  --olv-soft: rgba(236, 238, 230, 0.62);
+  --olv-line: rgba(236, 238, 230, 0.16);
+  --olv-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  position: relative;
+  padding: clamp(70px, 9vw, 140px) var(--ld-pad) clamp(70px, 8vw, 120px);
+  background:
+    radial-gradient(120% 60% at 85% 0%, rgba(200, 241, 105, 0.08), transparent 60%),
+    var(--ld-dark);
+  color: var(--olv-ink);
+}
+.ld-olived-head .ld-lines { margin-top: 14px; }
+
+/* Intro: a tall photo beside the text and the figures */
+.ld-olived-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 90px);
+  align-items: end;
+  margin-top: clamp(40px, 5vw, 70px);
+}
+.ld .ld-olived-photo-wrap[data-rv] { opacity: 1; filter: none; transform: none; }
+.ld-olived-photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  max-height: 78vh;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  /* Wipes up from the bottom once its wrapper is on screen. */
+  clip-path: inset(100% 0 0 0 round 18px);
+  transition: clip-path 1.3s var(--olv-ease);
+}
+.ld-olived-photo-wrap[data-in] .ld-olived-photo { clip-path: inset(0 0 0 0 round 18px); }
+.ld-olived-photo img { object-fit: cover; transform: scale(1.12); }
+.ld-olived-photo figcaption {
+  position: absolute;
+  inset-inline-start: 16px;
+  bottom: 16px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(20, 28, 16, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(8px);
+}
+.ld-olived-lead { font-size: clamp(20px, 1.8vw, 26px); line-height: 1.3; }
+.ld-olived-stats { list-style: none; margin: clamp(28px, 4vw, 48px) 0 0; padding: 0; }
+.ld-olived-stats li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+  padding: 18px 0;
+}
+/* A lime line draws under each figure as it appears. */
+.ld-olived-stats li::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ld-lime), var(--olv-line));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.2s var(--olv-ease) 0.2s;
+}
+[dir="rtl"] .ld-olived-stats li::after { transform-origin: right; background: linear-gradient(270deg, var(--ld-lime), var(--olv-line)); }
+.ld-olived-stats li[data-in]::after { transform: scaleX(1); }
+.ld-olived-stats strong { font-size: clamp(38px, 4.4vw, 68px); font-weight: 500; line-height: 0.95; letter-spacing: -0.03em; }
+.ld-olived-stats em { font-style: normal; color: var(--ld-lime); }
+.ld-olived-stats li > span { color: var(--olv-soft); font-size: 15px; }
+
+/* The story: tall photo panels side by side; the open one is wide. */
+.ld-olived-tag { margin-top: clamp(70px, 9vw, 130px); color: var(--olv-soft); }
+.ld-olived-panels {
+  display: flex;
+  gap: 14px;
+  height: clamp(500px, 74vh, 720px);
+}
+.ld-olived-panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #142010;
+  transition: flex-grow 0.9s var(--olv-ease);
+}
+.ld-olived-panel.is-open { flex-grow: 4.5; }
+.ld-olived-panel img { object-fit: cover; transform: scale(1.15); filter: saturate(0.55) brightness(0.7); transition: transform 1.8s var(--olv-ease), filter 0.9s ease; }
+.ld-olived-panel.is-open img { transform: scale(1); filter: none; }
+.ld-olived-panel-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 28, 16, 0.1) 25%, rgba(20, 28, 16, 0.9) 100%);
+}
+.ld-olived-panel-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.ld-olived-panel.is-open .ld-olived-panel-hit { cursor: default; }
+.ld-olived-panel-hit:focus-visible { outline: 2px solid var(--ld-lime); outline-offset: -4px; border-radius: 18px; }
+/* Closed panels: a "+" at the top and the year running up the side. */
+.ld-olived-plus {
+  order: -1;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  transition: opacity 0.4s ease, transform 0.6s var(--olv-ease), background 0.3s ease;
+}
+.ld-olived-plus::before,
+.ld-olived-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
+.ld-olived-plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+.ld-olived-panel:not(.is-open):hover .ld-olived-plus { background: var(--ld-lime); color: var(--ld-dark); border-color: var(--ld-lime); }
+.ld-olived-panel-year {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: clamp(30px, 3vw, 48px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: opacity 0.4s ease;
+}
+.ld-olived-panel.is-open :is(.ld-olived-panel-year, .ld-olived-plus) { opacity: 0; transform: scale(0.6) rotate(45deg); }
+/* The open panel: big lime year, then the chapter, rising in once the panel has opened. */
+.ld-olived-panel-body {
+  position: absolute;
+  z-index: 1;
+  inset-inline: clamp(22px, 3vw, 48px);
+  bottom: clamp(28px, 3.4vw, 52px);
+  max-width: 580px;
+  pointer-events: none;
+}
+.ld-olived-panel-body > * {
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.ld-olived-panel.is-open .ld-olived-panel-body > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s ease, transform 1s var(--olv-ease);
+}
+.ld-olived-panel.is-open .ld-olived-panel-body > :nth-child(1) { transition-delay: 0.35s; }
+.ld-olived-panel.is-open .ld-olived-panel-body > :nth-child(2) { transition-delay: 0.45s; }
+.ld-olived-panel.is-open .ld-olived-panel-body > :nth-child(3) { transition-delay: 0.55s; }
+.ld-olived-panel.is-open .ld-olived-panel-body > :nth-child(4) { transition-delay: 0.65s; }
+.ld-olived-bigyear {
+  font-size: clamp(64px, 8vw, 136px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--ld-lime);
+  margin-bottom: 18px;
+}
+.ld-olived-count { margin-bottom: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.7); }
+[dir="rtl"] .ld-olived-count { direction: ltr; text-align: right; }
+.ld-olived-panel-body h3 { font-size: clamp(26px, 2.6vw, 42px); line-height: 1.06; margin-bottom: 12px; color: #fff; }
+.ld-olived-panel-body > p:last-child { color: rgba(255, 255, 255, 0.82); font-size: 17px; line-height: 1.5; }
+/* Time left on this chapter */
+.ld-olived-timer {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--ld-lime);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[dir="rtl"] .ld-olived-timer { transform-origin: right; }
+.ld-olived-timer.is-running { animation: ld-tl-timer var(--step) linear forwards; }
+
+@media (max-width: 900px) {
+  .ld-olived-intro { grid-template-columns: 1fr; }
+  .ld-olived-photo { aspect-ratio: 4 / 3; }
+  /* Panels stack: closed ones are short bars, the open one is tall. */
+  .ld-olived-panels { flex-direction: column; height: auto; gap: 10px; }
+  .ld-olived-panel { flex: none; height: 76px; transition: height 0.8s var(--olv-ease); }
+  .ld-olived-panel.is-open { height: min(560px, 120vw); }
+  .ld-olived-panel-hit { flex-direction: row; justify-content: space-between; padding: 0 20px; }
+  .ld-olived-panel-hit > * { margin-block: 18px; }
+  .ld-olived-plus { order: 1; width: 34px; height: 34px; }
+  .ld-olived-panel-year { writing-mode: horizontal-tb; transform: none; font-size: 28px; }
+  .ld-olived-panel-body > p:last-child { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-olived-photo { clip-path: none; transition: none; }
+  .ld-olived-stats li::after { transform: none; transition: none; }
+  .ld-olived-panel, .ld-olived-panel img, .ld-olived-panel-body > * { transition: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ld [data-rv], .ld-line > span { opacity: 1; filter: none; transform: none; transition: none; }
   .ld [data-scrolltext] span { opacity: 1; }

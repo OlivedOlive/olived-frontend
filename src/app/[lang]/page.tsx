@@ -6,6 +6,8 @@ import bulkVessel from "@/assets/images/bulk/bulk-vessel.webp";
 import evoo from "@/assets/images/evoo-conventional.jpg";
 import flexitank from "@/assets/images/format-flexitank.jpg";
 import heritage from "@/assets/images/heritage.jpg";
+import groveRowsTunisia from "@/assets/images/story/grove-rows-tunisia.webp";
+import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
 import laboratory from "@/assets/images/laboratory.jpg";
 import orzetaPet from "@/assets/images/orzeta-pet.webp";
 import orzetaTin from "@/assets/images/orzeta-tin.webp";
@@ -13,7 +15,6 @@ import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
 import millennialTrees from "@/assets/images/millennial-trees.jpg";
 import qualityHero from "@/assets/images/quality-hero.jpg";
 import groves from "@/assets/images/groves-harvest.jpg";
-import greenOlives from "@/assets/images/story/green-olives.webp";
 import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
 import harvestTrailer from "@/assets/images/story/harvest-trailer.webp";
 import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
@@ -21,6 +22,7 @@ import olivesHandCrate from "@/assets/images/story/olives-hand-crate.webp";
 import orzetaGroveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Faq } from "@/components/landing/Faq";
+import { HouseStory } from "@/components/landing/HouseStory";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 import { icons, Lines, SplitButton, Tag } from "@/components/landing/parts";
 import { Process } from "@/components/landing/Process";
@@ -79,11 +81,18 @@ const packImages = [null, orzetaPet, orzetaTin];
 
 const formatNumber = (n: number) => n.toLocaleString("en-US");
 
-/** One photo per chapter of the story, in the order of the dictionary's chapters. */
-const STORY_PHOTOS = [oliveTreeSunset, harvestLadder, greenOlives, harvestTrailer, orzetaGroveCrates];
+/** One photo per chapter of the OLIVED story, in the order of the dictionary's chapters. */
+const STORY_PHOTOS = [harvestLadder, harvestTrailer, orzetaGroveCrates];
+
+/** One photo per chapter of olive oil in Tunisia: Carthage, Rome, the Sfax plantations, today's harvest. */
+const TUNISIA_PHOTOS = [oliveBranchSea, oliveTreeSunset, groveRowsTunisia, millennialTrees];
+
+/** Units written straight after the number ("40+", "30%"); words get a space ("1,500 ha"). */
+const tightUnit = (unit: string) => unit === "+" || unit === "%";
 
 /**
- * The home page: a hero, eight numbered sections and the quote form. The scroll behaviour
+ * The home page: a hero, then Tunisia and its olive oil, the OLIVED story, the offer and the process,
+ * and the range, advantages, questions and quote form to finish. The scroll behaviour
  * (smooth scrolling, reveals, parallax) is added by LandingEffects; styles are in landing.css.
  */
 export default async function HomePage() {
@@ -134,26 +143,25 @@ export default async function HomePage() {
         <Wordmark text={l.wordmark} />
       </section>
 
-      {/* ===== 01 THE HOUSE: the grove, then our story ===== */}
+      {/* ===== 01 TUNISIA: the land, then olive oil through the ages ===== */}
       <section className="ld-section ld-house">
         <div className="ld-center" data-rv-group>
-          <Tag n={1}>{l.house.tag}</Tag>
-          <Lines lines={l.house.title} />
+          <Tag n={1}>{l.tunisia.tag}</Tag>
+          <Lines lines={l.tunisia.title} />
         </div>
 
-        {/* The grove opens from a rounded window to the full width as it scrolls into view. */}
         <div className="ld-grove" data-grove>
           <div className="ld-grove-frame">
-            <Image src={groves} alt={l.house.groveAlt} fill sizes="100vw" className="ld-grove-img" />
+            <Image src={heritage} alt={l.tunisia.groveAlt} fill sizes="100vw" className="ld-grove-img" />
             <div className="ld-grove-shade" />
           </div>
-          <p className="ld-grove-caption">{l.house.caption}</p>
+          <p className="ld-grove-caption">{l.tunisia.caption}</p>
           <ul className="ld-grove-stats" data-rv-group>
-            {l.house.stats.map((stat) => (
+            {l.tunisia.stats.map((stat) => (
               <li key={stat.unit} className="ld-grove-stat" data-rv>
                 <strong>
                   <span className="count-up" data-target={stat.value}>{formatNumber(stat.value)}</span>
-                  {stat.unit === "+" ? "+" : <> {stat.unit}</>}
+                  {tightUnit(stat.unit) ? stat.unit : <> {stat.unit}</>}
                 </strong>
                 <span>{stat.text}</span>
               </li>
@@ -162,29 +170,48 @@ export default async function HomePage() {
         </div>
 
         <p className="ld-bigtext" data-scrolltext>
-          {l.house.text.split(" ").map((word, i) => (
+          {l.tunisia.text.split(" ").map((word, i) => (
             <span key={i}>{word} </span>
           ))}
         </p>
 
-        {/* Our story: a rail of years and one chapter at a time. */}
         <div className="ld-story">
           <div className="ld-center" data-rv-group>
-            <p className="ld-story-tag" data-rv>{l.house.storyTag}</p>
+            <p className="ld-story-tag" data-rv>{l.tunisia.storyTag}</p>
           </div>
           <div data-rv-group>
             <div data-rv>
-              <StoryTimeline chapters={l.house.chapters} photos={STORY_PHOTOS} labels={l.house.storyNav} />
+              <StoryTimeline chapters={l.tunisia.chapters} photos={TUNISIA_PHOTOS} labels={l.house.storyNav} />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===== 02 OUR OFFER ===== */}
+      {/* ===== 02 THE HOUSE: the OLIVED story, told while scrolling ===== */}
+      <HouseStory
+        heading={
+          <>
+            <Tag n={2} light>
+              {l.house.tag}
+            </Tag>
+            <Lines lines={l.house.title} />
+          </>
+        }
+        text={l.house.text}
+        image={groves}
+        imageAlt={l.house.groveAlt}
+        caption={l.house.caption}
+        stats={l.house.stats}
+        storyTag={l.house.storyTag}
+        chapters={l.house.chapters}
+        photos={STORY_PHOTOS}
+      />
+
+      {/* ===== 03 OUR OFFER ===== */}
       <section className="ld-section" id="sourcing">
         <div className="ld-head" data-rv-group>
           <div>
-            <Tag n={2}>{l.offer.tag}</Tag>
+            <Tag n={3}>{l.offer.tag}</Tag>
             <Lines lines={l.offer.title} soft />
           </div>
           <div className="ld-head-side" data-rv>
@@ -212,19 +239,19 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ===== 03 THE PROCESS ===== */}
+      {/* ===== 04 THE PROCESS ===== */}
       <Process
         steps={l.process.steps}
         thumbs={processThumbs}
         background={<Image src={qualityHero} alt="" fill sizes="100vw" />}
         tag={
-          <Tag n={3} light>
+          <Tag n={4} light>
             {l.process.tag}
           </Tag>
         }
       />
 
-      {/* ===== 04 THE ORZETA RANGE ===== */}
+      {/* ===== 05 THE ORZETA RANGE ===== */}
       <section className="ld-section">
         <RangeAccordion
           rows={l.range.rows}
@@ -237,7 +264,7 @@ export default async function HomePage() {
           formatsLabel={l.range.formatsLabel}
           heading={
             <div>
-              <Tag n={4}>{l.range.tag}</Tag>
+              <Tag n={5}>{l.range.tag}</Tag>
               <Lines lines={l.range.title} soft />
             </div>
           }
@@ -245,11 +272,11 @@ export default async function HomePage() {
         />
       </section>
 
-      {/* ===== 05 OUR ADVANTAGE ===== */}
+      {/* ===== 06 OUR ADVANTAGE ===== */}
       <section className="ld-edge ld-photo">
         <Image src={millennialTrees} alt="" fill sizes="100vw" data-parallax />
         <div className="ld-edge-top" data-rv-group>
-          <Tag n={5} light>
+          <Tag n={6} light>
             {l.edge.tag}
           </Tag>
           <Lines lines={l.edge.title} />
@@ -265,20 +292,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ===== 06 HELP ===== */}
+      {/* ===== 07 HELP ===== */}
       <section className="ld-section ld-help">
         <div className="ld-center" data-rv-group>
-          <Tag n={6}>{l.help.tag}</Tag>
+          <Tag n={7}>{l.help.tag}</Tag>
           <Lines lines={l.help.title} soft />
         </div>
         <Faq items={t.bulk.faq.items} />
       </section>
 
-      {/* ===== 07 GET STARTED + QUOTE FORM ===== */}
+      {/* ===== 08 GET STARTED + QUOTE FORM ===== */}
       <section className="ld-start ld-photo scroll-mt-[100px]" id="export-enquiry">
         <Image src={heritage} alt="" fill sizes="100vw" data-parallax />
         <div className="ld-start-panel" data-rv-group>
-          <Tag n={7} light>
+          <Tag n={8} light>
             {l.start.tag}
           </Tag>
           <Lines lines={[l.start.title]} />
