@@ -213,6 +213,45 @@ const fr: Dictionary = {
         card: { title: "Recevez une offre export sur mesure", text: "Réponse sous 24 heures ouvrées", button: "Demander un devis" },
         bottleAlt: "Huile d'olive vierge extra ORZETA Grove Signature",
       },
+      tunisia: {
+        tag: "La Tunisie",
+        title: ["La Tunisie,", "une terre d’huile d’olive"],
+        caption: "Oliviers parmi des pierres antiques · Tunisie",
+        groveAlt: "Oliviers poussant parmi les ruines de pierre d’une cité antique en Tunisie",
+        stats: [
+          { value: 80, unit: "M", text: "D’oliviers dans tout le pays" },
+          { value: 30, unit: "%", text: "Des terres agricoles plantées d’oliviers" },
+          { value: 2500, unit: "+", text: "Ans de production d’huile d’olive" },
+        ],
+        text: "L’histoire de l’olivier en Tunisie s’étend sur près de trois mille ans. De la Carthage phénicienne aux cités romaines et aux vastes oliveraies de Sfax, l’olivier a façonné sa terre, son économie et son peuple. Le pays compte aujourd’hui parmi les premiers producteurs d’huile d’olive au monde, mais ici l’huile n’a jamais été une simple culture : c’est un héritage, un savoir-faire et un art de vivre, transmis de génération en génération. OLIVED est né de cet héritage.",
+        storyTag: "L’huile d’olive à travers les âges",
+        chapters: [
+          {
+            year: "v. 800 av. J.-C.",
+            title: "Les Phéniciens et Carthage",
+            text: "Des marins phéniciens s’installent sur la côte et fondent Carthage. L’oléiculture se répand, et Magon de Carthage écrit un traité d’agriculture que Rome fera ensuite traduire en latin.",
+            alt: "Une branche d’olivier chargée d’olives vertes au-dessus de la Méditerranée",
+          },
+          {
+            year: "Époque romaine",
+            title: "De l’huile pour Rome",
+            text: "L’Afrique romaine devient l’une des grandes sources d’huile d’olive de l’empire. Sa richesse fait naître des villes comme Thysdrus, l’actuelle El Jem, et l’un des plus grands amphithéâtres du monde romain.",
+            alt: "Un olivier ancien au coucher du soleil sur une colline méditerranéenne",
+          },
+          {
+            year: "XIXᵉ siècle",
+            title: "La forêt d’oliviers de Sfax",
+            text: "Autour de Sfax, les oliviers sont plantés en larges rangées adaptées au climat sec, jusqu’à faire de la plaine l’une des plus grandes forêts d’oliviers du monde.",
+            alt: "Des rangées d’oliviers à perte de vue dans la plaine de Sfax",
+          },
+          {
+            year: "Aujourd’hui",
+            title: "Un leader mondial",
+            text: "Avec plus de 80 millions d’oliviers, la Tunisie compte parmi les premiers exportateurs d’huile d’olive au monde. La récolte reste une fête de famille.",
+            alt: "Une Tunisienne en tenue traditionnelle tamise des olives fraîchement cueillies pendant la récolte",
+          },
+        ],
+      },
       house: {
         tag: "La maison",
         title: ["Une histoire tunisienne,", "enracinée dans l'oliveraie"],
@@ -228,12 +267,6 @@ const fr: Dictionary = {
         storyNav: { previous: "Chapitre précédent", next: "Chapitre suivant" },
         chapters: [
           {
-            year: "Antiquité",
-            title: "Une terre façonnée par l'olivier",
-            text: "Phéniciens, Carthaginois et Romains ont planté l'olivier sur cette terre. Depuis des millénaires, la Tunisie presse l'huile d'olive.",
-            alt: "Un olivier ancien au coucher du soleil sur une colline méditerranéenne",
-          },
-          {
             year: "1916",
             title: "Une famille d'oléiculteurs",
             text: "Notre héritage familial dans l'olivier commence. Chaque récolte transmet le savoir-faire, sur quatre générations.",
@@ -241,15 +274,9 @@ const fr: Dictionary = {
           },
           {
             year: "2006",
-            title: "Les premières exportations",
-            text: "Notre huile d'olive vierge extra tunisienne commence à voyager, et nous travaillons avec nos premiers importateurs à l'étranger.",
-            alt: "Des olives vertes fraîchement récoltées avec leurs feuilles",
-          },
-          {
-            year: "2018",
-            title: "Naissance d'OLIVED",
-            text: "Une seule maison pour toute la chaîne : récolte, extraction à froid, stockage contrôlé et livraison. Une seule source, de l'oliveraie à la bouteille.",
-            alt: "Une remorque pleine d'olives fraîchement cueillies dans l'oliveraie",
+            title: "Naissance d’OLIVED",
+            text: "OLIVED naît dans la région de Sfax et notre huile d’olive extra vierge tunisienne commence à voyager. Une seule maison pour toute la chaîne : récolte, extraction à froid, stockage contrôlé et export.",
+            alt: "Une remorque pleine d’olives fraîchement cueillies dans l’oliveraie",
           },
           {
             year: "Aujourd'hui",
