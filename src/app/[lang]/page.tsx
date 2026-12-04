@@ -28,7 +28,7 @@ import { RangeAccordion } from "@/components/landing/RangeAccordion";
 import { StoryTimeline } from "@/components/landing/StoryTimeline";
 import { Wordmark } from "@/components/landing/Wordmark";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
-import { alternates, localizeHref } from "@/i18n/config";
+import { alternates, localizeHref, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { openGraphDefaults, site } from "@/lib/site";
 
@@ -63,7 +63,7 @@ const organizationJsonLd = (description: string) => ({
     telephone: "+216-92-300-800",
     email: site.email,
     contactType: "sales",
-    availableLanguage: ["en", "fr", "ar"],
+    availableLanguage: [...locales],
   },
 });
 

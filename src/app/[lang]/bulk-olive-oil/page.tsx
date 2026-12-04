@@ -7,7 +7,7 @@ import evooOrganic from "@/assets/images/evoo-organic.png";
 import { BulkPrefillProvider, PrefillLink } from "@/components/forms/BulkPrefill";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { GradeTabs } from "@/components/widgets/GradeTabs";
-import { alternates } from "@/i18n/config";
+import { alternates, intlLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import photoBarrels from "@/assets/images/bulk/barrels.webp";
 import photoVessel from "@/assets/images/bulk/bulk-vessel.webp";
@@ -43,7 +43,7 @@ const CHART_MAX = 32000;
 export default async function BulkOliveOilPage() {
   const { t, locale } = await getDictionary();
   const b = t.bulk;
-  const n = (value: number) => value.toLocaleString(locale === "fr" ? "fr-FR" : "en-US");
+  const n = (value: number) => value.toLocaleString(locale === "ar" ? "en-US" : intlLocale[locale]);
   const litres = ([low, high]: [number, number]) => (low === high ? `≈ ${n(low)} L` : `${n(low)}–${n(high)} L`);
   const tanker = formats.find((f) => f.value === "Road Tanker")!.litres![1];
   const chartNote = b.analysis.chartNote.replace("{vessel}", n(VESSEL_LITRES)).replace("{times}", String(Math.round(VESSEL_LITRES / tanker)));

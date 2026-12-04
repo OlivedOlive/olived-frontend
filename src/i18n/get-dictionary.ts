@@ -6,7 +6,12 @@ import type { Dictionary } from "./dictionaries/en";
 const dictionaries: Record<Locale, () => Promise<Dictionary>> = {
   en: () => import("./dictionaries/en").then((m) => m.default),
   fr: () => import("./dictionaries/fr").then((m) => m.default),
+  de: () => import("./dictionaries/de").then((m) => m.default),
   ar: () => import("./dictionaries/ar").then((m) => m.default),
+  ja: () => import("./dictionaries/ja").then((m) => m.default),
+  ru: () => import("./dictionaries/ru").then((m) => m.default),
+  "zh-Hant": () => import("./dictionaries/zh-Hant").then((m) => m.default),
+  ko: () => import("./dictionaries/ko").then((m) => m.default),
 };
 
 /** The current language, read from the [lang] URL segment. Unknown languages 404. */
