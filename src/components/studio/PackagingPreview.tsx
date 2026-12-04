@@ -2,22 +2,28 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import sun from "@/assets/images/orzeta-sun.webp";
 import grove from "@/assets/images/orzeta-grove.webp";
 import organic from "@/assets/images/orzeta-organic.webp";
 import oussoul from "@/assets/images/studio/oussoul.webp";
 import { glassModelFor } from "@/lib/studio/bottle-models";
+import { useEditorText } from "@/lib/studio/i18n/editor-client";
+import { fmt } from "@/lib/studio/i18n/format";
 import { labelSize, layoutOf, prepare, renderLabel, renderWrapFaces } from "@/lib/studio/layout";
 import { drawLabel, FACES, getArtworkLogo, getLabelReference, getPackaging, loadArtworkLogo, LABEL_SIZE, WRAP_PANEL_WIDTH } from "@/lib/studio/label-artwork";
 import type { DesignContent, PackagePart, PanelFace } from "@/lib/studio/types";
 
+function Loading3d() {
+  return <p className="p-6 text-sm text-mid">{useEditorText().preview.loading3d}</p>;
+}
+
 const BottleScene = dynamic(() => import("./BottleScene").then((module) => module.BottleScene), {
   ssr: false,
-  loading: () => <p className="p-6 text-sm text-mid">Loading 3D viewer…</p>,
+  loading: () => <Loading3d />,
 });
 
-class ModelPreviewBoundary extends Component<{ children: ReactNode; onShowArtwork: () => void }, { failed: boolean }> {
+class ModelPreviewBoundary extends Component<{ children: ReactNode; onShowArtwork: () => void; text: { failed: string; showFlat: string } }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -28,23 +34,20 @@ class ModelPreviewBoundary extends Component<{ children: ReactNode; onShowArtwor
     if (!this.state.failed) return this.props.children;
     return (
       <div className="grid justify-items-start gap-3 p-6" role="alert">
-        <p>The 3D viewer could not load. You can still edit your design in flat view.</p>
-        <button type="button" className="btn" onClick={this.props.onShowArtwork}>Show flat artwork</button>
+        <p>{this.props.text.failed}</p>
+        <button type="button" className="btn" onClick={this.props.onShowArtwork}>{this.props.text.showFlat}</button>
       </div>
     );
   }
 }
 
-export const PARTS: { id: PackagePart; name: string }[] = [
-  { id: "unit", name: "Bottle / tin" },
-  { id: "retail", name: "Retail box" },
-  { id: "case", name: "Shipping case" },
-];
+/** The parts of the packaging; their names are in the editor catalog (preview.parts). */
+export const PARTS: PackagePart[] = ["unit", "retail", "case"];
 const PHOTOS = { sun, grove, organic, oussoul };
 const WRAP: PanelFace[] = ["back", "front", "right"];
 type PreviewView = "flat" | "3d" | "reference" | "photo";
 /** Named camera positions: the model's turn that brings each side to the camera. */
-const VIEWS: [string, number][] = [["Front", 0], ["Left side", 90], ["Right side", -90], ["Back", 180], ["Three-quarter", -35]];
+const VIEWS: ["front" | "left" | "right" | "back" | "threeQuarter", number][] = [["front", 0], ["left", 90], ["right", -90], ["back", 180], ["threeQuarter", -35]];
 type ProductTemplate = Parameters<typeof getPackaging>[0];
 type ArtworkCanvases = Partial<Record<PanelFace, HTMLCanvasElement>>;
 
@@ -61,7 +64,7 @@ const MAX_SCREEN_PX = 4096;
 const EXPORTS = [
   { id: "2k", label: "PNG · 2K", note: "2048 px", longSide: 2048 },
   { id: "4k", label: "PNG · 4K", note: "3840 px", longSide: 3840 },
-  { id: "print", label: "Print · 300 dpi", note: "", dpi: 300 },
+  { id: "print", label: "", note: "", dpi: 300 },
 ] as const;
 
 /**
@@ -75,6 +78,7 @@ function FlatArtwork({ sources, faces, render, labelMm }: {
   render?: (pxPerMm: number) => Promise<HTMLCanvasElement>;
   labelMm?: { width: number; height: number };
 }) {
+  const t = useEditorText().preview;
   const target = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -162,7 +166,7 @@ function FlatArtwork({ sources, faces, render, labelMm }: {
     }
     const choice = EXPORTS.find((e) => e.id === id)!;
     const pxPerMm = "dpi" in choice ? choice.dpi / 25.4 : choice.longSide / Math.max(labelMm.width, labelMm.height);
-    setExporting(choice.label);
+    setExporting(choice.label || t.printLabel);
     try {
       const canvas = await render(pxPerMm);
       save(canvas, `label-artwork-${id}-${canvas.width}x${canvas.height}.png`);
@@ -181,24 +185,24 @@ function FlatArtwork({ sources, faces, render, labelMm }: {
             width: fullscreen ? `min(${zoom * 92}vw, ${zoom * 88}vh * ${width / LABEL_SIZE})` : `calc(min(100%, 26rem) * ${zoom})`,
             maxWidth: "none", aspectRatio: `${width} / ${LABEL_SIZE}`, height: "auto",
           }}
-          role="img" aria-label={faces.length > 1 ? "Editable wrap label with product information, front artwork and nutrition" : `Editable ${faces[0]} label`} />
+          role="img" aria-label={faces.length > 1 ? t.wrapLabel : fmt(t.faceLabel, { face: faces[0]! })} />
       </div>
-      {exporting && <p className="studio-flat-busy" role="status">Preparing {exporting}…</p>}
-      <div className="studio-3d-tools" role="toolbar" aria-label="Label size">
-        <button type="button" onClick={() => setZoom((z) => step(z, -1))} disabled={zoom <= FLAT_ZOOMS[0]!} aria-label="Smaller" title="Smaller">−</button>
-        <button type="button" className="studio-3d-zoom" onClick={() => setZoom(1)} title={sharp && shownPx ? `Back to 100% · drawn at ${shownPx} px wide` : "Back to 100%"}>{Math.round(zoom * 100)}%</button>
-        <button type="button" onClick={() => setZoom((z) => step(z, 1))} disabled={zoom >= FLAT_ZOOMS.at(-1)!} aria-label="Bigger" title="Bigger (Ctrl + wheel)">+</button>
+      {exporting && <p className="studio-flat-busy" role="status">{fmt(t.preparing, { name: exporting })}</p>}
+      <div className="studio-3d-tools" role="toolbar" aria-label={t.labelSize}>
+        <button type="button" onClick={() => setZoom((z) => step(z, -1))} disabled={zoom <= FLAT_ZOOMS[0]!} aria-label={t.smaller} title={t.smaller}>−</button>
+        <button type="button" className="studio-3d-zoom" onClick={() => setZoom(1)} title={sharp && shownPx ? fmt(t.back100Drawn, { px: shownPx }) : t.back100}>{Math.round(zoom * 100)}%</button>
+        <button type="button" onClick={() => setZoom((z) => step(z, 1))} disabled={zoom >= FLAT_ZOOMS.at(-1)!} aria-label={t.bigger} title={t.biggerTitle}>+</button>
         <span className="studio-3d-sep" />
         <button type="button" onClick={() => (fullscreen ? document.exitFullscreen() : frame.current?.requestFullscreen())?.catch(() => {})}
-          title={fullscreen ? "Exit full screen" : "Full screen"} aria-label={fullscreen ? "Exit full screen" : "Full screen"}>{fullscreen ? "⤡" : "⤢"}</button>
+          title={fullscreen ? t.exitFullscreen : t.fullscreen} aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}>{fullscreen ? "⤡" : "⤢"}</button>
         <button type="button" onClick={() => (sharp ? setExportMenu((v) => !v) : void download("2k"))} aria-expanded={sharp ? exportMenu : undefined}
-          title="Save the label as a PNG" aria-label="Save image" disabled={Boolean(exporting)}>⤓</button>
+          title={t.savePng} aria-label={t.saveImage} disabled={Boolean(exporting)}>⤓</button>
       </div>
       {exportMenu && (
-        <div className="studio-export" role="menu" aria-label="Download size">
+        <div className="studio-export" role="menu" aria-label={t.downloadSize}>
           {EXPORTS.map((choice) => (
             <button key={choice.id} type="button" role="menuitem" onClick={() => void download(choice.id)}>
-              <span>{choice.label}</span>
+              <span>{choice.label || t.printLabel}</span>
               <span className="text-xs text-mid">{choice.id === "print" && printSize ? `${printSize.w} × ${printSize.h} px` : choice.note}</span>
             </button>
           ))}
@@ -222,6 +226,9 @@ export function PackagingPreview({
   marketCode?: string;
   initialView?: PreviewView;
 }) {
+  const text = useEditorText();
+  const t = text.preview;
+  const faceNames = text.editor.faces;
   const [view, setView] = useState<PreviewView>(initialView);
   const [yaw, setYaw] = useState(initialYaw);
   const [pitch, setPitch] = useState(0);
@@ -245,12 +252,13 @@ export function PackagingPreview({
   // The unit label's wrap is drawn from its element layout, exactly as in the editor. Designs that still
   // carry text panels from before the editor keep them until they are arranged in the editor.
   const legacyPanels = !content.artwork?.layout?.unit && Object.keys(content.artwork?.panels?.unit ?? {}).length > 0;
-  const size = useMemo(() => labelSize(template), [template]);
+  // React Compiler memoizes both, so the flat view only redraws when the design or the template changes.
+  const size = labelSize(template);
   // The unit label drawn from its layout at any resolution, for the sharp flat view and the downloads.
-  const renderSharp = useCallback(async (pxPerMm: number) => {
+  const renderSharp = async (pxPerMm: number) => {
     const layout = layoutOf(content, template, line);
     return renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, await prepare(layout));
-  }, [content, template, line, size]);
+  };
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
@@ -266,12 +274,12 @@ export function PackagingPreview({
   return (
     <section className="studio-preview card grid gap-4">
       <div>
-        <h2 className="text-3xl">{title ?? (part === "unit" ? `${format} · ${volume} mL` : PARTS.find((item) => item.id === part)?.name)}</h2>
-        <div className="studio-segment mt-2 flex-wrap" aria-label="Preview mode">
-          <button type="button" aria-pressed={activeView === "flat"} onClick={() => setView("flat")}>Flat artwork</button>
-          <button type="button" aria-pressed={activeView === "3d"} onClick={() => setView("3d")}>3D preview</button>
-          {ref && <button type="button" aria-pressed={activeView === "reference"} onClick={() => setView("reference")}>Source label</button>}
-          {photo && <button type="button" aria-pressed={activeView === "photo"} onClick={() => setView("photo")}>Product photo</button>}
+        <h2 className="text-3xl">{title ?? (part === "unit" ? `${format} · ${volume} mL` : t.parts[part])}</h2>
+        <div className="studio-segment mt-2 flex-wrap" aria-label={t.mode}>
+          <button type="button" aria-pressed={activeView === "flat"} onClick={() => setView("flat")}>{t.flat}</button>
+          <button type="button" aria-pressed={activeView === "3d"} onClick={() => setView("3d")}>{t.view3d}</button>
+          {ref && <button type="button" aria-pressed={activeView === "reference"} onClick={() => setView("reference")}>{t.source}</button>}
+          {photo && <button type="button" aria-pressed={activeView === "photo"} onClick={() => setView("photo")}>{t.photo}</button>}
         </div>
       </div>
       <div className="studio-stage studio-label-stage">
@@ -280,7 +288,7 @@ export function PackagingPreview({
             render={part === "unit" && !legacyPanels ? renderSharp : undefined} labelMm={part === "unit" && !legacyPanels ? size : undefined} />
         )}
         {activeView === "3d" && (
-          <ModelPreviewBoundary key={modelKey} onShowArtwork={() => setView("flat")}>
+          <ModelPreviewBoundary key={modelKey} onShowArtwork={() => setView("flat")} text={{ failed: t.failed3d, showFlat: t.showFlat }}>
           <BottleScene format={format} volume={volume} part={part} artwork={artwork}
             offset={content.artwork?.labelFit?.offset ?? 7} labelHeight={content.artwork?.labelFit?.height ?? 84}
             yaw={yaw} pitch={pitch} zoom={zoom} referenceModel={showReference} useOriginalArtwork={showReference}
@@ -289,17 +297,17 @@ export function PackagingPreview({
           </ModelPreviewBoundary>
         )}
         {activeView === "reference" && ref && (
-          <Image src={ref.src} alt="Original ORZETA label artwork" width={520} height={523} className="h-auto max-h-[460px] w-auto max-w-full object-contain" unoptimized />
+          <Image src={ref.src} alt={t.sourceAlt} width={520} height={523} className="h-auto max-h-[460px] w-auto max-w-full object-contain" unoptimized />
         )}
         {activeView === "photo" && photo && (
-          <Image src={photo} alt="Photograph of the original brand packaging" className="h-auto max-h-[440px] w-auto max-w-full object-contain" />
+          <Image src={photo} alt={t.photoAlt} className="h-auto max-h-[440px] w-auto max-w-full object-contain" />
         )}
       </div>
       {activeView === "flat" && part !== "unit" && (
-        <div className="studio-segment flex-wrap" aria-label="Packaging face">
+        <div className="studio-segment flex-wrap" aria-label={t.face}>
           {FACES.map((side) => (
-            <button key={side} type="button" className="capitalize" aria-pressed={face === side} onClick={() => onFace(side)}>
-              {side}
+            <button key={side} type="button" aria-pressed={face === side} onClick={() => onFace(side)}>
+              {faceNames[side] ?? side}
             </button>
           ))}
         </div>
@@ -307,48 +315,49 @@ export function PackagingPreview({
       {activeView === "3d" && (
         <div className="grid gap-3 sm:grid-cols-2">
           {hasOriginalArtwork && (
-            <div className="studio-segment flex-wrap sm:col-span-2" aria-label="3D model source">
-              <button type="button" aria-pressed={showOriginal} onClick={() => setShowOriginal(true)}>Original 1 L bottle</button>
-              <button type="button" aria-pressed={!showOriginal} onClick={() => setShowOriginal(false)}>Live artwork</button>
+            <div className="studio-segment flex-wrap sm:col-span-2" aria-label={t.modelSource}>
+              <button type="button" aria-pressed={showOriginal} onClick={() => setShowOriginal(true)}>{t.original}</button>
+              <button type="button" aria-pressed={!showOriginal} onClick={() => setShowOriginal(false)}>{t.live}</button>
             </div>
           )}
-          <div className="studio-segment flex-wrap sm:col-span-2" aria-label="Camera positions">
+          <div className="studio-segment flex-wrap sm:col-span-2" aria-label={t.cameras}>
               {VIEWS.map(([name, angle]) => (
-                <button key={name} type="button" aria-pressed={yaw === angle && Math.abs(pitch) <= 1} onClick={() => { setYaw(angle); setPitch(0); }}>{name}</button>
+                <button key={name} type="button" aria-pressed={yaw === angle && Math.abs(pitch) <= 1} onClick={() => { setYaw(angle); setPitch(0); }}>{t.views[name]}</button>
               ))}
-              <button type="button" onClick={() => { setYaw(0); setPitch(90); }}>Top</button>
-              <button type="button" onClick={() => { setYaw(0); setPitch(-90); }}>Bottom</button>
+              <button type="button" onClick={() => { setYaw(0); setPitch(90); }}>{t.views.top}</button>
+              <button type="button" onClick={() => { setYaw(0); setPitch(-90); }}>{t.views.bottom}</button>
             </div>
         </div>
       )}
       <p className="text-xs text-mid">
         {activeView === "reference" && ref
           ? matchingReference
-            ? "Supplied Marasca 750 mL reference for the selected market. Review placeholders before use."
-            : `Brand reference${ref.market ? " · " + ref.market : ""}. A matching production label for this market and format requires approval.`
+            ? t.noteMatching
+            : fmt(t.noteBrand, { market: ref.market ? " · " + ref.market : "" })
           : activeView === "photo"
-            ? "Original brand photography. The format and volume pictured may differ from the selected packaging."
+            ? t.notePhoto
             : activeView === "3d" && glass && !showReference
               ? volume === glass.volume
-                ? `Supplier-size ${glass.name} ${volume} mL model. A printed sample confirms the label fit.`
-                : `Shown on the ${glass.name} ${glass.volume} mL model, scaled to ${volume} mL. Supplier drawings for this size confirm its exact shape.`
-              : "Concept proof. Supplier drawings and a printed sample are needed to confirm dimensions and fit."}
-        {part === "case" && template.zones?.caseCount ? ` Catalog pack count: ${template.zones.caseCount}.` : ""}
+                ? fmt(t.noteModel, { name: glass.name, volume })
+                : fmt(t.noteScaled, { name: glass.name, model: glass.volume, volume })
+              : t.noteConcept}
+        {part === "case" && template.zones?.caseCount ? fmt(t.packCount, { n: template.zones.caseCount }) : ""}
       </p>
     </section>
   );
 }
 
 export function ReviewPreview({ content, template, marketCode }: { content: DesignContent; template: ProductTemplate; marketCode?: string }) {
+  const t = useEditorText();
   const [part, setPart] = useState<PackagePart>("unit");
   const [face, setFace] = useState<PanelFace>("front");
 
   return (
     <div className="grid content-start gap-3">
-      <div className="studio-segment flex-wrap" aria-label="Packaging component">
+      <div className="studio-segment flex-wrap" aria-label={t.editor.packagingComponent}>
         {PARTS.map((item) => (
-          <button key={item.id} type="button" aria-pressed={part === item.id} onClick={() => { setPart(item.id); setFace("front"); }}>
-            {item.name}
+          <button key={item} type="button" aria-pressed={part === item} onClick={() => { setPart(item); setFace("front"); }}>
+            {t.preview.parts[item]}
           </button>
         ))}
       </div>

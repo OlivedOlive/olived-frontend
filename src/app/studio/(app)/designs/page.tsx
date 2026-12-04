@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { DesignCardActions } from "@/components/studio/DesignCardActions";
 import { LabelThumb } from "@/components/studio/LabelThumb";
 import { Loading } from "@/components/studio/Loading";
 import { apiGet } from "@/lib/studio/api";
@@ -87,7 +88,7 @@ async function DesignList() {
               <li key={design.id}>
                 <Link href={`/studio/designs/${design.id}`} className="studio-project" data-tone={status.tone}>
                   <span className="studio-project-art">
-                    {content ? <LabelThumb content={content} template={design.template} /> : <span className="text-sm text-mid">{t.noArtwork}</span>}
+                    {content ? <LabelThumb content={content} template={design.template} label={t.thumb} /> : <span className="text-sm text-mid">{t.noArtwork}</span>}
                     <span className="studio-project-status" data-tone={status.tone}>{status.label}</span>
                   </span>
                   <span className="studio-project-body">
@@ -100,6 +101,7 @@ async function DesignList() {
                     <span className="studio-project-action">{status.action} <span className="studio-arrow" aria-hidden="true">→</span></span>
                   </span>
                 </Link>
+                <DesignCardActions id={design.id} name={design.name} status={design.status} />
               </li>
             );
           })}

@@ -4,6 +4,8 @@ import {
   defaultBarHeight, gs1Office, hasPlaceholder, marketBarcode, MIN_MAGNIFICATION, MODULE_MM, moduleFor, nominalBarHeight,
   readBarcode, symbolModules, typedDigits, withCheckDigit,
 } from "@/lib/studio/barcode";
+import { useEditorText } from "@/lib/studio/i18n/editor-client";
+import { fmt, rich } from "@/lib/studio/i18n/format";
 
 /** GS1's own page to find the GS1 office of each country. */
 const GS1_OFFICES_URL = "https://www.gs1.org/contact";
@@ -22,6 +24,7 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
   olivedBrand?: boolean;
   onChange?: (text: string) => void;
 }) {
+  const t = useEditorText().barcode;
   const status = readBarcode(text);
   const digits = typedDigits(text);
   const expected = market ? marketBarcode(market.code) : null;
@@ -31,12 +34,12 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
   let line: { tone: "good" | "bad" | ""; text: string };
   if (!status.ok) {
     line = status.reason === "checkDigit"
-      ? { tone: "bad", text: `Not drawn: this number does not scan. With these first digits, the last one should be ${status.expected}. Check the number GS1 gave you; changing the last digit may give someone else's number.` }
+      ? { tone: "bad", text: fmt(t.checkDigit, { expected: status.expected ?? "" }) }
       : status.reason === "length"
-        ? { tone: "bad", text: `Not drawn: ${digits.length} digits typed. A retail barcode has 13 digits (EAN-13), 12 in the US and Canada (UPC-A), or 8 (EAN-8).` }
-        : { tone: "", text: `Type the barcode number (GTIN) and the barcode is drawn on the label.` };
+        ? { tone: "bad", text: fmt(t.length, { n: digits.length }) }
+        : { tone: "", text: t.type };
   } else if (widthMm === undefined) {
-    line = { tone: "good", text: `✓ ${status.barcode.kind} barcode drawn on the label.` };
+    line = { tone: "good", text: fmt(t.drawn, { kind: status.barcode.kind }) };
   } else {
     const barcode = status.barcode;
     const moduleMm = moduleFor(barcode, widthMm);
@@ -45,8 +48,8 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
     const small = moduleMm < MODULE_MM * MIN_MAGNIFICATION - 1e-6;
     const short = bar < nominalBarHeight(barcode, moduleMm) * .5 - .05;
     line = small
-      ? { tone: "bad", text: `${barcode.kind} at ${percent}%: below the GS1 minimum of 80%, tills may not read it. Make the block at least ${Math.ceil(symbolModules(barcode) * MODULE_MM * MIN_MAGNIFICATION)} mm wide.` }
-      : { tone: short ? "" : "good", text: `✓ ${barcode.kind} at ${percent}% (${moduleMm.toFixed(2)} mm bars), ${bar.toFixed(1)} mm high.${short ? " The bars are shorter than half the GS1 height: test a print with the retailer's scanner." : ""}` };
+      ? { tone: "bad", text: fmt(t.small, { kind: barcode.kind, percent, mm: Math.ceil(symbolModules(barcode) * MODULE_MM * MIN_MAGNIFICATION) }) }
+      : { tone: short ? "" : "good", text: fmt(t.good, { kind: barcode.kind, percent, bars: moduleMm.toFixed(2), height: bar.toFixed(1) }) + (short ? t.short : "") };
   }
 
   // Where the number comes from.
@@ -57,30 +60,29 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
   // One-click fixes.
   const fixes: { label: string; value: string }[] = [];
   if (!status.ok && digits.length === 12 && expected?.kind !== "UPC-A") {
-    fixes.push({ label: `Add the check digit: ${withCheckDigit(digits)}`, value: withCheckDigit(digits) });
+    fixes.push({ label: fmt(t.addCheckDigit, { value: withCheckDigit(digits) }), value: withCheckDigit(digits) });
   }
   if (!status.ok && digits.length === 11 && expected?.kind === "UPC-A") {
-    fixes.push({ label: `Add the check digit: ${withCheckDigit(digits)}`, value: withCheckDigit(digits) });
+    fixes.push({ label: fmt(t.addCheckDigit, { value: withCheckDigit(digits) }), value: withCheckDigit(digits) });
   }
-  if (placeholderLeft) fixes.push({ label: "Remove the [placeholder] text", value: digits });
+  if (placeholderLeft) fixes.push({ label: t.removePlaceholder, value: digits });
 
   return (
     <span className="studio-barcode-help">
       <span className={`studio-barcode-hint ${line.tone === "good" ? "studio-barcode-good" : line.tone === "bad" ? "studio-barcode-bad" : ""}`}>{line.text}</span>
       {office && (
         <span className="studio-barcode-office">
-          Prefix <strong>{office.prefix}</strong>
-          {office.restricted ? " · a restricted (in-store) number: it is not unique outside one shop, so do not print it on retail packaging."
-            : office.office ? ` · issued through ${office.office}` : " · GS1 office not in the Studio's list"}
+          {t.prefix} <strong dir="ltr">{office.prefix}</strong>
+          {office.restricted ? t.restricted : office.office ? fmt(t.issued, { office: office.office }) : t.unknownOffice}
         </span>
       )}
       {wrongBrand && (
         <span className="studio-barcode-hint studio-barcode-bad">
-          ORZETA and Oussoul numbers come from OLIVED&apos;s GS1 Tunisia membership and start with 619. Ask the OLIVED team for this product&apos;s number.
+          {t.wrongBrand}
         </span>
       )}
       {kindMismatch && (
-        <span className="studio-barcode-hint">This is a UPC-A (12 digits). Retailers in {market!.name} usually expect an EAN-13; check with your importer.</span>
+        <span className="studio-barcode-hint">{fmt(t.upcInEan, { market: market!.name })}</span>
       )}
       {onChange && fixes.length > 0 && (
         <span className="flex flex-wrap gap-1.5">
@@ -97,39 +99,29 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
 
 /** How to get the right barcode number for the design's market and brand, step by step. */
 function BarcodeGuide({ market, olivedBrand, open }: { market: { code: string; name: string }; olivedBrand: boolean; open: boolean }) {
+  const t = useEditorText().barcode;
   const expected = marketBarcode(market.code);
   return (
     <details className="studio-barcode-guide" open={open}>
-      <summary>How to get the right barcode for {market.name}</summary>
+      <summary>{fmt(t.guideTitle, { market: market.name })}</summary>
       <ol>
         <li>
-          <strong>Barcode type: {expected.kind}</strong> ({expected.kind === "UPC-A" ? "12" : "13"} digits). {expected.note}
+          <strong>{fmt(t.typeLine, { kind: expected.kind })}</strong> {fmt(t.digits, { n: expected.kind === "UPC-A" ? 12 : 13 })}{" "}
+          {t.notes[market.code] ?? t.notes.other}
         </li>
         {olivedBrand ? (
           <li>
-            <strong>Who gives the number: OLIVED.</strong> ORZETA and Oussoul are OLIVED&apos;s brands, so their barcodes come from
-            OLIVED&apos;s GS1 Tunisia membership and start with <strong>619</strong>. Ask the OLIVED team for the number of this
-            product and bottle size; do not make one up.
+            <strong>{t.olivedTitle}</strong> {rich(t.olivedText, { prefix: <strong>619</strong> })}
           </li>
         ) : (
           <li>
-            <strong>Who gives the number: GS1, to the brand owner.</strong> For a private label, the company that owns the brand
-            (usually you, the importer) joins the GS1 office of its own country and receives a company prefix. The first digits
-            show that GS1 office, not the country of sale: a German importer selling in Kuwait uses its GS1 Germany number.
-            {" "}<a href={GS1_OFFICES_URL} target="_blank" rel="noreferrer">Find your GS1 office</a>.
+            <strong>{t.ownerTitle}</strong> {t.ownerText}
+            {" "}<a href={GS1_OFFICES_URL} target="_blank" rel="noreferrer">{t.findOffice}</a>.
           </li>
         )}
-        <li>
-          <strong>One number per product.</strong> Each bottle size, and each different product, needs its own number. Never
-          reuse one number for two products.
-        </li>
-        <li>
-          <strong>Type the full number here.</strong> GS1 numbers end with a check digit; the Studio checks it and only draws a
-          barcode that will scan. If you have the number without its last digit, the Studio offers to add it.
-        </li>
-        <li>
-          <strong>Test before printing.</strong> Scan a printed proof with a phone or the retailer&apos;s scanner.
-        </li>
+        <li><strong>{t.oneTitle}</strong> {t.oneText}</li>
+        <li><strong>{t.fullTitle}</strong> {t.fullText}</li>
+        <li><strong>{t.testTitle}</strong> {t.testText}</li>
       </ol>
     </details>
   );

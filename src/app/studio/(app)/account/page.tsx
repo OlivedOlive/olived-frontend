@@ -4,6 +4,7 @@ import { ChangePasswordForm } from "@/components/studio/ChangePasswordForm";
 import { CompanyForm } from "@/components/studio/CompanyForm";
 import { Loading } from "@/components/studio/Loading";
 import { ProfileForm } from "@/components/studio/ProfileForm";
+import { TeamSection, type Team } from "@/components/studio/TeamSection";
 import { apiGet } from "@/lib/studio/api";
 import { countryOptionsFor } from "@/lib/studio/countries";
 import { staffRole } from "@/lib/studio/staff-role";
@@ -33,6 +34,9 @@ export default async function AccountPage() {
 async function Account() {
   const [me, { locale, m }] = await Promise.all([apiGet<Me>("/auth/me"), getStudioI18n()]);
   const t = m.account;
+  // The team is a client company's; OLIVED staff are managed on the admin page.
+  const isClient = me.role === "CLIENT_ADMIN" || me.role === "CLIENT_MEMBER";
+  const team = isClient ? await apiGet<Team>("/team") : null;
   const role = staffRole(m, me.role);
   return (
     <>
@@ -50,6 +54,12 @@ async function Account() {
         <CompanyForm key={me.organization.id} company={me.organization} countries={countryOptionsFor(locale)}
           canEdit={me.role === "CLIENT_ADMIN" || me.role === "OLIVED_ADMIN"} />
       </section>
+      {team && (
+        <section className="admin-section" id="team">
+          <h2 className="admin-section-title">{m.team.title}</h2>
+          <TeamSection team={team} meId={me.user.id} />
+        </section>
+      )}
       <section className="admin-section">
         <h2 className="admin-section-title">{t.password}</h2>
         <p className="text-sm text-mid">{t.passwordLead}</p>

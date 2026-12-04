@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useEditorText } from "@/lib/studio/i18n/editor-client";
 
 type Kind =
   | { kind: "month"; format: (year: string, month: string) => string }
@@ -37,11 +38,12 @@ export const placeholdersIn = (text: string) => [...new Set(text.match(/\[[^\]]+
  * has the id `fill-<idKey>`, so a check can jump straight to it.
  */
 export function PlaceholderFill({ text, idKey, onChange }: { text: string; idKey: string; onChange: (text: string) => void }) {
+  const t = useEditorText().fill;
   const items = placeholdersIn(text);
   if (!items.length) return null;
   return (
-    <span className="studio-fill" aria-label="Fill in the placeholders">
-      <span className="studio-fill-title">Fill in</span>
+    <span className="studio-fill" aria-label={t.label}>
+      <span className="studio-fill-title">{t.title}</span>
       {items.map((placeholder, index) => (
         <FillRow key={placeholder} placeholder={placeholder} id={index === 0 ? `fill-${idKey}` : undefined}
           onApply={(value) => onChange(text.replace(placeholder, value))} />
@@ -51,6 +53,7 @@ export function PlaceholderFill({ text, idKey, onChange }: { text: string; idKey
 }
 
 function FillRow({ placeholder, id, onApply }: { placeholder: string; id?: string; onApply: (value: string) => void }) {
+  const t = useEditorText().fill;
   const kind = kindOf(placeholder);
   const [value, setValue] = useState("");
   const label = placeholder.slice(1, -1);
@@ -75,16 +78,16 @@ function FillRow({ placeholder, id, onApply }: { placeholder: string; id?: strin
       <span className="studio-fill-label">{label}</span>
       <span className="studio-fill-input">
         {kind.kind === "address" ? (
-          <textarea id={id} className="input py-1.5 text-sm" rows={3} value={value} placeholder="Company name, street, postcode, city, country"
+          <textarea id={id} className="input py-1.5 text-sm" rows={3} value={value} placeholder={t.address}
             onChange={(e) => setValue(e.target.value)} onKeyDown={keys} />
         ) : (
           <input id={id} className="input min-h-9 px-2 text-sm" value={value}
             type={kind.kind === "month" ? "month" : kind.kind === "date" ? "date" : "text"}
             inputMode={kind.kind === "text" && kind.numeric ? "numeric" : undefined}
-            placeholder={kind.kind === "text" ? (label.includes("XXXXX") ? "e.g. L2611A" : label) : undefined}
+            placeholder={kind.kind === "text" ? (label.includes("XXXXX") ? t.lotExample : label) : undefined}
             onChange={(e) => setValue(e.target.value)} onKeyDown={keys} />
         )}
-        <button type="button" className="studio-place" disabled={!value.trim()} onClick={(e) => { e.preventDefault(); apply(); }}>Put in</button>
+        <button type="button" className="studio-place" disabled={!value.trim()} onClick={(e) => { e.preventDefault(); apply(); }}>{t.putIn}</button>
       </span>
     </span>
   );

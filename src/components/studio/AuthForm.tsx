@@ -48,7 +48,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       window.location.assign(isLogin ? "/studio" : "/studio/designs");
       return;
     }
-    setError(result.error);
+    // 403 on login: the password was right, but the account has no company any more.
+    setError(isLogin && result.status === 403 ? m.auth.noCompany : result.error);
     setFields(result.fields);
     setBusy(false);
   }
