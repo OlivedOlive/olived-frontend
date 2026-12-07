@@ -74,6 +74,41 @@ const AUTO_SPEED = 14; // degrees per second
 const MOVING_RATIO = 1.5;
 const STILL_RATIO = 2;
 
+/** Tries again, a little later each time, before giving up: networks and graphics drivers have hiccups. */
+async function retry<T>(attempt: () => Promise<T>, tries = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await attempt();
+    } catch (error) {
+      if (i >= tries) throw error;
+      await new Promise((r) => setTimeout(r, 700 * i));
+    }
+  }
+}
+
+const RELOAD_KEY = "o3d-reloaded";
+
+/**
+ * The 3D code could not be loaded. Most often the tab was opened before the latest deploy, which
+ * replaced every script file of the site: only a reload fetches the new ones. So the page reloads
+ * itself, once (remembered for this tab, so it can never loop).
+ */
+function reloadOnce() {
+  try {
+    if (sessionStorage.getItem(RELOAD_KEY)) return false;
+    sessionStorage.setItem(RELOAD_KEY, "1");
+  } catch {
+    return false; // no storage: never risk reloading in a loop
+  }
+  window.location.reload();
+  return true;
+}
+
+/** Rejects if the promise takes longer than `ms`: a script that never arrives must not hang the viewer. */
+function within<T>(promise: Promise<T>, ms: number) {
+  return Promise.race([promise, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+}
+
 type View = { yaw: number; pitch: number; zoom: number };
 const START: View = { yaw: -28, pitch: 7, zoom: 1 };
 
@@ -133,18 +168,34 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
     let frame = 0;
 
     void (async () => {
-      const [THREE, { RoomEnvironment }, { GLTFLoader }] = await Promise.all([
-        import("three"),
-        import("three/addons/environments/RoomEnvironment.js"),
-        import("three/addons/loaders/GLTFLoader.js"),
-      ]);
+      let modules;
+      try {
+        modules = await within(
+          Promise.all([
+            import("three"),
+            import("three/addons/environments/RoomEnvironment.js"),
+            import("three/addons/loaders/GLTFLoader.js"),
+          ]),
+          20000,
+        );
+      } catch {
+        if (!cancelled && !reloadOnce()) setStatus("error");
+        return;
+      }
+      const [THREE, { RoomEnvironment }, { GLTFLoader }] = modules;
+      // The code loaded: a later stale file should reload the page again.
+      try {
+        sessionStorage.removeItem(RELOAD_KEY);
+      } catch {}
       const canvas = canvasRef.current;
       if (cancelled || !canvas) return;
-      let renderer: THREE_NS.WebGLRenderer;
-      try {
-        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      } catch {
-        setStatus("error");
+      // The graphics context can fail while the browser is still starting its GPU process: try again.
+      const renderer = await retry(async () => {
+        if (cancelled) throw new Error("cancelled");
+        return new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      });
+      if (cancelled) {
+        renderer.dispose();
         return;
       }
       // Rendered at 2x even on standard screens, so the small print on the label stays as sharp as it can.
@@ -201,7 +252,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         const k = `${sh}-${sig}`;
         let p = cache.get(k);
         if (!p) {
-          p = loader.loadAsync(modelUrl(sh, sig)).then(({ scene: model }) => {
+          p = retry(() => loader.loadAsync(modelUrl(sh, sig))).then(({ scene: model }) => {
             // Centre it on the turntable, standing on the floor.
             const box = new THREE.Box3().setFromObject(model);
             const centre = box.getCenter(new THREE.Vector3());
@@ -212,6 +263,8 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
             models.push(model);
             return model;
           });
+          // A failed download is forgotten, so choosing the bottle again tries again.
+          p.catch(() => cache.delete(k));
           cache.set(k, p);
         }
         return p;
@@ -225,6 +278,15 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         camera.updateProjectionMatrix();
         dirty.current = true;
       };
+      // If the browser takes the graphics context away (GPU reset, too many tabs), ask for it back
+      // and redraw once it returns instead of leaving an empty frame.
+      const onLost = (e: Event) => e.preventDefault();
+      const onRestored = () => {
+        dirty.current = true;
+        start();
+      };
+      canvas.addEventListener("webglcontextlost", onLost);
+      canvas.addEventListener("webglcontextrestored", onRestored);
       const ro = new ResizeObserver(resize);
       ro.observe(canvas);
       resize();
@@ -331,6 +393,8 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         dispose: () => {
           ro.disconnect();
           seen.disconnect();
+          canvas.removeEventListener("webglcontextlost", onLost);
+          canvas.removeEventListener("webglcontextrestored", onRestored);
           window.removeEventListener("scroll", onScroll);
           cancelAnimationFrame(frame);
           shadowTex.dispose();
@@ -349,8 +413,11 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
             });
           }));
           renderer.dispose();
-          // Give the GPU context back now, not whenever the browser gets to it.
-          renderer.forceContextLoss();
+          // Give the GPU context back now, not whenever the browser gets to it, but only once the
+          // canvas has left the page. React can tear this effect down and run it again on the same
+          // canvas (always in development, and when it rebuilds the page); a context lost on purpose
+          // never comes back, so the second start would fail with "3D isn't available".
+          if (!canvas.isConnected) renderer.forceContextLoss();
         },
       };
       // No turning on its own for visitors who prefer less motion.
