@@ -226,9 +226,9 @@ html[lang="ar"] .ld-hero h1 .ld-line:nth-child(2) { font-style: normal; }
   letter-spacing: -0.04em;
   line-height: 0.8;
 }
-/* The wordmark plays: letters fly in on load (inner span), lean away from the cursor
-   (outer span, --mx/--my/--mr/--ms from Wordmark.tsx), and each click plays the next effect. */
-.ld-wordmark { z-index: 3; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* The wordmark plays: letters fly in on load (inner span) and lean away from the cursor
+   (outer span, --mx/--my/--mr/--ms from Wordmark.tsx). Clicking does nothing. */
+.ld-wordmark { z-index: 3; user-select: none; }
 /* The wordmark is set dir="ltr" (see Wordmark.tsx), so its logical inset would flip to the right on Arabic
    pages, onto the quote card: keep it on the left there, where it sat before. */
 [dir="rtl"] .ld-wordmark { inset-inline-end: auto; left: var(--ld-pad); }
@@ -250,19 +250,6 @@ html[lang="ar"] .ld-wordmark { font-family: var(--font-serif-face), Georgia, "Ti
       scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.35s ease, text-shadow 0.35s ease;
   }
   .ld-wm-in { animation: ld-wm-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) calc(0.5s + var(--i) * 0.11s) backwards; }
-  .ld-wordmark[data-fx="burst"] .ld-wm-l { animation: ld-wm-burst 1.1s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 0.04s); }
-  .ld-wordmark[data-fx="flip"] .ld-wm-l { animation: ld-wm-flip 0.9s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--i) * 0.08s); }
-  .ld-wordmark[data-fx="wave"] .ld-wm-l { animation: ld-wm-wave 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--i) * 0.07s); }
-  .ld-wordmark[data-fx="spin"] .ld-wm-l { animation: ld-wm-spin 1s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--i) * 0.06s); }
-  .ld-wordmark[data-fx="jelly"] .ld-wm-l { animation: ld-wm-jelly 0.9s ease calc(var(--i) * 0.05s); }
-  .ld-wordmark[data-fx="shuffle"] .ld-wm-l { animation: ld-wm-shuffle 1.2s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 0.03s); }
-  .ld-wordmark[data-fx="rain"] .ld-wm-l { animation: ld-wm-rain 0.9s cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--i) * 0.09s) backwards; }
-  .ld-wordmark[data-fx="grow"] .ld-wm-l { animation: ld-wm-grow 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--i) * 0.09s); }
-  .ld-wordmark[data-fx="shake"] .ld-wm-l { animation: ld-wm-shake 0.6s ease calc(var(--i) * 0.03s); }
-  .ld-wordmark[data-fx="mega"] .ld-wm-l { animation: ld-wm-burst 1.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 0.02s); }
-  /* Charging: the word glows hotter the longer it is held; release flashes it */
-  .ld-wordmark[data-charge] .ld-wm-l { color: color-mix(in srgb, var(--gold-light) calc(var(--power, 0) * 100%), #fff); text-shadow: 0 0 calc(0.05em + var(--power, 0) * 0.35em) rgb(240 200 90 / calc(0.4 + var(--power, 0) * 0.6)); transition: none; }
-  .ld-wordmark[data-flash] .ld-wm-l { animation-name: ld-wm-burst, ld-wm-flash; animation-duration: 1.9s, 0.6s; }
 }
 @keyframes ld-wm-in {
   0% { opacity: 0; filter: blur(10px); transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.55); }
@@ -271,97 +258,11 @@ html[lang="ar"] .ld-wordmark { font-family: var(--font-serif-face), Georgia, "Ti
   85% { transform: rotate(calc(var(--r) * -0.06)); }
   100% { opacity: 1; filter: none; transform: none; }
 }
-@keyframes ld-wm-burst {
-  0% { transform: none; }
-  30% { transform: translate(var(--bx), var(--by)) rotate(var(--br)) scale(0.85); }
-  62% { transform: translate(calc(var(--bx) * -0.12), calc(var(--by) * -0.12)) rotate(calc(var(--br) * -0.15)) scale(1.06); }
-  82% { transform: translate(calc(var(--bx) * 0.04), calc(var(--by) * 0.04)) rotate(calc(var(--br) * 0.05)); }
-  100% { transform: none; }
-}
-@keyframes ld-wm-flip {
-  0% { transform: perspective(600px) rotateY(0); }
-  50% { transform: perspective(600px) rotateY(180deg) translateY(-0.12em); }
-  100% { transform: perspective(600px) rotateY(360deg); }
-}
-@keyframes ld-wm-wave {
-  0%, 100% { transform: none; }
-  35% { transform: translateY(-0.32em) scale(1.08, 0.94); }
-  60% { transform: translateY(0.04em) scale(0.96, 1.05); }
-  80% { transform: translateY(-0.04em); }
-}
-@keyframes ld-wm-spin {
-  0% { transform: none; }
-  50% { transform: rotate(180deg) scale(1.2); }
-  100% { transform: rotate(360deg); }
-}
-@keyframes ld-wm-jelly {
-  0%, 100% { transform: none; }
-  25% { transform: scale(1.25, 0.75); }
-  45% { transform: scale(0.8, 1.2) translateY(-0.08em); }
-  65% { transform: scale(1.1, 0.92); }
-  82% { transform: scale(0.97, 1.03); }
-}
-@keyframes ld-wm-shuffle {
-  0%, 100% { transform: none; }
-  20% { transform: translateY(calc((var(--i) - 2.5) * 0.06em)) scale(0.9); }
-  45%, 60% { transform: translate(var(--sx), calc((var(--i) - 2.5) * -0.08em)) rotate(calc(var(--r) * 0.4)); }
-  85% { transform: translate(calc(var(--sx) * -0.05), 0); }
-}
-@keyframes ld-wm-rain {
-  0% { opacity: 0; transform: translateY(-1.3em) rotate(var(--r)); }
-  55% { opacity: 1; transform: translateY(0.06em) scale(1.08, 0.88); }
-  75% { transform: translateY(-0.06em) scale(0.97, 1.03); }
-  100% { transform: none; }
-}
-@keyframes ld-wm-grow {
-  0%, 100% { transform: none; }
-  45% { transform: scale(1.45) translateY(-0.1em); text-shadow: 0 0 0.3em rgb(240 200 90 / 0.8); }
-}
-@keyframes ld-wm-shake {
-  0%, 100% { transform: none; }
-  15% { transform: translateX(-0.06em) rotate(-6deg); }
-  30% { transform: translateX(0.05em) rotate(5deg); }
-  45% { transform: translateX(-0.04em) rotate(-4deg); }
-  60% { transform: translateX(0.03em) rotate(3deg); }
-  80% { transform: translateX(-0.01em) rotate(-1deg); }
-}
-@keyframes ld-wm-flash {
-  0% { color: #fff; text-shadow: 0 0 0.6em #fff, 0 0 1.2em rgb(240 200 90); }
-  100% { text-shadow: 0 0 0 transparent; }
-}
-/* Sparkles that trail the cursor (and gather while charging) */
+/* Sparkles that trail the cursor */
 .ld-wm-spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, #f0c85a 60%, transparent 70%); animation: ld-wm-spark 0.8s ease-out forwards; }
-.ld-wm-spark-in { animation-name: ld-wm-spark-in; }
 @keyframes ld-wm-spark {
   0% { opacity: 1; transform: scale(1.4); }
   100% { opacity: 0; transform: translate(var(--sx, 0), 30px) scale(0.2); }
-}
-@keyframes ld-wm-spark-in {
-  0% { opacity: 0; transform: translate(var(--sx, 0), -30px) scale(0.3); }
-  50% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.3); }
-}
-/* Combo counter for quick clicks */
-.ld-wm-combo { position: absolute; pointer-events: none; font-family: var(--font-inter-tight), var(--font-body); font-size: 34px; font-weight: 700; letter-spacing: 0; line-height: 1; color: #f0c85a; text-shadow: 0 2px 12px rgb(0 0 0 / 0.45); white-space: nowrap; translate: -50% -50%; animation: ld-wm-combo 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
-@keyframes ld-wm-combo {
-  0% { opacity: 0; transform: scale(0.3); }
-  25% { opacity: 1; transform: scale(var(--cs, 1)) rotate(-8deg); }
-  100% { opacity: 0; transform: translateY(-70px) scale(calc(var(--cs, 1) * 0.9)) rotate(4deg); }
-}
-/* What a click throws out */
-.ld-wm-p { position: absolute; display: block; pointer-events: none; animation: ld-wm-throw var(--d, 1s) cubic-bezier(0.2, 0.7, 0.4, 1) forwards; }
-.ld-wm-p-olive { width: 28px; height: 20px; margin: -10px 0 0 -14px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #e4ef9a, #9cb54a 45%, #55643a 85%); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.55), 0 4px 12px rgb(0 0 0 / 0.35); }
-.ld-wm-p-leaf { width: 38px; height: 15px; margin: -7px 0 0 -19px; border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #d6e889, #7d9a3f); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.5), 0 4px 12px rgb(0 0 0 / 0.3); }
-.ld-wm-p-drop { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50% 50% 50% 0; background: radial-gradient(circle at 35% 35%, #fff4c2, #e9b949 60%); box-shadow: 0 0 16px 4px rgb(240 200 90 / 0.75); }
-.ld-wm-ring { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border: 3px solid var(--gold-light); box-shadow: 0 0 18px rgb(240 200 90 / 0.6); border-radius: 50%; pointer-events: none; animation: ld-wm-ring 0.7s ease-out forwards; }
-@keyframes ld-wm-throw {
-  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); }
-  20% { opacity: 1; transform: translate(calc(var(--tx) * 0.45), calc(var(--ty) * 0.45)) rotate(calc(var(--rot) * 0.3)) scale(1.15); }
-  100% { opacity: 0; transform: translate(var(--tx), calc(var(--ty) + 90px)) rotate(var(--rot)) scale(0.8); }
-}
-@keyframes ld-wm-ring {
-  from { opacity: 0.9; transform: scale(0.3); }
-  to { opacity: 0; transform: scale(3.2); }
 }
 
 /* ---- 01 The house: the grove, then our story ---- */
