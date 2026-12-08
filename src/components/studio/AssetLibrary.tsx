@@ -74,7 +74,7 @@ export function AssetLibrary({ onPick, onClose, extra = [] }: { onPick: (url: st
   const tiles = [...extra, ...BRAND_MARKS.map((mark) => ({ name: t[mark.key], url: mark.url }))];
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#141a10]/50 p-4" onClick={onClose}>
       <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t.dialog}
         className="card grid max-h-[85vh] w-full max-w-2xl gap-4 overflow-auto outline-none"
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && onClose()}>

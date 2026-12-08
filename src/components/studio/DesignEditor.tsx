@@ -19,7 +19,7 @@ import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { fmt, plur } from "@/lib/studio/i18n/format";
 import { sendLabelSnapshot } from "@/lib/studio/label-snapshot";
-import { enlargeText, fitLayout, labelSize, layoutOf, placeFields } from "@/lib/studio/layout";
+import { enlargeText, fitLayout, labelSize, layoutOf, layoutProblems, placeFields } from "@/lib/studio/layout";
 import { postJson } from "@/lib/studio/post";
 import type { Artwork, CheckResult, DesignContent, DesignDetail, PackagePart, Panel, PanelFace } from "@/lib/studio/types";
 
@@ -64,6 +64,8 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
   const [sent, setSent] = useState(false);
   // The latest live check, so each text box shows whether it passes now, not at the last submission.
   const [live, setLive] = useState<CheckResult[] | null>(null);
+  // Sending was refused for overlapping blocks: the label editor opens on them.
+  const [reveal, setReveal] = useState(false);
   // The newest content and whether it is saved, for the autosave and the leave-page guard.
   const latest = useRef({ content, dirty });
   useEffect(() => { latest.current = { content, dirty }; });
@@ -71,6 +73,9 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
   const rules = design.market.ruleSets[0]?.rules;
   const requiredFields = (rules?.requiredFields ?? []).map((f) => ({ key: f.key, label: fieldName(t, f.key, f.label) }));
   const marketLabel = (key: string) => rules?.requiredFields.find((f) => f.key === key)?.label;
+  // The market's minimum letter height for its required texts (the EU's 1.2 mm when the market sets none).
+  const minText = rules?.checks?.find((c) => c.kind === "minTextHeight")?.mm;
+  const textRule = { mm: minText ?? 1.2, fields: (rules?.requiredFields ?? []).map((f) => f.key) };
   const artwork = content.artwork ?? EMPTY_ARTWORK;
   const { line, slug, volume } = getPackaging(design.template);
   const organic = slug.includes("organic");
@@ -186,6 +191,7 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
 
   /** Moving to another step keeps the work: unsaved changes are saved first. */
   async function goTo(next: ProjectStep) {
+    setReveal(false);
     if (dirty && editable) {
       setBusy(true);
       await save(true);
@@ -195,7 +201,35 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  /**
+   * Sending with errors in the live check: instead of sending, open the first problem where it is fixed.
+   * Overlapping blocks open the label editor on them; a text opens its step with the text selected.
+   */
+  function showFirstError(): boolean {
+    const errors = live?.filter((r) => r.status === "error") ?? [];
+    const first = errors[0];
+    if (!first) return false;
+    setMessage(plur(locale, e.fixBeforeSending, errors.length));
+    if (first.labelKey === "overlap") {
+      const layout = layoutOf(content, design.template, line);
+      const width = labelSize(design.template).width;
+      const { overlap } = layoutProblems(layout, width);
+      const block = layout.elements.find((item) => overlap.has(item.id));
+      const panel = block ? Math.min(2, Math.floor(((block.x + block.w / 2) / width) * 3)) : 1;
+      setReveal(true);
+      setStep(panel === 1 ? "front" : "sides");
+    } else if (first.field) {
+      setStep(stepOf(first.field));
+      requestField(first.field);
+    } else {
+      return true; // A check of the whole design: its row in the list on this step shows what to do.
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return true;
+  }
+
   async function run(action: "save" | "submit") {
+    if (action === "submit" && showFirstError()) return;
     setBusy(true);
     const saved = !latest.current.dirty || (await save());
     if (saved && action === "submit") {
@@ -390,7 +424,12 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
 
       {(step === "front" || step === "sides") && (
         <div className="studio-workspace">
-          <LabelEditor key={step} focus={step} content={content} template={design.template} line={line} editable={editable && !busy}
+          <LabelEditor key={`${step}${reveal ? "-reveal" : ""}`} focus={step} content={content} reveal={reveal}
+            textRule={textRule}
+            issues={live ? {
+              errors: live.filter((r) => r.status === "error" && r.labelKey !== "overlap" && r.field && stepFields.some((f) => f.key === r.field)).length,
+              warnings: live.filter((r) => r.status === "warning" && r.labelKey !== "fold" && r.labelKey !== "margin" && r.field && stepFields.some((f) => f.key === r.field)).length,
+            } : undefined} template={design.template} line={line} editable={editable && !busy}
             market={marketRef} fieldHelp={(key) => helpFor(key, fields.find((f) => f.key === key)?.label ?? fieldName(t, key))}
             fields={stepFields} onChange={change}
             header={

@@ -106,7 +106,7 @@ export type DesignSummary = {
 };
 
 export type DesignDetail = DesignSummary & {
-  market: Market & { ruleSets: { rules: { requiredFields: RequiredField[]; referenceOnly?: boolean; source?: string | null; copy?: Record<string, string>; draft?: boolean } }[] };
+  market: Market & { ruleSets: { rules: { requiredFields: RequiredField[]; checks?: { kind: string; mm?: number; field?: string }[]; referenceOnly?: boolean; source?: string | null; copy?: Record<string, string>; draft?: boolean } }[] };
   versions: {
     id: string;
     number: number;

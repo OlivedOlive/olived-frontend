@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Montserrat } from "next/font/google";
 import { Suspense } from "react";
+import { InlineScript } from "@/components/InlineScript";
+import { PreferencesSync } from "@/components/studio/PreferencesSync";
+import { PREFERENCES_SCRIPT } from "@/lib/studio/preferences-script";
 import { StudioI18nProvider } from "@/lib/studio/i18n/client";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 import "./studio.css";
@@ -33,7 +36,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function StudioRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${montserrat.variable}`}>
+    // The settings script sets data-theme (and text size, motion) on <html> before React loads.
+    <html lang="en" className={`${cormorant.variable} ${montserrat.variable}`} suppressHydrationWarning>
+      <head>
+        <InlineScript html={PREFERENCES_SCRIPT} />
+      </head>
       {/* Browser extensions (ColorZilla, Grammarly…) add attributes to <body> before React loads.
           This ignores attribute differences on this tag only, like the website's root layout. */}
       <body className="min-h-screen" suppressHydrationWarning>
@@ -41,6 +48,7 @@ export default function StudioRootLayout({ children }: { children: React.ReactNo
         <Suspense>
           <StudioLanguage>{children}</StudioLanguage>
         </Suspense>
+        <PreferencesSync />
       </body>
     </html>
   );
