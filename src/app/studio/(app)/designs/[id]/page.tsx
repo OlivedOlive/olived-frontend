@@ -35,14 +35,13 @@ async function Design({ params }: { params: PageProps<"/studio/designs/[id]">["p
 
   return (
     <EditorI18nProvider messages={text}>
-      <div className="studio-wide grid gap-4">
-        <div>
+      {/* The editor uses the whole width of the screen, with a one-line header above it. */}
+      <div className="studio-wide studio-full grid gap-3">
+        <div className="studio-design-head">
           <Link href="/studio/designs" className="studio-back">{text.pages.myDesigns}</Link>
-          <div className="flex flex-wrap items-center gap-4">
-            <h1 className="text-4xl">{design.name}</h1>
-            <StatusBadge status={design.status} />
-          </div>
-          <p className="mt-1 text-sm text-mid">
+          <h1>{design.name}</h1>
+          <StatusBadge status={design.status} />
+          <p className="text-sm text-mid">
             {design.template.variant.product.name}, {design.template.variant.name}, {design.template.name},{" "}
             {design.market.name}
           </p>

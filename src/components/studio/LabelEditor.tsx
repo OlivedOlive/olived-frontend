@@ -1,5 +1,6 @@
 "use client";
 
+import { getPreferences, usePreferences } from "@/lib/studio/preferences";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import oussoulMark from "@/assets/images/studio/oussoul-mark.png";
 import { AssetLibrary } from "@/components/studio/AssetLibrary";
@@ -8,14 +9,18 @@ import { PlaceholderFill } from "@/components/studio/PlaceholderFill";
 import { ColorField } from "@/components/studio/ColorField";
 import { defaultBarHeight, MIN_BAR_MM, MODULE_MM, moduleFor, nominalBarHeight, symbolModules } from "@/lib/studio/barcode";
 import { FOCUS_FIELD_EVENT, focusText, type FocusFieldDetail } from "@/lib/studio/focus-field";
-import { FONTS, loadFonts } from "@/lib/studio/fonts";
+import { fontFamily, FONTS, loadFonts } from "@/lib/studio/fonts";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt, plur } from "@/lib/studio/i18n/format";
 import {
-  barcodeOf, fitLayout, inkFor, labelSize, newId, prepare, PT, renderLabel, SAFE_MARGIN, templateLayout, textHeight,
+  barcodeOf, fitLayout, fitTextToDesign, fixOverlaps, hasWhiteBackground, inkFor, labelSize, layoutProblems, newId, prepare, PT, renderLabel, SAFE_MARGIN, templateLayout, textHeight,
   type LabelElement, type Layout,
 } from "@/lib/studio/layout";
+import {
+  applyColourSet, applyPalette, applyStyle, colourSetsFromLogo, isDecor, LABEL_STYLES, logoColours, palettesFromLogo, randomColourSets,
+  type ColourSet, type LabelPalette, type LabelStyle, type LogoPaletteKey, type StyleGroup, type StyleRegion, STYLE_REGIONS,
+} from "@/lib/studio/label-styles";
 import type { DesignContent, Template } from "@/lib/studio/types";
 
 type EditorTemplate = Template & { variant?: { product: { slug: string } } };
@@ -24,7 +29,9 @@ type Guide = { axis: "x" | "y"; at: number };
 type Gesture =
   | { kind: "move"; id: string; start: { x: number; y: number }; origin: LabelElement; before: Layout }
   | { kind: "resize"; id: string; handle: Handle; start: { x: number; y: number }; origin: LabelElement; before: Layout }
-  | { kind: "rotate"; id: string; centre: { x: number; y: number }; origin: LabelElement; before: Layout };
+  | { kind: "rotate"; id: string; centre: { x: number; y: number }; origin: LabelElement; before: Layout }
+  | { kind: "group"; ids: string[]; start: { x: number; y: number }; before: Layout }
+  | { kind: "marquee"; start: { x: number; y: number }; add: string[] };
 
 const BASE_PX_PER_MM = 4;
 const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
@@ -33,16 +40,54 @@ const CURSOR: Record<Handle, string> = { n: "ns-resize", s: "ns-resize", e: "ew-
 const textual = (e: LabelElement) => e.type === "text" || e.type === "field";
 const round = (value: number, step = .1) => Math.round(value / step) * step;
 
+/** Line icons of the side panel's sections (24 px grid, drawn with the current text colour). */
+const svg = (children: ReactNode) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
+);
+const SECTION_ICONS: Record<Section, ReactNode> = {
+  // A cursor on a frame: the selected block.
+  block: svg(<><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3" /><path d="M12 12l8 3-3.5 1.5L15 20z" /></>),
+  // A capital T with its guide lines.
+  text: svg(<><path d="M5 6V5h14v1M12 5v14M9 19h6" /></>),
+  // A painter's palette.
+  styles: svg(<><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3z" /><circle cx="7.5" cy="11" r="1.2" /><circle cx="10" cy="7" r="1.2" /><circle cx="14.5" cy="7" r="1.2" /><circle cx="17" cy="10.5" r="1.2" /></>),
+  // A drop of paint.
+  colours: svg(<><path d="M12 3.5s-6 6.4-6 10.5a6 6 0 0 0 12 0c0-4.1-6-10.5-6-10.5z" /><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" /></>),
+  // Three stacked sheets.
+  layers: svg(<><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 12.5l9 5 9-5" /><path d="M3 16.5l9 5 9-5" /></>),
+};
+/**
+ * Blocks copied with Ctrl+C. Kept outside the editor, so a block copied on the front can be pasted on
+ * the sides (each step opens its own editor).
+ */
+const clipboard = (() => {
+  let items: LabelElement[] = [];
+  // Each paste lands a little further down and to the right, so copies do not hide each other.
+  let pastes = 0;
+  return {
+    get: () => items,
+    set: (next: LabelElement[]) => { items = next; pastes = 0; },
+    nextOffset: () => ++pastes * 3,
+  };
+})();
+
 /**
  * The pro editor of the unit label. Every block of the label is an element the client can move, resize,
  * rotate and restyle; they can add their own text, logos and shapes. Positions are in millimetres on the
  * real label, with folds, the safety margin and snapping shown while dragging.
  */
-type SideTab = "block" | "text" | "colours" | "layers";
+/** The sections of the side panel, each opened and closed on its own. */
+type Section = "block" | "text" | "styles" | "colours" | "layers";
 
 export function LabelEditor({
-  content, template, line, editable, fields, onChange, focus, header, footer, sidebar, market, fieldHelp,
+  content, template, line, editable, fields, onChange, focus, header, footer, sidebar, market, fieldHelp, issues, reveal, textRule,
 }: {
+  /** The market's minimum letter height and the texts it applies to: a style never sets them smaller. */
+  textRule?: { mm: number; fields: string[] };
+  /** Errors and warnings of this step's texts in the market check: the Text section shows them. */
+  issues?: { errors: number; warnings: number };
+  /** Opened to fix overlapping blocks (sending was refused): the first one is selected and the layers open. */
+  reveal?: boolean;
   /** The guide of a field, shown with its text when its block is selected. */
   fieldHelp?: (field: string) => ReactNode;
   /** The market the label is for, for the barcode guide. */
@@ -76,15 +121,56 @@ export function LabelEditor({
   // While a gesture runs, the layout lives here; the design only changes when it ends (one undo step).
   const [draft, setDraft] = useState<Layout | null>(null);
   const shown = draft ?? layout;
-  const [selected, setSelected] = useState<string | null>(null);
-  // The side panel's tab. `seen` is the block that was selected when a tab was picked: selecting
-  // another block opens the "Block" tab by itself.
-  const [tabState, setTabState] = useState<{ tab: SideTab; seen: string | null }>({ tab: "text", seen: null });
+  const [selected, setSelected] = useState<string | null>(() => {
+    if (!reveal) return null;
+    const third = size.width / 3;
+    const mine = (e: LabelElement) => {
+      const panel = Math.min(2, Math.max(0, Math.floor((e.x + e.w / 2) / third)));
+      return !focus || (focus === "front" ? panel === 1 : panel !== 1);
+    };
+    const { overlap } = layoutProblems(layout, size.width);
+    return layout.elements.find((e) => overlap.has(e.id) && mine(e))?.id ?? null;
+  });
+  // The text block being typed into on the label itself (double-click). It stops as soon as another
+  // block, or nothing, is selected.
+  const [editingState, setEditing] = useState<string | null>(null);
+  const editing = editingState && editingState === selected ? editingState : null;
+  // The typing box takes the focus once when it opens, not again on every change (the floating toolbar
+  // above it has its own inputs).
+  const inlineFocused = useRef<string | null>(null);
+  useEffect(() => { if (!editing) inlineFocused.current = null; }, [editing]);
+  // Several blocks picked with Shift+click or a selection box. It holds while the primary selection is
+  // one of them; selecting anything else on its own ends it.
+  const [group, setGroup] = useState<string[]>([]);
+  const multi = group.length > 1 && selected && group.includes(selected) ? group : [];
+  const picked = multi.length ? multi : selected ? [selected] : [];
+  const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  // A short message about the last action (fixing overlaps, a style, copying).
+  const [notice, setNotice] = useState(reveal ? t.revealOverlap : "");
+  // The tool open next to the icon bar: one at a time, like a designer's app. `seen` is the block that
+  // was selected when a tool was picked: selecting another block opens the block's tool by itself.
+  // Styles open first on a label not arranged yet, the layers when the editor opens to fix overlaps.
+  const [tool, setTool] = useState<{ key: Section | null; seen: string | null }>(() => ({
+    key: reveal ? "layers" : !content.artwork?.layout?.unit && focus !== "sides" ? "styles" : "text",
+    seen: selected,
+  }));
+  const [readingLogo, setReadingLogo] = useState(false);
+  // Which styles the gallery shows, and the palettes made from the logo once generated.
+  const [styleFilter, setStyleFilter] = useState<"all" | StyleGroup | "logo">("all");
+  const [styleRegion, setStyleRegion] = useState<"all" | StyleRegion>("all");
+  const [generated, setGenerated] = useState<{ key: LogoPaletteKey; palette: LabelPalette }[] | null>(null);
+  // Multi-colour sets: a seed for the random ones (the same on the server and in the browser), and the logo's.
+  const [setSeed, setSetSeed] = useState(1);
+  const [logoSets, setLogoSets] = useState<ColourSet[] | null>(null);
   // Each step opens with its panels at a comfortable size, whatever the size of the label.
   const [zoom, setZoom] = useState(1);
   const [guides, setGuides] = useState<Guide[]>([]);
-  const [showGuides, setShowGuides] = useState(true);
-  const [library, setLibrary] = useState<"add" | "replace" | null>(null);
+  // The settings give the starting point; the toolbar button changes it for this label only.
+  const prefs = usePreferences();
+  const [guidesToggle, setGuidesToggle] = useState<boolean | null>(null);
+  const showGuides = guidesToggle ?? prefs.guides;
+  // "logo": a logo added from the styles, whose colours then go on the label.
+  const [library, setLibrary] = useState<"add" | "replace" | "logo" | null>(null);
   /** The right-click menu: where it opened on screen and on the label, and the block it is for. */
   const [menu, setMenu] = useState<{ x: number; y: number; at: { x: number; y: number }; id: string | null } | null>(null);
   const [menuColour, setMenuColour] = useState(false);
@@ -126,8 +212,13 @@ export function LabelEditor({
   }
   const settleIn = (layout: Layout, id: string, prefer?: number): Layout => ({ ...layout, elements: layout.elements.map((e) => (e.id === id ? settle(e, prefer) : e)) });
   const element = shown.elements.find((e) => e.id === selected) ?? null;
-  const view: SideTab = element && selected !== tabState.seen ? "block" : tabState.tab === "block" && !element ? "text" : tabState.tab;
-  const showTab = (tab: SideTab) => setTabState({ tab, seen: selected });
+  const view: Section | null = element && selected !== tool.seen ? "block" : tool.key === "block" && !element ? null : tool.key;
+  /** Opens a tool, or closes it when it is the open one. */
+  const chooseTool = (key: Section) => setTool({ key: view === key ? null : key, seen: selected });
+  const openTool = (key: Section) => setTool({ key, seen: key === "block" ? null : selected });
+  const stylesOpen = view === "styles";
+  // The shapes the chosen style put on the label, for the colour and corner controls in the Styles tool.
+  const decorBlocks = layout.elements.filter(isDecor);
   const placed = new Set(shown.elements.filter((e) => e.field).map((e) => e.field!));
   const labelOf = (key: string) => fields.find((f) => f.key === key)?.label ?? key;
 
@@ -147,10 +238,12 @@ export function LabelEditor({
       if (event.type === "pointerdown" && menuBox.current?.contains(event.target as Node)) return;
       setMenu(null);
     };
-    window.addEventListener("pointerdown", close);
+    // Capture phase: the label stops its own clicks from bubbling, so a bubbling listener never heard them.
+    window.addEventListener("pointerdown", close, true);
     window.addEventListener("keydown", close);
     window.addEventListener("resize", close);
     window.addEventListener("scroll", close, true);
+    window.addEventListener("blur", close);
     const box = menuBox.current;
     if (box) {
       const rect = box.getBoundingClientRect();
@@ -159,10 +252,11 @@ export function LabelEditor({
       box.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
     }
     return () => {
-      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("pointerdown", close, true);
       window.removeEventListener("keydown", close);
       window.removeEventListener("resize", close);
       window.removeEventListener("scroll", close, true);
+      window.removeEventListener("blur", close);
     };
   }, [menu, menuColour]);
 
@@ -203,12 +297,12 @@ export function LabelEditor({
       setMenu(null);
       if (block) {
         setSelected(block.id);
-        setTabState({ tab: "block", seen: null });
+        openTool("block");
         if (allowed.includes(panelAt(block.x + block.w / 2))) setActive(panelAt(block.x + block.w / 2));
         setTimeout(() => focusText(document.getElementById(`fill-le-${detail.field}`) ?? document.getElementById("le-text")), 60);
       } else {
         setSelected(null);
-        setTabState({ tab: "text", seen: null });
+        setTool({ key: "text", seen: null });
         setTimeout(() => focusText(document.getElementById(`fill-${detail.field}`) ?? document.getElementById(`field-${detail.field}`)), 60);
       }
     };
@@ -216,20 +310,34 @@ export function LabelEditor({
     return () => window.removeEventListener(FOCUS_FIELD_EVENT, onFocusField);
   });
 
-  // Draw the label at screen resolution whenever it changes.
+  // Draw the label at screen resolution whenever it changes. The block being typed into is left out:
+  // its editor shows the same text in the same place.
+  const drawn = useMemo(
+    () => (editing ? { ...shown, elements: shown.elements.map((e) => (e.id === editing ? { ...e, hidden: true } : e)) } : shown),
+    [shown, editing],
+  );
   useEffect(() => {
     let current = true;
-    void prepare(shown).then((loaded) => {
-      if (current && canvas.current) renderLabel(canvas.current, content, shown, size, scale * (window.devicePixelRatio || 1), loaded);
+    void prepare(drawn).then((loaded) => {
+      if (current && canvas.current) renderLabel(canvas.current, content, drawn, size, scale * (window.devicePixelRatio || 1), loaded);
     });
     return () => { current = false; };
-  }, [content, shown, size.width, size.height, scale]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [content, drawn, size.width, size.height, scale]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const commit = useCallback((next: Layout, before: Layout = layout) => {
+  /** Saves a new layout as one undo step; `base` changes the rest of the design with it (its colours). */
+  const commit = useCallback((next: Layout, before: Layout = layout, base: DesignContent = content) => {
     setUndo((list) => [...list.slice(-80), before]);
     setRedo([]);
-    onChange({ ...content, artwork: { font: "sans", panels: {}, ...content.artwork, layout: { ...content.artwork?.layout, unit: fitLayout(next, content) } } });
+    onChange({ ...base, artwork: { font: "sans", panels: {}, ...base.artwork, layout: { ...base.artwork?.layout, unit: fitLayout(next, base) } } });
   }, [content, layout, onChange]);
+
+  /** A field's wording is the design's, so every block that prints it changes with it. */
+  const setFieldText = (field: string, text: string) => {
+    const next = { ...content, fields: { ...content.fields, [field]: text } };
+    onChange({ ...next, artwork: { font: "sans", panels: {}, ...next.artwork, layout: { ...next.artwork?.layout, unit: fitLayout(layout, next) } } });
+  };
+  /** Text, fields and the like can be typed into on the label; barcodes keep their own panel. */
+  const inlineEditable = (e: LabelElement) => editable && !e.locked && textual(e) && !barcodeOf(e, content);
 
   const patch = (id: string, changes: Partial<LabelElement>) =>
     commit(settleIn({ ...layout, elements: layout.elements.map((e) => (e.id === id ? { ...e, ...changes } : e)) }, id));
@@ -247,7 +355,7 @@ export function LabelEditor({
     const next = { id: newId(), ...element } as LabelElement;
     if (textual(next)) next.h = Math.max(2, textHeight(next, content));
     commit({ ...layout, elements: [...layout.elements, next] });
-    setSelected(next.id);
+    pick([next.id]);
   }
   // New blocks start on the front, or on the left side while designing the sides.
   const panelLeft = (allowed.includes(active) ? active : allowed[0]!) * third;
@@ -272,6 +380,7 @@ export function LabelEditor({
   const [imageAt, setImageAt] = useState<Point | undefined>(undefined);
   function pickImage(url: string, name: string) {
     if (library === "replace" && element) patch(element.id, { src: url, name });
+    else if (library === "logo") addLogoAndGenerate(url, name);
     else {
       const image = new Image();
       image.onload = () => {
@@ -319,6 +428,198 @@ export function LabelEditor({
     patch(id, changes);
   }
 
+  // --- Overlaps, styles, several blocks, copy and paste --------------------------------------------
+
+  // Blocks on top of each other (the market check refuses them) or across a fold, on this step's panels.
+  const problems = useMemo(() => layoutProblems(shown, size.width), [shown, size.width]);
+  const warnOf = (e: LabelElement) => (problems.overlap.has(e.id) ? "overlap" : problems.fold.has(e.id) ? "fold" : undefined);
+  const problemCount = shown.elements.filter((e) => inFocus(e) && warnOf(e)).length;
+  const overlapCount = shown.elements.filter((e) => inFocus(e) && problems.overlap.has(e.id)).length;
+
+  function spaceOut() {
+    const { layout: next, left } = fixOverlaps(layout, content, size, allowed);
+    if (next !== layout) commit(next);
+    setNotice(left ? plur(locale, t.overlapsLeft, left) : t.overlapsFixed);
+  }
+
+  /** The palette's colours become the design's own, so new blocks and the box and case use them too. */
+  const withPalette = (palette: LabelPalette): DesignContent => ({ ...content, colors: { primary: palette.background, secondary: palette.ink } });
+  function chooseStyle(style: LabelStyle) {
+    // The text then settles inside the design's shapes, at the size the market asks for.
+    const base = withPalette(style.palette);
+    commit(fitTextToDesign(applyStyle(layout, style, size), base, size, textRule), layout, base);
+    setNotice(market && textRule ? fmt(t.styleFitted, { name: style.name, market: market.name }) : fmt(t.styleApplied, { name: style.name }));
+  }
+  function choosePalette(key: LogoPaletteKey, palette: LabelPalette) {
+    commit(applyPalette(layout, palette, size.width), layout, withPalette(palette));
+    setNotice(fmt(t.styleApplied, { name: t.logoPalettes[key] }));
+  }
+  function chooseColourSet(set: ColourSet) {
+    commit(applyColourSet(layout, set, size.width), layout, withPalette(set.palette));
+    setNotice(t.coloursApplied);
+  }
+  async function makeLogoSets() {
+    if (!logoSrc) { setLibrary("logo"); return; }
+    setReadingLogo(true);
+    const colours = await logoColours(logoSrc);
+    setReadingLogo(false);
+    if (!colours) { setNotice(t.logoUnreadable); return; }
+    setLogoSets(colourSetsFromLogo(colours));
+  }
+  /** Every shape the client can colour and round: the design's own and the ones they added. */
+  const shapeBlocks = layout.elements.filter((e) => e.type === "shape" && e.shape !== "line" && !e.hidden && (isDecor(e) || inFocus(e)));
+  const roundable = (e: LabelElement) => e.shape !== "ellipse" && e.w > 3 && e.h > 3;
+  const maxRadius = (e: LabelElement) => Math.min(100, Math.round(Math.min(e.w, e.h > e.w * 2 ? e.w : e.h) / 2));
+  /** One corner setting for every shape: 0 is square, 1 is as round as each shape allows. */
+  function roundAll(share: number) {
+    const ids = new Set(shapeBlocks.filter(roundable).map((e) => e.id));
+    commit({ ...layout, elements: layout.elements.map((e) => (ids.has(e.id) ? { ...e, radius: Math.round(maxRadius(e) * share * 2) / 2 } : e)) });
+  }
+  const roundShare = (() => {
+    const list = shapeBlocks.filter(roundable);
+    if (!list.length) return 0;
+    return Math.min(1, list.reduce((sum, e) => sum + (e.radius ?? 0) / Math.max(1, maxRadius(e)), 0) / list.length);
+  })();
+  type AddKind = "card" | "pill" | "circle" | "ring" | "band" | "stripe" | "frame" | "wave" | "dots" | "corner";
+  /** Adds a decorative shape to the panel being worked on, behind the text, in the design's colours. */
+  function addDecor(kind: AddKind) {
+    const left = panelLeft;
+    const T = third;
+    const H = size.height;
+    const tint = content.colors.secondary;
+    const accent = layout.elements.find((e) => isDecor(e) && e.fill)?.fill ?? tint;
+    const base = { type: "shape" as const, shape: "rect" as const, locked: false, radius: 0 };
+    const id = () => `shape-${kind}-${Math.random().toString(36).slice(2, 8)}`;
+    const name = t.shapeKinds[kind];
+    const items: LabelElement[] = [];
+    const push = (e: Partial<LabelElement>) => items.push({ ...base, id: id(), name, x: 0, y: 0, w: 1, h: 1, ...e } as LabelElement);
+    const r = (v: number) => round(v, .05);
+    switch (kind) {
+      case "card": push({ x: r(left + 3), y: 3, w: r(T - 6), h: r(H - 6), radius: 4, fill: accent }); break;
+      case "pill": push({ x: r(left + 4), y: 4, w: r(T - 8), h: r(H - 8), radius: Math.min(100, r((T - 8) / 2)), fill: accent }); break;
+      case "circle": { const d = r(Math.min(T, H) * .6); push({ shape: "ellipse", x: r(left + (T - d) / 2), y: r(H * .12), w: d, h: d, fill: accent }); break; }
+      case "ring": { const d = r(Math.min(T, H) * .62); push({ shape: "ellipse", x: r(left + (T - d) / 2), y: r(H * .1), w: d, h: d, stroke: accent, strokeWidth: .8 }); break; }
+      case "band": push({ x: r(left), y: r(H * .42), w: r(T), h: r(Math.max(4, H * .1)), fill: accent }); break;
+      case "stripe": push({ x: r(left + 2), y: 0, w: 1.2, h: r(H), fill: accent }); break;
+      case "frame": push({ x: r(left + 2.5), y: 2.5, w: r(T - 5), h: r(H - 5), radius: 2.5, stroke: accent, strokeWidth: .6 }); break;
+      case "wave": push({ shape: "ellipse", x: r(left - T * .2), y: r(H * .82), w: r(T * 1.4), h: r(H * .6), fill: accent }); break;
+      case "dots": for (let i = 0; i < 6; i++) push({ shape: "ellipse", x: r(left + 3 + i * ((T - 8) / 5)), y: 1.8, w: 2, h: 2, fill: accent }); break;
+      case "corner": {
+        const len = r(Math.min(T, H) * .16);
+        push({ x: r(left + 2), y: 2, w: len, h: .9, fill: accent });
+        push({ x: r(left + 2), y: 2, w: .9, h: len, fill: accent });
+        break;
+      }
+    }
+    // Under the text, so the wording stays on top.
+    commit({ ...layout, elements: [...items, ...layout.elements] });
+    pick(items.map((e) => e.id));
+    setNotice(t.shapeAdded);
+  }
+  const logoSrc = layout.elements.find((e) => e.type === "image" && e.src && !e.hidden)?.src ?? content.artwork?.logo;
+  /** Reads the logo's colours and shows the palettes made from them; nothing changes until one is picked. */
+  async function generateFrom(src: string) {
+    setReadingLogo(true);
+    const colours = await logoColours(src);
+    setReadingLogo(false);
+    if (!colours) { setNotice(t.logoUnreadable); return; }
+    setGenerated(palettesFromLogo(colours));
+    setStyleFilter("logo");
+    openTool("styles");
+    setNotice(t.logoGenerated);
+  }
+  /** No logo yet: the chosen logo goes at the top of the panel being worked on, then its palettes are made. */
+  function addLogoAndGenerate(url: string, name: string) {
+    const image = new Image();
+    const place = () => {
+      const w = third * .5;
+      const h = image.naturalWidth && image.naturalHeight ? Math.min(size.height * .35, (w * image.naturalHeight) / image.naturalWidth) : w;
+      add({ type: "image", name, src: url, x: round(panelLeft + third / 2 - w / 2, .05), y: round(SAFE_MARGIN + 3, .05), w, h });
+      void generateFrom(url);
+    };
+    image.onload = place;
+    image.onerror = place;
+    image.src = url;
+  }
+  /** Palettes from the logo on the label, or, with no logo yet, the library to add one first. */
+  function generateFromLogo() {
+    if (logoSrc) void generateFrom(logoSrc);
+    else setLibrary("logo");
+  }
+
+  /** Selects these blocks together; the last one is the one the side panel shows. */
+  function pick(ids: string[]) {
+    setGroup(ids.length > 1 ? ids : []);
+    setSelected(ids.at(-1) ?? null);
+  }
+  const groupBox = (ids: string[], list: LabelElement[] = shown.elements) => {
+    const items = list.filter((e) => ids.includes(e.id));
+    if (!items.length) return null;
+    const x = Math.min(...items.map((e) => e.x));
+    const y = Math.min(...items.map((e) => e.y));
+    return { x, y, w: Math.max(...items.map((e) => e.x + e.w)) - x, h: Math.max(...items.map((e) => e.y + e.h)) - y };
+  };
+  /** Moves the picked blocks by an offset, keeping each on this step's panels. Locked blocks stay. */
+  function nudge(ids: string[], dx: number, dy: number) {
+    let next: Layout = { ...layout, elements: layout.elements.map((e) => (ids.includes(e.id) && !e.locked ? { ...e, x: round(e.x + dx, .05), y: round(e.y + dy, .05) } : e)) };
+    for (const id of ids) next = settleIn(next, id);
+    commit(next);
+  }
+  function removeMany(ids: string[]) {
+    commit({ ...layout, elements: layout.elements.filter((e) => !ids.includes(e.id) || e.locked) });
+    pick([]);
+  }
+  /** Lines the picked blocks up with each other: on the edge or centre of the box around them all. */
+  function alignGroup(ids: string[], where: "left" | "center" | "right" | "top" | "middle" | "bottom") {
+    const box = groupBox(ids, layout.elements);
+    if (!box) return;
+    let next: Layout = {
+      ...layout,
+      elements: layout.elements.map((e) => {
+        if (!ids.includes(e.id) || e.locked) return e;
+        const at = where === "left" ? { x: box.x } : where === "center" ? { x: box.x + box.w / 2 - e.w / 2 } : where === "right" ? { x: box.x + box.w - e.w }
+          : where === "top" ? { y: box.y } : where === "middle" ? { y: box.y + box.h / 2 - e.h / 2 } : { y: box.y + box.h - e.h };
+        return { ...e, ...Object.fromEntries(Object.entries(at).map(([k, v]) => [k, round(v, .05)])) };
+      }),
+    };
+    for (const id of ids) next = settleIn(next, id);
+    commit(next);
+  }
+  /** Equal space between the picked blocks, top to bottom, keeping the first and the last where they are. */
+  function spaceEvenly(ids: string[]) {
+    const items = layout.elements.filter((e) => ids.includes(e.id) && !e.locked).sort((a, b) => a.y - b.y);
+    if (items.length < 3) return;
+    const first = items[0]!;
+    const last = items.at(-1)!;
+    const room = last.y + last.h - first.y - items.reduce((sum, e) => sum + e.h, 0);
+    const gap = room / (items.length - 1);
+    const ys = new Map<string, number>();
+    let y = first.y;
+    for (const e of items) { ys.set(e.id, round(y, .05)); y += e.h + gap; }
+    commit({ ...layout, elements: layout.elements.map((e) => (ys.has(e.id) ? { ...e, y: ys.get(e.id)! } : e)) });
+  }
+
+  function copy(ids: string[]) {
+    const items = layout.elements.filter((e) => ids.includes(e.id));
+    if (!items.length) return;
+    clipboard.set(items.map((e) => ({ ...e })));
+    setNotice(plur(locale, t.copied, items.length));
+  }
+  /** Pastes the copied blocks: at a point (the right-click menu), or offset from where they were copied. */
+  function paste(at?: { x: number; y: number }) {
+    const items = clipboard.get();
+    if (!items.length || !editable) return;
+    const box = groupBox(items.map((e) => e.id), items)!;
+    const offset = at ? 0 : clipboard.nextOffset();
+    const dx = at ? at.x - box.x : offset;
+    const dy = at ? at.y - box.y : offset;
+    const copies = items.map((e) => ({ ...e, id: newId(), x: round(e.x + dx, .05), y: round(e.y + dy, .05), locked: false, hidden: false }));
+    let next: Layout = { ...layout, elements: [...layout.elements, ...copies] };
+    for (const e of copies) next = settleIn(next, e.id, active);
+    commit(next);
+    pick(copies.map((e) => e.id));
+  }
+
   // --- Pointer gestures -------------------------------------------------------------------------
 
   const toMm = (event: { clientX: number; clientY: number }) => {
@@ -363,6 +664,17 @@ export function LabelEditor({
     const g = gesture.current;
     if (!g) return;
     const point = toMm(event);
+    if (g.kind === "marquee") {
+      setMarquee({ x: Math.min(g.start.x, point.x), y: Math.min(g.start.y, point.y), w: Math.abs(point.x - g.start.x), h: Math.abs(point.y - g.start.y) });
+      return;
+    }
+    if (g.kind === "group") {
+      let dx = point.x - g.start.x;
+      let dy = point.y - g.start.y;
+      if (event.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+      setDraft({ ...g.before, elements: g.before.elements.map((e) => (g.ids.includes(e.id) && !e.locked ? { ...e, x: round(e.x + dx, .05), y: round(e.y + dy, .05) } : e)) });
+      return;
+    }
     const o = g.origin;
     let changes: Partial<LabelElement> = {};
     const found: Guide[] = [];
@@ -373,7 +685,7 @@ export function LabelEditor({
       if (event.shiftKey) { // Constrain to one axis.
         if (Math.abs(point.x - g.start.x) > Math.abs(point.y - g.start.y)) y = o.y; else x = o.x;
       }
-      if (!event.altKey) {
+      if (!event.altKey && getPreferences().snap) {
         const { xs, ys } = snapTargets(g.id);
         const sx = snap([x, x + o.w / 2, x + o.w], xs, threshold);
         const sy = snap([y, y + o.h / 2, y + o.h], ys, threshold);
@@ -398,7 +710,7 @@ export function LabelEditor({
         if (hd.includes("w")) x = o.x + o.w - w;
         if (hd.includes("n")) y = o.y + o.h - h;
       }
-      if (!event.altKey && !o.rotation) {
+      if (!event.altKey && !o.rotation && getPreferences().snap) {
         const { xs, ys } = snapTargets(g.id);
         if (hd.includes("e")) { const s = snap([x + w], xs, threshold); if (s) { w += s.delta; found.push({ axis: "x", at: s.at }); } }
         if (hd.includes("w")) { const s = snap([x], xs, threshold); if (s) { x += s.delta; w -= s.delta; found.push({ axis: "x", at: s.at }); } }
@@ -440,6 +752,25 @@ export function LabelEditor({
     const g = gesture.current;
     gesture.current = null;
     setGuides([]);
+    if (g?.kind === "marquee") {
+      const box = marquee;
+      setMarquee(null);
+      // A click without a drag only clears the selection (done when it started).
+      if (!box || (box.w < 1 && box.h < 1)) return;
+      const inside = shown.elements.filter((e) => !e.hidden && inFocus(e)
+        && e.x < box.x + box.w && e.x + e.w > box.x && e.y < box.y + box.h && e.y + e.h > box.y).map((e) => e.id);
+      pick([...new Set([...g.add, ...inside])]);
+      return;
+    }
+    if (g?.kind === "group") {
+      if (draft) {
+        let settled = draft;
+        for (const id of g.ids) settled = settleIn(settled, id);
+        commit(settled, g.before);
+      }
+      setDraft(null);
+      return;
+    }
     if (g && draft) {
       const settled = settleIn(draft, g.id, panelAt(g.origin.x + g.origin.w / 2));
       const moved = settled.elements.find((e) => e.id === g.id);
@@ -456,11 +787,27 @@ export function LabelEditor({
     const mod = event.ctrlKey || event.metaKey;
     if (mod && event.key.toLowerCase() === "z") { event.preventDefault(); if (event.shiftKey) doRedo(); else doUndo(); return; }
     if (mod && event.key.toLowerCase() === "y") { event.preventDefault(); doRedo(); return; }
+    if (mod && event.key.toLowerCase() === "v") { event.preventDefault(); paste(); return; }
+    if (mod && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      pick(shown.elements.filter((e) => !e.hidden && inFocus(e)).map((e) => e.id));
+      return;
+    }
     if (!element) return;
+    if (mod && event.key.toLowerCase() === "c") { event.preventDefault(); copy(picked); return; }
+    if (mod && event.key.toLowerCase() === "x") { event.preventDefault(); copy(picked); removeMany(picked); return; }
+    if (multi.length) {
+      if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); removeMany(multi); return; }
+      if (event.key === "Escape") { pick([]); return; }
+      const step = getPreferences().nudge * (event.shiftKey ? 10 : 1);
+      const by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+      if (by) { event.preventDefault(); nudge(multi, by[0]!, by[1]!); }
+      return;
+    }
     if (mod && event.key.toLowerCase() === "d") { event.preventDefault(); duplicate(element.id); return; }
     if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); if (!element.locked) remove(element.id); return; }
     if (event.key === "Escape") { setSelected(null); return; }
-    const step = event.shiftKey ? 5 : .5;
+    const step = getPreferences().nudge * (event.shiftKey ? 10 : 1);
     const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
     if (move && !element.locked) {
       event.preventDefault();
@@ -478,6 +825,51 @@ export function LabelEditor({
     </label>
   );
   const swatches = [content.colors.primary, content.colors.secondary, ink, ...Object.values(layout.backgrounds ?? {})];
+  /** Colours offered for a logo: its own, black, white and the design's two colours. */
+  const logoChoices = (() => {
+    const list: { key: string; value?: string; label: string }[] = [
+      { key: "original", label: t.logoOriginal },
+      { key: "black", value: "#111111", label: t.logoBlack },
+      { key: "white", value: "#ffffff", label: t.logoWhite },
+    ];
+    for (const value of [content.colors.secondary, content.colors.primary]) {
+      if (value && !list.some((c) => c.value?.toLowerCase() === value.toLowerCase())) list.push({ key: value, value, label: t.logoBrand });
+    }
+    return list;
+  })();
+  /**
+   * Puts the logo in one colour. A logo on a white box would become a solid block of colour, so its white
+   * background is removed at the same time.
+   */
+  async function tintLogo(e: LabelElement, tint: string | undefined) {
+    const knockout = e.knockout || (tint && e.src ? await hasWhiteBackground(e.src) : false);
+    patch(e.id, { tint, knockout: knockout || undefined });
+  }
+  /** The logo colour buttons: compact on the floating bar, with names in the side panel. */
+  const logoTools = (e: LabelElement, compact: boolean) => (
+    <div className={compact ? "le-logo-tools is-compact" : "le-logo-tools"} role="group" aria-label={t.logoColour}>
+      {!compact && <span className="le-logo-title">{t.logoColour}</span>}
+      <div className="le-logo-swatches">
+        {logoChoices.map((c) => (
+          <button key={c.key} type="button" className="le-logo-swatch" data-original={!c.value || undefined}
+            aria-pressed={(e.tint ?? undefined)?.toLowerCase() === c.value?.toLowerCase()} title={c.label} aria-label={c.label}
+            onClick={() => void tintLogo(e, c.value)}>
+            <span style={c.value ? { background: c.value } : undefined} />
+          </button>
+        ))}
+        <label className="le-logo-swatch le-logo-custom" title={t.logoCustom}>
+          <span style={{ background: e.tint && !logoChoices.some((c) => c.value?.toLowerCase() === e.tint!.toLowerCase()) ? e.tint : undefined }} />
+          <input type="color" aria-label={t.logoCustom} value={/^#[0-9a-f]{6}$/i.test(e.tint ?? "") ? e.tint : "#1c1a16"}
+            onChange={(event) => void tintLogo(e, event.target.value)} />
+        </label>
+      </div>
+      <button type="button" className="le-logo-knockout" aria-pressed={Boolean(e.knockout)} onClick={() => patch(e.id, { knockout: !e.knockout || undefined })}
+        title={t.logoKnockout}>
+        <span aria-hidden="true">◫</span>{!compact && ` ${t.logoKnockout}`}
+      </button>
+      {!compact && <p className="le-drawer-lead">{t.logoColourHint}</p>}
+    </div>
+  );
   const colour = (label: string, value: string | undefined, onSet: (value: string | undefined) => void, clearable = false) => (
     <ColorField label={label} value={value} onChange={onSet} clearable={clearable} swatches={swatches} />
   );
@@ -486,6 +878,122 @@ export function LabelEditor({
   const xHeightMm = element && textual(element) ? (element.size ?? 9) * PT * .5 : 0;
   const empty = (e: LabelElement) => e.type === "field" && !content.fields[e.field ?? ""]?.trim();
   const unplaced = fields.filter((f) => !placed.has(f.key) && f.key !== "destinationCountry");
+
+  /** A section of the side panel: its header opens and closes it, and turns red or amber when something inside needs fixing. */
+  /** A tool's content: shown in the panel next to the icon bar while it is the open tool. */
+  const section = (key: Section, title: string, state: "error" | "warning" | undefined, count: number | undefined, body: ReactNode) => {
+    if (view !== key) return null;
+    const hint = state === "error" ? plur(locale, t.sectionFix, count || 1) : state === "warning" ? plur(locale, t.sectionCheck, count || 1) : fmt(t.sectionHints[key], { n: LABEL_STYLES.length });
+    return (
+      <div key={key} id={`le-section-${key}`} className="le-panel card" data-state={state} data-key={key} role="region" aria-label={title}>
+        <div className="le-panel-head">
+          <span className="le-section-icon" aria-hidden="true">{SECTION_ICONS[key]}</span>
+          <span className="le-section-text">
+            <span className="le-section-title">{title}</span>
+            <span className="le-section-hint">{hint}</span>
+          </span>
+          <button type="button" className="le-panel-close" onClick={() => setTool({ key: null, seen: selected })} aria-label={t.close} title={t.close}>✕</button>
+        </div>
+        <div className="le-panel-body">{body}</div>
+      </div>
+    );
+  };
+  /** The icon bar: one button per tool, with a red or amber mark when something in it needs attention. */
+  const tools: { key: Section; label: string; state?: "error" | "warning"; count?: number; disabled?: boolean }[] = [
+    { key: "block", label: t.tabBlock, state: element ? (warnOf(element) === "overlap" ? "error" : warnOf(element) ? "warning" : undefined) : undefined, disabled: !element },
+    { key: "text", label: t.tabText, state: issues?.errors ? "error" : issues?.warnings ? "warning" : undefined, count: (issues?.errors || issues?.warnings) || undefined },
+    ...(editable ? [{ key: "styles" as const, label: t.styles }] : []),
+    { key: "colours", label: t.tabColours },
+    { key: "layers", label: t.tabLayers, state: overlapCount ? "error" as const : problemCount ? "warning" as const : undefined, count: problemCount || undefined },
+  ];
+
+  /** A small picture of the label in a style: the left side, the front and the right side. */
+  const sample = content.fields.brandName?.trim() || "Olive";
+  const stylePreview = (palette: LabelPalette, style: LabelStyle) => {
+    const side = palette.side ?? palette;
+    const lines = (colour: string) => [80, 62, 72, 50].map((w, n) => <i key={n} style={{ width: `${w}%`, background: colour }} />);
+    const decor = style.decor;
+    const tones = decor?.tones ?? [];
+    const around = decor && decor.outer && ["card", "pill", "arch", "cards"].includes(decor.kind) ? decor.outer : undefined;
+    const sideCard = decor?.kind === "cards" || decor?.kind === "blocks";
+    const tone = (i: number) => tones.length ? tones[i % tones.length] : palette.accent;
+    // Multi-colour decors that run over every panel: drawn on the sides of the small picture too.
+    const edges = (offset: number) => decor && (
+      decor.kind === "waves" ? [0, 1, 2].map((i) => (
+        <i key={i} className="le-deco" style={{ left: `${-30 + i * 6}%`, right: `${-30 + i * 4}%`, top: `${76 + i * 7}%`, height: "60%", borderRadius: "50%", background: tone(i) }} />
+      )) : decor.kind === "tricolour" ? [0, 1, 2].map((i) => (
+        <span key={i}>
+          <i className="le-deco" style={{ left: 0, right: 0, top: `${i * 3.5}%`, height: "3.5%", background: tone(i) }} />
+          <i className="le-deco" style={{ left: 0, right: 0, bottom: `${i * 3.5}%`, height: "3.5%", background: tone(i) }} />
+        </span>
+      )) : decor.kind === "mosaic" || decor.kind === "dots" ? [0, 1, 2, 3].map((i) => (
+        <span key={i}>
+          <i className="le-deco" style={{ left: `${8 + i * 22}%`, top: "4%", width: "16%", aspectRatio: "1", borderRadius: decor.kind === "dots" ? "50%" : 2, background: tone(i + offset) }} />
+          <i className="le-deco" style={{ left: `${8 + i * 22}%`, bottom: "4%", width: "16%", aspectRatio: "1", borderRadius: decor.kind === "dots" ? "50%" : 2, background: tone(i + offset + 2) }} />
+        </span>
+      )) : decor.kind === "corners" ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y], i) => (
+        <i key={i} className="le-deco" style={{
+          [x ? "right" : "left"]: "7%", [y ? "bottom" : "top"]: "5%", width: "22%", height: "16%",
+          [x ? "borderRight" : "borderLeft"]: `2px solid ${tone(i + offset)}`, [y ? "borderBottom" : "borderTop"]: `2px solid ${tone(i + offset)}`,
+        }} />
+      )) : null
+    );
+    // The style's shapes, drawn behind the words of the small picture.
+    const shapes = decor && (
+      ["waves", "tricolour", "mosaic", "dots", "corners"].includes(decor.kind) ? edges(1)
+      : decor.kind === "rainbow" ? (<>
+        {tones.slice(0, 5).map((colour, i) => (
+          <i key={i} className="le-deco" style={{ top: `${5 + i * 4}%`, bottom: "-40%", left: `${6 + i * 5}%`, right: `${6 + i * 5}%`, borderRadius: 999, background: colour }} />
+        ))}
+        <i className="le-deco" style={{ top: `${5 + Math.min(tones.length, 5) * 4}%`, bottom: "-40%", left: `${6 + Math.min(tones.length, 5) * 5}%`, right: `${6 + Math.min(tones.length, 5) * 5}%`, borderRadius: 999, background: palette.background }} />
+      </>) : decor.kind === "rings" ? tones.slice(0, 5).map((colour, i) => (
+        <i key={i} className="le-deco" style={{ bottom: 0, left: `${8 + i * 8}%`, width: `${84 - i * 16}%`, aspectRatio: "2", borderRadius: "999px 999px 0 0", background: colour }} />
+      )) : decor.kind === "blocks" ? (
+        <i className="le-deco" style={{ inset: "5% 8%", borderRadius: 6, background: palette.background }} />
+      ) : decor.kind === "bands" ? (<>
+        <i className="le-deco" style={{ top: 0, left: 0, right: 0, height: "7%", background: tones[0] }} />
+        <i className="le-deco" style={{ top: "7%", left: 0, right: 0, height: "2.5%", background: tones[1] }} />
+        <i className="le-deco" style={{ bottom: "7%", left: 0, right: 0, height: "2.5%", background: tones[1] }} />
+        <i className="le-deco" style={{ bottom: 0, left: 0, right: 0, height: "7%", background: tones[0] }} />
+      </>) : decor.kind === "stripes" ? tones.slice(0, 3).map((colour, i) => (
+        <span key={i}>
+          <i className="le-deco" style={{ top: 0, bottom: 0, left: `${3 + i * 6}%`, width: "3.5%", background: colour }} />
+          <i className="le-deco" style={{ top: 0, bottom: 0, right: `${3 + i * 6}%`, width: "3.5%", background: colour }} />
+        </span>
+      )) : decor.kind === "frame" ? (<>
+        <i className="le-deco" style={{ inset: "6%", border: `2px solid ${tones[0]}`, borderRadius: 4 }} />
+        <i className="le-deco" style={{ inset: "11%", border: `1px solid ${tones[1]}`, borderRadius: 3 }} />
+      </>) : decor.kind === "medallion" ? (<>
+        <i className="le-deco" style={{ top: "6%", left: "11%", width: "78%", aspectRatio: "1", borderRadius: "50%", background: tones[0] }} />
+        <i className="le-deco" style={{ top: "9%", left: "17%", width: "66%", aspectRatio: "1", borderRadius: "50%", border: `1px solid ${tones[1]}` }} />
+      </>) : (
+        <i className="le-deco" style={{
+          top: decor.kind === "arch" ? "7%" : "5%", bottom: decor.kind === "arch" ? "-30%" : "5%", left: "8%", right: "8%",
+          borderRadius: decor.kind === "card" || decor.kind === "cards" ? 6 : 999, background: palette.background,
+          border: tones[0] ? `1px solid ${tones[0]}` : undefined, outline: tones[0] ? `2px solid ${palette.background}` : undefined,
+        }} />
+      )
+    );
+    const sideBox = (colour: string, n: number) => (sideCard
+      ? <span className="le-style-side" style={{ background: decor?.kind === "blocks" ? tone(n) : around }}><span className="le-style-side-card" style={{ background: side.background }}>{lines(side.ink)}</span></span>
+      : <span className="le-style-side" style={{ background: colour }}>{edges(n)}{lines(side.ink)}</span>);
+    return (
+      <span className="le-style-card" aria-hidden="true">
+        {sideBox(side.background, 0)}
+        <span className="le-style-front" style={{ background: decor?.kind === "blocks" ? tone(1) : around ?? palette.background, color: palette.ink }}>
+          {shapes}
+          <span className="le-style-brand" style={{
+            fontFamily: fontFamily(style.heading.font), fontWeight: style.heading.weight, fontStyle: style.heading.italic ? "italic" : "normal",
+            letterSpacing: `${style.heading.tracking ?? 0}em`, textTransform: style.heading.uppercase ? "uppercase" : "none",
+          }}>{sample}</span>
+          <span className="le-style-rule" style={{ background: palette.accent }} />
+          <span style={{ fontFamily: fontFamily(style.title.font), fontWeight: style.title.weight, fontSize: ".6rem" }}>Extra Virgin</span>
+          <span style={{ fontFamily: fontFamily(style.accent.font), fontStyle: style.accent.italic ? "italic" : "normal", fontSize: ".55rem", color: palette.accent }}>750 ml</span>
+        </span>
+        {sideBox(side.background, 2)}
+      </span>
+    );
+  };
 
   return (
     <section className="le-root" aria-label={t.region}>
@@ -519,7 +1027,15 @@ export function LabelEditor({
         <button type="button" className="le-tool" onClick={() => setZoom((z) => Math.max(.5, round(z - .25, .25)))} aria-label={t.zoomOut}>−</button>
         <button type="button" className="le-tool w-16 justify-center" onClick={() => setZoom(1)} title={t.resetZoom}>{Math.round(zoom * 100)}%</button>
         <button type="button" className="le-tool" onClick={() => setZoom((z) => Math.min(4, round(z + .25, .25)))} aria-label={t.zoomIn}>+</button>
-        <button type="button" className="le-tool" aria-pressed={showGuides} onClick={() => setShowGuides((v) => !v)}>{t.guides}</button>
+        <button type="button" className="le-tool" aria-pressed={showGuides} onClick={() => setGuidesToggle(!showGuides)}>{t.guides}</button>
+        <button type="button" className="le-tool" aria-pressed={stylesOpen} aria-expanded={stylesOpen} disabled={!editable} onClick={() => {
+          chooseTool("styles");
+        }}>{t.styles}</button>
+        {problemCount > 0 && (
+          <button type="button" className="le-tool le-fix" disabled={!editable} onClick={spaceOut} title={t.fixOverlapsTitle}>
+            ⚠ {t.fixOverlaps} <span className="le-fix-count">{problemCount}</span>
+          </button>
+        )}
         {saved && editable && (
           <button type="button" className="le-tool" onClick={() => {
             if (window.confirm(t.restoreConfirm)) {
@@ -532,16 +1048,29 @@ export function LabelEditor({
           }}>{t.restore}</button>
         )}
       </div>
+      {notice && (
+        <p role="status" className="le-notice">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice("")} aria-label={t.close}>✕</button>
+        </p>
+      )}
 
         <div ref={workspace} className="le-workspace" tabIndex={0} onKeyDown={onKeyDown}
           onContextMenu={(event) => openMenu(event, null)}
           onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
           onPointerDown={(event) => {
-            setSelected(null);
+            if (!event.shiftKey) pick([]);
             const box = workspace.current?.querySelector(".le-page")?.getBoundingClientRect();
             if (!box) return;
             const x = (event.clientX - box.left) / scale;
             if (x >= 0 && x <= size.width && allowed.includes(panelAt(x))) setActive(panelAt(x));
+            // Dragging on an empty spot draws a selection box (not on the workspace's scroll bars).
+            const area = workspace.current!;
+            const outer = area.getBoundingClientRect();
+            const onBars = event.clientX > outer.left + area.clientWidth || event.clientY > outer.top + area.clientHeight;
+            if (editable && event.button === 0 && !onBars) {
+              begin(event, { kind: "marquee", start: toMm(event), add: event.shiftKey ? picked : [] });
+            }
           }}>
           <div className="le-page" style={{ width: size.width * scale, height: size.height * scale }}>
             <canvas ref={canvas} role="img" aria-label={t.artwork} />
@@ -565,18 +1094,74 @@ export function LabelEditor({
                 <div className="le-active" style={{ left: active * third * scale, width: third * scale }} aria-hidden="true" />
               )}
               {fontsReady && shown.elements.map((e) => !e.hidden && (inFocus(e) || e.id === selected) && (
-                <div key={e.id} className="le-box" data-selected={e.id === selected} data-locked={Boolean(e.locked)} data-empty={empty(e)}
-                  title={e.name ?? (e.field ? labelOf(e.field) : e.type)}
+                <div key={e.id} className="le-box" data-selected={picked.includes(e.id)} data-locked={Boolean(e.locked)} data-empty={empty(e)}
+                  data-warn={prefs.warnOutlines && inFocus(e) ? warnOf(e) : undefined}
+                  title={[e.name ?? (e.field ? labelOf(e.field) : e.type), warnOf(e) === "overlap" ? t.warnOverlap : warnOf(e) === "fold" ? t.warnFold : ""].filter(Boolean).join(" · ")}
                   style={{ left: e.x * scale, top: e.y * scale, width: e.w * scale, height: e.h * scale, transform: e.rotation ? `rotate(${e.rotation}deg)` : undefined }}
                   onPointerDown={(event) => {
                     event.stopPropagation();
-                    setSelected(e.id);
                     if (allowed.includes(panelAt(e.x + e.w / 2))) setActive(panelAt(e.x + e.w / 2));
+                    if (event.shiftKey && editable) {
+                      // Shift+click adds the block to the selection, or takes it out.
+                      pick(picked.includes(e.id) ? picked.filter((id) => id !== e.id) : [...picked, e.id]);
+                      workspace.current?.focus({ preventScroll: true });
+                      return;
+                    }
+                    if (multi.includes(e.id)) {
+                      // Dragging one of several selected blocks moves them all.
+                      setSelected(e.id);
+                      if (event.button === 0) begin(event, { kind: "group", ids: multi, start: toMm(event), before: layout });
+                      return;
+                    }
+                    pick([e.id]);
                     if (!e.locked && event.button === 0) begin(event, { kind: "move", id: e.id, start: toMm(event), origin: e, before: layout });
                   }}
-                  onDoubleClick={() => document.getElementById("le-text")?.focus()}
+                  onDoubleClick={() => {
+                    if (inlineEditable(e)) {
+                      pick([e.id]);
+                      setEditing(e.id);
+                    } else document.getElementById("le-text")?.focus();
+                  }}
                   onContextMenu={(event) => openMenu(event, e.id)}>
-                  {e.id === selected && editable && !e.locked && (<>
+                  {e.id === editing && (
+                    <textarea
+                      className="le-inline"
+                      aria-label={e.name ?? (e.field ? labelOf(e.field) : t.text)}
+                      dir="auto"
+                      spellCheck
+                      value={e.type === "field" ? content.fields[e.field ?? ""] ?? "" : e.text ?? ""}
+                      ref={(el) => {
+                        // Opens with the caret at the end of the text.
+                        if (el && inlineFocused.current !== e.id) {
+                          inlineFocused.current = e.id;
+                          el.focus({ preventScroll: true });
+                          el.setSelectionRange(el.value.length, el.value.length);
+                        }
+                      }}
+                      style={{
+                        fontFamily: fontFamily(e.font),
+                        fontSize: (e.size ?? 9) * PT * scale,
+                        fontWeight: e.weight ?? 400,
+                        fontStyle: e.italic ? "italic" : "normal",
+                        lineHeight: e.lineHeight ?? 1.22,
+                        letterSpacing: `${e.tracking ?? 0}em`,
+                        textTransform: e.uppercase ? "uppercase" : "none",
+                        textAlign: e.align ?? "left",
+                        color: e.color ?? ink,
+                      }}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onDoubleClick={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          event.preventDefault();
+                          setEditing(null);
+                          workspace.current?.focus({ preventScroll: true });
+                        }
+                      }}
+                      onChange={(event) => (e.type === "field" ? setFieldText(e.field!, event.target.value) : patch(e.id, { text: event.target.value }))}
+                    />
+                  )}
+                  {e.id === selected && !multi.length && e.id !== editing && editable && !e.locked && (<>
                     {HANDLES.filter((hd) => !textual(e) || barcodeOf(e, content) || !["n", "s"].includes(hd)).map((hd) => (
                       <span key={hd} className="le-handle" style={{ left: `${HANDLE_POS[hd][0] * 100}%`, top: `${HANDLE_POS[hd][1] * 100}%`, cursor: CURSOR[hd] }}
                         onPointerDown={(event) => begin(event, { kind: "resize", id: e.id, handle: hd, start: toMm(event), origin: e, before: layout })} />
@@ -586,6 +1171,73 @@ export function LabelEditor({
                   </>)}
                 </div>
               ))}
+              {marquee && (
+                <div className="le-marquee" style={{ left: marquee.x * scale, top: marquee.y * scale, width: marquee.w * scale, height: marquee.h * scale }} />
+              )}
+              {editable && !draft && !marquee && (() => {
+                // A floating bar over the selection: text styles for one text block, alignment for several.
+                const box = multi.length ? groupBox(multi)
+                  : element && !element.locked && ((textual(element) && !barcodeOf(element, content)) || (element.type === "image" && element.src)) ? element : null;
+                if (!box) return null;
+                // Above the selection, clear of the rotation handle of a single block; below it near the top.
+                const above = box.y * scale - (multi.length ? 46 : 66);
+                const style = { left: Math.max(0, box.x * scale), top: above >= -36 ? above : (box.y + box.h) * scale + 10 };
+                const stop = (event: React.SyntheticEvent) => event.stopPropagation();
+                if (multi.length) {
+                  return (
+                    <div className="le-float" style={style} role="toolbar" aria-label={plur(locale, t.selectedCount, multi.length)}
+                      onPointerDown={stop} onDoubleClick={stop} onContextMenu={stop}>
+                      <span className="le-float-label">{plur(locale, t.selectedCount, multi.length)}</span>
+                      {(["left", "center", "right", "top", "middle", "bottom"] as const).map((where) => (
+                        <button key={where} type="button" onClick={() => alignGroup(multi, where)} title={t.alignTogether[where]} aria-label={t.alignTogether[where]}>
+                          {{ left: "⇤", center: "↔", right: "⇥", top: "⤒", middle: "↕", bottom: "⤓" }[where]}
+                        </button>
+                      ))}
+                      <button type="button" disabled={multi.length < 3} onClick={() => spaceEvenly(multi)} title={t.spaceEvenly} aria-label={t.spaceEvenly}>☰</button>
+                      <span className="le-float-sep" />
+                      <button type="button" onClick={() => copy(multi)} title={`${t.copy} (Ctrl+C)`}>{t.copy}</button>
+                      <button type="button" className="text-danger" onClick={() => removeMany(multi)} title={`${t.delete} (Del)`} aria-label={t.delete}>🗑</button>
+                    </div>
+                  );
+                }
+                const e = element!;
+                if (e.type === "image") {
+                  return (
+                    <div className="le-float" style={style} role="toolbar" aria-label={t.logoColour}
+                      onPointerDown={stop} onDoubleClick={stop} onContextMenu={stop}>
+                      <span className="le-float-label">{t.logoColour}</span>
+                      {logoTools(e, true)}
+                    </div>
+                  );
+                }
+                return (
+                  <div className="le-float" style={style} role="toolbar" aria-label={t.textStyle}
+                    onPointerDown={stop} onDoubleClick={stop} onContextMenu={stop}>
+                    <select value={e.font ?? "roboto-condensed"} onChange={(event) => patch(e.id, { font: event.target.value })} aria-label={t.typeface}
+                      style={{ fontFamily: fontFamily(e.font) }}>
+                      {FONTS.map((f) => <option key={f.key} value={f.key} style={{ fontFamily: f.family }}>{f.label}</option>)}
+                    </select>
+                    <button type="button" onClick={() => patch(e.id, { size: Math.max(3, round((e.size ?? 9) - .5, .5)) })} aria-label={t.smaller}>−</button>
+                    <input type="number" className="le-float-size" aria-label={t.size} step={.5} min={3} max={300} value={e.size ?? 9}
+                      onChange={(event) => { const v = Number(event.target.value); if (event.target.value !== "" && Number.isFinite(v)) patch(e.id, { size: Math.max(3, Math.min(300, v)) }); }} />
+                    <button type="button" onClick={() => patch(e.id, { size: Math.min(300, round((e.size ?? 9) + .5, .5)) })} aria-label={t.bigger}>+</button>
+                    <span className="le-float-sep" />
+                    <button type="button" className="font-bold" aria-pressed={(e.weight ?? 400) >= 700} onClick={() => patch(e.id, { weight: (e.weight ?? 400) >= 700 ? 400 : 700 })} aria-label={t.bold}>B</button>
+                    <button type="button" className="italic" aria-pressed={Boolean(e.italic)} onClick={() => patch(e.id, { italic: !e.italic })} aria-label={t.italic}>I</button>
+                    <label className="le-float-colour" title={t.textColour}>
+                      <span style={{ background: e.color ?? ink }} />
+                      <input type="color" value={/^#[0-9a-f]{6}$/i.test(e.color ?? "") ? e.color : "#1c1a16"} aria-label={t.textColour}
+                        onChange={(event) => patch(e.id, { color: event.target.value })} />
+                    </label>
+                    <span className="le-float-sep" />
+                    {(["left", "center", "right"] as const).map((a) => (
+                      <button key={a} type="button" aria-pressed={(e.align ?? "left") === a} onClick={() => patch(e.id, { align: a })} aria-label={alignName[a]}>
+                        {a === "left" ? "⟸" : a === "center" ? "≡" : "⟹"}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
               {guides.map((g, index) => (
                 <div key={index} className="le-guide" style={g.axis === "x"
                   ? { left: g.at * scale, top: -20, bottom: -20, width: 1 }
@@ -597,18 +1249,20 @@ export function LabelEditor({
         {footer}
       </div>
 
-        <aside className="ws-side card grid content-start gap-3 text-sm">
-          <div className="le-tabs" role="tablist" aria-label={t.sidePanel}>
-            {element && (
-              <button type="button" role="tab" aria-selected={view === "block"} onClick={() => showTab("block")}>{t.tabBlock}</button>
-            )}
-            {(["text", "colours", "layers"] as const).map((tab) => (
-              <button key={tab} type="button" role="tab" aria-selected={view === tab} onClick={() => showTab(tab)}>
-                {tab === "text" ? t.tabText : tab === "colours" ? t.tabColours : t.tabLayers}
+        <aside className="ws-side le-tools text-sm" aria-label={t.sidePanel}>
+          <nav className="le-rail" aria-label={t.sidePanel}>
+            {tools.map((item) => (
+              <button key={item.key} type="button" className="le-rail-item" aria-pressed={view === item.key} disabled={item.disabled}
+                data-state={item.state} data-key={item.key} onClick={() => chooseTool(item.key)}
+                title={item.state === "error" ? t.sectionErrors : item.state === "warning" ? t.sectionWarnings : fmt(t.sectionHints[item.key], { n: LABEL_STYLES.length })}>
+                <span className="le-rail-icon" aria-hidden="true">{SECTION_ICONS[item.key]}</span>
+                <span className="le-rail-label">{item.label}</span>
+                {item.state && <span className="le-rail-badge">{item.count ?? "!"}</span>}
               </button>
             ))}
-          </div>
-          {view === "block" && element ? (
+          </nav>
+          {element && section("block", element.name || (element.field ? labelOf(element.field) : t.tabBlock),
+            warnOf(element) === "overlap" ? "error" : warnOf(element) ? "warning" : undefined, undefined, (
             <fieldset className="grid gap-3" disabled={!editable}>
               <div className="flex items-center justify-between gap-2">
                 <input className="input min-h-9 px-2 text-sm font-semibold" aria-label={t.elementName} maxLength={60}
@@ -620,15 +1274,9 @@ export function LabelEditor({
                 <label className="field studio-field-with-help text-xs"><span className="studio-field-head">{labelOf(element.field ?? "")} <span className="font-normal text-mid">{t.sameText}</span></span>
                   {fieldHelp?.(element.field ?? "")}
                   <textarea id="le-text" className="input py-1.5 text-sm" rows={4} maxLength={2000} value={content.fields[element.field ?? ""] ?? ""}
-                    onChange={(e) => {
-                      const next = { ...content, fields: { ...content.fields, [element.field!]: e.target.value } };
-                      onChange({ ...next, artwork: { font: "sans", panels: {}, ...next.artwork, layout: { ...next.artwork?.layout, unit: fitLayout(layout, next) } } });
-                    }} />
+                    onChange={(e) => setFieldText(element.field!, e.target.value)} />
                   {editable && (
-                    <PlaceholderFill text={content.fields[element.field ?? ""] ?? ""} idKey={`le-${element.field}`} onChange={(text) => {
-                      const next = { ...content, fields: { ...content.fields, [element.field!]: text } };
-                      onChange({ ...next, artwork: { font: "sans", panels: {}, ...next.artwork, layout: { ...next.artwork?.layout, unit: fitLayout(layout, next) } } });
-                    }} />
+                    <PlaceholderFill text={content.fields[element.field ?? ""] ?? ""} idKey={`le-${element.field}`} onChange={(text) => setFieldText(element.field!, text)} />
                   )}
                   {element.field === "barcode" && (
                     <BarcodeHint text={content.fields.barcode ?? ""} widthMm={element.w - (element.padding ?? 0) * 2} barHeight={element.barHeight}
@@ -745,9 +1393,10 @@ export function LabelEditor({
                 </div>
               </>)}
 
-              {element.type === "image" && (
+              {element.type === "image" && (<>
+                {element.src && logoTools(element, false)}
                 <button type="button" className="le-tool justify-self-start" onClick={() => setLibrary("replace")}>{t.replaceImage}</button>
-              )}
+              </>)}
 
               {allowed.length > 1 && (
                 <div className="grid gap-1">
@@ -783,33 +1432,170 @@ export function LabelEditor({
                 <button type="button" className="le-tool le-mini text-danger" disabled={element.locked} onClick={() => remove(element.id)} title={t.delete}>{t.delete}</button>
               </div>
             </fieldset>
-          ) : view === "text" ? (
+          ))}
+          {section("text", t.tabText, issues?.errors ? "error" : issues?.warnings ? "warning" : undefined, (issues?.errors || issues?.warnings) || undefined, (
             <fieldset className="grid gap-3" disabled={!editable}>
               <p className="le-tip">{t.textTip}</p>
               {sidebar}
             </fieldset>
-          ) : view === "colours" ? (
-            <fieldset className="grid gap-3" disabled={!editable}>
-              <h3 className="text-xs font-semibold">{t.backgrounds}</h3>
-              {panels.map((panel) => (
-                <div key={panel}>{colour(PANEL_NAMES[panel], shown.backgrounds?.[panel] ?? content.colors.primary, (v) =>
-                  commit({ ...layout, backgrounds: { ...layout.backgrounds, [panel]: v ?? content.colors.primary } }))}</div>
-              ))}
-              <button type="button" className="le-tool justify-self-start" onClick={() =>
-                commit({ ...layout, backgrounds: { back: shown.backgrounds?.front ?? content.colors.primary, front: shown.backgrounds?.front ?? content.colors.primary, right: shown.backgrounds?.front ?? content.colors.primary } })}>
-                {t.frontColourAll}
-              </button>
+          ))}
+          {editable && section("styles", t.styles, undefined, undefined, (
+            <div className="le-styles-panel">
+              <p className="le-drawer-lead">{t.stylesLead}</p>
+                {decorBlocks.length > 0 && (
+                  <button type="button" className="le-tool le-edit-shapes" onClick={() => openTool("colours")}>
+                    <span aria-hidden="true">◐</span> {t.editShapes}
+                  </button>
+                )}
+                <button type="button" className="le-tool le-generate" disabled={readingLogo} onClick={generateFromLogo} title={t.fromLogoHint}>
+                  {logoSrc && (<>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a client's uploaded logo, any size */}
+                    <img src={logoSrc} alt="" />
+                  </>)}
+                  {readingLogo ? t.readingLogo : logoSrc ? t.generateFromLogo : t.noLogo}
+                </button>
+                <label className="le-drawer-region">
+                  <span>{t.styleRegion}</span>
+                  <select className="input min-h-9 px-2 text-sm" value={styleRegion} onChange={(event) => { setStyleRegion(event.target.value as typeof styleRegion); if (styleFilter === "logo") setStyleFilter("all"); }}>
+                    <option value="all">{fmt(t.allRegions, { n: LABEL_STYLES.length })}</option>
+                    {STYLE_REGIONS.map((region) => (
+                      <option key={region} value={region}>{t.regions[region]} · {LABEL_STYLES.filter((style) => style.region === region).length}</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="le-styles-filter" role="group" aria-label={t.stylesTitle}>
+                  {(["all", "multi", "shapes", "light", "dark", "twoTone", "logo"] as const).map((key) => (
+                    <button key={key} type="button" aria-pressed={styleFilter === key} onClick={() => setStyleFilter(key)}>
+                      {t.styleFilters[key]}{key === "logo" && generated ? ` · ${generated.length}` : ""}
+                    </button>
+                  ))}
+                </div>
+                <div className="le-styles-list">
+                  {styleFilter === "logo" ? (
+                    generated ? generated.map(({ key, palette }) => (
+                      <button key={key} type="button" className="le-style" onClick={() => choosePalette(key, palette)}>
+                        {stylePreview(palette, LABEL_STYLES[0]!)}
+                        <span className="le-style-name">{t.logoPalettes[key]}</span>
+                      </button>
+                    )) : (
+                      <p className="le-styles-empty">{t.logoEmpty}</p>
+                    )
+                  ) : (() => {
+                    const shownStyles = LABEL_STYLES.filter((style) => (styleFilter === "all" || style.group === styleFilter) && (styleRegion === "all" || style.region === styleRegion));
+                    return shownStyles.length ? shownStyles.map((style) => (
+                      <button key={style.key} type="button" className="le-style" onClick={() => chooseStyle(style)}>
+                        {stylePreview(style.palette, style)}
+                        <span className="le-style-name">{style.name}</span>
+                      </button>
+                    )) : <p className="le-styles-empty">{t.noStyles}</p>;
+                  })()}
+                </div>
+            </div>
+          ))}
+          {section("colours", t.tabColours, undefined, undefined, (
+            <fieldset className="le-colours" disabled={!editable}>
+              <div className="le-colours-block">
+                <h3 className="le-colours-title">{t.colourSets}</h3>
+                <p className="le-drawer-lead">{t.colourSetsHint}</p>
+                <div className="le-sets">
+                  {(logoSets ?? []).concat(randomColourSets(setSeed)).map((set) => (
+                    <button key={set.key} type="button" className="le-set" onClick={() => chooseColourSet(set)} title={t.useColourSet}
+                      style={{ background: set.palette.background }}>
+                      {set.tones.map((colour, i) => <i key={i} style={{ background: colour }} />)}
+                      <b style={{ background: set.palette.ink }} />
+                    </button>
+                  ))}
+                </div>
+                <div className="le-colours-actions">
+                  <button type="button" className="le-tool le-generate" onClick={() => setSetSeed((n) => n + 1)}>🎲 {t.generateColours}</button>
+                  <button type="button" className="le-tool le-generate" disabled={readingLogo} onClick={() => void makeLogoSets()} title={t.fromLogoHint}>
+                    {readingLogo ? t.readingLogo : logoSrc ? `✨ ${t.coloursFromLogo}` : t.noLogo}
+                  </button>
+                </div>
+              </div>
+
+              <div className="le-colours-block">
+                <h3 className="le-colours-title">{t.backgrounds}</h3>
+                {panels.map((panel) => (
+                  <div key={panel}>{colour(PANEL_NAMES[panel], shown.backgrounds?.[panel] ?? content.colors.primary, (v) =>
+                    commit({ ...layout, backgrounds: { ...layout.backgrounds, [panel]: v ?? content.colors.primary } }))}</div>
+                ))}
+                <button type="button" className="le-tool justify-self-start" onClick={() =>
+                  commit({ ...layout, backgrounds: { back: shown.backgrounds?.front ?? content.colors.primary, front: shown.backgrounds?.front ?? content.colors.primary, right: shown.backgrounds?.front ?? content.colors.primary } })}>
+                  {t.frontColourAll}
+                </button>
+              </div>
+
+              <div className="le-colours-block">
+                <div className="le-decor-head">
+                  <h3 className="le-colours-title">{t.decorTitle}</h3>
+                  {decorBlocks.length > 0 && (
+                    <button type="button" className="le-decor-remove" onClick={() => commit({ ...layout, elements: layout.elements.filter((e) => !isDecor(e)) })}>{t.decorRemove}</button>
+                  )}
+                </div>
+                {shapeBlocks.length === 0 ? <p className="le-drawer-lead">{t.noShapes}</p> : (<>
+                  <p className="le-drawer-lead">{t.decorHint}</p>
+                  {shapeBlocks.some(roundable) && (
+                    <label className="le-round-all">
+                      <span className="le-round-icon" aria-hidden="true" style={{ borderRadius: `${Math.round(roundShare * 50)}%` }} />
+                      <span>{t.allCorners}</span>
+                      <input type="range" min={0} max={1} step={.05} value={roundShare} onChange={(event) => roundAll(Number(event.target.value))} aria-label={t.allCorners} />
+                    </label>
+                  )}
+                  <div className="le-decor">
+                    {shapeBlocks.map((e) => {
+                      const key = e.fill && !e.stroke ? "fill" : "stroke";
+                      const value = (key === "fill" ? e.fill : e.stroke) ?? "#000000";
+                      const max = maxRadius(e);
+                      return (
+                        <div key={e.id} className="le-decor-row" data-selected={picked.includes(e.id)}>
+                          <label className="le-float-colour" title={t.decorColour}>
+                            <span style={{ background: value }} />
+                            <input type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#000000"} aria-label={`${t.decorColour}: ${e.name ?? ""}`}
+                              onChange={(event) => patch(e.id, { [key]: event.target.value })} />
+                          </label>
+                          <button type="button" className="le-decor-name" onClick={() => pick([e.id])}>
+                            <span className="le-decor-shape" aria-hidden="true" style={{ borderRadius: e.shape === "ellipse" ? "50%" : `${Math.min(50, ((e.radius ?? 0) / Math.max(1, max)) * 50)}%`, ...(key === "fill" ? { background: value } : { border: `2px solid ${value}` }) }} />
+                            {e.name ?? t.shapeBox}
+                          </button>
+                          {roundable(e) ? (
+                            <input type="range" className="le-decor-range" min={0} max={max} step={.5} value={Math.min(e.radius ?? 0, max)} aria-label={`${t.decorCorners}: ${e.name ?? ""}`}
+                              title={`${t.decorCorners}: ${Math.min(e.radius ?? 0, max)} mm`} onChange={(event) => patch(e.id, { radius: Number(event.target.value) })} />
+                          ) : <span className="le-decor-range" />}
+                          <button type="button" className="le-decor-x" onClick={() => commit({ ...layout, elements: layout.elements.filter((item) => item.id !== e.id) })} aria-label={`${t.delete}: ${e.name ?? ""}`} title={t.delete}>✕</button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>)}
+              </div>
+
+              <div className="le-colours-block">
+                <h3 className="le-colours-title">{t.addShape}</h3>
+                <div className="le-add-shapes">
+                  {(["card", "pill", "circle", "ring", "band", "stripe", "frame", "wave", "dots", "corner"] as const).map((kind) => (
+                    <button key={kind} type="button" className="le-add-shape" onClick={() => addDecor(kind)}>
+                      <span className="le-add-icon" data-kind={kind} aria-hidden="true"><i /><i /><i /></span>
+                      <span>{t.shapeKinds[kind]}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </fieldset>
-          ) : (
+          ))}
+          {section("layers", t.tabLayers, overlapCount ? "error" : problemCount ? "warning" : undefined, problemCount || undefined, (
           <div className="grid gap-1">
             <p className="le-tip">{t.layersTip}</p>
             <ul className="grid gap-0.5" role="listbox" aria-label={t.layers}>
               {[...shown.elements].reverse().filter(inFocus).map((e) => (
-                <li key={e.id} className="le-layer" role="option" aria-selected={e.id === selected} onClick={() => setSelected(e.id)}>
+                <li key={e.id} className="le-layer" role="option" aria-selected={picked.includes(e.id)} data-warn={warnOf(e)}
+                  title={warnOf(e) === "overlap" ? t.warnOverlap : warnOf(e) === "fold" ? t.warnFold : undefined}
+                  onClick={(event) => (event.shiftKey ? pick(picked.includes(e.id) ? picked.filter((id) => id !== e.id) : [...picked, e.id]) : pick([e.id]))}>
                   <span className="w-4 text-center text-xs text-mid">{e.type === "image" ? "▣" : e.type === "shape" ? "▭" : e.type === "field" ? "¶" : "T"}</span>
                   <span className={`flex-1 truncate ${e.hidden ? "text-mid line-through" : ""} ${empty(e) ? "text-danger" : ""}`}>
                     {e.name || (e.field ? labelOf(e.field) : e.text?.slice(0, 30) || e.type)}
                   </span>
+                  {warnOf(e) && <span className="le-layer-warn" aria-hidden="true">⚠</span>}
                   {editable && (<>
                     <button type="button" title={e.hidden ? t.show : t.hide} onClick={(event) => { event.stopPropagation(); patch(e.id, { hidden: !e.hidden }); }}>{e.hidden ? "◌" : "●"}</button>
                     <button type="button" title={e.locked ? t.unlock : t.lock} onClick={(event) => { event.stopPropagation(); patch(e.id, { locked: !e.locked }); }}>{e.locked ? "🔒" : "🔓"}</button>
@@ -818,7 +1604,7 @@ export function LabelEditor({
               ))}
             </ul>
           </div>
-          )}
+          ))}
         </aside>
 
       {menu && (
@@ -894,6 +1680,7 @@ export function LabelEditor({
               {item(t.bringToFront, () => reorder(target.id, "top"))}
               {item(t.sendToBack, () => reorder(target.id, "bottom"))}
               <hr />
+              {item(t.copy, () => copy(picked.includes(target.id) ? picked : [target.id]), "Ctrl+C")}
               {item(t.duplicate, () => duplicate(target.id), "Ctrl+D")}
               {item(target.locked ? t.unlock : t.lock, () => patch(target.id, { locked: !target.locked }))}
               {item(target.hidden ? t.show : t.hide, () => patch(target.id, { hidden: !target.hidden }))}
@@ -929,6 +1716,7 @@ export function LabelEditor({
                 </div>
               )}
               <hr />
+              {item(t.paste, () => paste(here), "Ctrl+V", !clipboard.get().length || !onStep)}
               {item(t.undoItem, doUndo, "Ctrl+Z", !undo.length)}
               {item(t.redoItem, doRedo, "Ctrl+Y", !redo.length)}
             </>)}

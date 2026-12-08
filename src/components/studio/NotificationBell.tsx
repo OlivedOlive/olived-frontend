@@ -6,7 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import type { StudioLocale } from "@/lib/studio/i18n/config";
 import { plur, timeAgo } from "@/lib/studio/i18n/format";
+import { playChime, showAlert } from "@/lib/studio/alerts";
 import { postJson } from "@/lib/studio/post";
+import { getPreferences } from "@/lib/studio/preferences";
 
 export type StudioNotification = {
   id: string;
@@ -91,6 +93,21 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const { items, unread, markRead } = useNotifications();
+  // News that arrives after the page opened: an alert and a chime, if the settings ask for them.
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!items) return;
+    const fresh = known.current ? items.filter((n) => !n.readAt && !known.current!.has(n.id)) : [];
+    known.current = new Set(items.map((n) => n.id));
+    if (!fresh.length) return;
+    const prefs = getPreferences();
+    if (prefs.sound) playChime();
+    if (prefs.desktopAlerts && document.visibilityState === "hidden") {
+      const [first] = fresh;
+      if (fresh.length === 1) showAlert(first!.title, first!.body, first!.link);
+      else showAlert(plur(locale, m.notes.bellUnread, fresh.length), first!.title, "/studio/notifications");
+    }
+  }, [items, locale, m]);
 
   useEffect(() => {
     if (!open) return;

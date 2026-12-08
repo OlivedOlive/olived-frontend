@@ -40,7 +40,7 @@ async function Account() {
   const role = staffRole(m, me.role);
   return (
     <>
-      <section className="admin-section">
+      <section className="admin-section" id="profile">
         <h2 className="admin-section-title">{t.profile}</h2>
         <ProfileForm user={me.user} />
         <dl className="admin-facts-list mt-2">
@@ -48,7 +48,7 @@ async function Account() {
           {role && <div><dt>{t.role}</dt><dd>{role}</dd></div>}
         </dl>
       </section>
-      <section className="admin-section">
+      <section className="admin-section" id="company">
         <h2 className="admin-section-title">{t.company}</h2>
         <p className="text-sm text-mid">{t.companyLead}</p>
         <CompanyForm key={me.organization.id} company={me.organization} countries={countryOptionsFor(locale)}
@@ -60,7 +60,7 @@ async function Account() {
           <TeamSection team={team} meId={me.user.id} />
         </section>
       )}
-      <section className="admin-section">
+      <section className="admin-section" id="password">
         <h2 className="admin-section-title">{t.password}</h2>
         <p className="text-sm text-mid">{t.passwordLead}</p>
         <ChangePasswordForm />

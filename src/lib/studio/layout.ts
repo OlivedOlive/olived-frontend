@@ -42,6 +42,10 @@ export type LabelElement = {
   padding?: number;
   shape?: "rect" | "ellipse" | "line";
   src?: string;
+  /** Images: one colour for the whole logo, keeping its shape (white on a dark label, black on a light one). */
+  tint?: string;
+  /** Images: the white background around a logo becomes transparent. */
+  knockout?: boolean;
   /** Barcodes: bar height in millimetres (half the GS1 height when unset), and how the digits are set. */
   barHeight?: number;
   barcodeStyle?: "gs1" | "simple";
@@ -90,6 +94,8 @@ const fontOf = (e: LabelElement, px: number) => `${e.italic ? "italic " : ""}${e
 /** Lines of a text block wrapped to a width, both in millimetres. */
 function wrapLines(ctx: CanvasRenderingContext2D, e: LabelElement, text: string, widthMm: number, pxPerMm: number) {
   ctx.font = fontOf(e, (e.size ?? 9) * PT * pxPerMm);
+  // Measured with the letter spacing it is drawn with, so a line never runs past the frame.
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${(e.tracking ?? 0) * (e.size ?? 9) * PT * pxPerMm}px`;
   const max = widthMm * pxPerMm;
   return text.split("\n").flatMap((paragraph) => {
     const lines = [""];
@@ -104,6 +110,31 @@ function wrapLines(ctx: CanvasRenderingContext2D, e: LabelElement, text: string,
 }
 
 const lineStep = (e: LabelElement) => (e.size ?? 9) * PT * (e.lineHeight ?? 1.22);
+
+/**
+ * One row of a table ("label<TAB>value"), laid out in a width: the value on the right, the label wrapping
+ * on the left. A long value ("3389 kJ / 824 kcal") wraps in up to half the width; when even then the
+ * label has no room for its longest word, the row stacks: the label on its lines, the value under it on
+ * the right. Measuring and drawing both use this, so the height always matches what is drawn.
+ */
+function tableRow(ctx: CanvasRenderingContext2D, e: LabelElement, label: string, value: string, widthMm: number, pxPerMm: number) {
+  const gap = 1.5;
+  ctx.font = fontOf(e, (e.size ?? 9) * PT * pxPerMm);
+  const measureMm = (text: string) => ctx.measureText(text).width / pxPerMm;
+  const natural = measureMm(value);
+  let valueLines = [value];
+  let valueMm = natural;
+  if (natural > widthMm * .5) {
+    valueLines = wrapLines(ctx, e, value, widthMm * .5, pxPerMm);
+    valueMm = Math.max(...valueLines.map(measureMm));
+  }
+  const labelMm = widthMm - valueMm - gap;
+  const longest = Math.max(0, ...label.split(/\s+/).filter(Boolean).map(measureMm));
+  if (labelMm < Math.max(longest, widthMm * .3)) {
+    return { stacked: true, labelLines: wrapLines(ctx, e, label, widthMm, pxPerMm), valueLines: wrapLines(ctx, e, value, widthMm, pxPerMm), labelMm: widthMm };
+  }
+  return { stacked: false, labelLines: wrapLines(ctx, e, label, labelMm, pxPerMm), valueLines, labelMm };
+}
 
 /** The barcode a block prints: the barcode field holding a valid EAN-13, UPC-A or EAN-8 number. */
 export function barcodeOf(e: LabelElement, content: DesignContent) {
@@ -127,9 +158,9 @@ export function textHeight(e: LabelElement, content: DesignContent) {
         total += wrapLines(ctx, e, label ?? "", e.w - pad * 2, 10).length * lineStep(e);
         continue;
       }
-      ctx.font = fontOf(e, (e.size ?? 9) * PT * 10);
-      const valueMm = Math.min((e.w - pad * 2) * .45, ctx.measureText(value).width / 10);
-      total += wrapLines(ctx, e, label ?? "", e.w - pad * 2 - valueMm - 1.5, 10).length * lineStep(e) + .8;
+      const laid = tableRow(ctx, e, label ?? "", value, e.w - pad * 2, 10);
+      const lines = laid.stacked ? laid.labelLines.length + laid.valueLines.length : Math.max(laid.labelLines.length, laid.valueLines.length);
+      total += lines * lineStep(e) + .8;
     }
     return total + pad * 2;
   }
@@ -352,6 +383,66 @@ export function loadImage(src: string) {
   return image;
 }
 
+const variants = new Map<string, HTMLCanvasElement>();
+/**
+ * A logo as the label prints it: without its white background when asked, then in one colour when a tint is
+ * set (the colour fills the logo's own shape, so its outline stays). Made once per logo, colour and option.
+ */
+export function logoVariant(image: HTMLImageElement, tint?: string, knockout?: boolean): CanvasImageSource {
+  if (!tint && !knockout) return image;
+  const key = `${image.src}|${tint ?? ""}|${knockout ? 1 : 0}`;
+  const cached = variants.get(key);
+  if (cached) return cached;
+  const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight, 1));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return image;
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  if (knockout) {
+    try {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const px = data.data;
+      for (let i = 0; i < px.length; i += 4) {
+        // Near-white pixels fade out, with a soft edge so the logo's outline stays smooth.
+        const light = Math.min(px[i]!, px[i + 1]!, px[i + 2]!);
+        if (light > 200) px[i + 3] = Math.round(px[i + 3]! * Math.max(0, Math.min(1, (250 - light) / 50)));
+      }
+      ctx.putImageData(data, 0, 0);
+    } catch {
+      // An image from another site cannot be read: it keeps its background.
+    }
+  }
+  if (tint) {
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  variants.set(key, canvas);
+  return canvas;
+}
+
+/** Whether a logo sits on a white box (its corners white and solid), like most JPG logos. */
+export async function hasWhiteBackground(src: string): Promise<boolean> {
+  const image = await loadImage(src);
+  if (!image) return false;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 32;
+    canvas.height = 32;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(image, 0, 0, 32, 32);
+    const px = ctx.getImageData(0, 0, 32, 32).data;
+    return [[0, 0], [31, 0], [0, 31], [31, 31]].every(([x, y]) => {
+      const i = (y! * 32 + x!) * 4;
+      return px[i + 3]! > 240 && Math.min(px[i]!, px[i + 1]!, px[i + 2]!) > 230;
+    });
+  } catch {
+    return false;
+  }
+}
+
 /** Everything a layout needs before it can be drawn: its typefaces and its images. */
 export async function prepare(layout: Layout) {
   await loadFonts();
@@ -388,14 +479,15 @@ function drawText(ctx: CanvasRenderingContext2D, e: LabelElement, content: Desig
         for (const part of wrapLines(ctx, e, label ?? "", e.w - (e.padding ?? 0) * 2, s)) { row(part, left, width, e.align); y += step; }
         continue;
       }
+      const laid = tableRow(ctx, e, label ?? "", value, width / s, s);
       ctx.font = fontOf(e, px);
-      const valueWidth = Math.min(width * .45, ctx.measureText(value).width);
       const start = y;
-      for (const part of wrapLines(ctx, e, label ?? "", (width - valueWidth) / s - 1.5, s)) { row(part, left, width - valueWidth - 1.5 * s, "left"); y += step; }
-      const end = y;
-      y = start;
-      row(value, left, width, "right");
-      y = end + .2 * s;
+      for (const part of laid.labelLines) { row(part, left, laid.labelMm * s, "left"); y += step; }
+      const labelEnd = y;
+      // Stacked: the value goes under the label; side by side: it starts on the label's first line.
+      if (!laid.stacked) y = start;
+      for (const part of laid.valueLines) { row(part, left, width, "right"); y += step; }
+      y = Math.max(y, labelEnd) + .2 * s;
       ctx.beginPath();
       ctx.moveTo(left, y);
       ctx.lineTo(left + width, y);
@@ -435,7 +527,7 @@ function drawElement(ctx: CanvasRenderingContext2D, e: LabelElement, content: De
       const ratio = Math.min(w / image.naturalWidth, h / image.naturalHeight);
       const iw = image.naturalWidth * ratio;
       const ih = image.naturalHeight * ratio;
-      ctx.drawImage(image, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      ctx.drawImage(logoVariant(image, e.tint, e.knockout), (w - iw) / 2, (h - ih) / 2, iw, ih);
     }
   }
   const barcode = barcodeOf(e, content);
@@ -570,4 +662,206 @@ export function enlargeText(layout: Layout, content: DesignContent, sizes: Recor
     }
   }
   return { layout: { ...layout, elements: elements.map((e) => byId.get(e.id) ?? e) }, grown: grown.size };
+}
+
+// --- Overlaps and folds ----------------------------------------------------------------------------
+
+/** Blocks that cover each other by less than this, across and down, only touch (as on the server). */
+const OVERLAP_MM = .3;
+/** Text and pictures can collide; shapes are backgrounds and rules, made to sit under other blocks. */
+const flows = (e: LabelElement) => !e.hidden && e.type !== "shape" && !e.rotation;
+const covers = (a: LabelElement, b: LabelElement) =>
+  Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > OVERLAP_MM && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > OVERLAP_MM;
+
+/**
+ * The blocks the client should look at: those on top of another text or picture (the market check
+ * refuses to send them), and those running across a fold, which wrap round the bottle.
+ */
+export function layoutProblems(layout: Layout, labelWidth: number) {
+  const list = layout.elements.filter(flows);
+  const overlap = new Set<string>();
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      if (covers(list[i]!, list[j]!)) { overlap.add(list[i]!.id); overlap.add(list[j]!.id); }
+    }
+  }
+  const folds = [labelWidth / 3, (labelWidth * 2) / 3];
+  const fold = new Set(list.filter((e) => folds.some((f) => e.x < f - .3 && e.x + e.w > f + .3)).map((e) => e.id));
+  return { overlap, fold };
+}
+
+/**
+ * Spaces the blocks out: each block crossing a fold goes inside the panel its centre is on (narrowed to
+ * the panel when it is wider), then blocks on top of each other move apart, the lower one down, or the
+ * upper one up when the lower one would leave the label. Locked blocks and shapes stay where they are.
+ * Only the given panels (0 left side, 1 front, 2 right side) change. Returns the new layout and how
+ * many overlaps are left, when there is not enough room.
+ */
+export function fixOverlaps(layout: Layout, content: DesignContent, size: LabelSize, panels: number[] = [0, 1, 2]) {
+  const third = size.width / 3;
+  const margin = Math.max(SAFE_MARGIN + .4, third * .07);
+  const gap = 1;
+  const panelOf = (e: LabelElement) => Math.min(2, Math.max(0, Math.floor((e.x + e.w / 2) / third)));
+  const r = (v: number) => Math.round(v * 20) / 20;
+  const movable = (e: LabelElement) => flows(e) && !e.locked && panels.includes(panelOf(e));
+  const byId = new Map(layout.elements.map((e) => [e.id, e]));
+
+  // Inside one panel.
+  for (const e of layout.elements) {
+    if (!movable(e)) continue;
+    const left = panelOf(e) * third;
+    if (e.x >= left + .3 - 1e-6 && e.x + e.w <= left + third - .3 + 1e-6) continue;
+    let next = { ...e };
+    if (next.w > third - margin * 2) {
+      const w = third - margin * 2;
+      next = next.type === "image" ? { ...next, w, h: next.h * (w / next.w) } : { ...next, w };
+    }
+    next.x = r(Math.min(Math.max(next.x, left + margin), left + third - margin - next.w));
+    if (textual(next)) next.h = Math.max(1, Math.round(textHeight(next, content) * 100) / 100);
+    byId.set(e.id, next);
+  }
+
+  // Apart, a few rounds, since moving one block can push it into the next.
+  const top = SAFE_MARGIN;
+  const bottom = size.height - SAFE_MARGIN;
+  for (let round = 0; round < 60; round++) {
+    let moved = false;
+    const list = [...byId.values()].filter(flows).sort((a, b) => a.y - b.y || a.x - b.x);
+    for (let i = 0; i < list.length && !moved; i++) {
+      for (let j = i + 1; j < list.length && !moved; j++) {
+        const upper = byId.get(list[i]!.id)!;
+        const lower = byId.get(list[j]!.id)!;
+        if (!covers(upper, lower)) continue;
+        const down = upper.y + upper.h + gap - lower.y;
+        const up = lower.y - gap - upper.h;
+        if (movable(lower) && lower.y + down + lower.h <= bottom) byId.set(lower.id, { ...lower, y: r(lower.y + down) });
+        else if (movable(upper) && up >= top) byId.set(upper.id, { ...upper, y: r(up) });
+        else continue;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  const next = { ...layout, elements: layout.elements.map((e) => byId.get(e.id) ?? e) };
+  return { layout: next, left: layoutProblems(next, size.width).overlap.size };
+}
+
+// --- Text fitted to a design and a market -------------------------------------------------------------
+
+/**
+ * x-height as a share of the font size, per typeface, on the conservative side. Kept equal to X_HEIGHT in
+ * the backend's market check (designs/validate.ts), so text sized here passes the check there.
+ */
+const X_HEIGHT: Record<string, number> = {
+  "roboto-condensed": .52, inter: .54, montserrat: .52, oswald: .57, cormorant: .40, playfair: .51, lora: .5,
+  "great-vibes": .3, "noto-sans-arabic": .5, "noto-naskh-arabic": .45,
+};
+/** The point size a typeface needs for letters of this x-height, rounded up to half a point. */
+export const sizeForXHeight = (mm: number, font: string | undefined) => Math.ceil((mm / PT / (X_HEIGHT[font ?? ""] ?? .3)) * 2) / 2;
+
+/** Where text can sit on each panel (0 left side, 1 front, 2 right side), inside the design's shapes. */
+function textAreas(layout: Layout, size: LabelSize) {
+  const T = size.width / 3;
+  const margin = Math.max(SAFE_MARGIN + .4, T * .07);
+  const areas = [0, 1, 2].map((p) => ({ x: p * T + margin, y: SAFE_MARGIN + 1, w: T - margin * 2, h: size.height - (SAFE_MARGIN + 1) * 2 }));
+  const panelOf = (e: LabelElement) => Math.min(2, Math.max(0, Math.floor((e.x + e.w / 2) / T)));
+  const inset = (p: number, left: number, top: number, right = left, bottom = top) => {
+    const a = areas[p]!;
+    const x = Math.max(a.x, p * T + left);
+    const y = Math.max(a.y, top);
+    const x2 = Math.min(a.x + a.w, (p + 1) * T - right);
+    const y2 = Math.min(a.y + a.h, size.height - bottom);
+    areas[p] = { x, y, w: Math.max(5, x2 - x), h: Math.max(10, y2 - y) };
+  };
+  for (const e of layout.elements) {
+    if (!e.id.startsWith("decor-") || e.hidden) continue;
+    const kind = e.id.split("-")[2];
+    const p = panelOf(e);
+    const role = e.id.split("-")[1];
+    if (role === "card" && (kind === "card" || kind === "cards" || kind === "blocks")) {
+      inset(p, e.x - p * T + 2.6, e.y + 2.6, (p + 1) * T - (e.x + e.w) + 2.6, size.height - (e.y + e.h) + 2.6);
+    } else if (role === "card" && kind === "pill") {
+      const r = Math.min(e.radius ?? 0, e.w / 2);
+      inset(p, e.x - p * T + e.w * .14, e.y + r * .62, (p + 1) * T - (e.x + e.w) + e.w * .14, size.height - (e.y + e.h) + r * .62);
+    } else if (role === "card" && (kind === "arch" || kind === "rainbow")) {
+      const r = Math.min(e.radius ?? 0, e.w / 2);
+      inset(p, e.x - p * T + 2.4, e.y + r * .55 + 1.5, (p + 1) * T - (e.x + e.w) + 2.4, SAFE_MARGIN + 1);
+    } else if (kind === "bands" && e.y < 1) {
+      inset(p, 0, e.y + e.h + (p === 1 ? 2.4 : 1.6), 0, p === 1 ? e.h + 2.4 : 0);
+    } else if (kind === "stripes") {
+      inset(p, e.x < p * T + T / 2 ? e.x - p * T + e.w + 1.4 : 0, 0, e.x > p * T + T / 2 ? (p + 1) * T - e.x + 1.4 : 0, 0);
+    } else if (kind === "frame") {
+      inset(p, e.x - p * T + 1.8, e.y + 1.8, (p + 1) * T - (e.x + e.w) + 1.8, size.height - (e.y + e.h) + 1.8);
+    } else if (kind === "waves" || kind === "tricolour") {
+      // These run across the whole label: every panel keeps its text above the waves, between the bands.
+      const top = e.y < size.height / 2;
+      for (const panel of [0, 1, 2]) inset(panel, 0, top ? e.y + e.h + 1.4 : 0, 0, top ? 0 : size.height - e.y + 1.4);
+    } else if (kind === "mosaic" || kind === "dots") {
+      const top = e.y < size.height / 2;
+      inset(p, 0, top ? e.y + e.h + 1.4 : 0, 0, top ? 0 : size.height - e.y + 1.4);
+    } else if (kind === "rings" && e.y > size.height / 3) {
+      inset(p, 0, 0, 0, size.height - e.y + 1.4);
+    } else if (kind === "corners") {
+      inset(p, 3.2, 3.2);
+    }
+  }
+  return areas;
+}
+
+/**
+ * Settles the text into a design: on each panel the blocks move inside the shapes (the card, the arch,
+ * between the bands and stripes, inside the frame), narrowed when wider. Required texts are raised to the
+ * market's minimum letter height first; a column taller than its area is set smaller (never under that
+ * minimum) and stacked again in its order. Overlaps left after that are spaced out.
+ */
+export function fitTextToDesign(
+  layout: Layout, content: DesignContent, size: LabelSize, rule?: { mm: number; fields: string[] },
+): Layout {
+  const T = size.width / 3;
+  const areas = textAreas(layout, size);
+  const panelOf = (e: LabelElement) => Math.min(2, Math.max(0, Math.floor((e.x + e.w / 2) / T)));
+  const minimum = (e: LabelElement) => (rule && e.field && rule.fields.includes(e.field) && e.field !== "barcode" ? sizeForXHeight(rule.mm, e.font) : 3);
+  const r = (v: number) => Math.round(v * 20) / 20;
+  const height = (e: LabelElement) => (textual(e) ? Math.max(1, Math.round(textHeight(e, content) * 100) / 100) : e.h);
+  const byId = new Map(layout.elements.map((e) => [e.id, e]));
+
+  for (const p of [0, 1, 2]) {
+    const area = areas[p]!;
+    const column = layout.elements
+      .filter((e) => !e.hidden && !e.locked && (textual(e) || e.type === "image") && panelOf(e) === p)
+      .sort((a, b) => a.y - b.y);
+    if (!column.length) continue;
+    // Across: inside the area; a block centred on its panel stays centred on the area.
+    let items = column.map((e) => {
+      let next: LabelElement = { ...e, size: textual(e) ? Math.max(e.size ?? 9, minimum(e)) : e.size };
+      if (next.w > area.w) next = next.type === "image" ? { ...next, w: area.w, h: next.h * (area.w / next.w) } : { ...next, w: area.w };
+      const centred = Math.abs(e.x + e.w / 2 - (p * T + T / 2)) < 1.5;
+      const x = centred ? area.x + (area.w - next.w) / 2 : Math.min(Math.max(next.x, area.x), area.x + area.w - next.w);
+      next = { ...next, x: r(x) };
+      return { ...next, h: height(next) };
+    });
+    // Down: keep the order and the spacing; smaller type when the column is taller than the area.
+    const gaps = items.slice(1).map((e, i) => Math.max(.8, e.y - (items[i]!.y + items[i]!.h)));
+    const total = () => items.reduce((sum, e) => sum + e.h, 0) + gaps.reduce((sum, g) => sum + g, 0);
+    for (let round = 0; round < 12 && total() > area.h; round++) {
+      const factor = Math.max(.85, area.h / total());
+      for (let i = 0; i < gaps.length; i++) gaps[i] = Math.max(.6, gaps[i]! * factor);
+      items = items.map((e) => {
+        if (!textual(e)) return { ...e, w: e.w * factor, h: e.h * factor };
+        const sized = { ...e, size: Math.max(minimum(e), Math.round((e.size ?? 9) * factor * 2) / 2) };
+        return { ...sized, h: height(sized) };
+      });
+    }
+    const span = total();
+    // The column keeps its place when it fits, otherwise it moves just enough to come inside.
+    let y = Math.min(Math.max(items[0]!.y, area.y), area.y + area.h - span);
+    if (y < area.y) y = area.y;
+    // The spaces between blocks are kept, so a block set apart at the foot (the net quantity) stays apart.
+    items.forEach((e, i) => {
+      byId.set(e.id, { ...e, y: r(y) });
+      y += e.h + (gaps[i] ?? 0);
+    });
+  }
+  const placed = { ...layout, elements: layout.elements.map((e) => byId.get(e.id) ?? e) };
+  return fixOverlaps(placed, content, size).layout;
 }
