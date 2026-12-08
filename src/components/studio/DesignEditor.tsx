@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/studio/ConfirmDialog";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -181,8 +182,8 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
       if (url.origin !== window.location.origin || (url.pathname === window.location.pathname && url.hash)) return;
       event.preventDefault();
       event.stopPropagation();
-      void save(true).then((ok) => {
-        if (ok || window.confirm(e.leaveConfirm)) router.push(url.pathname + url.search + url.hash);
+      void save(true).then(async (ok) => {
+        if (ok || (await confirmDialog(e.leaveConfirm))) router.push(url.pathname + url.search + url.hash);
       });
     };
     document.addEventListener("click", onClick, true);

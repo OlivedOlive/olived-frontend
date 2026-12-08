@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/studio/ConfirmDialog";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
@@ -103,8 +104,8 @@ export function TeamSection({ team, meId }: { team: Team; meId: string }) {
                     {ROLES.map((r) => <option key={r} value={r}>{t.roles[r]}</option>)}
                   </select>
                   <button type="button" className="btn btn-outline min-h-9 px-3 text-sm text-danger" disabled={busy !== null}
-                    onClick={() => {
-                      if (window.confirm(fmt(t.removeConfirm, { name: member.name }))) {
+                    onClick={async () => {
+                      if (await confirmDialog(fmt(t.removeConfirm, { name: member.name }), { confirmLabel: t.remove, danger: true })) {
                         void run(`remove-${member.id}`, `/team/members/${encodeURIComponent(member.id)}/remove`);
                       }
                     }}>
@@ -132,8 +133,8 @@ export function TeamSection({ team, meId }: { team: Team; meId: string }) {
                 </span>
                 <span className="studio-team-actions">
                   <button type="button" className="btn btn-outline min-h-9 px-3 text-sm" disabled={busy !== null}
-                    onClick={() => {
-                      if (window.confirm(fmt(t.cancelConfirm, { email: invitation.email }))) {
+                    onClick={async () => {
+                      if (await confirmDialog(fmt(t.cancelConfirm, { email: invitation.email }), { danger: true })) {
                         void run(`cancel-${invitation.id}`, `/team/invitations/${encodeURIComponent(invitation.id)}/delete`);
                       }
                     }}>

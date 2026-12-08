@@ -59,8 +59,12 @@ export default async function StudioLayout({ children }: { children: React.React
 async function Navigation() {
   const [me, { m }] = await Promise.all([apiGet<Me>("/auth/me"), getStudioI18n()]);
   const items = [designsItem(m)];
+  if (me.role === "CLIENT_ADMIN" || me.role === "CLIENT_MEMBER") items.push({ href: "/studio/orders", label: m.work.ordersNav, icon: "orders" });
   if (me.role === "OLIVED_REVIEWER") items.push({ href: "/studio/review", label: m.frame.review, icon: "review" });
-  if (me.role === "OLIVED_ADMIN") items.push({ href: "/studio/admin", label: m.frame.admin, icon: "admin" });
+  if (me.role === "OLIVED_ADMIN") {
+    items.push({ href: "/studio/admin", label: m.frame.admin, icon: "admin" });
+    items.push({ href: "/studio/admin/orders", label: m.work.adminOrders, icon: "orders" });
+  }
   items.push(helpItem(m));
   return <StudioNav label={m.frame.nav} items={items} />;
 }

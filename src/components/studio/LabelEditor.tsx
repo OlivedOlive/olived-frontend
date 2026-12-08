@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/studio/ConfirmDialog";
 import { getPreferences, usePreferences } from "@/lib/studio/preferences";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import oussoulMark from "@/assets/images/studio/oussoul-mark.png";
@@ -216,6 +217,17 @@ export function LabelEditor({
   /** Opens a tool, or closes it when it is the open one. */
   const chooseTool = (key: Section) => setTool({ key: view === key ? null : key, seen: selected });
   const openTool = (key: Section) => setTool({ key, seen: key === "block" ? null : selected });
+  // A click outside the tools and the label closes the open tool, so the label gets its room back.
+  useEffect(() => {
+    if (!view) return;
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target?.isConnected || target.closest(".ws-side, .ws-center, dialog, [role=dialog], [role=listbox], [role=menu]")) return;
+      setTool({ key: null, seen: selected });
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [view, selected]);
   const stylesOpen = view === "styles";
   // The shapes the chosen style put on the label, for the colour and corner controls in the Styles tool.
   const decorBlocks = layout.elements.filter(isDecor);
@@ -1037,8 +1049,8 @@ export function LabelEditor({
           </button>
         )}
         {saved && editable && (
-          <button type="button" className="le-tool" onClick={() => {
-            if (window.confirm(t.restoreConfirm)) {
+          <button type="button" className="le-tool" onClick={async () => {
+            if (await confirmDialog(t.restoreConfirm, { confirmLabel: t.restore })) {
               setUndo((list) => [...list, layout]);
               const next = { ...content.artwork!, layout: { ...content.artwork?.layout } };
               delete next.layout.unit;
@@ -1280,7 +1292,18 @@ export function LabelEditor({
                   )}
                   {element.field === "barcode" && (
                     <BarcodeHint text={content.fields.barcode ?? ""} widthMm={element.w - (element.padding ?? 0) * 2} barHeight={element.barHeight}
+                      fitMm={third - SAFE_MARGIN * 2 - (element.padding ?? 0) * 2}
                       market={market} olivedBrand={Boolean(line) || template.variant?.product.slug === "oussoul"}
+                      onResize={editable ? (value) => {
+                        const code = barcodeOf(element, content);
+                        if (!code) return;
+                        const pad = element.padding ?? 0;
+                        const w = symbolModules(code) * MODULE_MM * value / 100 + pad * 2;
+                        // Grows from its centre, then is kept inside its side of the label.
+                        const left = panelAt(element.x + element.w / 2) * third;
+                        const x = Math.min(Math.max(element.x + (element.w - w) / 2, left + SAFE_MARGIN), left + third - SAFE_MARGIN - w);
+                        patch(element.id, { w: round(w, .05), x: round(Math.max(x, left), .05) });
+                      } : undefined}
                       onChange={(text) => {
                         const next = { ...content, fields: { ...content.fields, barcode: text } };
                         onChange({ ...next, artwork: { font: "sans", panels: {}, ...next.artwork, layout: { ...next.artwork?.layout, unit: fitLayout(layout, next) } } });

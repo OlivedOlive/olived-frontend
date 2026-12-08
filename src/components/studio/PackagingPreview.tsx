@@ -12,7 +12,9 @@ import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
 import { labelSize, layoutOf, prepare, renderLabel, renderWrapFaces } from "@/lib/studio/layout";
 import { drawLabel, FACES, getArtworkLogo, getLabelReference, getPackaging, loadArtworkLogo, LABEL_SIZE, WRAP_PANEL_WIDTH } from "@/lib/studio/label-artwork";
+import { checkPrint, printPdf, withBleed, type PrintReport } from "@/lib/studio/print-check";
 import type { DesignContent, PackagePart, PanelFace } from "@/lib/studio/types";
+import { PrintCheckDialog } from "./PrintCheck";
 
 function Loading3d() {
   return <p className="p-6 text-sm text-mid">{useEditorText().preview.loading3d}</p>;
@@ -58,6 +60,9 @@ function step(zoom: number, direction: 1 | -1) {
   return FLAT_ZOOMS[Math.max(0, Math.min(FLAT_ZOOMS.length - 1, (index < 0 ? FLAT_ZOOMS.length - 1 : index) + direction))]!;
 }
 
+/** A file name from a title: letters, digits and dashes. */
+const fileNameOf = (title: string) => title.normalize("NFKD").replace(/[^w]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60) || "label-artwork";
+
 /** The largest canvas side the flat view draws on screen, to keep memory in check. */
 const MAX_SCREEN_PX = 4096;
 /** Downloads: long side in pixels, or a print resolution. */
@@ -72,13 +77,18 @@ const EXPORTS = [
  * (the unit label, drawn from its layout), the label is redrawn sharp at the size it is shown and exported
  * at 2K, 4K or 300 dpi. Without it, the preview images are shown as they are.
  */
-function FlatArtwork({ sources, faces, render, labelMm }: {
+function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "label-artwork" }: {
   sources: ArtworkCanvases;
   faces: PanelFace[];
   render?: (pxPerMm: number) => Promise<HTMLCanvasElement>;
   labelMm?: { width: number; height: number };
+  /** The print check of the unit label; with it, the print download opens the check first. */
+  inspect?: () => Promise<PrintReport>;
+  fileName?: string;
 }) {
-  const t = useEditorText().preview;
+  const text = useEditorText();
+  const t = text.preview;
+  const [printing, setPrinting] = useState(false);
   const target = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -158,8 +168,9 @@ function FlatArtwork({ sources, faces, render, labelMm }: {
     }, "image/png");
   }
 
-  async function download(id: (typeof EXPORTS)[number]["id"]) {
+  async function download(id: (typeof EXPORTS)[number]["id"], checked = false) {
     setExportMenu(false);
+    if (id === "print" && inspect && !checked) return setPrinting(true);
     if (!render || !labelMm) {
       if (target.current) save(target.current, "label-artwork.png");
       return;
@@ -169,10 +180,22 @@ function FlatArtwork({ sources, faces, render, labelMm }: {
     setExporting(choice.label || t.printLabel);
     try {
       const canvas = await render(pxPerMm);
-      save(canvas, `label-artwork-${id}-${canvas.width}x${canvas.height}.png`);
+      save(canvas, `${fileName}-${id}-${canvas.width}x${canvas.height}.png`);
     } finally {
       setExporting(null);
     }
+  }
+
+  /** The print PDF: the label at 300 dpi with its bleed, crop marks and trim box. */
+  async function downloadPdf(dpi: 300 | 600) {
+    if (!render || !labelMm) return;
+    const pxPerMm = dpi / 25.4;
+    const pdf = await printPdf(withBleed(await render(pxPerMm), pxPerMm), labelMm, fileName);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(pdf);
+    link.download = `${fileName}-print-${dpi}dpi.pdf`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
   }
 
   const printSize = labelMm && { w: Math.round(labelMm.width * 300 / 25.4), h: Math.round(labelMm.height * 300 / 25.4) };
@@ -197,16 +220,25 @@ function FlatArtwork({ sources, faces, render, labelMm }: {
           title={fullscreen ? t.exitFullscreen : t.fullscreen} aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}>{fullscreen ? "⤡" : "⤢"}</button>
         <button type="button" onClick={() => (sharp ? setExportMenu((v) => !v) : void download("2k"))} aria-expanded={sharp ? exportMenu : undefined}
           title={t.savePng} aria-label={t.saveImage} disabled={Boolean(exporting)}>⤓</button>
+        {inspect && (
+          <button type="button" className="studio-print-btn" onClick={() => { setExportMenu(false); setPrinting(true); }} title={text.printCheck.printButton}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" /></svg>
+            <span>{text.printCheck.printButton}</span>
+          </button>
+        )}
       </div>
       {exportMenu && (
         <div className="studio-export" role="menu" aria-label={t.downloadSize}>
           {EXPORTS.map((choice) => (
             <button key={choice.id} type="button" role="menuitem" onClick={() => void download(choice.id)}>
-              <span>{choice.label || t.printLabel}</span>
-              <span className="text-xs text-mid">{choice.id === "print" && printSize ? `${printSize.w} × ${printSize.h} px` : choice.note}</span>
+              <span>{choice.id === "print" && inspect ? text.printCheck.menu : choice.label || t.printLabel}</span>
+              <span className="text-xs text-mid">{choice.id === "print" ? (inspect ? text.printCheck.menuNote : printSize ? `${printSize.w} × ${printSize.h} px` : "") : choice.note}</span>
             </button>
           ))}
         </div>
+      )}
+      {printing && inspect && (
+        <PrintCheckDialog inspect={inspect} onPdf={downloadPdf} onPng={() => download("print", true)} onClose={() => setPrinting(false)} />
       )}
     </div>
   );
@@ -259,6 +291,10 @@ export function PackagingPreview({
     const layout = layoutOf(content, template, line);
     return renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, await prepare(layout));
   };
+  const inspectPrint = async () => {
+    const layout = layoutOf(content, template, line);
+    return checkPrint(content, layout, size, await prepare(layout));
+  };
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
@@ -285,7 +321,8 @@ export function PackagingPreview({
       <div className="studio-stage studio-label-stage">
         {activeView === "flat" && (
           <FlatArtwork sources={artwork} faces={part === "unit" ? WRAP : [face]}
-            render={part === "unit" && !legacyPanels ? renderSharp : undefined} labelMm={part === "unit" && !legacyPanels ? size : undefined} />
+            render={part === "unit" && !legacyPanels ? renderSharp : undefined} labelMm={part === "unit" && !legacyPanels ? size : undefined}
+            inspect={part === "unit" && !legacyPanels ? inspectPrint : undefined} fileName={fileNameOf(title ?? `${format}-${volume}ml`)} />
         )}
         {activeView === "3d" && (
           <ModelPreviewBoundary key={modelKey} onShowArtwork={() => setView("flat")} text={{ failed: t.failed3d, showFlat: t.showFlat }}>

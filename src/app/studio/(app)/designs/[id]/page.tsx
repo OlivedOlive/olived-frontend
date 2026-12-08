@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { DesignEditor } from "@/components/studio/DesignEditor";
 import { Loading } from "@/components/studio/Loading";
 import { StatusBadge } from "@/components/studio/StatusBadge";
+import { DesignTools } from "@/components/studio/work/DesignTools";
 import { apiGet } from "@/lib/studio/api";
 import { EDITOR } from "@/lib/studio/i18n/editor";
 import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
@@ -41,6 +42,7 @@ async function Design({ params }: { params: PageProps<"/studio/designs/[id]">["p
           <Link href="/studio/designs" className="studio-back">{text.pages.myDesigns}</Link>
           <h1>{design.name}</h1>
           <StatusBadge status={design.status} />
+          <DesignTools designId={design.id} status={design.status} />
           <p className="text-sm text-mid">
             {design.template.variant.product.name}, {design.template.variant.name}, {design.template.name},{" "}
             {design.market.name}

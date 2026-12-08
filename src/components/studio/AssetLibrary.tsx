@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/studio/ConfirmDialog";
 import { useEffect, useRef, useState } from "react";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
@@ -65,7 +66,7 @@ export function AssetLibrary({ onPick, onClose, extra = [] }: { onPick: (url: st
   }
 
   async function remove(asset: Asset) {
-    if (!window.confirm(fmt(t.deleteConfirm, { name: asset.name }))) return;
+    if (!(await confirmDialog(fmt(t.deleteConfirm, { name: asset.name }), { confirmLabel: m.designs.delete, danger: true }))) return;
     const result = await postJson(`/assets/${asset.id}/delete`);
     if (result.ok) setAssets((list) => list?.filter((item) => item.id !== asset.id) ?? null);
     else setMessage(result.error);
