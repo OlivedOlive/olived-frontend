@@ -15,14 +15,18 @@ const GS1_OFFICES_URL = "https://www.gs1.org/contact";
  * (a missing check digit, leftover placeholder text) and a guide to getting the right number for the market.
  * `widthMm` is the space the block offers, when it is on the label.
  */
-export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = false, onChange }: {
+export function BarcodeHint({ text, widthMm, fitMm, barHeight, market, olivedBrand = false, onChange, onResize }: {
   text: string;
   widthMm?: number;
+  /** The widest the barcode itself may be where it sits (its side of the label, less the safe margin). */
+  fitMm?: number;
   barHeight?: number;
   market?: { code: string; name: string };
   /** ORZETA and Oussoul: numbers come from OLIVED's GS1 Tunisia membership. */
   olivedBrand?: boolean;
   onChange?: (text: string) => void;
+  /** Sets the barcode's size in percent of the GS1 nominal size; offered as a fix when it is too small. */
+  onResize?: (percent: number) => void;
 }) {
   const t = useEditorText().barcode;
   const status = readBarcode(text);
@@ -32,6 +36,7 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
 
   // What the label shows.
   let line: { tone: "good" | "bad" | ""; text: string };
+  let sizeFix: { percent: number; mm: number } | null = null;
   if (!status.ok) {
     line = status.reason === "checkDigit"
       ? { tone: "bad", text: fmt(t.checkDigit, { expected: status.expected ?? "" }) }
@@ -47,6 +52,13 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
     const bar = barHeight ?? defaultBarHeight(barcode, moduleMm);
     const small = moduleMm < MODULE_MM * MIN_MAGNIFICATION - 1e-6;
     const short = bar < nominalBarHeight(barcode, moduleMm) * .5 - .05;
+    // The GS1 nominal size (100%) when it fits; otherwise the largest that fits, never under the 80% minimum.
+    if (small) {
+      const nominal = symbolModules(barcode) * MODULE_MM;
+      const fits = fitMm === undefined ? 100 : Math.floor((fitMm / nominal) * 100);
+      const target = Math.max(MIN_MAGNIFICATION * 100, Math.min(100, fits));
+      sizeFix = { percent: target, mm: Math.round(nominal * target / 10) / 10 };
+    }
     line = small
       ? { tone: "bad", text: fmt(t.small, { kind: barcode.kind, percent, mm: Math.ceil(symbolModules(barcode) * MODULE_MM * MIN_MAGNIFICATION) }) }
       : { tone: short ? "" : "good", text: fmt(t.good, { kind: barcode.kind, percent, bars: moduleMm.toFixed(2), height: bar.toFixed(1) }) + (short ? t.short : "") };
@@ -70,6 +82,13 @@ export function BarcodeHint({ text, widthMm, barHeight, market, olivedBrand = fa
   return (
     <span className="studio-barcode-help">
       <span className={`studio-barcode-hint ${line.tone === "good" ? "studio-barcode-good" : line.tone === "bad" ? "studio-barcode-bad" : ""}`}>{line.text}</span>
+      {onResize && sizeFix && (
+        <span className="flex flex-wrap gap-1.5">
+          <button type="button" className="studio-place" onClick={(e) => { e.preventDefault(); onResize(sizeFix!.percent); }}>
+            {fmt(t.fixSize, { percent: sizeFix.percent, mm: sizeFix.mm.toLocaleString() })}
+          </button>
+        </span>
+      )}
       {office && (
         <span className="studio-barcode-office">
           {t.prefix} <strong dir="ltr">{office.prefix}</strong>

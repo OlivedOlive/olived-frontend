@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Montserrat } from "next/font/google";
 import { Suspense } from "react";
 import { InlineScript } from "@/components/InlineScript";
+import { ConfirmHost } from "@/components/studio/ConfirmDialog";
 import { PreferencesSync } from "@/components/studio/PreferencesSync";
 import { PREFERENCES_SCRIPT } from "@/lib/studio/preferences-script";
 import { StudioI18nProvider } from "@/lib/studio/i18n/client";
@@ -62,7 +63,7 @@ async function StudioLanguage({ children }: { children: React.ReactNode }) {
   const { locale, dir, m } = await getStudioI18n();
   return (
     <div lang={locale} dir={dir} className="studio-root">
-      <StudioI18nProvider locale={locale} messages={m}>{children}</StudioI18nProvider>
+      <StudioI18nProvider locale={locale} messages={m}>{children}<ConfirmHost /></StudioI18nProvider>
     </div>
   );
 }

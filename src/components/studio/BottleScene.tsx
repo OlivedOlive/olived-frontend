@@ -462,7 +462,8 @@ export function BottleScene(props: Properties) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#f1eee5");
+    // Transparent: the stage behind the canvas paints the backdrop, so it follows the light or dark theme.
+    scene.background = null;
     const softboxes = new RoomEnvironment();
     const pmrem = new THREE.PMREMGenerator(renderer);
     const environment = pmrem.fromScene(softboxes, .07, .1, 100, { size: 128 });
@@ -836,9 +837,13 @@ export function BottleScene(props: Properties) {
   function snapshot() {
     const view = instance.current;
     if (!view) return;
+    // The saved image keeps the light studio backdrop in both themes.
+    view.scene.background = new THREE.Color("#f1eee5");
     view.renderer.render(view.scene, view.camera);
     const link = document.createElement("a");
     link.href = view.renderer.domElement.toDataURL("image/png");
+    view.scene.background = null;
+    view.renderer.render(view.scene, view.camera);
     link.download = `${(part === "unit" ? format : part).replace(/\W+/g, "-").toLowerCase()}-preview.png`;
     link.click();
   }

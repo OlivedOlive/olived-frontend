@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/studio/ConfirmDialog";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
@@ -36,7 +37,7 @@ export function DesignCardActions({ id, name, status }: { id: string; name: stri
   }
 
   async function remove() {
-    if (!window.confirm(fmt(t.deleteConfirm, { name }))) return;
+    if (!(await confirmDialog(fmt(t.deleteConfirm, { name }), { confirmLabel: t.delete, danger: true }))) return;
     setBusy("delete");
     setError("");
     const result = await postJson(`/designs/${encodeURIComponent(id)}/delete`);

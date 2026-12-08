@@ -117,3 +117,66 @@ export type DesignDetail = DesignSummary & {
 };
 
 export type ReviewDesign = DesignDetail & { organization: { name: string } };
+
+/** One saved version in a design's history. */
+export type VersionEntry = {
+  id: string;
+  number: number;
+  content: DesignContent;
+  createdAt: string;
+  createdBy: { name: string };
+  validationResults: { passed: boolean }[];
+  approvals: { decision: "APPROVED" | "CHANGES_REQUESTED"; comment: string | null; createdAt: string }[];
+};
+
+/** A read-only link to a design. */
+export type DesignShare = {
+  id: string;
+  token: string;
+  expiresAt: string;
+  views: number;
+  lastViewAt: string | null;
+  createdAt: string;
+  createdBy: { name: string };
+};
+
+/** What a share link shows to someone without an account. */
+export type SharedDesign = {
+  share: { expiresAt: string };
+  design: {
+    name: string;
+    status: DesignStatus;
+    company: string;
+    market: { code: string; name: string };
+    template: TemplateWithProduct;
+    version: { number: number; createdAt: string; content: DesignContent } | null;
+  };
+};
+
+export type OrderStatus = "RECEIVED" | "CONFIRMED" | "CANCELLED";
+
+/** An order request for an approved design. */
+export type DesignOrder = {
+  id: string;
+  quantity: number;
+  country: string;
+  city: string;
+  address: string;
+  incoterm: string;
+  wantedBy: string | null;
+  notes: string | null;
+  status: OrderStatus;
+  staffNote: string | null;
+  createdAt: string;
+  design: {
+    id: string;
+    name: string;
+    market: { code: string; name: string };
+    template: { name: string; kind: string; variant: { name: string; volumeMl: number; product: { name: string } } };
+  };
+  version: { number: number };
+  createdBy: { name: string; email: string };
+  organization?: { name: string; country: string | null };
+};
+
+export const INCOTERMS = ["EXW", "FCA", "FOB", "CFR", "CIF", "DAP", "DDP"] as const;
