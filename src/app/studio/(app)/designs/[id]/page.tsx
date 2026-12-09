@@ -42,7 +42,7 @@ async function Design({ params }: { params: PageProps<"/studio/designs/[id]">["p
           <Link href="/studio/designs" className="studio-back">{text.pages.myDesigns}</Link>
           <h1>{design.name}</h1>
           <StatusBadge status={design.status} />
-          <DesignTools designId={design.id} status={design.status} />
+          <DesignTools designId={design.id} status={design.status} productSlug={design.template.variant.product.slug} templateId={design.template.id} />
           <p className="text-sm text-mid">
             {design.template.variant.product.name}, {design.template.variant.name}, {design.template.name},{" "}
             {design.market.name}

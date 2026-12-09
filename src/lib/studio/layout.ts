@@ -51,7 +51,12 @@ export type LabelElement = {
   barcodeStyle?: "gs1" | "simple";
 };
 
-export type Layout = { elements: LabelElement[]; backgrounds?: Partial<Record<"back" | "front" | "right", string>> };
+export type Layout = {
+  elements: LabelElement[];
+  backgrounds?: Partial<Record<"back" | "front" | "right", string>>;
+  /** The label size the layout was drawn on; when the template's size changes, the layout is scaled to it. */
+  size?: LabelSize;
+};
 export type LabelSize = { width: number; height: number };
 
 export const PT = 25.4 / 72; // millimetres per point
@@ -361,7 +366,7 @@ export function templateLayout(content: DesignContent, template: Template & { va
     return right;
   });
 
-  return { elements };
+  return { elements, size: { width, height } };
 }
 
 // --- Drawing ------------------------------------------------------------------------------------
@@ -573,7 +578,51 @@ export async function renderWrapFaces(content: DesignContent, layout: Layout, si
 
 /** The design's own layout, or the market template's when it has none yet. */
 export function layoutOf(content: DesignContent, template: Template & { variant?: { product: { slug: string } } }, line: string): Layout {
-  return (content.artwork?.layout?.unit as Layout | undefined) ?? templateLayout(content, template, line);
+  return savedLayout(content, template) ?? templateLayout(content, template, line);
+}
+
+/** The placeholder size every bottle had before the supplier gave its real one. */
+const ILLUSTRATIVE_SIZE: LabelSize = { width: 100, height: 100 };
+
+/**
+ * The design's saved layout, fitted to the template's current size. A layout drawn on another size
+ * (an older design, from before the supplier gave the label's real size) is scaled to fill the new label.
+ */
+export function savedLayout(content: DesignContent, template: Pick<Template, "widthMm" | "heightMm" | "zones">): Layout | undefined {
+  const saved = content.artwork?.layout?.unit as Layout | undefined;
+  if (!saved) return undefined;
+  const size = labelSize(template);
+  // Layouts saved before sizes were recorded were drawn on the placeholder, if the template now has a supplied size.
+  const from = saved.size ?? (template.zones?.geometry === "supplied-size" ? ILLUSTRATIVE_SIZE : size);
+  if (Math.abs(from.width - size.width) < .01 && Math.abs(from.height - size.height) < .01) return saved;
+  return fitLayout(scaleLayout(saved, from, size), content);
+}
+
+/** Scales a layout from one label size to another: positions follow each axis, text and pictures keep their proportions. */
+export function scaleLayout(layout: Layout, from: LabelSize, to: LabelSize): Layout {
+  const sx = to.width / from.width;
+  const sy = to.height / from.height;
+  const s = Math.min(sx, sy);
+  const r = (n: number) => Math.round(n * 20) / 20;
+  const elements = layout.elements.map((e): LabelElement => {
+    // Panel backgrounds and rules stretch with the label; everything else keeps its shape around its new centre.
+    if (e.type === "shape") {
+      return { ...e, x: r(e.x * sx), y: r(e.y * sy), w: r(e.w * sx), h: r(e.h * sy), ...(e.strokeWidth ? { strokeWidth: e.strokeWidth * s } : {}), ...(e.radius ? { radius: e.radius * s } : {}) };
+    }
+    const cx = (e.x + e.w / 2) * sx;
+    const cy = (e.y + e.h / 2) * sy;
+    const textual = e.type === "text" || (e.type === "field" && e.field !== "barcode");
+    const w = textual ? e.w * sx : e.w * s;
+    const h = e.h * s;
+    return {
+      ...e,
+      x: r(cx - w / 2), y: r(cy - h / 2), w: r(w), h: r(h),
+      ...(e.size ? { size: Math.round(e.size * s * 2) / 2 } : {}),
+      ...(e.padding ? { padding: e.padding * s } : {}),
+      ...(e.barHeight ? { barHeight: e.barHeight * s } : {}),
+    };
+  });
+  return { ...layout, elements, size: to };
 }
 
 /** Two blocks overlap, with a little breathing room. */

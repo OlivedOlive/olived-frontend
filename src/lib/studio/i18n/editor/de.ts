@@ -721,6 +721,21 @@ const de: EditorMessages = {
     creating: "Wird erstellt…",
     nextFront: "Weiter: Vorderseite gestalten →",
   },
+  tour: {
+    replay: "Rundgang",
+    next: "Weiter",
+    back: "Zurück",
+    skip: "Rundgang überspringen",
+    done: "Loslegen",
+    count: "{n} von {total}",
+    steps: [
+      { title: "Fünf Schritte", text: "Produkt wählen, Angaben schreiben, Vorderseite und Seiten gestalten, dann prüfen und absenden. Sie können zu jedem Schritt zurück." },
+      { title: "Ihr Etikett", text: "Klicken Sie auf einen Block, um ihn auszuwählen, ziehen Sie ihn zum Verschieben und nutzen Sie die Griffe zum Ändern der Größe. Doppelklicken Sie auf einen Text, um direkt auf dem Etikett zu schreiben." },
+      { title: "Werkzeuge", text: "Block, Text, Stile, Farben und Ebenen. Das gewählte Werkzeug öffnet hier sein Fenster; klicken Sie daneben, um es zu schließen." },
+      { title: "Hinzufügen und anordnen", text: "Fügen Sie Text, Felder, Logos und Formen hinzu. Rückgängig, Zoom, Hilfslinien und das Vorlagen-Layout finden Sie auch hier." },
+      { title: "Marktprüfungen", text: "Die Prüfungen für Ihren Markt werden beim Arbeiten aktualisiert. Beheben Sie Rotes vor dem Absenden und sehen Sie das Ergebnis an der 3D-Flasche." },
+    ],
+  },
   printCheck: {
     quality: "Qualität",
     standard: "Standard · 300 dpi",

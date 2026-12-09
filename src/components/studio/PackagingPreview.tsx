@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useStudioI18n } from "@/lib/studio/i18n/client";
+import { setPins, usePins } from "@/lib/studio/pins";
 import Image from "next/image";
 import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import sun from "@/assets/images/orzeta-sun.webp";
@@ -88,6 +90,11 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
 }) {
   const text = useEditorText();
   const t = text.preview;
+  const { m } = useStudioI18n();
+  const pins = usePins();
+  // Comments pinned on the unit label, when the design's conversation is on the page.
+  const pinnable = Boolean(render && labelMm);
+  const shownPins = pinnable ? pins.pins.filter((pin) => pins.showResolved || !pin.resolved || pins.active === pin.id) : [];
   const [printing, setPrinting] = useState(false);
   const target = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -203,12 +210,29 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
   return (
     <div ref={frame} className="studio-flat" data-zoomed={zoom > 1} data-fullscreen={fullscreen}>
       <div className="studio-flat-scroll">
-        <canvas className="studio-label-canvas" ref={target} width={width} height={LABEL_SIZE}
-          style={{
-            width: fullscreen ? `min(${zoom * 92}vw, ${zoom * 88}vh * ${width / LABEL_SIZE})` : `calc(min(100%, 26rem) * ${zoom})`,
-            maxWidth: "none", aspectRatio: `${width} / ${LABEL_SIZE}`, height: "auto",
-          }}
-          role="img" aria-label={faces.length > 1 ? t.wrapLabel : fmt(t.faceLabel, { face: faces[0]! })} />
+        <div className="studio-pin-area" data-placing={(pinnable && pins.placing) || undefined}
+          style={{ width: fullscreen ? `min(${zoom * 92}vw, ${zoom * 88}vh * ${width / LABEL_SIZE})` : `calc(min(100%, 26rem) * ${zoom})` }}
+          onClick={(event) => {
+            if (!pinnable || !pins.placing) return;
+            const box = target.current!.getBoundingClientRect();
+            const clamp = (n: number) => Math.min(1, Math.max(0, Math.round(n * 10000) / 10000));
+            setPins({ pending: { x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height) }, placing: false });
+          }}>
+          <canvas className="studio-label-canvas" ref={target} width={width} height={LABEL_SIZE}
+            style={{ width: "100%", maxWidth: "none", aspectRatio: `${width} / ${LABEL_SIZE}`, height: "auto" }}
+            role="img" aria-label={faces.length > 1 ? t.wrapLabel : fmt(t.faceLabel, { face: faces[0]! })} />
+          {shownPins.map((pin) => (
+            <button key={pin.id} type="button" className="studio-pin" style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }}
+              data-resolved={pin.resolved || undefined} data-active={pins.active === pin.id || undefined}
+              onClick={(event) => { event.stopPropagation(); setPins({ active: pin.id }); }}
+              title={pin.body} aria-label={fmt(m.thread.pinLabel, { n: pin.n, text: pin.body })}>{pin.n}</button>
+          ))}
+          {pinnable && pins.pending && (
+            <span className="studio-pin" data-new style={{ left: `${pins.pending.x * 100}%`, top: `${pins.pending.y * 100}%` }} aria-hidden="true">
+              {pins.pins.length + 1}
+            </span>
+          )}
+        </div>
       </div>
       {exporting && <p className="studio-flat-busy" role="status">{fmt(t.preparing, { name: exporting })}</p>}
       <div className="studio-3d-tools" role="toolbar" aria-label={t.labelSize}>
@@ -216,6 +240,10 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
         <button type="button" className="studio-3d-zoom" onClick={() => setZoom(1)} title={sharp && shownPx ? fmt(t.back100Drawn, { px: shownPx }) : t.back100}>{Math.round(zoom * 100)}%</button>
         <button type="button" onClick={() => setZoom((z) => step(z, 1))} disabled={zoom >= FLAT_ZOOMS.at(-1)!} aria-label={t.bigger} title={t.biggerTitle}>+</button>
         <span className="studio-3d-sep" />
+        {pinnable && pins.enabled && (
+          <button type="button" onClick={() => setPins((s) => ({ placing: !s.placing, pending: null, active: null }))} aria-pressed={pins.placing}
+            title={m.thread.pinTitle} aria-label={m.thread.pin}>📍</button>
+        )}
         <button type="button" onClick={() => (fullscreen ? document.exitFullscreen() : frame.current?.requestFullscreen())?.catch(() => {})}
           title={fullscreen ? t.exitFullscreen : t.fullscreen} aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}>{fullscreen ? "⤡" : "⤢"}</button>
         <button type="button" onClick={() => (sharp ? setExportMenu((v) => !v) : void download("2k"))} aria-expanded={sharp ? exportMenu : undefined}
@@ -262,6 +290,13 @@ export function PackagingPreview({
   const t = text.preview;
   const faceNames = text.editor.faces;
   const [view, setView] = useState<PreviewView>(initialView);
+  // Pinning a comment happens on the flat label.
+  const placing = usePins().placing;
+  const [seenPlacing, setSeenPlacing] = useState(placing);
+  if (placing !== seenPlacing) {
+    setSeenPlacing(placing);
+    if (placing && part === "unit") setView("flat");
+  }
   const [yaw, setYaw] = useState(initialYaw);
   const [pitch, setPitch] = useState(0);
   const [zoom, setZoom] = useState(100);
@@ -388,6 +423,13 @@ export function ReviewPreview({ content, template, marketCode }: { content: Desi
   const t = useEditorText();
   const [part, setPart] = useState<PackagePart>("unit");
   const [face, setFace] = useState<PanelFace>("front");
+  // Comments are pinned on the bottle label: asking to pin one brings it back.
+  const placing = usePins().placing;
+  const [seenPlacing, setSeenPlacing] = useState(placing);
+  if (placing !== seenPlacing) {
+    setSeenPlacing(placing);
+    if (placing) setPart("unit");
+  }
 
   return (
     <div className="grid content-start gap-3">

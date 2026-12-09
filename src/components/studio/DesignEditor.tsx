@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { AssetLibrary } from "@/components/studio/AssetLibrary";
 import { BarcodeHint } from "@/components/studio/BarcodeHint";
 import { PlaceholderFill } from "@/components/studio/PlaceholderFill";
+import { TranslateHelp } from "@/components/studio/TranslateHelp";
 import { DesignMessages } from "@/components/studio/DesignMessages";
 import { FieldHelp, StepGuide } from "@/components/studio/FieldHelp";
 import { LabelEditor } from "@/components/studio/LabelEditor";
@@ -325,6 +326,10 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
               onChange={(event) => change({ ...content, fields: { ...content.fields, [key]: event.target.value } })} />
             {editable && (
               <PlaceholderFill text={value} idKey={key} onChange={(text) => change({ ...content, fields: { ...content.fields, [key]: text } })} />
+            )}
+            {editable && (
+              <TranslateHelp field={key} label={label} text={value} marketLanguages={design.market.languages} marketName={design.market.name}
+                onChange={(text) => change({ ...content, fields: { ...content.fields, [key]: text } })} />
             )}
             {key === "barcode" && (
               <BarcodeHint text={value} market={{ code: design.market.code, name: design.market.name }}

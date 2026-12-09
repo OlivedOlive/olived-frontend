@@ -1,6 +1,7 @@
 "use client";
 
 import { confirmDialog } from "@/components/studio/ConfirmDialog";
+import { EditorTour, startEditorTour } from "@/components/studio/EditorTour";
 import { getPreferences, usePreferences } from "@/lib/studio/preferences";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import oussoulMark from "@/assets/images/studio/oussoul-mark.png";
@@ -15,7 +16,7 @@ import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt, plur } from "@/lib/studio/i18n/format";
 import {
-  barcodeOf, fitLayout, fitTextToDesign, fixOverlaps, hasWhiteBackground, inkFor, labelSize, layoutProblems, newId, prepare, PT, renderLabel, SAFE_MARGIN, templateLayout, textHeight,
+  barcodeOf, fitLayout, fitTextToDesign, fixOverlaps, hasWhiteBackground, inkFor, labelSize, layoutProblems, newId, prepare, PT, renderLabel, SAFE_MARGIN, savedLayout, templateLayout, textHeight,
   type LabelElement, type Layout,
 } from "@/lib/studio/layout";
 import {
@@ -107,14 +108,16 @@ export function LabelEditor({
   fields: { key: string; label: string }[];
   onChange: (content: DesignContent) => void;
 }) {
-  const t = useEditorText().label;
+  const editorText = useEditorText();
+  const t = editorText.label;
   const { locale } = useStudioI18n();
   const PANEL_NAMES = t.panelNames;
   const PANEL_LABEL = t.panels;
   const moveTo = (n: number) => fmt(t.moveTo, { panel: t.panelsInSentence[n]! });
   const alignName = { left: t.alignLeft, center: t.alignCenter, right: t.alignRight };
   const size = labelSize(template);
-  const saved = content.artwork?.layout?.unit;
+  // An older layout drawn on another label size is scaled to this one.
+  const saved = useMemo(() => savedLayout(content, template), [content, template]);
   // Text frames are measured with the real typefaces, so the starting layout waits for them.
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => { void loadFonts().then(() => setFontsReady(true)); }, []);
@@ -214,9 +217,18 @@ export function LabelEditor({
   const settleIn = (layout: Layout, id: string, prefer?: number): Layout => ({ ...layout, elements: layout.elements.map((e) => (e.id === id ? settle(e, prefer) : e)) });
   const element = shown.elements.find((e) => e.id === selected) ?? null;
   const view: Section | null = element && selected !== tool.seen ? "block" : tool.key === "block" && !element ? null : tool.key;
+  // On phones the tool opened by default stays hidden until the user picks a tool, so it does not cover the label.
+  const [userOpened, setUserOpened] = useState(false);
   /** Opens a tool, or closes it when it is the open one. */
-  const chooseTool = (key: Section) => setTool({ key: view === key ? null : key, seen: selected });
-  const openTool = (key: Section) => setTool({ key, seen: key === "block" ? null : selected });
+  const chooseTool = (key: Section) => {
+    const hiddenOnPhone = !userOpened && window.matchMedia("(max-width: 899px)").matches;
+    setUserOpened(true);
+    setTool({ key: view === key && !hiddenOnPhone ? null : key, seen: selected });
+  };
+  const openTool = (key: Section) => {
+    setUserOpened(true);
+    setTool({ key, seen: key === "block" ? null : selected });
+  };
   // A click outside the tools and the label closes the open tool, so the label gets its room back.
   useEffect(() => {
     if (!view) return;
@@ -228,6 +240,13 @@ export function LabelEditor({
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [view, selected]);
+  // On phones a tool's panel slides up over the lower part of the screen: bring the label to the top so it stays in sight.
+  const sheetShown = view !== null && (userOpened || view === "block");
+  useEffect(() => {
+    if (!sheetShown || !window.matchMedia("(max-width: 899px)").matches) return;
+    const box = workspace.current?.getBoundingClientRect();
+    if (box && Math.abs(box.top - 8) > 4) window.scrollBy({ top: box.top - 8, behavior: "smooth" });
+  }, [sheetShown, view]);
   const stylesOpen = view === "styles";
   // The shapes the chosen style put on the label, for the colour and corner controls in the Styles tool.
   const decorBlocks = layout.elements.filter(isDecor);
@@ -238,8 +257,11 @@ export function LabelEditor({
     const element = workspace.current;
     if (!element || fitted.current) return;
     fitted.current = true;
-    const room = element.clientWidth - 80;
-    setZoom(Math.min(4, Math.max(.5, Math.floor((room / (BASE_PX_PER_MM * size.width)) * 4) / 4)));
+    // The label fills the width it has, less the workspace's padding (smaller on phones).
+    const style = getComputedStyle(element);
+    const room = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 8;
+    const fit = room / (BASE_PX_PER_MM * size.width);
+    setZoom(Math.min(4, Math.max(.25, fit >= 1 ? Math.floor(fit * 4) / 4 : Math.floor(fit * 20) / 20)));
   }, [size.width]);
 
   // The menu closes on a click elsewhere, Escape, scrolling or resizing, and stays inside the window.
@@ -897,7 +919,8 @@ export function LabelEditor({
     if (view !== key) return null;
     const hint = state === "error" ? plur(locale, t.sectionFix, count || 1) : state === "warning" ? plur(locale, t.sectionCheck, count || 1) : fmt(t.sectionHints[key], { n: LABEL_STYLES.length });
     return (
-      <div key={key} id={`le-section-${key}`} className="le-panel card" data-state={state} data-key={key} role="region" aria-label={title}>
+      <div key={key} id={`le-section-${key}`} className="le-panel card" data-state={state} data-key={key} role="region" aria-label={title}
+        data-auto={(!userOpened && key !== "block") || undefined}>
         <div className="le-panel-head">
           <span className="le-section-icon" aria-hidden="true">{SECTION_ICONS[key]}</span>
           <span className="le-section-text">
@@ -1040,6 +1063,8 @@ export function LabelEditor({
         <button type="button" className="le-tool w-16 justify-center" onClick={() => setZoom(1)} title={t.resetZoom}>{Math.round(zoom * 100)}%</button>
         <button type="button" className="le-tool" onClick={() => setZoom((z) => Math.min(4, round(z + .25, .25)))} aria-label={t.zoomIn}>+</button>
         <button type="button" className="le-tool" aria-pressed={showGuides} onClick={() => setGuidesToggle(!showGuides)}>{t.guides}</button>
+        <button type="button" className="le-tool" onClick={startEditorTour} title={editorText.tour.replay}>? {editorText.tour.replay}</button>
+        <EditorTour />
         <button type="button" className="le-tool" aria-pressed={stylesOpen} aria-expanded={stylesOpen} disabled={!editable} onClick={() => {
           chooseTool("styles");
         }}>{t.styles}</button>
