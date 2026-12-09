@@ -1559,6 +1559,107 @@ a.admin-bar:hover { background: var(--dk-b-eef0e0, #eef0e0); }
 :root[data-theme="dark"] .studio-confirm-icon { background: #23301d; color: #a9c98f; }
 :root[data-theme="dark"] .studio-confirm[data-danger] .studio-confirm-icon { background: #3a1a17; color: #f08c80; }
 
+/* Comments pinned on the flat label, and their messages in the conversation */
+.studio-pin-area { position: relative; flex: none; max-width: none; }
+.studio-pin-area[data-placing] { cursor: crosshair; }
+.studio-pin-area[data-placing] .studio-label-canvas { outline: 2px dashed #c0392b; outline-offset: 3px; }
+.studio-pin {
+  position: absolute; z-index: 2; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; padding: 0; transform: translate(-50%, -50%);
+  border: 2px solid #fff; border-radius: 50%; background: #c0392b; color: #fff; font-size: .72rem; font-weight: 800; line-height: 1;
+  box-shadow: 0 3px 10px #0006; cursor: pointer; transition: scale .12s;
+}
+.studio-pin:hover, .studio-pin[data-active] { scale: 1.18; }
+.studio-pin[data-active] { background: #8a1f15; box-shadow: 0 0 0 4px #c0392b55, 0 3px 10px #0006; }
+.studio-pin[data-resolved] { background: #6b8f4e; }
+.studio-pin[data-new] { background: #d9971a; pointer-events: none; animation: studio-pin-drop .25s ease-out; }
+@keyframes studio-pin-drop { from { translate: 0 -10px; opacity: 0; } }
+.studio-pin-badge {
+  display: inline-grid; place-items: center; min-width: 1.15rem; height: 1.15rem; margin-inline-end: .35rem; padding: 0 .25rem; border-radius: 999px;
+  background: #c0392b; color: #fff; font-size: .64rem; font-weight: 800; vertical-align: 1px; cursor: pointer;
+}
+.studio-bubble[data-resolved] { opacity: .6; }
+.studio-bubble[data-resolved] .studio-pin-badge { background: #6b8f4e; }
+.studio-bubble[data-active] { box-shadow: 0 0 0 2px #c0392b; }
+.studio-pin-done { color: var(--color-success); }
+.studio-pin-resolve { justify-self: start; margin-top: .15rem; padding: .15rem .5rem; border: 1px solid var(--color-line); border-radius: .45rem; font-size: .7rem; font-weight: 700; color: var(--color-ink); cursor: pointer; }
+.studio-pin-resolve:hover { background: var(--dk-b-ffffff, #ffffff); }
+.studio-pin-chip { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .4rem .6rem; border-radius: .6rem; background: #fdecea; color: #8f2a1c; font-size: .78rem; font-weight: 600; }
+.studio-pin-chip[data-placing] { background: #fcefd4; color: #8a5a06; }
+.studio-pin-chip button { margin-inline-start: auto; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.studio-pin-start { padding: .25rem .55rem; border: 1px solid var(--color-line); border-radius: .5rem; font-size: .74rem; font-weight: 700; color: var(--color-ink); cursor: pointer; }
+.studio-pin-start:hover { border-color: #c0392b; color: #c0392b; }
+.studio-thread-toggle { justify-self: start; font-size: .74rem; font-weight: 700; color: var(--color-olive); text-decoration: underline; cursor: pointer; }
+:root[data-theme="dark"] .studio-pin-chip { background: #3a1a17; color: #f4b2a8; }
+:root[data-theme="dark"] .studio-pin-chip[data-placing] { background: #3a2c10; color: #f0cf8a; }
+
+/* Other size: the bottles of the same product, with their label's shape */
+.wk-sizes { display: grid; gap: .5rem; max-height: 22rem; overflow-y: auto; }
+.wk-size { display: flex; align-items: center; gap: .8rem; padding: .65rem .8rem; border: 1px solid var(--color-line); border-radius: .8rem; cursor: pointer; transition: border-color .15s, background .15s; }
+.wk-size:hover { border-color: #3f5f2f; }
+.wk-size[data-chosen] { border-color: #3f5f2f; background: color-mix(in srgb, #3f5f2f 8%, transparent); box-shadow: 0 0 0 1px #3f5f2f; }
+.wk-size input { accent-color: #3f5f2f; }
+.wk-size-shape { flex: none; height: 2rem; max-width: 3.2rem; border: 2px solid var(--color-mid); border-radius: .2rem; background: color-mix(in srgb, var(--color-mid) 12%, transparent); }
+
+/* Translation help under a label text field */
+.studio-translate-open { justify-self: start; display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem; border: 1px solid var(--color-line); border-radius: .5rem; font-size: .74rem; font-weight: 700; color: var(--color-ink); cursor: pointer; }
+.studio-translate-open:hover { border-color: #2f5d8a; color: #2f5d8a; }
+.studio-translate { display: grid; gap: .5rem; padding: .65rem .75rem; border: 1px solid #c9daea; border-radius: .7rem; background: color-mix(in srgb, #2f5d8a 6%, transparent); font-weight: 400; }
+.studio-translate-x { margin-inline-start: auto; width: 1.8rem; height: 1.8rem; border-radius: .45rem; font-size: 1.1rem; color: var(--color-mid); cursor: pointer; }
+.studio-translate-x:hover { background: var(--dk-b-ffffff, #ffffff); color: var(--color-ink); }
+.studio-translate-draft { display: grid; gap: .4rem; }
+.studio-translate-text { white-space: pre-wrap; padding: .55rem .65rem; border-radius: .5rem; background: var(--dk-b-ffffff, #ffffff); font-size: .88rem; line-height: 1.5; }
+:root[data-theme="dark"] .studio-translate { border-color: #27405a; }
+
+/* First-time tour of the label editor */
+.studio-tour { position: fixed; inset: 0; z-index: 90; }
+.studio-tour-spot { position: fixed; border-radius: 1rem; box-shadow: 0 0 0 9999px #14130fb3; outline: 2px solid #e6cf94; transition: top .25s, left .25s, width .25s, height .25s; pointer-events: none; }
+.studio-tour-card {
+  position: fixed; display: grid; gap: .45rem; width: min(22rem, calc(100vw - 1.5rem)); padding: 1.1rem 1.15rem 1rem;
+  border-radius: 1rem; background: var(--dk-b-fffdf7, #fffdf7); color: var(--color-ink); box-shadow: 0 24px 60px #0000005c; animation: studio-confirm-in .18s ease-out;
+}
+.studio-tour-card h2 { font-size: 1.45rem; line-height: 1.15; }
+.studio-tour-card p { font-size: .88rem; line-height: 1.55; color: var(--color-mid); }
+.studio-tour-count { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a07a3c; }
+.studio-tour-actions { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .35rem; }
+.studio-tour-skip { font-size: .78rem; font-weight: 600; color: var(--color-mid); text-decoration: underline; cursor: pointer; }
+:root[data-theme="dark"] .studio-tour-card { background: #18181b; }
+
+/* Phones and tablets: the label editor */
+@media (max-width: 899px) {
+  /* The label fills the width; no empty area under it. */
+  .le-workspace, .studio-full .le-workspace { min-height: 0; max-height: 62vh; padding: 1.6rem .5rem 1.4rem; }
+  /* One row of tools that scrolls sideways. */
+  .le-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .le-toolbar::-webkit-scrollbar { display: none; }
+  .le-toolbar > * { flex: none; }
+  /* The tool bar stays at the bottom of the screen, like an app; a tool's panel slides up above it. */
+  .ws-side.le-tools { padding: 0; }
+  .le-rail {
+    position: fixed; z-index: 60; inset-inline: .5rem; bottom: calc(.5rem + env(safe-area-inset-bottom)); width: auto; flex-direction: row;
+    overflow-x: auto; padding: .35rem; box-shadow: 0 10px 30px #0000003d;
+  }
+  .le-rail-item { flex: 1; min-width: 3.8rem; padding: .35rem .15rem; gap: .15rem; }
+  .le-rail-icon { width: 2.2rem; height: 2.2rem; }
+  .le-rail-label { font-size: .62rem; }
+  .le-panel {
+    position: fixed; z-index: 59; inset-inline: .5rem; bottom: calc(5.4rem + env(safe-area-inset-bottom)); width: auto;
+    max-height: min(44vh, 30rem); border-radius: 1.1rem; box-shadow: 0 -10px 40px #0000004d; animation: le-sheet-in .2s ease-out;
+  }
+  .le-panel-body { overflow-y: auto; }
+  .le-panel[data-auto] { display: none; }
+  .studio-shell:has(.le-rail) { padding-bottom: 6rem; }
+  /* The project steps take one short row that scrolls sideways, so the label comes up sooner. */
+  .studio-shell:has(.le-rail) .studio-steps-bar, .studio-shell:has(.le-rail) .studio-steps-bar > nav { min-width: 0; max-width: 100%; }
+  .studio-shell:has(.le-rail) .studio-design-head { min-width: 0; }
+  .studio-topbar-end { flex-shrink: 1; flex-wrap: wrap; min-width: 0; gap: .5rem; }
+  /* In the editor the top bar scrolls away, so the label gets the screen. */
+  body:has(.le-rail) .studio-topbar { position: static; }
+  .studio-shell:has(.le-rail) .studio-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .studio-shell:has(.le-rail) .studio-steps li { flex: none; }
+  .studio-shell:has(.le-rail) .studio-steps li > * { min-height: 2.3rem; padding-block: .25rem; white-space: nowrap; }
+}
+@keyframes le-sheet-in { from { opacity: 0; transform: translateY(18px); } }
+
 /* ===== DARK THEME (generated) ===== */
 /* Light colours behind content turn dark, dark text turns light. Each var() above keeps its light
    value as the fallback, so the light theme is unchanged. Run the darkify script again after new rules. */

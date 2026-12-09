@@ -21,6 +21,8 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // The browser tests (e2e/) run a second site in its own folder, beside the usual dev server.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,

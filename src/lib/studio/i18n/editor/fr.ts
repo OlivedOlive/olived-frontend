@@ -721,6 +721,21 @@ const fr: EditorMessages = {
     creating: "Création…",
     nextFront: "Suivant : créer la face avant →",
   },
+  tour: {
+    replay: "Visite",
+    next: "Suivant",
+    back: "Retour",
+    skip: "Passer la visite",
+    done: "Commencer",
+    count: "{n} sur {total}",
+    steps: [
+      { title: "Cinq étapes", text: "Choisissez le produit, rédigez les informations, créez la face avant et les côtés, puis vérifiez et envoyez. Vous pouvez revenir à chaque étape." },
+      { title: "Votre étiquette", text: "Cliquez sur un bloc pour le sélectionner, faites-le glisser pour le déplacer et utilisez les poignées pour le redimensionner. Double-cliquez sur un texte pour écrire sur l’étiquette." },
+      { title: "Outils", text: "Bloc, Texte, Styles, Couleurs et Calques. L’outil choisi ouvre son panneau ici ; cliquez à l’extérieur pour le fermer." },
+      { title: "Ajouter et organiser", text: "Ajoutez du texte, des champs, des logos et des formes. Annuler, zoom, repères et mise en page du modèle sont aussi ici." },
+      { title: "Contrôles du marché", text: "Les contrôles de votre marché se mettent à jour pendant que vous travaillez. Corrigez ce qui est en rouge avant d’envoyer et voyez le résultat sur la bouteille 3D." },
+    ],
+  },
   printCheck: {
     quality: "Qualité",
     standard: "Standard · 300 dpi",

@@ -729,6 +729,21 @@ const en = {
     creating: "Creating…",
     nextFront: "Next: design the front →",
   },
+  tour: {
+    replay: "Tour",
+    next: "Next",
+    back: "Back",
+    skip: "Skip the tour",
+    done: "Start designing",
+    count: "{n} of {total}",
+    steps: [
+      { title: "Five steps", text: "Choose the product, write the details, design the front and the sides, then check and submit. You can go back to any step." },
+      { title: "Your label", text: "Click a block to select it, drag it to move it and use the handles to resize it. Double-click a text to type on the label." },
+      { title: "Tools", text: "Block, Text, Styles, Colours and Layers. The tool you pick opens its panel here; click outside to close it." },
+      { title: "Add and arrange", text: "Add text, fields, logos and shapes. Undo, zoom, guides and the template layout are here too." },
+      { title: "Market checks", text: "The checks for your market update as you work. Fix what is red before you submit, and see the result on the 3D bottle." },
+    ],
+  },
   printCheck: {
     quality: "Quality",
     standard: "Standard · 300 dpi",
