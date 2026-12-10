@@ -799,7 +799,7 @@ const fr: Dictionary = {
       items: [
         { title: "Une huile traçable", text: "Récoltée, extraite à froid, stockée et conditionnée par nos soins dans la région de Sfax : une seule source de l'oliveraie à votre bouteille." },
         { title: "Contrôlée avant l'expédition", text: "Chaque lot est analysé avant l'export, avec les documents que demandent votre importateur et votre marché." },
-        { title: "Des étiquettes conçues pour votre marché", text: "Des modèles avec les mentions obligatoires pour 13 pays, et des contrôles de chaque mention, taille de texte et code-barres." },
+        { title: "Des étiquettes conçues pour votre marché", text: "Des modèles avec les mentions obligatoires pour 25 pays, et des contrôles de chaque mention, taille de texte et code-barres." },
         { title: "Un seul partenaire pour toute la série", text: "Bouteille, étiquette, carton et expédition chez un seul fournisseur, combinés sur la même commande et sur palettes standard." },
       ],
     },

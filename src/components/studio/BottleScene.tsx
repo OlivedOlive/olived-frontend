@@ -264,7 +264,8 @@ function paintWrap(artwork: Properties["artwork"], labelHeight: number, faceWidt
     const panel = face ? artwork[face] : undefined;
     if (!ctx) return;
     const pixel = panel?.getContext("2d")?.getImageData(0, 0, 1, 1).data ?? paper;
-    if (pixel) {
+    // A clear panel (transparent corner) gets no paper: the glass shows through it.
+    if (pixel && pixel[3] === 255) {
       ctx.fillStyle = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
       ctx.fillRect(LABEL_SIZE * index, 0, LABEL_SIZE, LABEL_SIZE);
     }
@@ -279,10 +280,30 @@ function paintWrap(artwork: Properties["artwork"], labelHeight: number, faceWidt
     shading.addColorStop(.34, "rgba(255,249,230,0)");
     shading.addColorStop(.72, "rgba(25,20,12,0)");
     shading.addColorStop(1, "rgba(25,20,12,.14)");
+    // The curve's shading only on what is printed, never on the clear parts.
+    ctx.globalCompositeOperation = "source-atop";
     ctx.fillStyle = shading;
     ctx.fillRect(left, 0, LABEL_SIZE, LABEL_SIZE);
+    ctx.globalCompositeOperation = "source-over";
   });
   return wrap;
+}
+
+/** White where the wrap is printed, black where it is clear: the shape of the label's paper. */
+function paperMask(wrap: HTMLCanvasElement) {
+  const mask = document.createElement("canvas");
+  mask.width = wrap.width;
+  mask.height = wrap.height;
+  const ctx = mask.getContext("2d");
+  if (!ctx) return mask;
+  ctx.drawImage(wrap, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, mask.width, mask.height);
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, mask.width, mask.height);
+  return mask;
 }
 
 function contactShadow() {
@@ -407,6 +428,9 @@ function createModel(model: THREE.Group, { format, volume, part, artwork, offset
     color: "#ffffff",
     toneMapped: false,
     side: THREE.DoubleSide,
+    // Clear parts of the label let the bottle show through.
+    transparent: true,
+    alphaTest: .02,
   })));
 }
 
@@ -655,12 +679,14 @@ export function BottleScene(props: Properties) {
     const upper = body.top - zone * offset / 100;
     const lower = Math.max(body.bottom, upper - zone * labelHeight / 100);
     const { geometry, perimeter } = labelBand(glassOutline(body, LABEL_GAP), lower, upper);
-    const texture = createTexture(paintWrap(artwork, upper - lower, () => perimeter / GLASS_ORDER.length, GLASS_ORDER));
+    const wrap = paintWrap(artwork, upper - lower, () => perimeter / GLASS_ORDER.length, GLASS_ORDER);
+    const texture = createTexture(wrap);
     const band = new THREE.Group();
     band.add(
-      new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })),
-      // The inside of the label, seen through the glass: plain paper, not mirrored artwork.
-      new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: "#efe9dc", roughness: .9, side: THREE.BackSide })),
+      // Clear parts of the label are see-through: the glass and the oil show where nothing is printed.
+      new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, transparent: true, alphaTest: .02 })),
+      // The inside of the label, seen through the glass: plain paper where it is printed, not mirrored artwork.
+      new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: "#efe9dc", roughness: .9, side: THREE.BackSide, alphaMap: createTexture(paperMask(wrap)), alphaTest: .5 })),
     );
     if (loaded.band) {
       loaded.scene.remove(loaded.band);

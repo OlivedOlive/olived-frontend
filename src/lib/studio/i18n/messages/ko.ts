@@ -65,7 +65,7 @@ const ko: Messages = {
     titleStart: "올리브유 패키지를 디자인하세요,",
     titleEnd: "내 시장에 딱 맞게.",
     lead: "ORZETA, Oussoul 또는 자체 브랜드로 시작하세요. 수출 대상 시장에 맞는 라벨, 소매 상자, 운송용 박스를 만들고 인쇄 전에 OLIVED에 보내 검토를 받으세요.",
-    points: ["13개국 시장 템플릿", "실시간 라벨 검사", "병 3D 미리보기"],
+    points: ["25개국 시장 템플릿", "실시간 라벨 검사", "병 3D 미리보기"],
     photoAlt: "ORZETA 라벨이 붙은 250ml부터 1리터까지의 올리브유 병 4개",
     floatChecklist: "체크리스트 완료 · 독일",
     floatBarcode: "EAN-13 바코드 생성됨",

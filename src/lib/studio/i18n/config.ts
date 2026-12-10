@@ -4,7 +4,7 @@
  * browser's Accept-Language decides, then English.
  */
 
-export const STUDIO_LOCALES = ["en", "fr", "de", "ar", "ja", "ru", "zh-Hant", "ko"] as const;
+export const STUDIO_LOCALES = ["en", "fr", "de", "es", "it", "pt", "nl", "tr", "ar", "ja", "ru", "zh-Hant", "ko"] as const;
 export type StudioLocale = (typeof STUDIO_LOCALES)[number];
 export const DEFAULT_STUDIO_LOCALE: StudioLocale = "en";
 
@@ -25,45 +25,70 @@ export type StudioLanguage = {
 export const STUDIO_LANGUAGES: Record<StudioLocale, StudioLanguage> = {
   en: {
     code: "en", native: "English", dir: "ltr",
-    names: { en: "English", fr: "Anglais", de: "Englisch", ar: "الإنجليزية", ja: "英語", ru: "Английский", "zh-Hant": "英文", ko: "영어" },
+    names: { en: "English", fr: "Anglais", de: "Englisch", ar: "الإنجليزية", ja: "英語", ru: "Английский", "zh-Hant": "英文", ko: "영어", es: "Inglés", it: "Inglese", pt: "Inglês", nl: "Engels", tr: "İngilizce" },
     countries: ["United Kingdom", "UK", "Great Britain", "United States", "USA", "America", "Canada", "Ireland", "Australia", "New Zealand", "Singapore", "India"],
   },
   fr: {
     code: "fr", native: "Français", dir: "ltr",
-    names: { en: "French", fr: "Français", de: "Französisch", ar: "الفرنسية", ja: "フランス語", ru: "Французский", "zh-Hant": "法文", ko: "프랑스어" },
+    names: { en: "French", fr: "Français", de: "Französisch", ar: "الفرنسية", ja: "フランス語", ru: "Французский", "zh-Hant": "法文", ko: "프랑스어", es: "Francés", it: "Francese", pt: "Francês", nl: "Frans", tr: "Fransızca" },
     countries: ["France", "Canada", "Québec", "Belgique", "Belgium", "Suisse", "Switzerland", "Luxembourg", "Monaco", "Tunisie", "Maroc", "Algérie", "Sénégal", "Côte d’Ivoire"],
   },
   de: {
     code: "de", native: "Deutsch", dir: "ltr",
-    names: { en: "German", fr: "Allemand", de: "Deutsch", ar: "الألمانية", ja: "ドイツ語", ru: "Немецкий", "zh-Hant": "德文", ko: "독일어" },
-    countries: ["Germany", "Deutschland", "Austria", "Österreich", "Switzerland", "Schweiz", "Liechtenstein", "Luxembourg"],
+    names: { en: "German", fr: "Allemand", de: "Deutsch", ar: "الألمانية", ja: "ドイツ語", ru: "Немецкий", "zh-Hant": "德文", ko: "독일어", es: "Alemán", it: "Tedesco", pt: "Alemão", nl: "Duits", tr: "Almanca" },
+    countries: ["Germany", "Deutschland", "Austria", "Österreich", "Switzerland", "Schweiz", "Liechtenstein", "Luxembourg", "Belgium"],
+  },
+  es: {
+    code: "es", native: "Español", dir: "ltr",
+    names: { en: "Spanish", fr: "Espagnol", de: "Spanisch", ar: "الإسبانية", ja: "スペイン語", ru: "Испанский", "zh-Hant": "西班牙文", ko: "스페인어", es: "Español", it: "Spagnolo", pt: "Espanhol", nl: "Spaans", tr: "İspanyolca" },
+    countries: ["Spain", "España", "Mexico", "México", "Argentina", "Colombia", "Chile", "Peru", "Perú", "Latin America", "Latinoamérica"],
+  },
+  it: {
+    code: "it", native: "Italiano", dir: "ltr",
+    names: { en: "Italian", fr: "Italien", de: "Italienisch", ar: "الإيطالية", ja: "イタリア語", ru: "Итальянский", "zh-Hant": "義大利文", ko: "이탈리아어", es: "Italiano", it: "Italiano", pt: "Italiano", nl: "Italiaans", tr: "İtalyanca" },
+    countries: ["Italy", "Italia", "Switzerland", "Svizzera", "San Marino", "Vatican"],
+  },
+  pt: {
+    code: "pt", native: "Português", dir: "ltr",
+    names: { en: "Portuguese", fr: "Portugais", de: "Portugiesisch", ar: "البرتغالية", ja: "ポルトガル語", ru: "Португальский", "zh-Hant": "葡萄牙文", ko: "포르투갈어", es: "Portugués", it: "Portoghese", pt: "Português", nl: "Portugees", tr: "Portekizce" },
+    countries: ["Portugal", "Brazil", "Brasil", "Angola", "Mozambique", "Moçambique", "Cape Verde", "Cabo Verde"],
+  },
+  nl: {
+    code: "nl", native: "Nederlands", dir: "ltr",
+    names: { en: "Dutch", fr: "Néerlandais", de: "Niederländisch", ar: "الهولندية", ja: "オランダ語", ru: "Нидерландский", "zh-Hant": "荷蘭文", ko: "네덜란드어", es: "Neerlandés", it: "Olandese", pt: "Neerlandês", nl: "Nederlands", tr: "Felemenkçe" },
+    countries: ["Netherlands", "Nederland", "Holland", "Belgium", "België", "Belgique", "Flanders", "Vlaanderen", "Suriname"],
+  },
+  tr: {
+    code: "tr", native: "Türkçe", dir: "ltr",
+    names: { en: "Turkish", fr: "Turc", de: "Türkisch", ar: "التركية", ja: "トルコ語", ru: "Турецкий", "zh-Hant": "土耳其文", ko: "튀르키예어", es: "Turco", it: "Turco", pt: "Turco", nl: "Turks", tr: "Türkçe" },
+    countries: ["Türkiye", "Turkey", "Türkei", "Turquie", "Cyprus", "Kıbrıs", "Azerbaijan"],
   },
   ar: {
     code: "ar", native: "العربية", dir: "rtl",
-    names: { en: "Arabic", fr: "Arabe", de: "Arabisch", ar: "العربية", ja: "アラビア語", ru: "Арабский", "zh-Hant": "阿拉伯文", ko: "아랍어" },
+    names: { en: "Arabic", fr: "Arabe", de: "Arabisch", ar: "العربية", ja: "アラビア語", ru: "Арабский", "zh-Hant": "阿拉伯文", ko: "아랍어", es: "Árabe", it: "Arabo", pt: "Árabe", nl: "Arabisch", tr: "Arapça" },
     countries: [
       "Saudi Arabia", "السعودية", "United Arab Emirates", "UAE", "Emirates", "الإمارات", "Qatar", "قطر", "Kuwait", "الكويت",
-      "Bahrain", "البحرين", "Oman", "عمان", "Gulf", "الخليج", "Jordan", "Lebanon", "Egypt", "Tunisia", "تونس", "Morocco", "Algeria", "Libya", "Iraq",
+      "Bahrain", "البحرين", "Oman", "عُمان", "عمان", "Gulf", "الخليج", "Jordan", "Lebanon", "Egypt", "Tunisia", "تونس", "Morocco", "Algeria", "Libya", "Iraq",
     ],
   },
   ja: {
     code: "ja", native: "日本語", dir: "ltr",
-    names: { en: "Japanese", fr: "Japonais", de: "Japanisch", ar: "اليابانية", ja: "日本語", ru: "Японский", "zh-Hant": "日文", ko: "일본어" },
+    names: { en: "Japanese", fr: "Japonais", de: "Japanisch", ar: "اليابانية", ja: "日本語", ru: "Японский", "zh-Hant": "日文", ko: "일본어", es: "Japonés", it: "Giapponese", pt: "Japonês", nl: "Japans", tr: "Japonca" },
     countries: ["Japan", "日本", "Nihon", "Nippon"],
   },
   ru: {
     code: "ru", native: "Русский", dir: "ltr",
-    names: { en: "Russian", fr: "Russe", de: "Russisch", ar: "الروسية", ja: "ロシア語", ru: "Русский", "zh-Hant": "俄文", ko: "러시아어" },
+    names: { en: "Russian", fr: "Russe", de: "Russisch", ar: "الروسية", ja: "ロシア語", ru: "Русский", "zh-Hant": "俄文", ko: "러시아어", es: "Ruso", it: "Russo", pt: "Russo", nl: "Russisch", tr: "Rusça" },
     countries: ["Russia", "Россия", "Belarus", "Беларусь", "Kazakhstan", "Казахстан", "Kyrgyzstan", "Armenia", "Uzbekistan"],
   },
   "zh-Hant": {
     code: "zh-Hant", native: "繁體中文", dir: "ltr",
-    names: { en: "Chinese (Traditional)", fr: "Chinois traditionnel", de: "Chinesisch (traditionell)", ar: "الصينية التقليدية", ja: "中国語（繁体字）", ru: "Китайский (традиционный)", "zh-Hant": "繁體中文", ko: "중국어(번체)" },
+    names: { en: "Chinese (Traditional)", fr: "Chinois traditionnel", de: "Chinesisch (traditionell)", ar: "الصينية التقليدية", ja: "中国語（繁体字）", ru: "Китайский (традиционный)", "zh-Hant": "繁體中文", ko: "중국어(번체)", es: "Chino tradicional", it: "Cinese tradizionale", pt: "Chinês tradicional", nl: "Traditioneel Chinees", tr: "Geleneksel Çince" },
     countries: ["Taiwan", "台灣", "臺灣", "Hong Kong", "香港", "Macau", "Macao", "澳門", "China", "中國", "中文", "Chinese", "Mandarin", "Cantonese"],
   },
   ko: {
     code: "ko", native: "한국어", dir: "ltr",
-    names: { en: "Korean", fr: "Coréen", de: "Koreanisch", ar: "الكورية", ja: "韓国語", ru: "Корейский", "zh-Hant": "韓文", ko: "한국어" },
+    names: { en: "Korean", fr: "Coréen", de: "Koreanisch", ar: "الكورية", ja: "韓国語", ru: "Корейский", "zh-Hant": "韓文", ko: "한국어", es: "Coreano", it: "Coreano", pt: "Coreano", nl: "Koreaans", tr: "Korece" },
     countries: ["South Korea", "Korea", "대한민국", "한국", "Hangul"],
   },
 };

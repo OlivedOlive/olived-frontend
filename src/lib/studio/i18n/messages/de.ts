@@ -65,7 +65,7 @@ const de: Messages = {
     titleStart: "Gestalten Sie Ihre Olivenöl-Verpackung,",
     titleEnd: "bereit für Ihren Markt.",
     lead: "Starten Sie mit ORZETA, Oussoul oder Ihrer eigenen Marke. Gestalten Sie Etikett, Faltschachtel und Versandkarton für Ihren Zielmarkt und senden Sie alles vor dem Druck zur Prüfung an OLIVED.",
-    points: ["Marktvorlagen für 13 Länder", "Etikettenprüfung in Echtzeit", "3D-Vorschau der Flasche"],
+    points: ["Marktvorlagen für 25 Länder", "Etikettenprüfung in Echtzeit", "3D-Vorschau der Flasche"],
     photoAlt: "Vier Olivenölflaschen von 250 ml bis 1 Liter mit dem ORZETA-Etikett",
     floatChecklist: "Checkliste vollständig · Deutschland",
     floatBarcode: "EAN-13-Strichcode erstellt",

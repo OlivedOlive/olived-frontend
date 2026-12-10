@@ -1,12 +1,12 @@
 /** Supported languages: the same as OLIVED Studio's. English is the default and the fallback. */
-export const locales = ["en", "fr", "de", "ar", "ja", "ru", "zh-Hant", "ko"] as const;
+export const locales = ["en", "fr", "de", "es", "it", "pt", "nl", "tr", "ar", "ja", "ru", "zh-Hant", "ko"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 
 export const isLocale = (value: string): value is Locale => (locales as readonly string[]).includes(value);
 
 export const localeDir: Record<Locale, "ltr" | "rtl"> = {
-  en: "ltr", fr: "ltr", de: "ltr", ar: "rtl", ja: "ltr", ru: "ltr", "zh-Hant": "ltr", ko: "ltr",
+  en: "ltr", fr: "ltr", de: "ltr", es: "ltr", it: "ltr", pt: "ltr", nl: "ltr", tr: "ltr", ar: "rtl", ja: "ltr", ru: "ltr", "zh-Hant": "ltr", ko: "ltr",
 };
 
 /** Each language is shown in its own name in the switcher. */
@@ -14,6 +14,11 @@ export const localeLabel: Record<Locale, { short: string; name: string }> = {
   en: { short: "EN", name: "English" },
   fr: { short: "FR", name: "Français" },
   de: { short: "DE", name: "Deutsch" },
+  es: { short: "ES", name: "Español" },
+  it: { short: "IT", name: "Italiano" },
+  pt: { short: "PT", name: "Português" },
+  nl: { short: "NL", name: "Nederlands" },
+  tr: { short: "TR", name: "Türkçe" },
   ar: { short: "ع", name: "العربية" },
   ja: { short: "日本", name: "日本語" },
   ru: { short: "RU", name: "Русский" },
@@ -23,7 +28,7 @@ export const localeLabel: Record<Locale, { short: string; name: string }> = {
 
 /** The Intl locale of each language, for numbers and dates (Arabic keeps Western digits, like the text). */
 export const intlLocale: Record<Locale, string> = {
-  en: "en-US", fr: "fr-FR", de: "de-DE", ar: "ar-u-nu-latn", ja: "ja-JP", ru: "ru-RU", "zh-Hant": "zh-TW", ko: "ko-KR",
+  en: "en-US", fr: "fr-FR", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL", tr: "tr-TR", ar: "ar-u-nu-latn", ja: "ja-JP", ru: "ru-RU", "zh-Hant": "zh-TW", ko: "ko-KR",
 };
 
 /** A browser language tag ("de-CH", "zh-TW", "zh-Hant-HK") to a site language, or null. */

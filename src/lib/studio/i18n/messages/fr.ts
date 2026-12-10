@@ -65,7 +65,7 @@ const fr: Messages = {
     titleStart: "Concevez l’emballage de votre huile d’olive,",
     titleEnd: "prêt pour votre marché.",
     lead: "Partez d’ORZETA, d’Oussoul ou de votre propre marque. Créez l’étiquette, l’étui et le carton d’expédition pour votre marché de destination, puis envoyez-les à OLIVED pour validation avant impression.",
-    points: ["Modèles pour 13 pays", "Contrôle de l’étiquette en direct", "Aperçu 3D de la bouteille"],
+    points: ["Modèles pour 25 pays", "Contrôle de l’étiquette en direct", "Aperçu 3D de la bouteille"],
     photoAlt: "Quatre bouteilles d’huile d’olive de 250 ml à 1 litre, avec l’étiquette ORZETA",
     floatChecklist: "Liste de contrôle complète · Allemagne",
     floatBarcode: "Code-barres EAN-13 généré",

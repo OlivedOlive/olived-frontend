@@ -783,7 +783,7 @@ const en = {
       items: [
         { title: "Oil you can trace", text: "Harvested, cold extracted, stored and bottled by us in the Sfax region: the same single source from the grove to your bottle." },
         { title: "Checked before it ships", text: "Every lot is analysed before export, with the documents your importer and your market ask for." },
-        { title: "Labels built for your market", text: "Templates with the required wording for 13 countries, and checks for every mandatory statement, text size and barcode." },
+        { title: "Labels built for your market", text: "Templates with the required wording for 25 countries, and checks for every mandatory statement, text size and barcode." },
         { title: "One partner for the whole run", text: "Bottle, label, case and shipment from one supplier, combined on the same order and packed on standard pallets." },
       ],
     },

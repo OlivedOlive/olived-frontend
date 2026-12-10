@@ -6,6 +6,8 @@ import { getPreferences, usePreferences } from "@/lib/studio/preferences";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import oussoulMark from "@/assets/images/studio/oussoul-mark.png";
 import { AssetLibrary } from "@/components/studio/AssetLibrary";
+import { StyleThumb } from "@/components/studio/StyleThumb";
+import { THEME_KINDS } from "@/lib/studio/label-themes";
 import { BarcodeHint } from "@/components/studio/BarcodeHint";
 import { PlaceholderFill } from "@/components/studio/PlaceholderFill";
 import { ColorField } from "@/components/studio/ColorField";
@@ -16,11 +18,11 @@ import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt, plur } from "@/lib/studio/i18n/format";
 import {
-  barcodeOf, fitLayout, fitTextToDesign, fixOverlaps, hasWhiteBackground, inkFor, labelSize, layoutProblems, newId, prepare, PT, renderLabel, SAFE_MARGIN, savedLayout, templateLayout, textHeight,
+  barcodeOf, fitLayout, fitTextToDesign, fixOverlaps, hasWhiteBackground, inkFor, labelSize, layoutProblems, newId, prepare, PT, renderLabel, SAFE_MARGIN, TRANSPARENT, savedLayout, templateLayout, textHeight,
   type LabelElement, type Layout,
 } from "@/lib/studio/layout";
 import {
-  applyColourSet, applyPalette, applyStyle, colourSetsFromLogo, isDecor, LABEL_STYLES, logoColours, palettesFromLogo, randomColourSets,
+  applyColourSet, applyPalette, applyStyle, colourSetsFromLogo, isDecor, LABEL_STYLES, logoColours, palettesFromLogo, photoOf, randomColourSets,
   type ColourSet, type LabelPalette, type LabelStyle, type LogoPaletteKey, type StyleGroup, type StyleRegion, STYLE_REGIONS,
 } from "@/lib/studio/label-styles";
 import type { DesignContent, Template } from "@/lib/studio/types";
@@ -160,7 +162,7 @@ export function LabelEditor({
   }));
   const [readingLogo, setReadingLogo] = useState(false);
   // Which styles the gallery shows, and the palettes made from the logo once generated.
-  const [styleFilter, setStyleFilter] = useState<"all" | StyleGroup | "logo">("all");
+  const [styleFilter, setStyleFilter] = useState<"all" | StyleGroup | "logo" | "layout">("all");
   const [styleRegion, setStyleRegion] = useState<"all" | StyleRegion>("all");
   const [generated, setGenerated] = useState<{ key: LogoPaletteKey; palette: LabelPalette }[] | null>(null);
   // Multi-colour sets: a seed for the random ones (the same on the server and in the browser), and the logo's.
@@ -174,7 +176,10 @@ export function LabelEditor({
   const [guidesToggle, setGuidesToggle] = useState<boolean | null>(null);
   const showGuides = guidesToggle ?? prefs.guides;
   // "logo": a logo added from the styles, whose colours then go on the label.
-  const [library, setLibrary] = useState<"add" | "replace" | "logo" | null>(null);
+  const [library, setLibrary] = useState<"add" | "replace" | "logo" | "photo" | null>(null);
+  // The photo of the photo styles: chosen here, or the one already on the label, or the logo.
+  const [chosenPhoto, setChosenPhoto] = useState<string | undefined>(undefined);
+  const [photoStyle, setPhotoStyle] = useState<LabelStyle | undefined>(undefined);
   /** The right-click menu: where it opened on screen and on the label, and the block it is for. */
   const [menu, setMenu] = useState<{ x: number; y: number; at: { x: number; y: number }; id: string | null } | null>(null);
   const [menuColour, setMenuColour] = useState(false);
@@ -415,6 +420,13 @@ export function LabelEditor({
   function pickImage(url: string, name: string) {
     if (library === "replace" && element) patch(element.id, { src: url, name });
     else if (library === "logo") addLogoAndGenerate(url, name);
+    else if (library === "photo") {
+      setChosenPhoto(url);
+      // A photo style waiting for a photo is applied now; otherwise the photo on the label changes.
+      if (photoStyle) applyChosenStyle(photoStyle, url);
+      else if (layout.elements.some((e) => e.cover)) commit({ ...layout, elements: layout.elements.map((e) => (e.cover ? { ...e, src: url, name } : e)) });
+      setPhotoStyle(undefined);
+    }
     else {
       const image = new Image();
       image.onload = () => {
@@ -479,9 +491,14 @@ export function LabelEditor({
   /** The palette's colours become the design's own, so new blocks and the box and case use them too. */
   const withPalette = (palette: LabelPalette): DesignContent => ({ ...content, colors: { primary: palette.background, secondary: palette.ink } });
   function chooseStyle(style: LabelStyle) {
+    // A photo style needs a photo: the client picks one first when the label has none.
+    if (style.decor?.kind === "photo" && !currentPhoto) { setPhotoStyle(style); setLibrary("photo"); return; }
+    applyChosenStyle(style, currentPhoto);
+  }
+  function applyChosenStyle(style: LabelStyle, photo: string | undefined) {
     // The text then settles inside the design's shapes, at the size the market asks for.
     const base = withPalette(style.palette);
-    commit(fitTextToDesign(applyStyle(layout, style, size), base, size, textRule), layout, base);
+    commit(fitTextToDesign(applyStyle(layout, style, size, photo), base, size, textRule), layout, base);
     setNotice(market && textRule ? fmt(t.styleFitted, { name: style.name, market: market.name }) : fmt(t.styleApplied, { name: style.name }));
   }
   function choosePalette(key: LogoPaletteKey, palette: LabelPalette) {
@@ -550,7 +567,8 @@ export function LabelEditor({
     pick(items.map((e) => e.id));
     setNotice(t.shapeAdded);
   }
-  const logoSrc = layout.elements.find((e) => e.type === "image" && e.src && !e.hidden)?.src ?? content.artwork?.logo;
+  const logoSrc = layout.elements.find((e) => e.type === "image" && e.src && !e.hidden && !e.cover)?.src ?? content.artwork?.logo;
+  const currentPhoto = chosenPhoto ?? photoOf(layout) ?? logoSrc;
   /** Reads the logo's colours and shows the palettes made from them; nothing changes until one is picked. */
   async function generateFrom(src: string) {
     setReadingLogo(true);
@@ -858,7 +876,7 @@ export function LabelEditor({
         onChange={(e) => { const v = Number(e.target.value); if (e.target.value !== "" && Number.isFinite(v)) onSet(v); }} />
     </label>
   );
-  const swatches = [content.colors.primary, content.colors.secondary, ink, ...Object.values(layout.backgrounds ?? {})];
+  const swatches = [content.colors.primary, content.colors.secondary, ink, ...Object.values(layout.backgrounds ?? {}).filter((c) => c !== TRANSPARENT)];
   /** Colours offered for a logo: its own, black, white and the design's two colours. */
   const logoChoices = (() => {
     const list: { key: string; value?: string; label: string }[] = [
@@ -904,6 +922,8 @@ export function LabelEditor({
       {!compact && <p className="le-drawer-lead">{t.logoColourHint}</p>}
     </div>
   );
+  /** A clear panel has no colour to show in a colour field. */
+  const solid = (c: string | undefined) => (c === TRANSPARENT ? undefined : c);
   const colour = (label: string, value: string | undefined, onSet: (value: string | undefined) => void, clearable = false) => (
     <ColorField label={label} value={value} onChange={onSet} clearable={clearable} swatches={swatches} />
   );
@@ -944,13 +964,23 @@ export function LabelEditor({
 
   /** A small picture of the label in a style: the left side, the front and the right side. */
   const sample = content.fields.brandName?.trim() || "Olive";
-  const stylePreview = (palette: LabelPalette, style: LabelStyle) => {
+  const stylePreview = (shownPalette: LabelPalette, style: LabelStyle) => {
+    // Country motifs are too detailed to sketch: the style is drawn on the client's own label.
+    if (style.decor && (THEME_KINDS as readonly string[]).includes(style.decor.kind)) {
+      return <span className="le-style-card le-style-card-thumb" aria-hidden="true"><StyleThumb style={style} layout={layout} content={content} size={size} photo={currentPhoto} /></span>;
+    }
+    // A clear label shows the oil through it, as on the label itself.
+    const clear = (c: string) => (c === TRANSPARENT ? "repeating-conic-gradient(#dcdcdc 0 25%, #ffffff 0 50%) 0 0 / 8px 8px" : c);
+    const palette = { ...shownPalette, background: clear(shownPalette.background), ...(shownPalette.side ? { side: { ...shownPalette.side, background: clear(shownPalette.side.background) } } : {}) };
     const side = palette.side ?? palette;
     const lines = (colour: string) => [80, 62, 72, 50].map((w, n) => <i key={n} style={{ width: `${w}%`, background: colour }} />);
     const decor = style.decor;
     const tones = decor?.tones ?? [];
-    const around = decor && decor.outer && ["card", "pill", "arch", "cards"].includes(decor.kind) ? decor.outer : undefined;
+    const around = decor && decor.outer && ["card", "pill", "arch", "cards", "oval"].includes(decor.kind) ? decor.outer : undefined;
     const sideCard = decor?.kind === "cards" || decor?.kind === "blocks";
+    const arrange = style.arrange;
+    const align = arrange?.align ?? "center";
+    const order = arrange?.order ?? "logoTop";
     const tone = (i: number) => tones.length ? tones[i % tones.length] : palette.accent;
     // Multi-colour decors that run over every panel: drawn on the sides of the small picture too.
     const edges = (offset: number) => decor && (
@@ -971,11 +1001,41 @@ export function LabelEditor({
           [x ? "right" : "left"]: "7%", [y ? "bottom" : "top"]: "5%", width: "22%", height: "16%",
           [x ? "borderRight" : "borderLeft"]: `2px solid ${tone(i + offset)}`, [y ? "borderBottom" : "borderTop"]: `2px solid ${tone(i + offset)}`,
         }} />
-      )) : null
+      )) : decor.kind === "header" || decor.kind === "footer" ? (
+        <i className="le-deco" style={{ left: 0, right: 0, [decor.kind === "header" ? "top" : "bottom"]: 0, height: "3%", background: tone(0) }} />
+      ) : decor.kind === "pinstripes" ? (<>
+        <i className="le-deco" style={{ left: 0, right: 0, top: "4%", height: "2.5%", background: tone(0) }} />
+        <i className="le-deco" style={{ left: 0, right: 0, bottom: "4%", height: "2.5%", background: tone(0) }} />
+      </>) : decor.kind === "frames" ? (
+        <i className="le-deco" style={{ inset: "6%", height: "auto", border: `1.5px solid ${tone(0)}`, borderRadius: 4 }} />
+      ) : null
     );
     // The style's shapes, drawn behind the words of the small picture.
     const shapes = decor && (
-      ["waves", "tricolour", "mosaic", "dots", "corners"].includes(decor.kind) ? edges(1)
+      ["waves", "tricolour", "mosaic", "dots", "corners", "pinstripes"].includes(decor.kind) ? edges(1)
+      : decor.kind === "frames" ? (<>
+        <i className="le-deco" style={{ inset: "6%", border: `1.5px solid ${tone(0)}`, borderRadius: 4 }} />
+        <i className="le-deco" style={{ inset: "10%", border: `1px solid ${tone(1)}`, borderRadius: 3 }} />
+      </>) : decor.kind === "sidebar" ? (<>
+        <i className="le-deco" style={{ top: 0, bottom: 0, left: 0, width: "9%", background: tone(0) }} />
+        {tones[1] && <i className="le-deco" style={{ top: 0, bottom: 0, left: "12%", width: "2%", background: tones[1] }} />}
+      </>) : decor.kind === "header" || decor.kind === "footer" ? (<>
+        <i className="le-deco" style={{ left: 0, right: 0, [decor.kind === "header" ? "top" : "bottom"]: 0, height: "13%", background: tone(0) }} />
+        {tones[1] && <i className="le-deco" style={{ left: 0, right: 0, [decor.kind === "header" ? "top" : "bottom"]: "15%", height: "1.5%", background: tones[1] }} />}
+      </>) : decor.kind === "oval" ? (<>
+        <i className="le-deco" style={{ inset: "4% 6%", borderRadius: "50%", background: palette.background }} />
+        {tones[0] && <i className="le-deco" style={{ inset: "7% 10%", borderRadius: "50%", border: `1px solid ${tones[0]}` }} />}
+      </>) : decor.kind === "diamond" ? (<>
+        <i className="le-deco" style={{ top: "50%", left: "50%", width: "62%", aspectRatio: "1", transform: "translate(-50%, -50%) rotate(45deg)", border: `1.5px solid ${tone(0)}` }} />
+        <i className="le-deco" style={{ top: "50%", left: "50%", width: "50%", aspectRatio: "1", transform: "translate(-50%, -50%) rotate(45deg)", border: `1px solid ${tones[1] ?? tone(0)}` }} />
+      </>) : decor.kind === "olives" ? (<>
+        <i className="le-deco" style={{ top: "9%", left: "28%", width: "44%", height: "1.5%", background: tones[2] ?? tone(0) }} />
+        {[-1, 1].flatMap((dir) => [0, 1, 2].map((i) => (
+          <i key={`${dir}${i}`} className="le-deco" style={{ top: i % 2 ? "10%" : "5.5%", left: `${50 + dir * (8 + i * 7) - 5}%`, width: "10%", height: "4%", borderRadius: "50%", transform: `rotate(${dir * (i % 2 ? -25 : 25)}deg)`, background: tone(0) }} />
+        )))}
+        <i className="le-deco" style={{ top: "10%", left: "44%", width: "5%", height: "6%", borderRadius: "50%", background: tones[1] ?? tone(0) }} />
+        <i className="le-deco" style={{ top: "10%", left: "51%", width: "5%", height: "6%", borderRadius: "50%", background: tones[1] ?? tone(0) }} />
+      </>)
       : decor.kind === "rainbow" ? (<>
         {tones.slice(0, 5).map((colour, i) => (
           <i key={i} className="le-deco" style={{ top: `${5 + i * 4}%`, bottom: "-40%", left: `${6 + i * 5}%`, right: `${6 + i * 5}%`, borderRadius: 999, background: colour }} />
@@ -1009,21 +1069,39 @@ export function LabelEditor({
         }} />
       )
     );
+    // Photo styles: the client's photo (or a placeholder) where the style puts it, under a veil of colour.
+    const place = decor?.kind === "photo" ? decor.photo ?? "all" : undefined;
+    const picture = currentPhoto ? `center / cover no-repeat url("${currentPhoto}")` : "linear-gradient(160deg, #9fb07a, #5f7a3f 55%, #c9b26b)";
+    const photoOn = (n: number) => place === "all" || (place === "frontLeft" && n < 2) || (place === "front" && n === 1);
+    const photoLayer = (n: number, colour: string) => (<>
+      {photoOn(n) && <i className="le-deco" style={{ inset: 0, background: picture }} />}
+      {photoOn(n) && <i className="le-deco" style={{ inset: "6% 8%", borderRadius: 4, background: colour, opacity: decor?.veil ?? .88 }} />}
+      {place === "strip" && n > 0 && <i className="le-deco" style={{ top: 0, left: 0, right: 0, height: "26%", background: picture }} />}
+      {place === "window" && n === 1 && <i className="le-deco" style={{ top: 0, left: 0, right: 0, height: "42%", background: picture }} />}
+    </>);
     const sideBox = (colour: string, n: number) => (sideCard
       ? <span className="le-style-side" style={{ background: decor?.kind === "blocks" ? tone(n) : around }}><span className="le-style-side-card" style={{ background: side.background }}>{lines(side.ink)}</span></span>
-      : <span className="le-style-side" style={{ background: colour }}>{edges(n)}{lines(side.ink)}</span>);
+      : <span className="le-style-side" style={{ background: colour }}>{photoLayer(n, colour)}{edges(n)}{lines(side.ink)}</span>);
     return (
       <span className="le-style-card" aria-hidden="true">
         {sideBox(side.background, 0)}
-        <span className="le-style-front" style={{ background: decor?.kind === "blocks" ? tone(1) : around ?? palette.background, color: palette.ink }}>
+        <span className="le-style-front" style={{
+          background: decor?.kind === "blocks" ? tone(1) : around ?? palette.background, color: palette.ink,
+          justifyItems: align === "left" ? "start" : align === "right" ? "end" : "center", textAlign: align,
+          paddingInline: decor?.kind === "sidebar" ? ".6rem .3rem" : ".35rem",
+          paddingTop: place === "window" ? "1.6rem" : place === "strip" ? "1.1rem" : undefined,
+        }}>
+          {photoLayer(1, palette.background)}
           {shapes}
           <span className="le-style-brand" style={{
+            order: order === "nameTop" ? 2 : order === "logoBottom" ? 4 : 0, fontSize: `${(.82 * (arrange?.logo ?? .64)) / .64}rem`,
             fontFamily: fontFamily(style.heading.font), fontWeight: style.heading.weight, fontStyle: style.heading.italic ? "italic" : "normal",
             letterSpacing: `${style.heading.tracking ?? 0}em`, textTransform: style.heading.uppercase ? "uppercase" : "none",
+            ...(style.heading.outline ? { color: "transparent", WebkitTextStroke: `1px ${palette.ink}` } : {}),
           }}>{sample}</span>
-          <span className="le-style-rule" style={{ background: palette.accent }} />
-          <span style={{ fontFamily: fontFamily(style.title.font), fontWeight: style.title.weight, fontSize: ".6rem" }}>Extra Virgin</span>
-          <span style={{ fontFamily: fontFamily(style.accent.font), fontStyle: style.accent.italic ? "italic" : "normal", fontSize: ".55rem", color: palette.accent }}>750 ml</span>
+          <span className="le-style-rule" style={{ background: palette.accent, order: order === "logoBottom" ? 3 : 1 }} />
+          <span style={{ fontFamily: fontFamily(style.title.font), fontWeight: style.title.weight, fontStyle: style.title.italic ? "italic" : "normal", fontSize: ".6rem", order: order === "logoTop" ? 2 : 0 }}>Extra Virgin</span>
+          <span style={{ fontFamily: fontFamily(style.accent.font), fontStyle: style.accent.italic ? "italic" : "normal", fontSize: ".55rem", color: palette.accent, order: 5 }}>750 ml</span>
         </span>
         {sideBox(side.background, 2)}
       </span>
@@ -1502,6 +1580,13 @@ export function LabelEditor({
                   </>)}
                   {readingLogo ? t.readingLogo : logoSrc ? t.generateFromLogo : t.noLogo}
                 </button>
+                <button type="button" className="le-tool le-generate" onClick={() => { setPhotoStyle(undefined); setLibrary("photo"); }} title={t.photoHint}>
+                  {currentPhoto && (<>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the client's own photo, any size */}
+                    <img src={currentPhoto} alt="" />
+                  </>)}
+                  {t.choosePhoto}
+                </button>
                 <label className="le-drawer-region">
                   <span>{t.styleRegion}</span>
                   <select className="input min-h-9 px-2 text-sm" value={styleRegion} onChange={(event) => { setStyleRegion(event.target.value as typeof styleRegion); if (styleFilter === "logo") setStyleFilter("all"); }}>
@@ -1512,7 +1597,7 @@ export function LabelEditor({
                   </select>
                 </label>
                 <div className="le-styles-filter" role="group" aria-label={t.stylesTitle}>
-                  {(["all", "multi", "shapes", "light", "dark", "twoTone", "logo"] as const).map((key) => (
+                  {(["all", "theme", "photo", "clear", "layout", "multi", "shapes", "light", "dark", "twoTone", "logo"] as const).map((key) => (
                     <button key={key} type="button" aria-pressed={styleFilter === key} onClick={() => setStyleFilter(key)}>
                       {t.styleFilters[key]}{key === "logo" && generated ? ` · ${generated.length}` : ""}
                     </button>
@@ -1529,7 +1614,7 @@ export function LabelEditor({
                       <p className="le-styles-empty">{t.logoEmpty}</p>
                     )
                   ) : (() => {
-                    const shownStyles = LABEL_STYLES.filter((style) => (styleFilter === "all" || style.group === styleFilter) && (styleRegion === "all" || style.region === styleRegion));
+                    const shownStyles = LABEL_STYLES.filter((style) => (styleFilter === "all" || (styleFilter === "layout" ? Boolean(style.arrange) : style.group === styleFilter)) && (styleRegion === "all" || style.region === styleRegion));
                     return shownStyles.length ? shownStyles.map((style) => (
                       <button key={style.key} type="button" className="le-style" onClick={() => chooseStyle(style)}>
                         {stylePreview(style.palette, style)}
@@ -1565,9 +1650,19 @@ export function LabelEditor({
               <div className="le-colours-block">
                 <h3 className="le-colours-title">{t.backgrounds}</h3>
                 {panels.map((panel) => (
-                  <div key={panel}>{colour(PANEL_NAMES[panel], shown.backgrounds?.[panel] ?? content.colors.primary, (v) =>
-                    commit({ ...layout, backgrounds: { ...layout.backgrounds, [panel]: v ?? content.colors.primary } }))}</div>
+                  <div key={panel} className="grid gap-1">
+                    {colour(PANEL_NAMES[panel], solid(shown.backgrounds?.[panel] ?? content.colors.primary), (v) =>
+                      commit({ ...layout, backgrounds: { ...layout.backgrounds, [panel]: v ?? content.colors.primary } }))}
+                    <button type="button" className="le-tool le-mini le-clear-toggle justify-self-start" aria-pressed={shown.backgrounds?.[panel] === TRANSPARENT}
+                      onClick={() => commit({ ...layout, backgrounds: { ...layout.backgrounds, [panel]: shown.backgrounds?.[panel] === TRANSPARENT ? content.colors.primary : TRANSPARENT } })}>
+                      <span className="le-clear-swatch" aria-hidden="true" /> {t.clearPanel}
+                    </button>
+                  </div>
                 ))}
+                <button type="button" className="le-tool justify-self-start" onClick={() =>
+                  commit({ ...layout, backgrounds: { back: TRANSPARENT, front: TRANSPARENT, right: TRANSPARENT } })}>
+                  <span className="le-clear-swatch" aria-hidden="true" /> {t.makeClear}
+                </button>
                 <button type="button" className="le-tool justify-self-start" onClick={() =>
                   commit({ ...layout, backgrounds: { back: shown.backgrounds?.front ?? content.colors.primary, front: shown.backgrounds?.front ?? content.colors.primary, right: shown.backgrounds?.front ?? content.colors.primary } })}>
                   {t.frontColourAll}
@@ -1675,7 +1770,7 @@ export function LabelEditor({
           }
         };
         const colourKey = target ? (textual(target) ? "color" : target.shape === "line" ? "stroke" : target.type === "shape" ? "fill" : null) : null;
-        const colourValue = target && colourKey ? (target[colourKey] as string | undefined) : layout.backgrounds?.[panelKey] ?? content.colors.primary;
+        const colourValue = target && colourKey ? (target[colourKey] as string | undefined) : solid(layout.backgrounds?.[panelKey] ?? content.colors.primary);
         const setColour = (value: string | undefined) => {
           if (target && colourKey) patch(target.id, { [colourKey]: value ?? (colourKey === "color" ? ink : undefined) });
           else if (!target) commit({ ...layout, backgrounds: { ...layout.backgrounds, [panelKey]: value ?? content.colors.primary } });

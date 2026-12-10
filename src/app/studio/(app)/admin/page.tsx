@@ -81,11 +81,11 @@ function duration(seconds: number) {
 
 export default function AdminPage({ searchParams }: PageProps<"/studio/admin">) {
   return (
-    <div className="studio-wide grid gap-5">
+    <div className="studio-wide grid gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="ws-section-title">OLIVED Studio</p>
-          <h1 className="text-5xl">Admin dashboard</h1>
+          <h1 className="text-4xl">Admin dashboard</h1>
         </div>
       </div>
       <Suspense fallback={<Loading label="Loading the dashboard…" lines={4} />}>

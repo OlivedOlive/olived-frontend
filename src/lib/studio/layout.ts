@@ -1,4 +1,5 @@
 import { drawBarcode, moduleFor, readBarcode, symbolHeight, symbolModules } from "./barcode";
+import { THEME_KINDS } from "./label-themes";
 import { fontFamily, loadFonts } from "./fonts";
 import { getArtworkLogo, LABEL_SIZE, TEMPLATE_TEXT_SIZE } from "./label-artwork";
 import type { DesignContent, PanelFace, Template } from "./types";
@@ -46,6 +47,10 @@ export type LabelElement = {
   tint?: string;
   /** Images: the white background around a logo becomes transparent. */
   knockout?: boolean;
+  /** Images: fills its whole box, cropped, as a background photo under the text (never counted as an overlap). */
+  cover?: boolean;
+  /** Text: only the outline of the letters is printed; the inside stays transparent. */
+  outline?: boolean;
   /** Barcodes: bar height in millimetres (half the GS1 height when unset), and how the digits are set. */
   barHeight?: number;
   barcodeStyle?: "gs1" | "simple";
@@ -53,6 +58,7 @@ export type LabelElement = {
 
 export type Layout = {
   elements: LabelElement[];
+  /** A colour, or "transparent" for a clear label the bottle shows through. */
   backgrounds?: Partial<Record<"back" | "front" | "right", string>>;
   /** The label size the layout was drawn on; when the template's size changes, the layout is scaled to it. */
   size?: LabelSize;
@@ -464,6 +470,11 @@ function drawText(ctx: CanvasRenderingContext2D, e: LabelElement, content: Desig
   const left = pad;
   const width = e.w * s - pad * 2;
   ctx.fillStyle = e.color ?? "#1c1a16";
+  if (e.outline) {
+    ctx.strokeStyle = e.color ?? "#1c1a16";
+    ctx.lineWidth = Math.max(.6, px * .045);
+    ctx.lineJoin = "round";
+  }
   ctx.font = fontOf(e, px);
   if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${(e.tracking ?? 0) * px}px`;
   let y = pad;
@@ -472,7 +483,9 @@ function drawText(ctx: CanvasRenderingContext2D, e: LabelElement, content: Desig
     ctx.direction = arabic ? "rtl" : "ltr";
     const a = align ?? (arabic ? "right" : "left");
     ctx.textAlign = a;
-    ctx.fillText(text, a === "center" ? x0 + w / 2 : a === "right" ? x0 + w : x0, y + px * .82);
+    const at = a === "center" ? x0 + w / 2 : a === "right" ? x0 + w : x0;
+    if (e.outline) ctx.strokeText(text, at, y + px * .82);
+    else ctx.fillText(text, at, y + px * .82);
   };
   const text = elementText(e, content);
   if (e.table) {
@@ -528,7 +541,13 @@ function drawElement(ctx: CanvasRenderingContext2D, e: LabelElement, content: De
   }
   if (e.type === "image" && e.src) {
     const image = loaded.get(e.src);
-    if (image) {
+    if (image && e.cover) {
+      // Cropped to fill the box, keeping the middle of the photo.
+      const ratio = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+      const sw = w / ratio;
+      const sh = h / ratio;
+      ctx.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h);
+    } else if (image) {
       const ratio = Math.min(w / image.naturalWidth, h / image.naturalHeight);
       const iw = image.naturalWidth * ratio;
       const ih = image.naturalHeight * ratio;
@@ -549,14 +568,52 @@ function drawElement(ctx: CanvasRenderingContext2D, e: LabelElement, content: De
   ctx.restore();
 }
 
-/** Draws the whole unit label at `pxPerMm` pixels per millimetre. */
-export function renderLabel(canvas: HTMLCanvasElement, content: DesignContent, layout: Layout, size: LabelSize, pxPerMm: number, loaded: Map<string, HTMLImageElement | null>) {
+/** The background of a clear label: no ink, the bottle shows through. */
+export const TRANSPARENT = "transparent";
+
+/**
+ * Draws the whole unit label at `pxPerMm` pixels per millimetre. A clear panel shows as a checkerboard,
+ * the usual sign for "transparent"; as the golden oil seen through it (`clear: "oil"`); or stays truly
+ * transparent (`clear: "none"`), for the bottle in 3D and for the print files, where it gets no ink.
+ */
+export function renderLabel(canvas: HTMLCanvasElement, content: DesignContent, layout: Layout, size: LabelSize, pxPerMm: number, loaded: Map<string, HTMLImageElement | null>, clear: "checker" | "oil" | "none" = "checker") {
   canvas.width = Math.round(size.width * pxPerMm);
   canvas.height = Math.round(size.height * pxPerMm);
   const ctx = canvas.getContext("2d")!;
   WRAP.forEach((face, index) => {
-    ctx.fillStyle = layout.backgrounds?.[face] ?? content.colors.primary;
-    ctx.fillRect(Math.floor((size.width * index) / 3 * pxPerMm), 0, Math.ceil(size.width / 3 * pxPerMm) + 1, canvas.height);
+    const x = Math.floor((size.width * index) / 3 * pxPerMm);
+    const w = Math.ceil(size.width / 3 * pxPerMm) + 1;
+    const background = layout.backgrounds?.[face] ?? content.colors.primary;
+    if (background !== TRANSPARENT) {
+      ctx.fillStyle = background;
+      ctx.fillRect(x, 0, w, canvas.height);
+      return;
+    }
+    // A clear label: nothing is printed there.
+    if (clear === "none") return;
+    if (clear === "checker") {
+      // A dark checkerboard behind light text (a clear label for dark glass), a light one otherwise.
+      const inks = layout.elements.filter((e) => (e.type === "text" || e.type === "field") && !e.hidden && !e.fill && /^#[0-9a-f]{6}$/i.test(e.color ?? "")
+        && Math.min(2, Math.max(0, Math.floor((e.x + e.w / 2) / (size.width / 3)))) === index).map((e) => e.color!);
+      const light = inks.length > 0 && inks.filter((c) => parseInt(c.slice(1, 3), 16) * .299 + parseInt(c.slice(3, 5), 16) * .587 + parseInt(c.slice(5, 7), 16) * .114 > 150).length > inks.length / 2;
+      const cell = Math.max(3, 2 * pxPerMm);
+      ctx.fillStyle = light ? "#3c3f36" : "#ffffff";
+      ctx.fillRect(x, 0, w, canvas.height);
+      ctx.fillStyle = light ? "#4d5145" : "#dcdcdc";
+      for (let row = 0; row * cell < canvas.height; row++) {
+        for (let col = row % 2; col * cell < w; col += 2) ctx.fillRect(x + col * cell, row * cell, Math.min(cell, w - col * cell), cell);
+      }
+      return;
+    }
+    // On the bottle: the golden oil seen through the clear film, with a soft shine.
+    const oil = ctx.createLinearGradient(x, 0, x + w, canvas.height);
+    oil.addColorStop(0, "#efe6c2");
+    oil.addColorStop(.45, "#e2d49c");
+    oil.addColorStop(1, "#d6c47f");
+    ctx.fillStyle = oil;
+    ctx.fillRect(x, 0, w, canvas.height);
+    ctx.fillStyle = "#ffffff38";
+    ctx.fillRect(x + w * .12, 0, w * .06, canvas.height);
   });
   for (const element of layout.elements) drawElement(ctx, element, content, pxPerMm, loaded);
   return canvas;
@@ -565,7 +622,7 @@ export function renderLabel(canvas: HTMLCanvasElement, content: DesignContent, l
 /** The three wrap panels of the unit label, at the resolution the 3D preview and the flat view use. */
 export async function renderWrapFaces(content: DesignContent, layout: Layout, size: LabelSize): Promise<Partial<Record<PanelFace, HTMLCanvasElement>>> {
   const loaded = await prepare(layout);
-  const full = renderLabel(document.createElement("canvas"), content, layout, size, LABEL_SIZE / size.height, loaded);
+  const full = renderLabel(document.createElement("canvas"), content, layout, size, LABEL_SIZE / size.height, loaded, "none");
   const third = full.width / 3;
   return Object.fromEntries(WRAP.map((face, index) => {
     const canvas = document.createElement("canvas");
@@ -718,7 +775,7 @@ export function enlargeText(layout: Layout, content: DesignContent, sizes: Recor
 /** Blocks that cover each other by less than this, across and down, only touch (as on the server). */
 const OVERLAP_MM = .3;
 /** Text and pictures can collide; shapes are backgrounds and rules, made to sit under other blocks. */
-const flows = (e: LabelElement) => !e.hidden && e.type !== "shape" && !e.rotation;
+const flows = (e: LabelElement) => !e.hidden && e.type !== "shape" && !e.rotation && !e.cover;
 const covers = (a: LabelElement, b: LabelElement) =>
   Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > OVERLAP_MM && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > OVERLAP_MM;
 
@@ -804,6 +861,8 @@ export function fixOverlaps(layout: Layout, content: DesignContent, size: LabelS
 const X_HEIGHT: Record<string, number> = {
   "roboto-condensed": .52, inter: .54, montserrat: .52, oswald: .57, cormorant: .40, playfair: .51, lora: .5,
   "great-vibes": .3, "noto-sans-arabic": .5, "noto-naskh-arabic": .45,
+  poppins: .54, raleway: .5, "josefin-sans": .37, cinzel: .45, "bebas-neue": .6, "dm-serif-display": .46,
+  "abril-fatface": .45, "libre-baskerville": .5, pacifico: .4, "archivo-black": .52,
 };
 /** The point size a typeface needs for letters of this x-height, rounded up to half a point. */
 export const sizeForXHeight = (mm: number, font: string | undefined) => Math.ceil((mm / PT / (X_HEIGHT[font ?? ""] ?? .3)) * 2) / 2;
@@ -827,7 +886,9 @@ function textAreas(layout: Layout, size: LabelSize) {
     const kind = e.id.split("-")[2];
     const p = panelOf(e);
     const role = e.id.split("-")[1];
-    if (role === "card" && (kind === "card" || kind === "cards" || kind === "blocks")) {
+    // Shapes behind the text ("back"): the text sits over them, on its panel of colour.
+    if (role === "back") continue;
+    if (role === "card" && (kind === "card" || kind === "cards" || kind === "blocks" || kind === "photo" || kind === "kit" || kind === "check")) {
       inset(p, e.x - p * T + 2.6, e.y + 2.6, (p + 1) * T - (e.x + e.w) + 2.6, size.height - (e.y + e.h) + 2.6);
     } else if (role === "card" && kind === "pill") {
       const r = Math.min(e.radius ?? 0, e.w / 2);
@@ -852,6 +913,45 @@ function textAreas(layout: Layout, size: LabelSize) {
       inset(p, 0, 0, 0, size.height - e.y + 1.4);
     } else if (kind === "corners") {
       inset(p, 3.2, 3.2);
+    } else if (role === "card" && kind === "oval") {
+      // The rectangle that fits inside the oval.
+      inset(p, e.x - p * T + e.w * .15, e.y + e.h * .13, (p + 1) * T - (e.x + e.w) + e.w * .15, size.height - (e.y + e.h) + e.h * .13);
+    } else if (kind === "photo" && e.type === "image" && e.h < size.height * .6) {
+      // A photo across the top of some panels: their text starts under it.
+      for (const panel of [0, 1, 2]) {
+        if (e.x < (panel + 1) * T - 1 && e.x + e.w > panel * T + 1) inset(panel, 0, e.y + e.h + 1.8, 0, 0);
+      }
+    } else if (kind === "sidebar") {
+      const left = e.x < p * T + T / 2;
+      inset(p, left ? e.x - p * T + e.w + 1.6 : 0, 0, left ? 0 : (p + 1) * T - e.x + 1.6, 0);
+    } else if (kind === "header" || kind === "footer" || kind === "pinstripes") {
+      // Every panel has its own band (broad on the front, narrow on the sides): its text keeps clear of it.
+      const top = e.y < size.height / 2;
+      inset(p, 0, top ? e.y + e.h + 1.6 : 0, 0, top ? 0 : size.height - e.y + 1.6);
+    } else if (kind === "frames") {
+      inset(p, e.x - p * T + 1.8, e.y + 1.8, (p + 1) * T - (e.x + e.w) + 1.8, size.height - (e.y + e.h) + 1.8);
+    } else if ((THEME_KINDS as readonly string[]).includes(kind ?? "")) {
+      // Country motifs: a motif at the top or the foot keeps the text under or above it, one at the
+      // side keeps it beside, a frame round a panel keeps it inside; a turned shape counts by its whole box.
+      const turn = ((e.rotation ?? 0) * Math.PI) / 180;
+      const bw = Math.abs(e.w * Math.cos(turn)) + Math.abs(e.h * Math.sin(turn));
+      const bh = Math.abs(e.w * Math.sin(turn)) + Math.abs(e.h * Math.cos(turn));
+      const cx = e.x + e.w / 2;
+      const cy = e.y + e.h / 2;
+      const box = { x1: cx - bw / 2, x2: cx + bw / 2, y1: Math.max(0, cy - bh / 2), y2: Math.min(size.height, cy + bh / 2) };
+      const frame = Boolean(e.stroke && !e.fill && bw > T * .7 && bh > size.height * .7);
+      for (const panel of [0, 1, 2]) {
+        if (Math.min(box.x2, (panel + 1) * T) - Math.max(box.x1, panel * T) < Math.min(1, bw * .5)) continue;
+        if (frame) inset(panel, box.x1 - panel * T + 1.8, box.y1 + 1.8, (panel + 1) * T - box.x2 + 1.8, size.height - box.y2 + 1.8);
+        else if (cy < size.height * .32) inset(panel, 0, box.y2 + 1.4, 0, 0);
+        else if (cy > size.height * .68) inset(panel, 0, 0, 0, size.height - box.y1 + 1.4);
+        else if (cx - panel * T < T * .3) inset(panel, box.x2 - panel * T + 1.4, 0, 0, 0);
+        else if (cx - panel * T > T * .7) inset(panel, 0, 0, (panel + 1) * T - box.x1 + 1.4, 0);
+      }
+    } else if (kind === "olives") {
+      // The olive branch sits at the top of the front: the text starts under it.
+      const turn = ((e.rotation ?? 0) * Math.PI) / 180;
+      inset(p, 0, e.y + e.h / 2 + (e.w / 2) * Math.abs(Math.sin(turn)) + (e.h / 2) * Math.abs(Math.cos(turn)) + 1.4);
     }
   }
   return areas;
@@ -874,12 +974,37 @@ export function fitTextToDesign(
   const height = (e: LabelElement) => (textual(e) ? Math.max(1, Math.round(textHeight(e, content) * 100) / 100) : e.h);
   const byId = new Map(layout.elements.map((e) => [e.id, e]));
 
+  // The short rule under the brand moves with the text around it, so it never ends up across a line of text.
+  const isRule = (e: LabelElement) => e.type === "shape" && e.shape === "line" && !e.id.startsWith("decor-") && !e.rotation;
+  // Shapes a panel can do without (frames, dots, stripes): not the colour cards the text is printed on.
+  const dropped = new Set<string>();
+  const ornament = (e: LabelElement) => e.id.startsWith("decor-") && !e.id.startsWith("decor-card") && !e.cover;
   for (const p of [0, 1, 2]) {
-    const area = areas[p]!;
     const column = layout.elements
-      .filter((e) => !e.hidden && !e.locked && (textual(e) || e.type === "image") && panelOf(e) === p)
+      .filter((e) => !e.hidden && !e.locked && (textual(e) || (e.type === "image" && !e.cover) || isRule(e)) && panelOf(e) === p)
       .sort((a, b) => a.y - b.y);
     if (!column.length) continue;
+    let placed = settle(column, areas[p]!, p);
+    // Text that cannot fit inside the shapes at the market's minimum size: the panel drops its shapes and
+    // the text takes the whole panel, rather than running over a frame or a band.
+    if (placed.span > areas[p]!.h + .05) {
+      const own = layout.elements.filter((e) => ornament(e) && !e.hidden && Math.min(e.x + e.w, (p + 1) * T) - Math.max(e.x, p * T) > Math.min(1, e.w * .5));
+      if (own.length) {
+        own.forEach((e) => dropped.add(e.id));
+        placed = settle(column, textAreas({ ...layout, elements: layout.elements.filter((e) => !dropped.has(e.id)) }, size)[p]!, p);
+      }
+    }
+    let y = placed.y;
+    // The spaces between blocks are kept, so a block set apart at the foot (the net quantity) stays apart.
+    placed.items.forEach((e, i) => {
+      byId.set(e.id, { ...e, y: r(y) });
+      y += e.h + (placed.gaps[i] ?? 0);
+    });
+  }
+  const placed = { ...layout, elements: layout.elements.filter((e) => !dropped.has(e.id)).map((e) => byId.get(e.id) ?? e) };
+  return fixOverlaps(placed, content, size).layout;
+
+  function settle(column: LabelElement[], area: { x: number; y: number; w: number; h: number }, p: number) {
     // Across: inside the area; a block centred on its panel stays centred on the area.
     let items = column.map((e) => {
       let next: LabelElement = { ...e, size: textual(e) ? Math.max(e.size ?? 9, minimum(e)) : e.size };
@@ -905,12 +1030,6 @@ export function fitTextToDesign(
     // The column keeps its place when it fits, otherwise it moves just enough to come inside.
     let y = Math.min(Math.max(items[0]!.y, area.y), area.y + area.h - span);
     if (y < area.y) y = area.y;
-    // The spaces between blocks are kept, so a block set apart at the foot (the net quantity) stays apart.
-    items.forEach((e, i) => {
-      byId.set(e.id, { ...e, y: r(y) });
-      y += e.h + (gaps[i] ?? 0);
-    });
+    return { items, gaps, span, y };
   }
-  const placed = { ...layout, elements: layout.elements.map((e) => byId.get(e.id) ?? e) };
-  return fixOverlaps(placed, content, size).layout;
 }
