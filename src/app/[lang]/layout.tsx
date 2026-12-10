@@ -7,8 +7,10 @@ import { PageEffects } from "@/components/layout/PageEffects";
 import { RouteShell } from "@/components/layout/RouteShell";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
+import { SiteJsonLd } from "@/components/site/SiteJsonLd";
 import { localeDir, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { buildMenus } from "@/lib/menu";
 import { openGraphDefaults, site } from "@/lib/site";
 import "../globals.css";
 
@@ -100,8 +102,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <noscript>
           <style>{`.reveal,.reveal>*,.fade-in,[data-rv],.ld-line>span{opacity:1!important;transform:none!important;filter:none!important}`}</style>
         </noscript>
+        <SiteJsonLd locale={locale} description={t.meta.siteDescription} />
         <RouteShell>
-          <Header locale={locale} t={t.common} />
+          <Header locale={locale} t={t.common} menus={await buildMenus(locale, t)} />
           <main id="main">{children}</main>
           <Footer />
         </RouteShell>

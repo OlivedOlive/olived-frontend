@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { ArrowRight } from "@/components/icons";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import {
@@ -32,6 +32,14 @@ const BUTTON: Record<EnquirySource, string> = {
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; mailed: boolean } | { kind: "error"; message: string };
 
+const noSubscribe = () => () => {};
+
+/** The enquiry type named by a link to the contact page, if it is one of ours. */
+function linkedInterest(search: string): Interest[] {
+  const value = new URLSearchParams(search).get("interest");
+  return value === "bulk" || value === "packaged" || value === "distributor" ? [value] : [];
+}
+
 /** One form, three variants — matching the three forms of the static site. */
 /** Milliseconds since a moment (0: since 1970, that is the current time), read when the form is used. */
 const msSince = (start: number) => Date.now() - start;
@@ -45,11 +53,27 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   // Contact page: radio on home, checkboxes on contact.
-  const [interests, setInterests] = useState<Interest[]>([]);
+  // Links from the section pages pre-select the enquiry type: /contact?interest=bulk. Until the
+  // visitor ticks a box themselves (picked), the link's choice applies.
+  const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
+  const linked = linkedInterest(search);
+  const [picked, setPicked] = useState<Interest[] | null>(null);
+  const interests = picked ?? linked;
+  const setInterests = (next: Interest[] | ((cur: Interest[]) => Interest[])) =>
+    setPicked((cur) => (typeof next === "function" ? next(cur ?? linked) : next));
   const successRef = useRef<HTMLDivElement>(null);
   // When the form appeared, to tell a person (who takes a while) from a bot (which sends at once).
   const openedAt = useRef(0);
   useEffect(() => { openedAt.current = msSince(0); }, []);
+
+  // ...and can start the message: ?topic=Sample request: Organic Extra Virgin Olive Oil.
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (source !== "contact") return;
+    const topic = new URLSearchParams(window.location.search).get("topic")?.slice(0, 200);
+    const message = formRef.current?.elements.namedItem("message");
+    if (topic && message instanceof HTMLTextAreaElement && !message.value) message.value = `${topic}\n\n`;
+  }, [source]);
 
   // The success panel is shorter than the form: bring it into view and announce it.
   useEffect(() => {
@@ -175,7 +199,7 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-busy={sending}>
+    <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={sending}>
       {/* Anti-spam honeypot: invisible to people, filled in by bots. Never name it "website", "url" or the
           like: browsers autofill such fields, and the real visitor's enquiry is then dropped as spam. */}
       <input

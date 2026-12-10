@@ -30,9 +30,9 @@ import { RangeAccordion } from "@/components/landing/RangeAccordion";
 import { StoryTimeline } from "@/components/landing/StoryTimeline";
 import { Wordmark } from "@/components/landing/Wordmark";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
-import { alternates, localizeHref, locales } from "@/i18n/config";
+import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { openGraphDefaults, site } from "@/lib/site";
+import { openGraphDefaults } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -47,27 +47,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const organizationJsonLd = (description: string) => ({
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: site.name,
-  url: `${site.url}/`,
-  description,
-  foundingDate: "1916",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address.street,
-    addressLocality: site.address.city,
-    addressCountry: site.address.countryCode,
-  },
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: "+216-92-300-800",
-    email: site.email,
-    contactType: "sales",
-    availableLanguage: [...locales],
-  },
-});
 
 // Numbers and links stay here; their labels come from the dictionary in the same order.
 const offerLinks = ["/bulk-olive-oil", "/packaged-products", "/private-label"];
@@ -113,10 +92,6 @@ export default async function HomePage() {
 
   return (
     <div className="ld">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd(t.meta.siteDescription)).replace(/</g, "\\u003c") }}
-      />
       <LandingEffects />
 
       {/* ===== HERO ===== */}

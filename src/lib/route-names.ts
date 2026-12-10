@@ -1,0 +1,50 @@
+import { fill, type SiteCopy } from "@/content/copy";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import type { Route } from "./routes";
+
+export type NameContext = { t: Dictionary; copy: SiteCopy; locale: Locale };
+
+/** A country's name in the page's language ("JP" -> "Japan", "Japon", "日本"). */
+export function countryName(code: string, locale: Locale): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** A language's name in the page's language ("ar" -> "Arabic", "arabe"). */
+export function languageName(code: string, locale: Locale): string {
+  try {
+    const name = new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code;
+    return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+  } catch {
+    return code;
+  }
+}
+
+const navDescription = (t: Dictionary, key: string): string => {
+  const meta = t.meta as unknown as Record<string, { description?: string; ogDescription?: string } | undefined>;
+  const entry = meta[key];
+  return entry?.description ?? entry?.ogDescription ?? t.meta.siteDescription;
+};
+
+/** The visible name and the one-line summary of a page, in the page's language. */
+export function routeName(route: Route, { t, copy, locale }: NameContext): { name: string; description: string } {
+  const n = route.name;
+  switch (n.kind) {
+    case "nav":
+      return { name: t.common.nav[n.key], description: navDescription(t, n.key) };
+    case "copy":
+      return copy.routes[n.key];
+    case "grade":
+      return { name: t.bulk[n.key].title, description: t.bulk[n.key].text };
+    case "signature":
+      return { name: t.packaged.collection[n.key].title, description: t.packaged.collection[n.key].text };
+    case "market": {
+      const country = countryName(n.code, locale);
+      return { name: country, description: fill(copy.market.lead, { country }) };
+    }
+  }
+}
