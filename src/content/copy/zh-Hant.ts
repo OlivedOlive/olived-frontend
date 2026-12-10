@@ -195,6 +195,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "文件申請：{document}",
     quote: "報價申請：{product}",
   },
+  homeChapters: {
+    origin: { label: "源起", title: "一切始於土地。" },
+    legacy: { label: "傳承", title: "每一滴，都蘊含百年智慧。" },
+    strength: { label: "實力", title: "根植本土，放眼全球。" },
+    craft: { label: "工藝", title: "以精準，成就自然。" },
+    promise: { label: "承諾", title: "品質，是我們不變的堅持。" },
+    possibilities: { label: "可能", title: "同一產地，三種合作方式。" },
+    signature: { label: "標誌", title: "我們專業的極致展現。" },
+    difference: { label: "差異", title: "超越生產，超越期待。" },
+    dialogue: { label: "對話", title: "每一步，都透明。" },
+    nextChapter: { label: "新篇章", title: "未來，攜手共長。" },
+  },
 };
 
 export default copy;

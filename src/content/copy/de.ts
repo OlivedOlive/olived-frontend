@@ -195,6 +195,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "Dokumentanfrage: {document}",
     quote: "Angebotsanfrage: {product}",
   },
+  homeChapters: {
+    origin: { label: "Der Ursprung", title: "Alles beginnt mit dem Land." },
+    legacy: { label: "Das Erbe", title: "Ein Jahrhundert Wissen in jedem Tropfen." },
+    strength: { label: "Die Stärke", title: "Lokal verwurzelt. Global aufgestellt." },
+    craft: { label: "Das Handwerk", title: "Natur, vollendet durch Präzision." },
+    promise: { label: "Das Versprechen", title: "Qualität ist unsere Konstante." },
+    possibilities: { label: "Die Möglichkeiten", title: "Ein Ursprung. Drei Wege der Partnerschaft." },
+    signature: { label: "Die Signatur", title: "Der feinste Ausdruck unseres Könnens." },
+    difference: { label: "Der Unterschied", title: "Mehr als Produktion. Mehr als erwartet." },
+    dialogue: { label: "Der Dialog", title: "Transparenz bei jedem Schritt." },
+    nextChapter: { label: "Das nächste Kapitel", title: "Die Zukunft wächst gemeinsam." },
+  },
 };
 
 export default copy;

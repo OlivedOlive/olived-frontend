@@ -1,11 +1,11 @@
+import harvestArchive from "@/assets/images/site/harvest-archive.webp";
+import sfaxOrchardsArchive from "@/assets/images/site/sfax-orchards-archive.webp";
 import type { Metadata } from "next";
 import Image from "next/image";
 import millennialTrees from "@/assets/images/millennial-trees.jpg";
-import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
 import harvestTrailer from "@/assets/images/story/harvest-trailer.webp";
 import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
 import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
-import groveRows from "@/assets/images/story/grove-rows-tunisia.webp";
 import orzetaGroveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
 import { Facts, Section } from "@/components/site/blocks";
 import { SubPage } from "@/components/site/SubPage";
@@ -14,8 +14,8 @@ import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-con
 
 const PATH = "/maison/history";
 /** Photos in the order of the dictionary's chapters: Tunisia's four, then the house's three. */
-const COUNTRY_PHOTOS = [oliveBranchSea, oliveTreeSunset, groveRows, millennialTrees];
-const HOUSE_PHOTOS = [harvestLadder, harvestTrailer, orzetaGroveCrates];
+const COUNTRY_PHOTOS = [oliveBranchSea, oliveTreeSunset, sfaxOrchardsArchive, millennialTrees];
+const HOUSE_PHOTOS = [harvestArchive, harvestTrailer, orzetaGroveCrates];
 
 export async function generateMetadata(): Promise<Metadata> {
   return sectionPageMetadata(PATH);

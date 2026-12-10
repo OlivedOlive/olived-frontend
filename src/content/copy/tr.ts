@@ -195,6 +195,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "Belge talebi: {document}",
     quote: "Teklif talebi: {product}",
   },
+  homeChapters: {
+    origin: { label: "Köken", title: "Her şey toprakla başlar." },
+    legacy: { label: "Miras", title: "Her damlada bir asırlık bilgi." },
+    strength: { label: "Güç", title: "Yerelde köklü. Küresel ölçekte." },
+    craft: { label: "Ustalık", title: "Doğa, hassasiyetle mükemmelleşir." },
+    promise: { label: "Söz", title: "Kalite bizim değişmezimiz." },
+    possibilities: { label: "Olanaklar", title: "Tek köken. İş birliğinin üç yolu." },
+    signature: { label: "İmza", title: "Uzmanlığımızın en seçkin ifadesi." },
+    difference: { label: "Fark", title: "Üretimin ötesinde. Beklentilerin ötesinde." },
+    dialogue: { label: "Diyalog", title: "Her adımda şeffaflık." },
+    nextChapter: { label: "Sonraki bölüm", title: "Gelecek birlikte büyür." },
+  },
 };
 
 export default copy;

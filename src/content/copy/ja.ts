@@ -196,6 +196,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "書類の依頼：{document}",
     quote: "見積もり依頼：{product}",
   },
+  homeChapters: {
+    origin: { label: "原点", title: "すべては大地から始まる。" },
+    legacy: { label: "継承", title: "一滴に宿る、百年の知恵。" },
+    strength: { label: "強み", title: "地域に根ざし、世界へ。" },
+    craft: { label: "技", title: "自然を、精密さで極める。" },
+    promise: { label: "約束", title: "品質こそ、私たちの不変。" },
+    possibilities: { label: "可能性", title: "ひとつの産地、三つのパートナーシップ。" },
+    signature: { label: "シグネチャー", title: "私たちの技の、最上の表現。" },
+    difference: { label: "違い", title: "生産を超えて。期待を超えて。" },
+    dialogue: { label: "対話", title: "すべての段階に透明性を。" },
+    nextChapter: { label: "次の章", title: "未来は、ともに育つ。" },
+  },
 };
 
 export default copy;

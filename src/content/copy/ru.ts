@@ -196,6 +196,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "Запрос документа: {document}",
     quote: "Запрос предложения: {product}",
   },
+  homeChapters: {
+    origin: { label: "Происхождение", title: "Всё начинается с земли." },
+    legacy: { label: "Наследие", title: "Век знаний в каждой капле." },
+    strength: { label: "Сила", title: "Корни — здесь. Масштаб — мировой." },
+    craft: { label: "Мастерство", title: "Природа, доведённая до совершенства точностью." },
+    promise: { label: "Обещание", title: "Качество — наша константа." },
+    possibilities: { label: "Возможности", title: "Одно происхождение. Три формата партнёрства." },
+    signature: { label: "Фирменная линия", title: "Высшее выражение нашего опыта." },
+    difference: { label: "Отличие", title: "Больше, чем производство. Больше, чем ожидания." },
+    dialogue: { label: "Диалог", title: "Прозрачность на каждом этапе." },
+    nextChapter: { label: "Следующая глава", title: "Будущее мы растим вместе." },
+  },
 };
 
 export default copy;

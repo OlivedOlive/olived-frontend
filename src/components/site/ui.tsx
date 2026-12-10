@@ -1,33 +1,75 @@
 /**
- * The site's design system, one level above the blocks: the page shell, the photo hero, the
- * tiles and the closing panel. Every page (the seven main pages and every page
- * below them) is assembled from these, in the home page's visual language (landing.css tokens,
- * scoped to .ld), so the whole site reads as one piece. Styles: src/styles/site.css ("ux-").
+ * The site's design system, used by every page (the home page, the seven main pages and every page
+ * below them): luxury minimal. An off-white page, very large thin serif headings, a lot of empty
+ * space, hairlines instead of boxes, a few large photos, quiet rectangular buttons and slow motion
+ * (UxEffects). Styles: src/styles/site.css ("ux-").
  */
 import Image, { type StaticImageData } from "next/image";
+import { Cinzel } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LandingEffects } from "@/components/landing/LandingEffects";
 import { rich } from "@/i18n/rich";
+import { UxEffects } from "./UxEffects";
 
-/** The page frame: the landing tokens and the scroll reveals, for one page. */
-export function UxPage({ children, className }: { children: ReactNode; className?: string }) {
+// The first letter of each word of a title, when asked for: engraved Roman capitals.
+const initialFace = Cinzel({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
+/** A line with the first letter of each word in its own span, to style it. */
+function withInitials(line: string) {
+  return line.split(/(\s+)/).map((word, i) => {
+    if (!word.trim()) return word;
+    const [first = "", ...rest] = Array.from(word);
+    return (
+      <span key={i}>
+        <span className={`ux-initial ${initialFace.className}`}>{first}</span>
+        {rest.join("")}
+      </span>
+    );
+  });
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** The page frame, with the design's motion. */
+export function UxPage({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className={`ld ux${className ? ` ${className}` : ""}`}>
-      <LandingEffects />
+    <div className={`ux${className ? ` ${className}` : ""}`}>
       {children}
+      <UxEffects />
     </div>
   );
 }
 
 export type Btn = { href: string; label: string; external?: boolean };
 
+const buttonClass = {
+  dark: "ux-button ux-button-primary",
+  light: "ux-button ux-button-light",
+  ghost: "ux-button ux-button-secondary",
+  "ghost-light": "ux-button ux-button-outline-light",
+} as const;
+
 /**
- * The two-part button of the home page (label box + arrow box). Studio and external links are
- * plain anchors: the Studio is its own part of the site, outside the localized app.
+ * A button. Studio and external links are plain anchors: the Studio is its own part of the site,
+ * outside the localized app.
  */
-export function Button({ href, label, external, variant = "dark" }: Btn & { variant?: "dark" | "light" | "ghost" | "ghost-light" }) {
-  const className = `ld-btn ux-btn-${variant}`;
+export function Button({
+  href,
+  label,
+  external,
+  variant = "dark",
+}: Btn & { variant?: keyof typeof buttonClass }) {
+  const className = buttonClass[variant];
   const content = (
     <>
       <span>{label}</span>
@@ -52,24 +94,44 @@ export function Button({ href, label, external, variant = "dark" }: Btn & { vari
   );
 }
 
-/** The number chip + label that opens a section, as on the home page. */
-export function Tag({ n, children, light }: { n?: number; children: ReactNode; light?: boolean }) {
+/** The small label above a heading, with the section's number when it has one. */
+export function Tag({
+  n,
+  children,
+}: {
+  n?: number;
+  children: ReactNode;
+  light?: boolean;
+}) {
   return (
-    <p className={light ? "ld-tag ld-tag-light" : "ld-tag"} data-rv>
-      {n !== undefined && <span>{String(n).padStart(2, "0")}</span>}
+    <p className="ux-eyebrow">
+      {n !== undefined && <span className="ux-eyebrow-n">{pad(n)}</span>}
       <span>{children}</span>
     </p>
   );
 }
 
-/** A heading that slides up from a mask (LandingEffects), one line per entry or per newline; *italic* as in the dictionary. */
-export function Heading({ as: As = "h2", children, id, soft }: { as?: "h1" | "h2"; children: string | string[]; id?: string; soft?: boolean }) {
+/** A heading; one line per entry or per newline, with the dictionary's *italic*. */
+export function Heading({
+  as: As = "h2",
+  children,
+  id,
+  initials,
+}: {
+  as?: "h1" | "h2";
+  children: string | string[];
+  id?: string;
+  soft?: boolean;
+  /** Style the first letter of each word. */
+  initials?: boolean;
+}) {
   const lines = Array.isArray(children) ? children : children.split("\n");
   return (
-    <As id={id} className={soft ? "ld-lines ld-lines-soft" : "ld-lines"}>
-      {lines.map((line) => (
-        <span className="ld-line" key={line}>
-          <span>{rich(line)}</span>
+    <As id={id} className="ux-heading">
+      {lines.map((line, i) => (
+        <span key={line}>
+          {i > 0 && " "}
+          {initials ? withInitials(line) : rich(line)}
         </span>
       ))}
     </As>
@@ -79,8 +141,10 @@ export function Heading({ as: As = "h2", children, id, soft }: { as?: "h1" | "h2
 export type HeroStat = { value: string; label: string };
 
 /**
- * The opening of every page: a full-bleed photo (or a dark stage around a product visual), the
- * page's one h1, its summary, actions and, at the foot, up to four figures on glass.
+ * The opening of every page. With a photo: the label and a very large title, the summary and
+ * actions beside each other, then the photo from edge to edge. With a product (bottle, label,
+ * screenshot): the words on one side and the product on its own panel on the other, as tall as the
+ * screen. The key figures follow, between hairlines.
  */
 export function Hero({
   image,
@@ -92,13 +156,13 @@ export function Hero({
   lead,
   actions = [],
   stats = [],
-  size = "page",
   aside,
+  initials,
 }: {
   image?: StaticImageData;
-  /** A product shown on its own (bottle, screenshot) instead of a full-bleed photo. */
+  /** A product shown on its own (bottle, screenshot) instead of a photo. */
   visual?: ReactNode;
-  /** Background of the visual's stage (e.g. "ld-stage-sun"); dark forest when omitted. */
+  /** Tint of the product panel (e.g. "ld-stage-sun"). */
   stage?: string;
   crumbs?: ReactNode;
   tag: string;
@@ -109,56 +173,88 @@ export function Hero({
   size?: "main" | "page";
   /** Extra content under the actions (e.g. certification logos). */
   aside?: ReactNode;
+  /** Style the first letter of each word of the title. */
+  initials?: boolean;
 }) {
-  return (
-    <header className={`ux-hero ux-hero-${size}${image ? " ux-hero-photo" : " ux-hero-stage"}${stage ? ` ${stage}` : ""}`}>
-      {image && (
-        <Image src={image} alt="" fill priority sizes="100vw" placeholder="blur" className="ux-hero-img" data-parallax />
-      )}
-      <div className="ux-hero-in">
-        {crumbs}
-        <div className={visual ? "ux-hero-grid" : undefined}>
-          <div className="ux-hero-copy" data-rv-group>
-            <Tag light={!!image || !stage}>{tag}</Tag>
-            <Heading as="h1">{title}</Heading>
-            <p className="ux-hero-lead" data-rv>
-              {lead}
-            </p>
-            {actions.length > 0 && (
-              <div className="ux-actions" data-rv>
-                {actions.map((a, i) => (
-                  <Button
-                    key={a.href + a.label}
-                    {...a}
-                    variant={image || !stage ? (i === 0 && !a.ghost ? "light" : "ghost-light") : i === 0 && !a.ghost ? "dark" : "ghost"}
-                  />
-                ))}
-              </div>
-            )}
-            {aside && <div data-rv>{aside}</div>}
+  const buttons = actions.length > 0 && (
+    <div className="ux-actions">
+      {actions.map((a, i) => (
+        <Button
+          key={a.href + a.label}
+          {...a}
+          variant={i === 0 && !a.ghost ? "dark" : "ghost"}
+        />
+      ))}
+    </div>
+  );
+  const figures = stats.length > 0 && (
+    <div className="ux-wrap">
+      <Figures items={stats} />
+    </div>
+  );
+
+  if (visual) {
+    return (
+      <header className="ux-hero ux-hero-product">
+        <div className="ux-wrap ux-hero-split">
+          <div className="ux-hero-copy">
+            {crumbs}
+            <Tag>{tag}</Tag>
+            <Heading as="h1" initials={initials}>
+              {title}
+            </Heading>
+            <p className="ux-hero-lead">{lead}</p>
+            {buttons}
+            {aside}
           </div>
-          {visual && (
-            <div className="ux-hero-visual" data-rv>
-              {visual}
-            </div>
-          )}
+          <div className={`ux-hero-visual${stage ? ` ${stage}` : ""}`}>
+            {visual}
+          </div>
         </div>
-        {stats.length > 0 && (
-          <dl className="ux-hero-stats" data-rv-group>
-            {stats.map((s) => (
-              <div key={s.label} data-rv>
-                <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        {figures}
+      </header>
+    );
+  }
+
+  return (
+    <header className="ux-hero ux-hero-photo">
+      <div className="ux-wrap">
+        {crumbs}
+        <div className="ux-hero-head">
+          <Tag>{tag}</Tag>
+          <Heading as="h1" initials={initials}>
+            {title}
+          </Heading>
+        </div>
+        <div className="ux-hero-sub">
+          <p className="ux-hero-lead">{lead}</p>
+          <div>
+            {buttons}
+            {aside}
+          </div>
+        </div>
       </div>
+      {image && (
+        <div className="ux-hero-frame">
+          <div className="ux-hero-media">
+            <Image
+              src={image}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              placeholder="blur"
+              className="ux-parallax"
+            />
+          </div>
+        </div>
+      )}
+      {figures}
     </header>
   );
 }
 
-/** A section with the home page's head: number + label, a large heading, and a lead or actions beside it. */
+/** A section: number and label, a large heading and, beside it, a lead or actions; then the content. */
 export function Band({
   id,
   n,
@@ -167,7 +263,6 @@ export function Band({
   lead,
   side,
   tone = "base",
-  wide,
   children,
 }: {
   id?: string;
@@ -181,31 +276,31 @@ export function Band({
   children?: ReactNode;
 }) {
   const headingId = id ? `${id}-title` : undefined;
+  const toneClass =
+    tone === "dark" ? "ux-dark" : tone === "card" ? "ux-alt" : "ux-base";
   return (
-    <section id={id} className={`ux-band ux-${tone}${wide ? " ux-wide" : ""}`} aria-labelledby={title ? headingId : undefined}>
-      {(tag || title) && (
-        <div className="ux-head" data-rv-group>
-          <div className="ux-head-main">
-            {tag && (
-              <Tag n={n} light={tone === "dark"}>
-                {tag}
-              </Tag>
-            )}
-            {title && (
-              <Heading id={headingId} soft={Array.isArray(title)}>
-                {title}
-              </Heading>
+    <section
+      id={id}
+      className={`ux-band ${toneClass}`}
+      aria-labelledby={title ? headingId : undefined}
+    >
+      <div className="ux-wrap">
+        {(tag || title) && (
+          <div className="ux-head">
+            <div className="ux-head-main">
+              {tag && <Tag n={n}>{tag}</Tag>}
+              {title && <Heading id={headingId}>{title}</Heading>}
+            </div>
+            {(lead || side) && (
+              <div className="ux-head-side">
+                {lead && <p className="ux-lead">{lead}</p>}
+                {side}
+              </div>
             )}
           </div>
-          {(lead || side) && (
-            <div className="ux-head-side" data-rv>
-              {lead && <p className="ux-lead">{lead}</p>}
-              {side}
-            </div>
-          )}
-        </div>
-      )}
-      {children}
+        )}
+        <div className="ux-content">{children}</div>
+      </div>
     </section>
   );
 }
@@ -217,35 +312,57 @@ export type Tile = {
   kicker?: string;
   image?: StaticImageData;
   imageAlt?: string;
-  /** A product on a coloured stage (e.g. a bottle) instead of a photo. */
+  /** A product on a tinted panel (e.g. a bottle) instead of a photo. */
   visual?: ReactNode;
   stage?: string;
   items?: string[];
   external?: boolean;
 };
 
-/** Tiles: the site's cards. With images they become a photo grid; the first can be featured (wide). */
-export function Tiles({ items, columns = 3, feature, numbered, rail }: { items: Tile[]; columns?: 2 | 3 | 4; feature?: boolean; numbered?: boolean; /** One scrolling row instead of a grid. */ rail?: boolean }) {
+/** Every card of the site: a picture and the words beneath it, or, without a picture, words under a hairline. */
+export function Tiles({
+  items,
+  columns = 3,
+  numbered,
+}: {
+  items: Tile[];
+  columns?: 2 | 3 | 4;
+  feature?: boolean;
+  numbered?: boolean;
+  rail?: boolean;
+}) {
   return (
-    <ul className={`ux-tiles ux-cols-${columns}${feature ? " ux-tiles-feature" : ""}${rail ? " ux-tiles-rail" : ""}`} data-rv-group>
+    <ul className={`ux-tiles ux-cols-${columns}`}>
       {items.map((tile, i) => {
         const media = tile.image ? (
           <div className="ux-tile-media">
-            <Image src={tile.image} alt={tile.imageAlt ?? ""} fill sizes={feature && i === 0 ? "(max-width: 900px) 100vw, 66vw" : "(max-width: 900px) 100vw, 33vw"} placeholder="blur" />
+            <Image
+              src={tile.image}
+              alt={tile.imageAlt ?? ""}
+              fill
+              sizes="(max-width: 900px) 100vw, 33vw"
+              placeholder="blur"
+            />
           </div>
         ) : tile.visual ? (
-          <div className={`ux-tile-media ux-tile-stage ${tile.stage ?? ""}`}>{tile.visual}</div>
+          <div className={`ux-tile-media ux-tile-stage ${tile.stage ?? ""}`}>
+            {tile.visual}
+          </div>
         ) : null;
         const body = (
           <>
             {media}
             <div className="ux-tile-body">
-              <div className="ux-tile-top">
-                {numbered && <span className="ux-tile-n">{String(i + 1).padStart(2, "0")}</span>}
-                {tile.kicker && <span className="ux-tile-kicker">{tile.kicker}</span>}
-              </div>
+              {(numbered || tile.kicker) && (
+                <p className="ux-tile-top">
+                  {numbered && <span className="ux-tile-n">{pad(i + 1)}</span>}
+                  {tile.kicker && (
+                    <span className="ux-tile-kicker">{tile.kicker}</span>
+                  )}
+                </p>
+              )}
               <h3>{tile.title}</h3>
-              {tile.text && <p>{tile.text}</p>}
+              {tile.text && <p className="ux-tile-text">{tile.text}</p>}
               {tile.items && (
                 <ul className="ux-ticks">
                   {tile.items.map((item) => (
@@ -255,18 +372,25 @@ export function Tiles({ items, columns = 3, feature, numbered, rail }: { items: 
               )}
               {tile.href && (
                 <span className="ux-tile-go" aria-hidden="true">
-                  →
+                  <span />→
                 </span>
               )}
             </div>
           </>
         );
-        const className = `ux-tile${tile.href ? " ux-tile-link" : ""}${media ? " ux-tile-has-media" : ""}`;
         return (
-          <li key={tile.title} className={className} data-rv>
+          <li
+            key={tile.title}
+            className={`ux-tile${tile.href ? " ux-tile-link" : ""}${media ? "" : " ux-tile-plain"}`}
+          >
             {tile.href ? (
               tile.external || tile.href.startsWith("/studio") ? (
-                <a href={tile.href} {...(tile.external ? { target: "_blank", rel: "noopener" } : {})}>
+                <a
+                  href={tile.href}
+                  {...(tile.external
+                    ? { target: "_blank", rel: "noopener" }
+                    : {})}
+                >
                   {body}
                 </a>
               ) : (
@@ -282,12 +406,12 @@ export function Tiles({ items, columns = 3, feature, numbered, rail }: { items: 
   );
 }
 
-/** Large figures in a row (the home page's stat style). */
-export function Figures({ items, light }: { items: HeroStat[]; light?: boolean }) {
+/** Key figures between hairlines; numbers count up when first seen. */
+export function Figures({ items }: { items: HeroStat[]; light?: boolean }) {
   return (
-    <dl className={light ? "ux-figures ux-figures-light" : "ux-figures"} data-rv-group>
+    <dl className="ux-figures">
       {items.map((s) => (
-        <div key={s.label} data-rv>
+        <div key={s.label}>
           <dt>{s.label}</dt>
           <dd>{s.value}</dd>
         </div>
@@ -296,7 +420,7 @@ export function Figures({ items, light }: { items: HeroStat[]; light?: boolean }
   );
 }
 
-/** Glass cards over a full-bleed photo (the home page's "advantage" section). */
+/** A rounded photo on one side; label, heading, text, points and actions on the other, on the sand colour. */
 export function PhotoBand({
   image,
   n,
@@ -315,51 +439,90 @@ export function PhotoBand({
   actions?: Btn[];
 }) {
   return (
-    <section className="ux-photoband ld-photo">
-      <Image src={image} alt="" fill sizes="100vw" placeholder="blur" data-parallax />
-      <div className="ux-photoband-top" data-rv-group>
-        <Tag n={n} light>
-          {tag}
-        </Tag>
-        <Heading>{title}</Heading>
-        {text && (
-          <p className="ux-photoband-text" data-rv>
-            {text}
-          </p>
-        )}
-        {actions.length > 0 && (
-          <div className="ux-actions" data-rv>
-            {actions.map((a, i) => (
-              <Button key={a.href + a.label} {...a} variant={i === 0 ? "light" : "ghost-light"} />
-            ))}
-          </div>
-        )}
-      </div>
-      {cards.length > 0 && (
-        <div className="ux-glass-row" data-rv-group>
-          {cards.map((c) => (
-            <div className="ld-glass ux-glass" key={c.title} data-rv>
-              {c.kicker && <span className="ux-glass-kicker">{c.kicker}</span>}
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-            </div>
-          ))}
+    <section className="ux-photo-wrap">
+      <div className="ux-photo">
+        <div className="ux-photo-media">
+          <Image
+            src={image}
+            alt=""
+            fill
+            sizes="(max-width: 900px) 100vw, 50vw"
+            placeholder="blur"
+            className="ux-parallax"
+          />
         </div>
-      )}
+        <div className="ux-photo-copy">
+          <Tag n={n}>{tag}</Tag>
+          <Heading>{title}</Heading>
+          {text && <p className="ux-lead">{text}</p>}
+          {cards.length > 0 && (
+            <dl className="ux-points">
+              {cards.map((c) => (
+                <div key={c.title}>
+                  <dt>
+                    {c.kicker && <span className="ux-count">{c.kicker}</span>}
+                    {c.title}
+                  </dt>
+                  <dd>{c.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {actions.length > 0 && (
+            <div className="ux-actions">
+              {actions.map((a, i) => (
+                <Button
+                  key={a.href + a.label}
+                  {...a}
+                  variant={i === 0 ? "dark" : "ghost"}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
 
-/** The close of every page: a photo with a dark panel holding the call to action (and optionally the form). */
+/** A quiet line of names that slides by on its own (certifications, laboratories). */
+export function Marquee({ label, items }: { label: string; items: string[] }) {
+  const row = (hidden?: boolean) => (
+    <ul aria-hidden={hidden || undefined}>
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+  return (
+    <section className="ux-marquee" aria-label={label}>
+      <div className="ux-wrap">
+        <p className="ux-marquee-label">{label}</p>
+      </div>
+      <div className="ux-marquee-window" dir="ltr">
+        <div className="ux-marquee-track">
+          {row()}
+          {row(true)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The close of every page, on deep ink: a large heading, a line of text, actions and, when there is one, the form. */
 export function Closing({
-  image,
+  n,
+  tag,
   title,
   text,
   actions = [],
   children,
   id,
 }: {
-  image: StaticImageData;
+  /** Optional label above the heading, with its number (e.g. "10 — The next chapter"). */
+  n?: number;
+  tag?: string;
+  image?: StaticImageData;
   title: string;
   text: string;
   actions?: Btn[];
@@ -368,21 +531,31 @@ export function Closing({
 }) {
   const headingId = `${id ?? "closing"}-title`;
   return (
-    <section className="ld-start ld-photo ux-closing scroll-mt-[100px]" id={id} aria-labelledby={headingId}>
-      <Image src={image} alt="" fill sizes="100vw" placeholder="blur" data-parallax />
-      <div className="ld-start-panel" data-rv-group>
-        <Heading id={headingId}>{title}</Heading>
-        <p className="ld-start-text" data-rv>
-          {text}
-        </p>
-        {actions.length > 0 && (
-          <div className="ux-actions" data-rv>
-            {actions.map((a, i) => (
-              <Button key={a.href + a.label} {...a} variant={i === 0 ? "light" : "ghost-light"} />
-            ))}
-          </div>
-        )}
-        {children && <div data-rv>{children}</div>}
+    <section
+      className="ux-cta scroll-mt-[100px]"
+      id={id}
+      aria-labelledby={headingId}
+    >
+      <div
+        className={`ux-wrap ux-cta-inner ${children ? "ux-cta-grid" : "ux-cta-row"}`}
+      >
+        <div>
+          {tag && <Tag n={n}>{tag}</Tag>}
+          <Heading id={headingId}>{title}</Heading>
+          <p className="ux-cta-text">{text}</p>
+          {actions.length > 0 && (
+            <div className="ux-actions">
+              {actions.map((a, i) => (
+                <Button
+                  key={a.href + a.label}
+                  {...a}
+                  variant={i === 0 ? "light" : "ghost-light"}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+        {children && <div className="ux-cta-form">{children}</div>}
       </div>
     </section>
   );

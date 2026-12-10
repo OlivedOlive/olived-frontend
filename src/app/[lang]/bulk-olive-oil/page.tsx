@@ -13,8 +13,7 @@ import photoIbc from "@/assets/images/bulk/ibc-tote.webp";
 import photoTanker from "@/assets/images/bulk/road-tanker.webp";
 import { BulkPrefillProvider, PrefillLink } from "@/components/forms/BulkPrefill";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { Faq } from "@/components/landing/Faq";
-import { Steps } from "@/components/site/blocks";
+import { Faq, Steps } from "@/components/site/blocks";
 import { SectionIndex } from "@/components/site/SectionIndex";
 import { Band, Button, Closing, Hero, Tiles, UxPage } from "@/components/site/ui";
 import { bulkFormats, grades } from "@/content/catalog";
@@ -134,7 +133,7 @@ export default async function BulkOliveOilPage() {
                 {row.meta}
                 <div>
                   <div className="ux-actions">
-                    <PrefillLink className="ld-btn ux-btn-dark" prefill={row.prefill}>
+                    <PrefillLink className="ux-button ux-button-primary" prefill={row.prefill}>
                       <span>{b.requestOil}</span>
                       <i aria-hidden="true">→</i>
                     </PrefillLink>

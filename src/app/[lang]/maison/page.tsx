@@ -1,10 +1,10 @@
+import ancientOliveTree from "@/assets/images/site/ancient-olive-tree.webp";
+import millDecanters from "@/assets/images/site/mill-decanters.webp";
 import type { Metadata } from "next";
 import Image from "next/image";
 import bulkOlivesHarvest from "@/assets/images/bulk-olives-harvest.jpg";
 import formatFlexitank from "@/assets/images/format-flexitank.jpg";
 import laboratory from "@/assets/images/laboratory.jpg";
-import millHarvest from "@/assets/images/mill-2.jpg";
-import millennialTrees from "@/assets/images/millennial-trees.jpg";
 import greenOlives from "@/assets/images/story/green-olives.webp";
 import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
 import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
@@ -65,7 +65,7 @@ export default async function MaisonPage() {
       <Band id="maison-intro" n={1} tag={m.intro.label} title={m.intro.title} lead={m.intro.body}>
         <div className="ux-feature" data-rv>
           <div className="ux-feature-media">
-            <Image src={millHarvest} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
+            <Image src={millDecanters} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
           </div>
           <div className="ux-feature-copy">
             <Figures items={finalStats.map((value, i) => ({ value, label: m.final.stats[i]! }))} />
@@ -80,7 +80,7 @@ export default async function MaisonPage() {
       <Band id="patrimoine" n={2} tone="card" tag={m.heritage.label} title={m.heritage.title}>
         <div className="ux-feature ux-feature-reverse" data-rv>
           <div className="ux-feature-media">
-            <Image src={millennialTrees} alt={m.heritage.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
+            <Image src={ancientOliveTree} alt={m.heritage.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
           </div>
           <div className="ux-feature-copy">
             <blockquote className="ux-quote">

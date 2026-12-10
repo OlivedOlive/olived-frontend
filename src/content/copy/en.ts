@@ -266,6 +266,19 @@ const en = {
     document: "Document request: {document}",
     quote: "Quote request: {product}",
   },
+  /** The ten chapters of the home page: a short label and the chapter's line. */
+  homeChapters: {
+    origin: { label: "The origin", title: "Everything begins with the land." },
+    legacy: { label: "The legacy", title: "A century of knowledge in every drop." },
+    strength: { label: "The strength", title: "Rooted locally. Built globally." },
+    craft: { label: "The craft", title: "Nature, perfected by precision." },
+    promise: { label: "The promise", title: "Quality is our constant." },
+    possibilities: { label: "The possibilities", title: "One origin. Three ways to partner." },
+    signature: { label: "The signature", title: "The finest expression of our expertise." },
+    difference: { label: "The difference", title: "Beyond production. Beyond expectations." },
+    dialogue: { label: "The dialogue", title: "Transparency at every step." },
+    nextChapter: { label: "The next chapter", title: "The future grows together." },
+  },
 };
 
 export type SiteCopy = typeof en;

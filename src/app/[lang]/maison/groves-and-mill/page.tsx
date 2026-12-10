@@ -1,6 +1,6 @@
+import ancientOliveTrunk from "@/assets/images/site/ancient-olive-trunk.webp";
+import millTanks from "@/assets/images/site/mill-tanks.webp";
 import type { Metadata } from "next";
-import millennialTrees from "@/assets/images/millennial-trees.jpg";
-import mill from "@/assets/images/mill-2.jpg";
 import { Facts, Photo, Section, Split } from "@/components/site/blocks";
 import { SubPage } from "@/components/site/SubPage";
 import { figures } from "@/content/catalog";
@@ -40,7 +40,7 @@ export default async function GrovesAndMillPage() {
       </Section>
 
       <Section id="site" tone="cream">
-        <Split media={<Photo src={millennialTrees} alt={t.maison.heritage.imageAlt} />}>
+        <Split media={<Photo src={ancientOliveTrunk} alt={t.maison.heritage.imageAlt} />}>
           <h2 className="s-h3">{c.grovesTitle}</h2>
           <p className="s-prose">{c.grovesText}</p>
           <h3 className="s-h3" style={{ marginTop: 28 }}>{c.varietiesTitle}</h3>
@@ -48,7 +48,7 @@ export default async function GrovesAndMillPage() {
             {t.maison.heritage.varieties.split("·").map((v) => <li key={v}>{v.trim()}</li>)}
           </ul>
         </Split>
-        <Split reverse media={<Photo src={mill} alt={t.quality.mills.slides[1]!} />}>
+        <Split reverse media={<Photo src={millTanks} alt="" />}>
           <h2 className="s-h3">{c.millTitle}</h2>
           <p className="s-prose">{c.millText}</p>
           <p className="s-note">{t.quality.mills.title}</p>

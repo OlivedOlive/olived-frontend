@@ -33,10 +33,7 @@ export function Actions({ primary, secondary, light }: { primary?: Action; secon
   );
 }
 
-/**
- * A section of a page, in the design system's head: a numbered chip (counted per page in CSS),
- * the heading and, beside it, the lead.
- */
+/** A section of a page: a small label, the heading and, beside it, the lead; then the content. */
 export function Section({
   id,
   eyebrow,
@@ -53,27 +50,23 @@ export function Section({
   children: ReactNode;
 }) {
   const headingId = id ? `${id}-title` : undefined;
-  const toneClass = tone === "cream" ? "ux-card" : tone === "dark" ? "ux-dark" : "ux-base";
   return (
-    <section id={id} className={`ux-band ${toneClass}`} aria-labelledby={title ? headingId : undefined}>
-      {(eyebrow || title || lead) && (
-        <div className="ux-head" data-rv-group>
-          <div className="ux-head-main">
-            <p className={tone === "dark" ? "ld-tag ld-tag-light ux-count" : "ld-tag ux-count"} data-rv>
-              <span aria-hidden="true" />
-              {eyebrow && <span>{eyebrow}</span>}
-            </p>
-            {title && <Heading id={headingId}>{title}</Heading>}
-          </div>
-          {lead && (
-            <div className="ux-head-side" data-rv>
-              <p className="ux-lead">{lead}</p>
+    <section id={id} className={`ux-band ${tone === "plain" ? "ux-base" : tone === "dark" ? "ux-dark" : "ux-alt"}`} aria-labelledby={title ? headingId : undefined}>
+      <div className="ux-wrap">
+        {(eyebrow || title || lead) && (
+          <div className="ux-head">
+            <div className="ux-head-main">
+              {eyebrow && <p className="ux-eyebrow">{eyebrow}</p>}
+              {title && <Heading id={headingId}>{title}</Heading>}
             </div>
-          )}
-        </div>
-      )}
-      <div className="ux-body" data-rv>
-        {children}
+            {lead && (
+              <div className="ux-head-side">
+                <p className="ux-lead">{lead}</p>
+              </div>
+            )}
+          </div>
+        )}
+        <div className="ux-body">{children}</div>
       </div>
     </section>
   );

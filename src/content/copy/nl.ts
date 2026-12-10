@@ -195,6 +195,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "Documentaanvraag: {document}",
     quote: "Offerteaanvraag: {product}",
   },
+  homeChapters: {
+    origin: { label: "De oorsprong", title: "Alles begint bij het land." },
+    legacy: { label: "De erfenis", title: "Een eeuw kennis in elke druppel." },
+    strength: { label: "De kracht", title: "Lokaal geworteld. Wereldwijd gebouwd." },
+    craft: { label: "Het vakmanschap", title: "De natuur, vervolmaakt door precisie." },
+    promise: { label: "De belofte", title: "Kwaliteit is onze constante." },
+    possibilities: { label: "De mogelijkheden", title: "Eén oorsprong. Drie manieren om samen te werken." },
+    signature: { label: "De signatuur", title: "De mooiste uitdrukking van onze expertise." },
+    difference: { label: "Het verschil", title: "Meer dan productie. Meer dan verwacht." },
+    dialogue: { label: "De dialoog", title: "Transparantie bij elke stap." },
+    nextChapter: { label: "Het volgende hoofdstuk", title: "De toekomst groeit samen." },
+  },
 };
 
 export default copy;

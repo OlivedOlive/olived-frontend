@@ -196,6 +196,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "طلب وثيقة: {document}",
     quote: "طلب عرض سعر: {product}",
   },
+  homeChapters: {
+    origin: { label: "الأصل", title: "كل شيء يبدأ من الأرض." },
+    legacy: { label: "الإرث", title: "قرنٌ من المعرفة في كل قطرة." },
+    strength: { label: "القوة", title: "جذورٌ محلية. حضورٌ عالمي." },
+    craft: { label: "الحِرفة", title: "الطبيعة، مُتقَنةٌ بالدقة." },
+    promise: { label: "الوعد", title: "الجودة ثابتنا الدائم." },
+    possibilities: { label: "الإمكانات", title: "أصلٌ واحد. ثلاث طرق للشراكة." },
+    signature: { label: "التوقيع", title: "أرقى تعبير عن خبرتنا." },
+    difference: { label: "الفارق", title: "ما وراء الإنتاج. ما يفوق التوقعات." },
+    dialogue: { label: "الحوار", title: "الشفافية في كل خطوة." },
+    nextChapter: { label: "الفصل التالي", title: "المستقبل ينمو معًا." },
+  },
 };
 
 export default copy;

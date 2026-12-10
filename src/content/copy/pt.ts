@@ -195,6 +195,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "Pedido de documento: {document}",
     quote: "Pedido de orçamento: {product}",
   },
+  homeChapters: {
+    origin: { label: "A origem", title: "Tudo começa na terra." },
+    legacy: { label: "O legado", title: "Um século de conhecimento em cada gota." },
+    strength: { label: "A força", title: "Enraizados localmente. Construídos para o mundo." },
+    craft: { label: "O ofício", title: "A natureza, aperfeiçoada pela precisão." },
+    promise: { label: "A promessa", title: "A qualidade é a nossa constante." },
+    possibilities: { label: "As possibilidades", title: "Uma origem. Três formas de parceria." },
+    signature: { label: "A assinatura", title: "A mais fina expressão do nosso saber." },
+    difference: { label: "A diferença", title: "Além da produção. Além das expectativas." },
+    dialogue: { label: "O diálogo", title: "Transparência em cada etapa." },
+    nextChapter: { label: "O próximo capítulo", title: "O futuro cresce em conjunto." },
+  },
 };
 
 export default copy;

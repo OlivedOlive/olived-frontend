@@ -9,7 +9,7 @@ import logoBlack from "@/assets/images/logo-olived-black.png";
 import { localizeHref, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { Menus } from "@/lib/menu";
-import { lightHeaderRoutes, navItems, orzetaSite } from "@/lib/site";
+import { navItems, orzetaSite } from "@/lib/site";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -109,8 +109,8 @@ export function Header({ locale, t, menus }: { locale: Locale; t: Dictionary["co
   };
 
   const headerClass = [
-    "site-header",
-    lightHeaderRoutes.has(pathname) && "site-header-light",
+    // Every page opens on the light page colour, so the header always uses its dark-text variant.
+    "site-header site-header-light",
     scrolled && "is-scrolled",
     menuOpen && "is-menu-open",
     openItem && "is-dropdown-open",

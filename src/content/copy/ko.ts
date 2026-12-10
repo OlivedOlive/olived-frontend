@@ -196,6 +196,18 @@ const copy: DeepPartial<SiteCopy> = {
     document: "문서 요청: {document}",
     quote: "견적 요청: {product}",
   },
+  homeChapters: {
+    origin: { label: "기원", title: "모든 것은 땅에서 시작됩니다." },
+    legacy: { label: "유산", title: "한 방울에 담긴 한 세기의 지혜." },
+    strength: { label: "강점", title: "뿌리는 이곳에, 무대는 세계로." },
+    craft: { label: "장인정신", title: "정밀함으로 완성한 자연." },
+    promise: { label: "약속", title: "품질은 우리의 변함없는 기준입니다." },
+    possibilities: { label: "가능성", title: "하나의 원산지, 세 가지 파트너십." },
+    signature: { label: "시그니처", title: "우리 전문성의 가장 섬세한 표현." },
+    difference: { label: "차별점", title: "생산을 넘어, 기대를 넘어." },
+    dialogue: { label: "대화", title: "모든 단계의 투명성." },
+    nextChapter: { label: "다음 장", title: "미래는 함께 자랍니다." },
+  },
 };
 
 export default copy;
