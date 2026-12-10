@@ -10,6 +10,7 @@ import grove from "@/assets/images/orzeta-grove.webp";
 import organic from "@/assets/images/orzeta-organic.webp";
 import oussoul from "@/assets/images/studio/oussoul.webp";
 import { glassModelFor } from "@/lib/studio/bottle-models";
+import { clearLabelCheck } from "@/lib/studio/clear-label";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
 import { labelSize, layoutOf, prepare, renderLabel, renderWrapFaces } from "@/lib/studio/layout";
@@ -324,8 +325,10 @@ export function PackagingPreview({
   // The unit label drawn from its layout at any resolution, for the sharp flat view and the downloads.
   const renderSharp = async (pxPerMm: number) => {
     const layout = layoutOf(content, template, line);
-    return renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, await prepare(layout));
+    return renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, await prepare(layout), "none");
   };
+  // A clear label: the bottle shows through it, and text too close to its colour is hard to read.
+  const clear = part === "unit" && !legacyPanels ? clearLabelCheck(layoutOf(content, template, line), size, format) : null;
   const inspectPrint = async () => {
     const layout = layoutOf(content, template, line);
     return checkPrint(content, layout, size, await prepare(layout));
@@ -415,6 +418,19 @@ export function PackagingPreview({
               : t.noteConcept}
         {part === "case" && template.zones?.caseCount ? fmt(t.packCount, { n: template.zones.caseCount }) : ""}
       </p>
+      {clear && (
+        <p className="studio-clear-note" data-warn={clear.faint.length > 0} role={clear.faint.length ? "alert" : undefined}>
+          {clear.faint.length > 0 && (
+            <span className="studio-clear-swatches" aria-hidden="true">
+              {clear.faint.map((c) => <i key={c} style={{ background: c }} />)}
+              <i style={{ background: clear.colour }} />
+            </span>
+          )}
+          {clear.faint.length
+            ? fmt(t.clearWarn, { colours: clear.faint.join(", "), surface: t.clearSurfaces[clear.surface] })
+            : fmt(t.clearNote, { surface: t.clearSurfaces[clear.surface] })}
+        </p>
+      )}
     </section>
   );
 }

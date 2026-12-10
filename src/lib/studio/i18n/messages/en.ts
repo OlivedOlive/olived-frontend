@@ -68,7 +68,7 @@ const en = {
     titleStart: "Design your olive oil packaging,",
     titleEnd: "ready for your market.",
     lead: "Start with ORZETA, Oussoul or your own brand. Build the label, retail box and shipping case for your destination market, and send it to OLIVED for review before printing.",
-    points: ["Market templates for 13 countries", "Live label checks", "3D bottle preview"],
+    points: ["Market templates for 25 countries", "Live label checks", "3D bottle preview"],
     photoAlt: "Four olive oil bottles from 250 ml to 1 litre, with the ORZETA label",
     floatChecklist: "Checklist complete · Germany",
     floatBarcode: "EAN-13 barcode drawn",

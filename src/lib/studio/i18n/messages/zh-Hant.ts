@@ -65,7 +65,7 @@ const zhHant: Messages = {
     titleStart: "設計您的橄欖油包裝，",
     titleEnd: "完全符合您的市場。",
     lead: "從 ORZETA、Oussoul 或您自己的品牌開始。為目標市場製作標籤、零售盒與外箱，並在印刷前送交 OLIVED 審核。",
-    points: ["13 個國家的市場範本", "即時標籤檢查", "瓶身 3D 預覽"],
+    points: ["25 個國家的市場範本", "即時標籤檢查", "瓶身 3D 預覽"],
     photoAlt: "四瓶 250 毫升至 1 公升的橄欖油，貼有 ORZETA 標籤",
     floatChecklist: "檢查清單完成 · 德國",
     floatBarcode: "已產生 EAN-13 條碼",

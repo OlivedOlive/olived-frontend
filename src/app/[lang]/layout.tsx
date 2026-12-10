@@ -13,7 +13,7 @@ import { openGraphDefaults, site } from "@/lib/site";
 import "../globals.css";
 
 const serif = Instrument_Serif({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: "400",
   style: ["normal", "italic"],
   variable: "--font-serif-face",
@@ -21,14 +21,14 @@ const serif = Instrument_Serif({
 });
 
 const sans = Instrument_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-sans-face",
   display: "swap",
 });
 
 // The home page landing design uses one neo-grotesque sans for headings and text.
 const interTight = Inter_Tight({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500"],
   variable: "--font-inter-tight",
   display: "swap",

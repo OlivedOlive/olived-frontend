@@ -66,8 +66,11 @@ export const typedDigits = (text: string) => withoutPlaceholders(text).replace(/
  */
 const OFFICES: [number, number, string][] = [
   [1, 19, "GS1 US"], [60, 139, "GS1 US"], [300, 379, "GS1 France"], [400, 440, "GS1 Germany"], [450, 459, "GS1 Japan"],
-  [460, 469, "GS1 Russia"], [471, 471, "GS1 Taiwan"], [490, 499, "GS1 Japan"], [500, 509, "GS1 UK"], [619, 619, "GS1 Tunisia"],
+  [460, 469, "GS1 Russia"], [471, 471, "GS1 Taiwan"], [490, 499, "GS1 Japan"], [500, 509, "GS1 UK"],
+  [540, 549, "GS1 Belgium & Luxembourg"], [560, 560, "GS1 Portugal"], [608, 608, "GS1 Bahrain"], [619, 619, "GS1 Tunisia"],
   [627, 627, "GS1 Kuwait"], [628, 628, "GS1 Saudi Arabia"], [629, 629, "GS1 UAE"], [630, 630, "GS1 Qatar"], [754, 755, "GS1 Canada"],
+  [760, 769, "GS1 Switzerland"], [789, 790, "GS1 Brazil"], [800, 839, "GS1 Italy"], [840, 849, "GS1 Spain"], [868, 869, "GS1 Türkiye"],
+  [870, 879, "GS1 Netherlands"], [880, 880, "GS1 Korea"], [900, 919, "GS1 Austria"], [930, 939, "GS1 Australia"],
 ];
 
 /** The GS1 office a number comes from, or a note when it is a restricted (in-store) number. */

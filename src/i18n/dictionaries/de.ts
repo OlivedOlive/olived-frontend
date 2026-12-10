@@ -781,7 +781,7 @@ const de: Dictionary = {
       items: [
         { title: "Rückverfolgbares Öl", text: "Von uns in der Region Sfax geerntet, kalt gewonnen, gelagert und abgefüllt: dieselbe Quelle vom Hain bis zu Ihrer Flasche." },
         { title: "Vor dem Versand geprüft", text: "Jede Charge wird vor dem Export analysiert, mit den Dokumenten, die Ihr Importeur und Ihr Markt verlangen." },
-        { title: "Etiketten für Ihren Markt", text: "Vorlagen mit den Pflichtangaben für 13 Länder und Prüfungen für jede Pflichtangabe, Schriftgröße und jeden Barcode." },
+        { title: "Etiketten für Ihren Markt", text: "Vorlagen mit den Pflichtangaben für 25 Länder und Prüfungen für jede Pflichtangabe, Schriftgröße und jeden Barcode." },
         { title: "Ein Partner für den ganzen Auftrag", text: "Flasche, Etikett, Karton und Versand von einem Lieferanten, in einer Bestellung kombiniert und auf Standardpaletten verpackt." },
       ],
     },

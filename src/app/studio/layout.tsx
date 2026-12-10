@@ -13,14 +13,14 @@ import "./studio.css";
 // never share styles. Moving between them is a full page load.
 
 const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin", "latin-ext", "cyrillic"],
   weight: ["400"],
   variable: "--font-cormorant",
   display: "swap",
 });
 
 const montserrat = Montserrat({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin", "latin-ext", "cyrillic"],
   weight: ["400", "500"],
   variable: "--font-montserrat",
   display: "swap",
