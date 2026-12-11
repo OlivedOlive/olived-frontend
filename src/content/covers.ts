@@ -1,0 +1,65 @@
+/**
+ * The photo of each page: its hero, and its tile wherever the page is linked from (section
+ * indexes, "in this section"). One place, so a page looks the same everywhere it appears.
+ * Product pages (grades, signatures) show their product instead; see the pages.
+ */
+import ancientOliveTree from "@/assets/images/site/ancient-olive-tree.webp";
+import bottlingLine from "@/assets/images/site/bottling-line.webp";
+import containerShip from "@/assets/images/site/container-ship.webp";
+import exportPort from "@/assets/images/site/export-port.webp";
+import fillingLine from "@/assets/images/site/filling-line.webp";
+import groveAvenue from "@/assets/images/site/grove-avenue.webp";
+import groveMountain from "@/assets/images/site/grove-mountain.webp";
+import groveSunset from "@/assets/images/site/grove-sunset.webp";
+import labTasting from "@/assets/images/site/lab-tasting.webp";
+import leafShadow from "@/assets/images/site/leaf-shadow.webp";
+import millTanks from "@/assets/images/site/mill-tanks.webp";
+import oliveLeaf from "@/assets/images/site/olive-leaf.webp";
+import oliveWashing from "@/assets/images/site/olive-washing.webp";
+import storageTanks from "@/assets/images/site/storage-tanks.webp";
+import type { StaticImageData } from "next/image";
+import flexitank from "@/assets/images/format-flexitank.jpg";
+import evooConventional from "@/assets/images/evoo-conventional.jpg";
+import evooOrganic from "@/assets/images/evoo-organic.png";
+import groves from "@/assets/images/groves-harvest.jpg";
+import laboratory from "@/assets/images/laboratory.jpg";
+import mill1 from "@/assets/images/mill-1.jpg";
+import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
+import groveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
+
+const covers: Record<string, StaticImageData> = {
+  "/bulk-olive-oil": millTanks,
+  "/bulk-olive-oil/extra-virgin": evooConventional,
+  "/bulk-olive-oil/organic-extra-virgin": evooOrganic,
+  "/bulk-olive-oil/formats": flexitank,
+  "/bulk-olive-oil/how-to-buy": containerShip,
+
+  "/packaged-products": groveCrates,
+  "/packaged-products/distributors": harvestLadder,
+
+  "/private-label": fillingLine,
+  "/private-label/how-it-works": bottlingLine,
+  "/private-label/packaging": oliveLeaf,
+  "/private-label/label-design": leafShadow,
+  "/private-label/markets": exportPort,
+
+  "/quality": oliveWashing,
+  "/quality/certifications": labTasting,
+  "/quality/laboratory": laboratory,
+  "/quality/traceability": storageTanks,
+  "/quality/documents": mill1,
+
+  "/maison": groveSunset,
+  "/maison/history": ancientOliveTree,
+  "/maison/groves-and-mill": groveMountain,
+
+  "/contact": groveAvenue,
+};
+
+/** The page's photo; pages without their own take the nearest section's. */
+export function coverOf(path: string): StaticImageData {
+  for (let p = path; p; p = p.slice(0, p.lastIndexOf("/"))) {
+    if (covers[p]) return covers[p];
+  }
+  return groves;
+}

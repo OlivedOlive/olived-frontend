@@ -2,21 +2,24 @@ import Image from "next/image";
 import Link from "next/link";
 import logoWhite from "@/assets/images/logo-olived-white.png";
 import { MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
-import { localizeHref } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
+import { getPageContext } from "@/lib/page-context";
+import { routeName } from "@/lib/route-names";
+import { childrenOf, routeAt } from "@/lib/routes";
 import { site } from "@/lib/site";
 import { CopyrightYear } from "./CopyrightYear";
+
+/** The footer is the site map: each service and proof section with all its pages (lib/routes.ts). */
+const FOOTER_SECTIONS = ["/bulk-olive-oil", "/packaged-products", "/private-label", "/quality", "/maison"];
 
 // Social links and the Privacy / Terms pages are intentionally absent until they exist
 // (the static site linked them to "#"). Add them here once real URLs are available.
 export async function Footer() {
-  const { locale, t } = await getDictionary();
-  const href = (path: string) => localizeHref(locale, path);
+  const { t, names, href } = await getPageContext();
 
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="footer-grid">
+        <div className="footer-grid footer-grid-sitemap">
           <div className="footer-brand">
             <div className="logo">
               <Image src={logoWhite} alt="OLIVED" className="h-11 w-auto" />
@@ -24,23 +27,21 @@ export async function Footer() {
             <p className="footer-brand-desc">{t.footer.tagline}</p>
           </div>
 
-          <div>
-            <h4 className="footer-col-title">{t.footer.products}</h4>
-            <div className="footer-links">
-              <Link href={href("/bulk-olive-oil")}>{t.footer.bulkOliveOil}</Link>
-              <Link href={href("/packaged-products")}>{t.footer.packagedProducts}</Link>
-              <Link href={href("/private-label")}>{t.footer.privateLabel}</Link>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="footer-col-title">{t.footer.company}</h4>
-            <div className="footer-links">
-              <Link href={href("/maison")}>{t.footer.ourMaison}</Link>
-              <Link href={href("/quality")}>{t.footer.quality}</Link>
-              <Link href={href("/contact")}>{t.footer.contact}</Link>
-            </div>
-          </div>
+          {FOOTER_SECTIONS.map((path) => {
+            const section = routeAt(path)!;
+            return (
+              <nav key={path} aria-label={routeName(section, names).name}>
+                <h4 className="footer-col-title">
+                  <Link href={href(path)}>{routeName(section, names).name}</Link>
+                </h4>
+                <div className="footer-links">
+                  {childrenOf(path).map((r) => (
+                    <Link key={r.path} href={href(r.path)}>{routeName(r, names).name}</Link>
+                  ))}
+                </div>
+              </nav>
+            );
+          })}
 
           <div>
             <h4 className="footer-col-title">{t.footer.contact}</h4>

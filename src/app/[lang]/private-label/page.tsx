@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { StudioShowcase } from "@/components/landing/StudioShowcase";
-import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
+import millennialTrees from "@/assets/images/millennial-trees.jpg";
 import shotFront from "@/assets/images/private-label/studio-front.jpg";
 import shotProduct from "@/assets/images/private-label/studio-product.jpg";
 import shotProjects from "@/assets/images/private-label/studio-projects.jpg";
 import shotSides from "@/assets/images/private-label/studio-sides.jpg";
-import { alternates, localizeHref } from "@/i18n/config";
+import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
+import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
+import { StudioShowcase } from "@/components/landing/StudioShowcase";
+import { Steps } from "@/components/site/blocks";
+import { SectionIndex } from "@/components/site/SectionIndex";
+import { Band, Button, Closing, Hero, PhotoBand, Tiles, UxPage } from "@/components/site/ui";
+import { markets, type Market } from "@/content/catalog";
+import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { contactHref, getPageContext } from "@/lib/page-context";
+import { countryName } from "@/lib/route-names";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -23,125 +30,124 @@ const SHOTS = [shotProduct, shotFront, shotSides, shotProjects];
 
 /** OLIVED Studio is its own part of the site (no language prefix), so it is a full page load. */
 const STUDIO_URL = "/studio";
+const REGIONS: Market["region"][] = ["europe", "americas", "gulf", "asia", "oceania"];
 
+/**
+ * Private Label: the service of bottling OLIVED oil under the buyer's brand. Why, the online
+ * label studio, the steps, the bottles, the countries with a label template, then the section's
+ * detail pages and the call to action.
+ */
 export default async function PrivateLabelPage() {
-  const { locale, t } = await getDictionary();
+  const ctx = await getPageContext();
+  const { locale, t, copy, href } = ctx;
   const p = t.privateLabel;
-  const href = (path: string) => localizeHref(locale, path);
+  const quote = contactHref(href, { topic: p.hero.eyebrow });
+  const collator = new Intl.Collator(locale);
 
   return (
-    <>
-      <section className="plb-hero">
-        <div className="container plb-hero-grid">
-          <div className="plb-hero-copy reveal">
-            <span className="eyebrow-dark">{p.hero.eyebrow}</span>
-            <h1>
-              <span className="plb-title-soft">{p.hero.title}</span>
-              <span className="plb-title-strong">{p.hero.titleStrong}</span>
-            </h1>
-            <p className="lead">{p.hero.lead}</p>
-            <div className="plb-actions">
-              <a href={STUDIO_URL} className="btn btn-primary">{p.hero.studio} →</a>
-              <Link href={href("/contact")} className="btn btn-outline">{p.hero.quote}</Link>
+    <UxPage>
+      <Hero
+        size="main"
+        tag={p.hero.eyebrow}
+        title={`${p.hero.title}\n${p.hero.titleStrong}`}
+        lead={p.hero.lead}
+        actions={[
+          { href: STUDIO_URL, label: p.hero.studio },
+          { href: quote, label: p.hero.quote },
+        ]}
+        visual={
+          <div className="ux-mark">
+            <PrivateLabelMark locale={locale} id="plb-hero-mark" title={p.hero.imageAlt} />
+          </div>
+        }
+      />
+
+      {/* 01 — why */}
+      <Band id="why" n={1} tag={p.why.eyebrow} title={p.why.title}>
+        <Tiles columns={4} numbered items={p.why.items.map((item) => ({ title: item.title, text: item.text }))} />
+      </Band>
+
+      {/* 02 — OLIVED Studio */}
+      <Band
+        id="studio"
+        n={2}
+        tone="dark"
+        tag={p.studio.eyebrow}
+        title={p.studio.title}
+        lead={p.studio.text}
+        side={
+          <>
+            <ul className="ux-ticks">
+              {p.studio.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+            <div className="ux-actions">
+              <Button href={STUDIO_URL} label={p.studio.button} variant="light" />
+              <Button href={href("/private-label/label-design")} label={copy.routes.privateLabelStudio.name} variant="ghost-light" />
             </div>
-          </div>
-          <div className="plb-hero-media reveal reveal-delay-1">
-            <div style={{ background: "#F4EFE3", aspectRatio: "4 / 3", display: "grid", placeItems: "center", padding: "8%" }}>
-              <PrivateLabelMark locale={locale} id="plb-hero-mark" title={p.hero.imageAlt} />
-            </div>
-          </div>
+            <p className="s-note">{p.studio.account}</p>
+          </>
+        }
+      >
+        <div data-rv>
+          <StudioShowcase shots={p.studio.shots} images={SHOTS} />
         </div>
-      </section>
+      </Band>
 
-      <section className="section section-cream">
-        <div className="container">
-          <div className="section-header centered reveal">
-            <span className="eyebrow-dark">{p.why.eyebrow}</span>
-            <h2>{p.why.title}</h2>
-          </div>
-          <div className="plb-why mt-12">
-            {p.why.items.map((item, i) => (
-              <article key={item.title} className={`plb-why-card reveal${i ? ` reveal-delay-${Math.min(i, 3)}` : ""}`}>
-                <span className="plb-why-n">{String(i + 1).padStart(2, "0")}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
+      {/* 03 — the steps */}
+      <Band
+        id="steps"
+        n={3}
+        tag={p.steps.eyebrow}
+        title={p.steps.title}
+        side={<Button href={href("/private-label/how-it-works")} label={copy.routes.privateLabelHow.name} variant="ghost" />}
+      >
+        <div data-rv>
+          <Steps items={p.steps.items} />
         </div>
-      </section>
+      </Band>
 
-      <section className="section plb-studio-section" id="studio">
-        <div className="container">
-          <div className="plb-studio-head">
-            <div className="reveal">
-              <span className="eyebrow-dark">{p.studio.eyebrow}</span>
-              <h2>{p.studio.title}</h2>
-              <p className="lead">{p.studio.text}</p>
-            </div>
-            <div className="plb-studio-side reveal reveal-delay-1">
-              <ul className="plb-points">
-                {p.studio.points.map((point) => <li key={point}>{point}</li>)}
-              </ul>
-              <a href={STUDIO_URL} className="btn btn-primary">{p.studio.button} →</a>
-              <p className="plb-note">{p.studio.account}</p>
-            </div>
-          </div>
-          <div className="reveal reveal-delay-1">
-            <StudioShowcase shots={p.studio.shots} images={SHOTS} />
-          </div>
-        </div>
-      </section>
+      {/* 04 — bottles */}
+      <Band
+        id="formats"
+        n={4}
+        tone="card"
+        tag={p.formats.eyebrow}
+        title={p.formats.title}
+        side={<Button href={href("/private-label/packaging")} label={copy.routes.privateLabelPackaging.name} variant="ghost" />}
+      >
+        <Tiles columns={3} items={p.formats.cards.map((card) => ({ kicker: card.kicker, title: card.title, text: card.text, items: card.items }))} />
+      </Band>
 
-      <section className="section-sm section-cream">
-        <div className="container">
-          <div className="section-header centered reveal">
-            <span className="eyebrow-dark">{p.steps.eyebrow}</span>
-            <h2>{p.steps.title}</h2>
-          </div>
-          <ol className="plb-steps reveal">
-            {p.steps.items.map((step, i) => (
-              <li key={step.title}>
-                <span className="plb-step-n">{i + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      {/* 05 — countries with a label template, by region */}
+      <PhotoBand
+        image={oliveBranchSea}
+        n={5}
+        tag={copy.privateLabelMarkets.eyebrow}
+        title={copy.privateLabelMarkets.title}
+        text={copy.privateLabelMarkets.lead}
+        actions={[{ href: href("/private-label/markets"), label: copy.routes.privateLabelMarkets.name }]}
+        cards={REGIONS.map((region) => {
+          const names = markets
+            .filter((m) => m.region === region)
+            .map((m) => countryName(m.code, locale))
+            .sort(collator.compare);
+          return { kicker: String(names.length), title: copy.privateLabelMarkets.regions[region], text: names.join(" · ") };
+        })}
+      />
 
-      <section className="section">
-        <div className="container">
-          <div className="section-header centered reveal">
-            <span className="eyebrow-dark">{p.formats.eyebrow}</span>
-            <h2>{p.formats.title}</h2>
-          </div>
-          <div className="plb-formats mt-12">
-            {p.formats.cards.map((card, i) => (
-              <article key={card.title} className={`plb-format reveal${i ? ` reveal-delay-${i}` : ""}`}>
-                <span className="plb-format-kicker">{card.kicker}</span>
-                <h3>{card.title}</h3>
-                <p>{card.text}</p>
-                <ul>{card.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <SectionIndex path="/private-label" n={6} />
 
-      <div className="cta-band">
-        <div className="container plb-cta">
-          <div className="reveal">
-            <h2>{p.cta.title}</h2>
-            <p>{p.cta.text}</p>
-          </div>
-          <div className="plb-actions reveal reveal-delay-1">
-            <a href={STUDIO_URL} className="btn btn-gold">{p.cta.studio} →</a>
-            <Link href={href("/contact")} className="btn btn-outline-light">{p.cta.quote}</Link>
-          </div>
-        </div>
-      </div>
-    </>
+      <Closing
+        image={millennialTrees}
+        title={p.cta.title}
+        text={p.cta.text}
+        actions={[
+          { href: STUDIO_URL, label: p.cta.studio },
+          { href: quote, label: p.cta.quote },
+        ]}
+      />
+    </UxPage>
   );
 }

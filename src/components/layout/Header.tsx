@@ -8,14 +8,15 @@ import logoWhite from "@/assets/images/logo-olived-white.png";
 import logoBlack from "@/assets/images/logo-olived-black.png";
 import { localizeHref, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { lightHeaderRoutes, navItems, orzetaSite } from "@/lib/site";
+import type { Menus } from "@/lib/menu";
+import { navItems, orzetaSite } from "@/lib/site";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** "Get started" opens the OLIVED Studio sign-up (app/studio), which leads into the studio. */
 const STUDIO_SIGN_UP = "/studio/register";
 
-export function Header({ locale, t }: { locale: Locale; t: Dictionary["common"] }) {
+export function Header({ locale, t, menus }: { locale: Locale; t: Dictionary["common"]; menus: Menus }) {
   const fullPath = usePathname();
   // Menu state is keyed on the full path, so switching language also closes it.
   const pathname = stripLocale(fullPath);
@@ -25,6 +26,39 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["common"] 
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const menuOpen = menuOpenOn === fullPath;
   const toggleRef = useRef<HTMLButtonElement>(null);
+  // The open drop-down: the item it belongs to and the route it was opened on (navigating closes it).
+  const [dropdown, setDropdown] = useState<{ item: string; on: string } | null>(null);
+  const openItem = dropdown?.on === fullPath ? dropdown.item : null;
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const openDropdown = (item: string) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setDropdown({ item, on: fullPath });
+  };
+  const closeDropdownSoon = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setDropdown(null), 160);
+  };
+
+  // An open drop-down closes on Escape and on a click outside the menu.
+  useEffect(() => {
+    if (!openItem) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDropdown(null);
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setDropdown(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [openItem]);
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
   const overlayRef = useRef<HTMLDivElement>(null);
 
   const isHome = pathname === "/";
@@ -75,10 +109,11 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["common"] 
   };
 
   const headerClass = [
-    "site-header",
-    lightHeaderRoutes.has(pathname) && "site-header-light",
+    // Every page opens on the light page colour, so the header always uses its dark-text variant.
+    "site-header site-header-light",
     scrolled && "is-scrolled",
     menuOpen && "is-menu-open",
+    openItem && "is-dropdown-open",
   ]
     .filter(Boolean)
     .join(" ");
@@ -93,18 +128,81 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["common"] 
               <Image src={logoBlack} alt="" className="logo-dark" loading="eager" />
             </Link>
 
-            <nav className="main-nav" aria-label={t.mainNavigation}>
+            <nav className="main-nav" aria-label={t.mainNavigation} ref={navRef}>
               {navItems.map((item) => {
-                const active = pathname === item.href;
-                return (
+                const current = pathname === item.href;
+                // A section's pages keep its menu item highlighted.
+                const active = current || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+                const menu = menus[item.href];
+                const link = (
                   <Link
-                    key={item.href}
                     href={href(item.href)}
                     className={active ? "nav-item active" : "nav-item"}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={current ? "page" : active ? "true" : undefined}
+                    onClick={(e) => {
+                      // On touch screens (no hover) the first tap opens the drop-down, the second follows the link.
+                      if (menu && openItem !== item.href && window.matchMedia("(hover: none)").matches) {
+                        e.preventDefault();
+                        openDropdown(item.href);
+                      }
+                    }}
                   >
                     {t.nav[item.key]}
                   </Link>
+                );
+                if (!menu) return <span key={item.href} className="nav-group">{link}</span>;
+                const open = openItem === item.href;
+                const panelId = `nav-panel-${item.key}`;
+                return (
+                  <div
+                    key={item.href}
+                    className={open ? "nav-group has-menu is-open" : "nav-group has-menu"}
+                    onMouseEnter={() => openDropdown(item.href)}
+                    onMouseLeave={closeDropdownSoon}
+                  >
+                    {link}
+                    <button
+                      type="button"
+                      className="nav-caret"
+                      aria-expanded={open}
+                      aria-controls={panelId}
+                      aria-label={`${t.nav[item.key]}: ${menu.overview.label}`}
+                      onClick={() => (open ? setDropdown(null) : openDropdown(item.href))}
+                    >
+                      <svg viewBox="0 0 10 6" aria-hidden="true">
+                        <path d="M1 1l4 4 4-4" />
+                      </svg>
+                    </button>
+                    <div className="nav-panel" id={panelId} inert={!open}>
+                      <div className="nav-panel-inner">
+                        <Link href={menu.overview.href} className="nav-panel-overview" onClick={() => setDropdown(null)}>
+                          <span className="nav-panel-chip">{menu.overview.label}</span>
+                          <strong>{menu.overview.name}</strong>
+                          <span className="nav-panel-text">{menu.overview.text}</span>
+                          <i aria-hidden="true">→</i>
+                        </Link>
+                        <ul className="nav-panel-links">
+                          {menu.links.map((l) => (
+                            <li key={l.href}>
+                              <Link
+                                href={l.href}
+                                aria-current={fullPath === l.href ? "page" : undefined}
+                                onClick={() => setDropdown(null)}
+                              >
+                                <span className={l.bottle ? "nav-panel-thumb is-bottle" : "nav-panel-thumb"}>
+                                  <Image src={l.image} alt="" sizes="64px" />
+                                </span>
+                                <span>
+                                  <strong>{l.name}</strong>
+                                  <span className="nav-panel-text">{l.text}</span>
+                                </span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
                 );
               })}
               <a href={orzetaSite.href} target="_blank" rel="noopener" className="nav-item nav-item-external">
@@ -149,14 +247,26 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["common"] 
         onKeyDown={onOverlayKeyDown}
       >
         {navItems.map((item) => (
-          <Link
-            key={item.href}
-            href={href(item.href)}
-            className={pathname === item.href ? "mobile-nav-link active" : "mobile-nav-link"}
-            onClick={() => closeMenu(false)}
-          >
-            {t.nav[item.key]}
-          </Link>
+          <div key={item.href} className="mobile-nav-group">
+            <Link
+              href={href(item.href)}
+              className={pathname === item.href ? "mobile-nav-link active" : "mobile-nav-link"}
+              onClick={() => closeMenu(false)}
+            >
+              {t.nav[item.key]}
+            </Link>
+            {menus[item.href] && (
+              <ul className="mobile-nav-sub">
+                {menus[item.href]!.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} aria-current={fullPath === l.href ? "page" : undefined} onClick={() => closeMenu(false)}>
+                      {l.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         ))}
         <a href={orzetaSite.href} target="_blank" rel="noopener" className="mobile-nav-link" onClick={() => closeMenu(false)}>
           {t.nav[orzetaSite.key]} <span aria-hidden="true">↗</span>

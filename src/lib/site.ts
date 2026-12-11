@@ -38,8 +38,5 @@ export const navItems = [
 /** The ORZETA brand's own website, shown after the main items; it opens in a new tab. */
 export const orzetaSite = { href: "https://orzeta.com/", key: "orzeta" } as const;
 
-/** Pages without a dark hero image use the light header variant. */
-export const lightHeaderRoutes = new Set(["/bulk-olive-oil", "/packaged-products", "/private-label"]);
-
 /** Base URL of the olived-backend API. */
 export const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");

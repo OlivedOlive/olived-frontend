@@ -1,38 +1,25 @@
+import ancientOliveTrunk from "@/assets/images/site/ancient-olive-trunk.webp";
+import containerShip from "@/assets/images/site/container-ship.webp";
+import fillingLine from "@/assets/images/site/filling-line.webp";
+import groveAerial from "@/assets/images/site/grove-aerial.webp";
+import labTasting from "@/assets/images/site/lab-tasting.webp";
+import millDecanters from "@/assets/images/site/mill-decanters.webp";
+import sfaxOrchardsArchive from "@/assets/images/site/sfax-orchards-archive.webp";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import bulkHarvest from "@/assets/images/bulk-olives-harvest.jpg";
-import bulkVessel from "@/assets/images/bulk/bulk-vessel.webp";
-import evoo from "@/assets/images/evoo-conventional.jpg";
-import flexitank from "@/assets/images/format-flexitank.jpg";
 import heritage from "@/assets/images/heritage.jpg";
-import groveRowsTunisia from "@/assets/images/story/grove-rows-tunisia.webp";
-import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
-import laboratory from "@/assets/images/laboratory.jpg";
-import orzetaPet from "@/assets/images/orzeta-pet.webp";
-import orzetaTin from "@/assets/images/orzeta-tin.webp";
-import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
 import millennialTrees from "@/assets/images/millennial-trees.jpg";
-import qualityHero from "@/assets/images/quality-hero.jpg";
-import groves from "@/assets/images/groves-harvest.jpg";
-import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
-import harvestTrailer from "@/assets/images/story/harvest-trailer.webp";
+import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
 import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
-import olivesHandCrate from "@/assets/images/story/olives-hand-crate.webp";
 import orzetaGroveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { Faq } from "@/components/landing/Faq";
-import { HouseStory } from "@/components/landing/HouseStory";
-import { LandingEffects } from "@/components/landing/LandingEffects";
-import { icons, Lines, SplitButton, Tag } from "@/components/landing/parts";
-import { Process } from "@/components/landing/Process";
-import { RangeAccordion } from "@/components/landing/RangeAccordion";
-import { StoryTimeline } from "@/components/landing/StoryTimeline";
-import { Wordmark } from "@/components/landing/Wordmark";
-import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
-import { alternates, localizeHref, locales } from "@/i18n/config";
+import { orzetaBottles } from "@/components/OrzetaBottles";
+import { Faq, Steps } from "@/components/site/blocks";
+import { Band, Button, Closing, Figures, Hero, Marquee, PhotoBand, Tiles, UxPage } from "@/components/site/ui";
+import { getSiteCopy } from "@/content/copy";
+import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { openGraphDefaults, site } from "@/lib/site";
+import { openGraphDefaults } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -47,276 +34,202 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const organizationJsonLd = (description: string) => ({
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: site.name,
-  url: `${site.url}/`,
-  description,
-  foundingDate: "1916",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address.street,
-    addressLocality: site.address.city,
-    addressCountry: site.address.countryCode,
-  },
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: "+216-92-300-800",
-    email: site.email,
-    contactType: "sales",
-    availableLanguage: [...locales],
-  },
-});
-
-// Numbers and links stay here; their labels come from the dictionary in the same order.
+// Links and photos stay here; their labels come from the dictionary in the same order.
 const offerLinks = ["/bulk-olive-oil", "/packaged-products", "/private-label"];
-const offerIcons = [icons.plus, icons.leaf, icons.doc];
-const edgeIcons = [icons.leaf, icons.scale, icons.check, icons.globe];
-const processThumbs = [olivesHandCrate, bulkHarvest, evoo, laboratory, bulkVessel];
+const offerImages = [containerShip, orzetaGroveCrates, fillingLine];
 const rangeImages = [orzetaBottles.sun, orzetaBottles.grove, orzetaBottles.organic];
-
-/** One photo per packaging tab; glass (null) shows each signature's own bottle. */
-const packImages = [null, orzetaPet, orzetaTin];
-
-const formatNumber = (n: number) => n.toLocaleString("en-US");
-
-/** One photo per chapter of the OLIVED story, in the order of the dictionary's chapters. */
-const STORY_PHOTOS = [harvestLadder, harvestTrailer, orzetaGroveCrates];
+const rangeLinks = ["/packaged-products/sun", "/packaged-products/grove", "/packaged-products/organic"];
 
 /** One photo per chapter of olive oil in Tunisia: Carthage, Rome, the Sfax plantations, today's harvest. */
-const TUNISIA_PHOTOS = [oliveBranchSea, oliveTreeSunset, groveRowsTunisia, millennialTrees];
+const TUNISIA_PHOTOS = [oliveBranchSea, oliveTreeSunset, sfaxOrchardsArchive, millennialTrees];
 
+/** Certifications, accreditations and laboratories: proper names, the same in every language. */
+const TRUST = ["International Olive Council", "ONH Tunisia", "FDA Registered", "EU Organic", "USDA Organic", "ISO 22000", "Halal", "SGS", "Oléa Conseil", "TTS"];
+
+const formatNumber = (n: number) => n.toLocaleString("en-US");
 /** Units written straight after the number ("40+", "30%"); words get a space ("1,500 ha"). */
-const tightUnit = (unit: string) => unit === "+" || unit === "%";
+const figure = (s: { value: number; unit: string; text: string }) => ({
+  value: `${formatNumber(s.value)}${s.unit === "+" || s.unit === "%" ? s.unit : ` ${s.unit}`}`,
+  label: s.text,
+});
 
 /**
- * The home page: a hero, then Tunisia and its olive oil, the OLIVED story, the offer and the process,
- * and the range, advantages, questions and quote form to finish. The scroll behaviour
- * (smooth scrolling, reveals, parallax) is added by LandingEffects; styles are in landing.css.
+ * The home page, told in ten chapters after the opening:
+ *  01 The origin (Tunisia, the land)        06 The possibilities (bulk, ORZETA, private label)
+ *  02 The legacy (the family, 1916 → today) 07 The signature (the ORZETA range)
+ *  03 The strength (scale, Sfax → world)    08 The difference (why OLIVED)
+ *  04 The craft (harvest → shipment)        09 The dialogue (questions and answers)
+ *  05 The promise (quality, certifications) 10 The next chapter (the quote form, #export-enquiry,
+ *                                              which the header's quote button opens)
+ * Chapter labels and lines: content/copy (homeChapters); everything else: the dictionary.
  */
 export default async function HomePage() {
   const { locale, t } = await getDictionary();
   const l = t.home.landing;
+  const ch = (await getSiteCopy(locale)).homeChapters;
   const href = (path: string) => localizeHref(locale, path);
-
-  const offerCard = (index: number) => {
-    const card = l.offer.cards[index];
-    return (
-      <Link href={href(offerLinks[index])} className="ld-tile ld-card" data-rv>
-        <i className="ld-icon">{offerIcons[index]}</i>
-        <h3>{card.title}</h3>
-        <p>{card.text}</p>
-      </Link>
-    );
-  };
+  // The house motto ("Old Lands, Infinite Value, Every Drop."), already translated in every language.
+  const motto = l.hero.title[1]!;
+  const heroTitle = motto.charAt(0).toLocaleUpperCase(locale) + motto.slice(1);
+  const [single, scale, verified] = l.edge.cards;
 
   return (
-    <div className="ld">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd(t.meta.siteDescription)).replace(/</g, "\\u003c") }}
-      />
-      <LandingEffects />
-
-      {/* ===== HERO ===== */}
-      <section className="ld-hero ld-photo" id="home">
-        <Image src="/hero-poster.webp" alt="" fill priority sizes="100vw" data-parallax />
-        <div className="ld-hero-top" data-rv-group>
-          <Lines as="h1" lines={l.hero.title} initials={locale === "ar" ? [] : [1]} />
-          <Link href={href("/maison")} className="ld-link" data-rv>
-            {l.hero.link} <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <div className="ld-hero-card" data-rv>
-          <div className="ld-hero-thumb">
-            <Image src={orzetaBottles.grove} alt={l.hero.bottleAlt} sizes="90px" />
-          </div>
-          <div>
-            <h2>{l.hero.card.title}</h2>
-            <p>{l.hero.card.text}</p>
-            <SplitButton href="#export-enquiry" light>
-              {l.hero.card.button}
-            </SplitButton>
-          </div>
-        </div>
-        <Wordmark text={l.wordmark} />
-      </section>
-
-      {/* ===== 01 TUNISIA: the land, then olive oil through the ages ===== */}
-      <section className="ld-section ld-house">
-        <div className="ld-center" data-rv-group>
-          <Tag n={1}>{l.tunisia.tag}</Tag>
-          <Lines lines={l.tunisia.title} />
-        </div>
-
-        <div className="ld-grove" data-grove>
-          <div className="ld-grove-frame">
-            <Image src={heritage} alt={l.tunisia.groveAlt} fill sizes="100vw" className="ld-grove-img" />
-            <div className="ld-grove-shade" />
-          </div>
-          <p className="ld-grove-caption">{l.tunisia.caption}</p>
-          <ul className="ld-grove-stats" data-rv-group>
-            {l.tunisia.stats.map((stat) => (
-              <li key={stat.unit} className="ld-grove-stat" data-rv>
-                <strong>
-                  <span className="count-up" data-target={stat.value}>{formatNumber(stat.value)}</span>
-                  {tightUnit(stat.unit) ? stat.unit : <> {stat.unit}</>}
-                </strong>
-                <span>{stat.text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="ld-bigtext" data-scrolltext>
-          {l.tunisia.text.split(" ").map((word, i) => (
-            <span key={i}>{word} </span>
-          ))}
-        </p>
-
-        <div className="ld-story">
-          <div className="ld-center" data-rv-group>
-            <p className="ld-story-tag" data-rv>{l.tunisia.storyTag}</p>
-          </div>
-          <div data-rv-group>
-            <div data-rv>
-              <StoryTimeline chapters={l.tunisia.chapters} photos={TUNISIA_PHOTOS} labels={l.house.storyNav} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== 02 THE HOUSE: the OLIVED story, told while scrolling ===== */}
-      <HouseStory
-        heading={
-          <>
-            <Tag n={2} light>
-              {l.house.tag}
-            </Tag>
-            <Lines lines={l.house.title} />
-          </>
-        }
-        text={l.house.text}
-        image={groves}
-        imageAlt={l.house.groveAlt}
-        caption={l.house.caption}
-        stats={l.house.stats}
-        storyTag={l.house.storyTag}
-        chapters={l.house.chapters}
-        photos={STORY_PHOTOS}
+    <UxPage>
+      <Hero
+        image={groveAerial}
+        tag={t.home.hero.eyebrow}
+        title={heroTitle}
+        // Initials only where words are separated by spaces in a Latin or Cyrillic script.
+        initials={/^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(heroTitle)}
+        lead={t.home.hero.subtitle}
+        actions={[
+          { href: "#export-enquiry", label: l.hero.card.button },
+          { href: href("/maison"), label: l.hero.link },
+        ]}
+        size="main"
       />
 
-      {/* ===== 03 OUR OFFER ===== */}
-      <section className="ld-section" id="sourcing">
-        <div className="ld-head" data-rv-group>
-          <div>
-            <Tag n={3}>{l.offer.tag}</Tag>
-            <Lines lines={l.offer.title} soft />
+      {/* 01 The origin: Tunisia, the land of olive oil */}
+      <Band id="origin" n={1} tag={ch.origin.label} title={ch.origin.title} lead={l.tunisia.text}>
+        <div className="ux-feature">
+          <div className="ux-feature-media">
+            <Image src={heritage} alt={l.tunisia.groveAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
           </div>
-          <div className="ld-head-side" data-rv>
-            <SplitButton href="#export-enquiry">{l.offer.button}</SplitButton>
+          <div className="ux-feature-copy">
+            <h3>{l.tunisia.title.join(" ")}</h3>
+            <Figures items={l.tunisia.stats.map(figure)} />
+            <p>{l.tunisia.caption}</p>
           </div>
         </div>
-        {/* Row 1: gap, bulk card, bulk photo, gap. Row 2: ORZETA card, bottles, private label photo, private label card.
-            The two photos load eagerly: they are the largest images on screen when the page is opened or
-            reloaded at this section (for example from the header's link to #sourcing). */}
-        <div className="ld-bento" data-rv-group>
-          <div className="ld-tile-empty" />
-          {offerCard(0)}
-          <div className="ld-tile ld-photo" data-rv>
-            <Image src={flexitank} alt={l.offer.photoAlts[0]} fill loading="eager" sizes="(max-width: 900px) 100vw, 25vw" data-parallax />
-          </div>
-          <div className="ld-tile-empty" />
-          {offerCard(1)}
-          <div className="ld-tile ld-bottles" data-rv>
-            <OrzetaBottles alts={{ sun: l.offer.photoAlts[1], grove: "", organic: "" }} />
-          </div>
-          <div className="ld-tile ld-photo" data-rv style={{ background: "#F4EFE3", display: "grid", placeItems: "center", padding: "10%" }}>
-            <PrivateLabelMark locale={locale} id="home-pl-mark" title={l.offer.photoAlts[2]} />
-          </div>
-          {offerCard(2)}
-        </div>
-      </section>
-
-      {/* ===== 04 THE PROCESS ===== */}
-      <Process
-        steps={l.process.steps}
-        thumbs={processThumbs}
-        background={<Image src={qualityHero} alt="" fill sizes="100vw" />}
-        tag={
-          <Tag n={4} light>
-            {l.process.tag}
-          </Tag>
-        }
-      />
-
-      {/* ===== 05 THE ORZETA RANGE ===== */}
-      <section className="ld-section">
-        <RangeAccordion
-          rows={l.range.rows}
-          images={rangeImages}
-          tabs={l.range.tabs}
-          formats={l.range.formats}
-          packs={l.range.packs}
-          packImages={packImages}
-          useLabel={l.range.useLabel}
-          formatsLabel={l.range.formatsLabel}
-          heading={
-            <div>
-              <Tag n={5}>{l.range.tag}</Tag>
-              <Lines lines={l.range.title} soft />
-            </div>
-          }
-          button={<SplitButton href={href("/packaged-products")}>{l.range.button}</SplitButton>}
+        <Tiles
+          columns={4}
+          items={l.tunisia.chapters.map((c, i) => ({ title: c.title, text: c.text, kicker: c.year, image: TUNISIA_PHOTOS[i], imageAlt: c.alt }))}
         />
-      </section>
+      </Band>
 
-      {/* ===== 06 OUR ADVANTAGE ===== */}
-      <section className="ld-edge ld-photo">
-        <Image src={millennialTrees} alt="" fill sizes="100vw" data-parallax />
-        <div className="ld-edge-top" data-rv-group>
-          <Tag n={6} light>
-            {l.edge.tag}
-          </Tag>
-          <Lines lines={l.edge.title} />
-        </div>
-        <div className="ld-edge-cards" data-rv-group>
-          {l.edge.cards.map((card, i) => (
-            <div className="ld-glass" key={card.title} data-rv>
-              <i className="ld-icon ld-icon-lime">{edgeIcons[i]}</i>
-              <h3>{card.title}</h3>
-              <p>{card.text}</p>
+      {/* 02 The legacy: the family, from 1916 to today */}
+      <PhotoBand
+        image={ancientOliveTrunk}
+        n={2}
+        tag={ch.legacy.label}
+        title={ch.legacy.title}
+        text={l.house.text}
+        cards={l.house.chapters.map((c) => ({ title: c.title, text: c.text, kicker: c.year }))}
+        actions={[{ href: href("/maison/history"), label: l.hero.link }]}
+      />
+
+      {/* 03 The strength: rooted in Sfax, exporting to the world */}
+      <Band id="strength" n={3} tag={ch.strength.label} title={ch.strength.title} lead={l.house.chapters[2]!.text}>
+        <Figures items={l.house.stats.map(figure)} />
+        <div className="ux-feature ux-feature-reverse">
+          <div className="ux-feature-media">
+            <Image src={millDecanters} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
+          </div>
+          <div className="ux-feature-copy">
+            {[single, scale].map((c) => (
+              <div key={c!.title}>
+                <h3>{c!.title}</h3>
+                <p>{c!.text}</p>
+              </div>
+            ))}
+            <div className="ux-actions">
+              <Button href={href("/maison/groves-and-mill")} label={t.common.nav.maison} variant="ghost" />
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== 07 HELP ===== */}
-      <section className="ld-section ld-help">
-        <div className="ld-center" data-rv-group>
-          <Tag n={7}>{l.help.tag}</Tag>
-          <Lines lines={l.help.title} soft />
-        </div>
-        <Faq items={t.bulk.faq.items} />
-      </section>
-
-      {/* ===== 08 GET STARTED + QUOTE FORM ===== */}
-      <section className="ld-start ld-photo scroll-mt-[100px]" id="export-enquiry">
-        <Image src={heritage} alt="" fill sizes="100vw" data-parallax />
-        <div className="ld-start-panel" data-rv-group>
-          <Tag n={8} light>
-            {l.start.tag}
-          </Tag>
-          <Lines lines={[l.start.title]} />
-          <p className="ld-start-text" data-rv>
-            {l.start.text}
-          </p>
-          <div data-rv>
-            <EnquiryForm source="home" t={t.form} />
           </div>
         </div>
-      </section>
-    </div>
+      </Band>
+
+      {/* 04 The craft: from the grove to the shipment */}
+      <Band id="craft" n={4} tone="card" tag={ch.craft.label} title={ch.craft.title}>
+        <Steps items={l.process.steps.map((s) => ({ title: s.name, text: `${s.title} ${s.text}` }))} />
+      </Band>
+
+      {/* 05 The promise: verified quality */}
+      <Band id="promise" n={5} tag={ch.promise.label} title={ch.promise.title}>
+        <div className="ux-feature">
+          <div className="ux-feature-media">
+            <Image src={labTasting} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
+          </div>
+          <div className="ux-feature-copy">
+            <div>
+              <h3>{verified!.title}</h3>
+              <p>{verified!.text}</p>
+            </div>
+            <ul className="s-chips" aria-label={t.quality.certsLabel}>
+              {TRUST.slice(0, 7).map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+            <div className="ux-actions">
+              <Button href={href("/quality")} label={t.common.nav.quality} />
+            </div>
+          </div>
+        </div>
+      </Band>
+      <Marquee label={t.quality.certsLabel} items={TRUST} />
+
+      {/* 06 The possibilities: three ways to work with us */}
+      <Band
+        id="sourcing"
+        n={6}
+        tag={ch.possibilities.label}
+        title={ch.possibilities.title}
+        side={<Button href="#export-enquiry" label={l.offer.button} variant="ghost" />}
+      >
+        <Tiles
+          columns={3}
+          items={l.offer.cards.map((card, i) => ({
+            href: href(offerLinks[i]!),
+            title: card.title,
+            text: card.text,
+            image: offerImages[i],
+            imageAlt: l.offer.photoAlts[i],
+          }))}
+        />
+      </Band>
+
+      {/* 07 The signature: the ORZETA range */}
+      <Band
+        id="signature"
+        n={7}
+        tone="card"
+        tag={ch.signature.label}
+        title={ch.signature.title}
+        side={<Button href={href("/packaged-products")} label={l.range.button} variant="ghost" />}
+      >
+        <ul className="ux-range">
+          {l.range.rows.map((row, i) => (
+            <li key={row.name}>
+              <div className="ux-range-media">
+                <Image src={rangeImages[i]!} alt="" fill sizes="160px" />
+              </div>
+              <div>
+                <span className="ux-kicker">
+                  {row.role} · {row.use}
+                </span>
+                <h3>{row.name}</h3>
+                <p>{row.text}</p>
+              </div>
+              <Button href={href(rangeLinks[i]!)} label={l.range.button} variant="ghost" />
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      {/* 08 The difference: why OLIVED */}
+      <Band id="difference" n={8} tone="dark" tag={ch.difference.label} title={ch.difference.title}>
+        <Tiles columns={4} numbered items={l.edge.cards.map((card) => ({ title: card.title, text: card.text }))} />
+      </Band>
+
+      {/* 09 The dialogue: questions and answers */}
+      <Band id="dialogue" n={9} tag={ch.dialogue.label} title={ch.dialogue.title}>
+        <Faq items={t.bulk.faq.items} />
+      </Band>
+
+      {/* 10 The next chapter: the quote form */}
+      <Closing id="export-enquiry" n={10} tag={ch.nextChapter.label} title={ch.nextChapter.title} text={l.start.text}>
+        <EnquiryForm source="home" t={t.form} />
+      </Closing>
+    </UxPage>
   );
 }
