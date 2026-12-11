@@ -226,7 +226,7 @@ export function Header({
             <div className="header-actions">
               <SiteSearch {...search} />
               <LanguageSwitch locale={locale} label={t.language} />
-              <ThemeToggle toDark={t.themeToDark} toLight={t.themeToLight} />
+              <ThemeToggle labels={{ label: t.themeLabel, light: t.themeLight, dark: t.themeDark, system: t.themeSystem }} />
               <Link href={quoteHref} className="btn btn-outline-light">
                 {t.requestQuote}
               </Link>
