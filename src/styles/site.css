@@ -237,6 +237,7 @@ html[lang="ar"] .ux-tile-top { letter-spacing: 0; font-size: 13px; }
 
 /* ----- Photo + text rows ----- */
 .ux-feature { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(40px, 7vw, 140px); align-items: center; }
+.ux-feature + *, * + .ux-feature { margin-top: clamp(64px, 7vw, 112px); }
 .ux-feature + .ux-feature { margin-top: clamp(80px, 10vw, 160px); }
 .ux-feature-reverse { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
 .ux-feature-reverse .ux-feature-media { order: 2; }
