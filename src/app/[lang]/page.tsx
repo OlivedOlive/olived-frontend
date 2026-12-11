@@ -21,11 +21,12 @@ import { Faq, Steps } from "@/components/site/blocks";
 import { ChapterIndex } from "@/components/site/ChapterIndex";
 import { DownloadCenter, HarvestBox } from "@/components/site/commercial";
 import { Band, Button, Closing, Figures, Hero, Marquee, PhotoBand, Tiles, UxPage } from "@/components/site/ui";
-import { grades } from "@/content/catalog";
+import { grades, markets, marketSlug, type Market } from "@/content/catalog";
 import { commercial } from "@/content/commercial";
 import { fill, getSiteCopy } from "@/content/copy";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { countryName } from "@/lib/route-names";
 import { openGraphDefaults } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,6 +50,8 @@ const rangeLinks = ["/packaged-products/sun", "/packaged-products/grove", "/pack
 
 /** OLIVED Studio, the online label designer (app/studio). */
 const STUDIO = "/studio";
+/** Export regions, in the order of the markets page. */
+const REGIONS: Market["region"][] = ["europe", "americas", "gulf", "asia", "oceania"];
 
 /** Logos of the bodies that certify or test the oil; names are proper names, the same in every language. */
 const LOGOS = [
@@ -72,14 +75,15 @@ const figure = (s: { value: number; unit: string; text: string }) => ({
 });
 
 /**
- * The home page, told in ten chapters after the opening:
- *  01 The origin (Tunisia, the land)        06 The possibilities (bulk, ORZETA, private label, Studio)
- *  02 The legacy (the family, 1916 → today) 07 The signature (the ORZETA range)
- *  03 The strength (scale, Sfax → world)    08 The difference (why OLIVED)
- *  04 The craft (harvest → shipment)        09 The dialogue (questions and answers)
- *  05 The promise (quality, certifications) 10 The next chapter (the quote form, #export-enquiry,
- *                                              which the header's quote button opens)
- * Chapter labels and lines: content/copy (homeChapters); everything else: the dictionary.
+ * The home page, told in eleven chapters after the opening:
+ *  01 The origin (Tunisia, the land)        07 OLIVED Studio (the online label designer)
+ *  02 The legacy (the family, 1916 → today) 08 The signature (the ORZETA range)
+ *  03 The strength (scale, Sfax → world)    09 Global export (the destinations)
+ *  04 The craft (harvest → shipment)        10 The dialogue (questions and answers)
+ *  05 The promise (quality, certifications) 11 The next chapter (the quote form, #export-enquiry,
+ *  06 The possibilities (bulk, ORZETA,          which the header's quote button opens)
+ *     private label)
+ * Chapter labels and lines: content/copy (homeChapters) and the dictionary.
  */
 export default async function HomePage() {
   const { locale, t } = await getDictionary();
@@ -94,10 +98,11 @@ export default async function HomePage() {
     { id: "craft", n: 4, title: ch.craft.label },
     { id: "promise", n: 5, title: ch.promise.label },
     { id: "sourcing", n: 6, title: ch.possibilities.label },
-    { id: "signature", n: 7, title: ch.signature.label },
-    { id: "difference", n: 8, title: ch.difference.label },
-    { id: "dialogue", n: 9, title: ch.dialogue.label },
-    { id: "export-enquiry", n: 10, title: ch.nextChapter.label },
+    { id: "studio", n: 7, title: t.privateLabel.studio.eyebrow },
+    { id: "signature", n: 8, title: ch.signature.label },
+    { id: "export", n: 9, title: t.home.export.eyebrow },
+    { id: "dialogue", n: 10, title: ch.dialogue.label },
+    { id: "export-enquiry", n: 11, title: ch.nextChapter.label },
   ];
   const href = (path: string) => localizeHref(locale, path);
   // The house motto ("Old Lands, Infinite Value, Every Drop."), already translated in every language.
@@ -258,21 +263,21 @@ export default async function HomePage() {
             imageAlt: l.offer.photoAlts[i],
           }))}
         />
+      </Band>
+
+      {/* 07 OLIVED Studio: the online label designer */}
+      <Band id="studio" n={7} tone="card" tag={studio.eyebrow} title={studio.title} lead={studio.text}>
         <div className="ux-feature ux-studio">
           <div className="ux-feature-media">
             <Image src={studioFront} alt={studio.shots[1]!.alt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
           </div>
           <div className="ux-feature-copy">
-            <div>
-              <span className="ux-kicker">{studio.eyebrow}</span>
-              <h3>{studio.title}</h3>
-              <p>{studio.text}</p>
-            </div>
             <ul className="ux-checks">
               {studio.points.map((point) => (
                 <li key={point}>{point}</li>
               ))}
             </ul>
+            <p>{studio.account}</p>
             <div className="ux-actions">
               <Button href={STUDIO} label={studio.button} />
               <Button href={href("/private-label/label-design")} label={copy.routes.privateLabelStudio.name} variant="ghost" />
@@ -281,11 +286,10 @@ export default async function HomePage() {
         </div>
       </Band>
 
-      {/* 07 The signature: the ORZETA range */}
+      {/* 08 The signature: the ORZETA range */}
       <Band
         id="signature"
-        n={7}
-        tone="card"
+        n={8}
         tag={ch.signature.label}
         title={ch.signature.title}
         side={<Button href={href("/packaged-products")} label={l.range.button} variant="ghost" />}
@@ -309,13 +313,49 @@ export default async function HomePage() {
         </ul>
       </Band>
 
-      {/* 08 The difference: why OLIVED */}
-      <Band id="difference" n={8} tone="dark" tag={ch.difference.label} title={ch.difference.title}>
-        <Tiles columns={4} numbered items={l.edge.cards.map((card) => ({ title: card.title, text: card.text }))} />
+      {/* 09 Global export: the destinations we ship to */}
+      <Band
+        id="export"
+        n={9}
+        tone="dark"
+        tag={t.home.export.eyebrow}
+        title={t.home.export.title}
+        lead={t.home.export.lead}
+        side={<Button href="#export-enquiry" label={t.home.export.cta} />}
+      >
+        <div className="ux-regions">
+          {REGIONS.map((region) => (
+            <section key={region} aria-labelledby={`export-${region}`}>
+              <h3 id={`export-${region}`}>{copy.privateLabelMarkets.regions[region]}</h3>
+              <ul>
+                {markets
+                  .filter((m) => m.region === region)
+                  .map((m) => ({ m, name: countryName(m.code, locale) }))
+                  .sort((a, b) => a.name.localeCompare(b.name, locale))
+                  .map(({ m, name }) => (
+                    <li key={m.code}>
+                      <a href={href(`/private-label/markets/${marketSlug(m.code)}`)}>{name}</a>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <ul className="ux-export-features">
+          {t.home.export.features.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+        <p className="ux-export-note">
+          {copy.privateLabelMarkets.other}{" "}
+          <a href={href("/private-label/markets")}>
+            {copy.routes.privateLabelMarkets.name} <span aria-hidden="true">→</span>
+          </a>
+        </p>
       </Band>
 
-      {/* 09 The dialogue: questions and answers */}
-      <Band id="dialogue" n={9} tag={ch.dialogue.label} title={ch.dialogue.title}>
+      {/* 10 The dialogue: questions and answers */}
+      <Band id="dialogue" n={10} tag={ch.dialogue.label} title={ch.dialogue.title}>
         <div className="ux-subhead">
           <h3>{t.bulk.process.title}</h3>
         </div>
@@ -323,8 +363,8 @@ export default async function HomePage() {
         <Faq items={[hx.faq.q1, t.bulk.faq.items[0]!, hx.faq.q2, hx.faq.q3, hx.faq.q4, hx.faq.q5, hx.faq.q6]} />
       </Band>
 
-      {/* 10 The next chapter: the quote form */}
-      <Closing id="export-enquiry" n={10} tag={ch.nextChapter.label} title={ch.nextChapter.title} text={l.start.text}>
+      {/* 11 The next chapter: the quote form */}
+      <Closing id="export-enquiry" n={11} tag={ch.nextChapter.label} title={ch.nextChapter.title} text={l.start.text}>
         <EnquiryForm source="home" t={t.form} />
       </Closing>
     </UxPage>

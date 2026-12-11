@@ -32,6 +32,7 @@ const REVEAL = [
   ".bulk-analysis > *",
   ".ux-subhead",
   ".ux-dl-row",
+  ".ux-regions section",
 ].join(",");
 
 /** "1,500 ha" -> 1500 and " ha"; "40+" -> 40 and "+". Text that does not start with a number is left alone. */

@@ -851,9 +851,24 @@ html[lang="ar"] .nav-panel-inner { font-family: var(--font-body); letter-spacing
 .site-search-hit.is-active .site-search-icon:not(.is-actions) { border-color: rgba(var(--olive-rgb), 0.3); color: var(--ink); }
 
 /* ----- Home: OLIVED Studio inside "the possibilities" ----- */
-.ux-content > .ux-studio { margin-top: clamp(64px, 7vw, 112px); }
 .ux-studio .ux-feature-media img { object-fit: cover; object-position: left top; }
 .ux-checks { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ux-line, rgba(28, 27, 23, 0.14)); }
 .ux-checks li { position: relative; padding: 13px 0 13px 28px; border-bottom: 1px solid var(--ux-line, rgba(28, 27, 23, 0.14)); font-size: 15px; line-height: 1.5; }
 .ux-checks li::before { content: ""; position: absolute; inset-inline-start: 2px; top: 19px; width: 12px; height: 7px; border-left: 1.6px solid var(--ux-gold); border-bottom: 1.6px solid var(--ux-gold); transform: rotate(-45deg); }
 html[dir="rtl"] .ux-checks li { padding: 13px 28px 13px 0; }
+
+/* ----- Home 09: global export, destinations by region ----- */
+.ux-regions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 40px); }
+.ux-regions section { padding-top: 20px; border-top: 1px solid var(--ux-line); }
+.ux-regions h3 { margin: 0 0 18px; font-size: 11.5px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ux-gold); }
+html[lang="ar"] .ux-regions h3 { letter-spacing: 0; }
+.ux-regions ul { margin: 0; padding: 0; list-style: none; }
+.ux-regions li + li { margin-top: 8px; }
+.ux-regions a { font-family: var(--ux-display); font-size: clamp(19px, 1.5vw, 24px); line-height: 1.25; color: var(--ux-ink); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s ease, color 0.2s ease; }
+.ux-regions a:hover { color: var(--ux-gold); background-size: 100% 1px; }
+.ux-export-features { display: flex; flex-wrap: wrap; gap: 10px; margin: clamp(48px, 5vw, 72px) 0 0; padding: 0; list-style: none; }
+.ux-export-features li { padding: 10px 18px; border: 1px solid var(--ux-line); border-radius: 999px; font-size: 14px; color: var(--ux-ink); }
+.ux-export-note { margin: 28px 0 0; max-width: 760px; font-size: 15px; line-height: 1.6; color: var(--ux-soft); }
+.ux-export-note a { color: var(--ux-ink); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+@media (max-width: 1100px) { .ux-regions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ux-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
