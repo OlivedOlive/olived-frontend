@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "索取報價",
     requestSample: "索取樣品",
     chapters: "章節",
+    search: {
+      button: "搜尋",
+      placeholder: "搜尋頁面、產品、文件…",
+      empty: "找不到「{query}」的結果",
+      askTeam: "詢問我們的出口團隊",
+      suggested: "推薦",
+      groups: { pages: "頁面", sections: "首頁章節", downloads: "下載與文件", questions: "買家常見問題", actions: "快速操作" },
+      hintMove: "移動",
+      hintOpen: "開啟",
+      hintClose: "關閉",
+    },
     requestDocument: "索取此文件",
     officialSource: "官方來源",
     openStudio: "開啟 OLIVED Studio",
@@ -195,6 +206,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "樣品申請：{product}",
     document: "文件申請：{document}",
     quote: "報價申請：{product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "自有榨油廠，自有儲槽",
+      millText: "橄欖在採收後數小時內於我們位於斯法克斯的榨油廠壓榨，油品在出貨前存放於控溫不鏽鋼儲槽中。",
+      teamTitle: "從橄欖園到您的港口，同一個團隊",
+      teamText: "種植橄欖的團隊也負責分析、出口文件與出貨：所有事務只需一個窗口。",
+    },
+    faq: {
+      q1: { q: "我可以透過哪些方式向OLIVED採購？", a: "三種方式：散裝橄欖油，從桶裝、IBC到軟袋與油罐車；ORZETA系列，適合經銷商與零售通路；以及自有品牌代工，以玻璃、PET或鐵罐將我們的油裝瓶並貼上您的品牌。" },
+      q2: { q: "可以用我們的品牌裝瓶嗎？", a: "可以。選擇瓶型，在OLIVED Studio為您的市場設計標籤，我們負責裝瓶、檢驗，並附出口文件出貨。" },
+      q3: { q: "什麼是OLIVED Studio？", a: "專為進口商與經銷商打造的線上標籤設計工具：內建您市場的法定標示、即時合規檢查與瓶身3D預覽。設計完成後，傳送給我們的團隊審核。" },
+      q4: { q: "我可以經銷ORZETA系列嗎？", a: "可以。ORZETA共有Sun、Grove與Organic三款，容量從250 ml到5 L。申請成為經銷商，我們將寄送您市場的價目表與條件。" },
+      q5: { q: "油品附有哪些認證與文件？", a: "我們的油在IOC認證實驗室分析，出口由ONH查核，出貨前由SGS檢驗。有機油通過EU Organic與USDA NOP認證。每筆訂單均附上證書與批次文件。" },
+      q6: { q: "如何取得樣品與報價？", a: "使用本頁底部的表單或申請樣品，告訴我們產品、數量與目的地。出口團隊會在24個工作小時內回覆。" },
+    },
   },
   homeChapters: {
     origin: { label: "源起", title: "一切始於土地。" },

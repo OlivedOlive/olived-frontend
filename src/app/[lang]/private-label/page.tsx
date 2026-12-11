@@ -41,7 +41,7 @@ export default async function PrivateLabelPage() {
   const ctx = await getPageContext();
   const { locale, t, copy, href } = ctx;
   const p = t.privateLabel;
-  const quote = contactHref(href, { topic: p.hero.eyebrow });
+  const quote = contactHref(href, { interest: "privateLabel", topic: p.hero.eyebrow });
   const collator = new Intl.Collator(locale);
 
   return (

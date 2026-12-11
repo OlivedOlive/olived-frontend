@@ -8,7 +8,9 @@ import { RouteShell } from "@/components/layout/RouteShell";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteDock } from "@/components/site/QuoteDock";
+import { commercial } from "@/content/commercial";
 import { getSiteCopy } from "@/content/copy";
+import { buildSearchIndex } from "@/lib/search";
 import { SiteJsonLd } from "@/components/site/SiteJsonLd";
 import { localeDir, locales, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -107,7 +109,20 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         </noscript>
         <SiteJsonLd locale={locale} description={t.meta.siteDescription} />
         <RouteShell>
-          <Header locale={locale} t={t.common} menus={await buildMenus(locale, t)} />
+          <Header
+            locale={locale}
+            t={t.common}
+            menus={await buildMenus(locale, t)}
+            search={{
+              items: await buildSearchIndex(locale, t),
+              labels: copy.ui.search,
+              suggested: [
+                `${localizeHref(locale, "/")}#export-enquiry`,
+                ...["/bulk-olive-oil", "/packaged-products", "/private-label", "/quality", "/maison", "/contact"].map((p) => localizeHref(locale, p)),
+                commercial.catalogue.href,
+              ],
+            }}
+          />
           <main id="main">{children}</main>
           <Footer />
         </RouteShell>

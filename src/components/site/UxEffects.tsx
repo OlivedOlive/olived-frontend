@@ -30,8 +30,6 @@ const REVEAL = [
   ".o3d-section",
   ".ux-carousel",
   ".bulk-analysis > *",
-  ".ux-guide-head h3",
-  ".ux-guide-list li",
   ".ux-subhead",
   ".ux-dl-row",
 ].join(",");

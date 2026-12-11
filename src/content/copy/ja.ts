@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "見積もりを依頼",
     requestSample: "サンプルを依頼",
     chapters: "章",
+    search: {
+      button: "検索",
+      placeholder: "ページ・製品・資料を検索…",
+      empty: "「{query}」の検索結果はありません",
+      askTeam: "輸出チームに問い合わせる",
+      suggested: "おすすめ",
+      groups: { pages: "ページ", sections: "ホームの章", downloads: "ダウンロードと資料", questions: "バイヤーの質問", actions: "クイックアクション" },
+      hintMove: "で移動",
+      hintOpen: "で開く",
+      hintClose: "で閉じる",
+    },
     requestDocument: "この書類を依頼",
     officialSource: "公式情報源",
     openStudio: "OLIVED Studio を開く",
@@ -196,6 +207,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "サンプル依頼：{product}",
     document: "書類の依頼：{document}",
     quote: "見積もり依頼：{product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "自社の搾油所、自社のタンク",
+      millText: "オリーブは収穫から数時間以内にスファックスの自社搾油所で搾油され、出荷まで温度管理されたステンレスタンクで保管されます。",
+      teamTitle: "オリーブ園から貴社の港まで、ひとつのチーム",
+      teamText: "オリーブを育てるチームが、分析、輸出書類、出荷まで準備します。窓口はひとつです。",
+    },
+    faq: {
+      q1: { q: "OLIVEDからはどのように購入できますか？", a: "3つの方法があります。ドラム缶やIBCからフレキシタンク、タンクローリーまでのバルクオイル。販売代理店や小売店向けのORZETAシリーズ。そして、ガラス・PET・缶で貴社ブランドとして充填するプライベートブランドです。" },
+      q2: { q: "自社ブランドでオリーブオイルを充填できますか？", a: "はい。ボトルを選び、OLIVED Studioで市場に合わせたラベルをデザインしていただければ、充填・検査し、輸出書類とともに出荷します。" },
+      q3: { q: "OLIVED Studioとは何ですか？", a: "輸入業者・販売代理店向けのオンラインラベルデザインツールです。市場ごとの必須表示、リアルタイムの適合チェック、ボトルの3Dプレビューを備えています。完成したデザインは当社チームに送って確認を受けます。" },
+      q4: { q: "ORZETAシリーズを販売できますか？", a: "はい。ORZETAはSun、Grove、Organicの3種類で、250 mlから5 Lまでご用意しています。販売代理店としてお申し込みいただければ、貴社市場向けの価格表と条件をお送りします。" },
+      q5: { q: "オイルにはどのような認証と書類が付きますか？", a: "当社のオイルはIOC認定ラボで分析され、輸出はONHが検証し、出荷前にSGSが分析します。有機オイルはEU OrganicとUSDA NOPの認証を受けています。認証書とロット書類はご注文ごとに添付します。" },
+      q6: { q: "サンプルと見積もりはどう依頼しますか？", a: "このページ下部のフォーム、またはサンプル請求から、製品・数量・仕向地をお知らせください。輸出チームが24営業時間以内にご返信します。" },
+    },
   },
   homeChapters: {
     origin: { label: "原点", title: "すべては大地から始まる。" },

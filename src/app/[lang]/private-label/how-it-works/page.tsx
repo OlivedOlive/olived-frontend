@@ -14,7 +14,7 @@ export default async function PrivateLabelHowPage() {
   const ctx = await getPageContext();
   const { t, copy, href } = ctx;
   const p = t.privateLabel;
-  const quote = contactHref(href, { topic: p.hero.eyebrow });
+  const quote = contactHref(href, { interest: "privateLabel", topic: p.hero.eyebrow });
 
   return (
     <SubPage

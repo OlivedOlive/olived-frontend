@@ -21,7 +21,7 @@ export default async function PrivateLabelPackagingPage() {
   const { t, copy, href } = ctx;
   const p = t.privateLabel;
   const c = copy.privateLabelPackaging;
-  const quote = contactHref(href, { topic: fill(copy.contactTopics.quote, { product: `${p.hero.eyebrow} · ${c.title}` }) });
+  const quote = contactHref(href, { interest: "privateLabel", topic: fill(copy.contactTopics.quote, { product: `${p.hero.eyebrow} · ${c.title}` }) });
   const sizes = (list: readonly number[]) => list.map(formatSize).join(" · ");
 
   return (

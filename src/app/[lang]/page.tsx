@@ -4,14 +4,11 @@ import fillingLine from "@/assets/images/site/filling-line.webp";
 import groveAerial from "@/assets/images/site/grove-aerial.webp";
 import labTasting from "@/assets/images/site/lab-tasting.webp";
 import millDecanters from "@/assets/images/site/mill-decanters.webp";
-import sfaxOrchardsArchive from "@/assets/images/site/sfax-orchards-archive.webp";
 import type { Metadata } from "next";
 import Image from "next/image";
 import heritage from "@/assets/images/heritage.jpg";
-import millennialTrees from "@/assets/images/millennial-trees.jpg";
-import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
-import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
 import orzetaGroveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
+import studioFront from "@/assets/images/private-label/studio-front.jpg";
 import certEuOrganic from "@/assets/images/cert-eu-organic.jpg";
 import certUsdaOrganic from "@/assets/images/cert-usda-organic.jpg";
 import iocLogo from "@/assets/images/certs/ioc-logo.png";
@@ -50,10 +47,9 @@ const offerImages = [containerShip, orzetaGroveCrates, fillingLine];
 const rangeImages = [orzetaBottles.sun, orzetaBottles.grove, orzetaBottles.organic];
 const rangeLinks = ["/packaged-products/sun", "/packaged-products/grove", "/packaged-products/organic"];
 
-/** One photo per chapter of olive oil in Tunisia: Carthage, Rome, the Sfax plantations, today's harvest. */
-const TUNISIA_PHOTOS = [oliveBranchSea, oliveTreeSunset, sfaxOrchardsArchive, millennialTrees];
+/** OLIVED Studio, the online label designer (app/studio). */
+const STUDIO = "/studio";
 
-/** Certifications, accreditations and laboratories: proper names, the same in every language. */
 /** Logos of the bodies that certify or test the oil; names are proper names, the same in every language. */
 const LOGOS = [
   { src: iocLogo, alt: "International Olive Council" },
@@ -77,7 +73,7 @@ const figure = (s: { value: number; unit: string; text: string }) => ({
 
 /**
  * The home page, told in ten chapters after the opening:
- *  01 The origin (Tunisia, the land)        06 The possibilities (bulk, ORZETA, private label)
+ *  01 The origin (Tunisia, the land)        06 The possibilities (bulk, ORZETA, private label, Studio)
  *  02 The legacy (the family, 1916 → today) 07 The signature (the ORZETA range)
  *  03 The strength (scale, Sfax → world)    08 The difference (why OLIVED)
  *  04 The craft (harvest → shipment)        09 The dialogue (questions and answers)
@@ -107,7 +103,9 @@ export default async function HomePage() {
   // The house motto ("Old Lands, Infinite Value, Every Drop."), already translated in every language.
   const motto = l.hero.title[1]!;
   const heroTitle = motto.charAt(0).toLocaleUpperCase(locale) + motto.slice(1);
-  const [single, scale, verified] = l.edge.cards;
+  const verified = l.edge.cards[2];
+  const hx = copy.homeExtra;
+  const studio = t.privateLabel.studio;
 
   return (
     <UxPage>
@@ -142,12 +140,11 @@ export default async function HomePage() {
             <h3>{l.tunisia.title.join(" ")}</h3>
             <Figures items={l.tunisia.stats.map(figure)} />
             <p>{l.tunisia.caption}</p>
+            <div className="ux-actions">
+              <Button href={href("/maison/history")} label={copy.routes.maisonHistory.name} variant="ghost" />
+            </div>
           </div>
         </div>
-        <Tiles
-          columns={4}
-          items={l.tunisia.chapters.map((c, i) => ({ title: c.title, text: c.text, kicker: c.year, image: TUNISIA_PHOTOS[i], imageAlt: c.alt }))}
-        />
       </Band>
 
       {/* 02 The legacy: the family, from 1916 to today */}
@@ -158,22 +155,26 @@ export default async function HomePage() {
         tag={ch.legacy.label}
         title={ch.legacy.title}
         text={l.house.text}
-        cards={l.house.chapters.map((c) => ({ title: c.title, text: c.text, kicker: c.year }))}
+        // The family and the founding; the third chapter (scale, exports) is told by 03 and its figures.
+        cards={l.house.chapters.slice(0, 2).map((c) => ({ title: c.title, text: c.text, kicker: c.year }))}
         actions={[{ href: href("/maison/history"), label: l.hero.link }]}
       />
 
       {/* 03 The strength: rooted in Sfax, exporting to the world */}
-      <Band id="strength" n={3} tag={ch.strength.label} title={ch.strength.title} lead={l.house.chapters[2]!.text}>
+      <Band id="strength" n={3} tag={ch.strength.label} title={ch.strength.title}>
         <Figures items={l.house.stats.map(figure)} />
         <div className="ux-feature ux-feature-reverse">
           <div className="ux-feature-media">
             <Image src={millDecanters} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
           </div>
           <div className="ux-feature-copy">
-            {[single, scale].map((c) => (
-              <div key={c!.title}>
-                <h3>{c!.title}</h3>
-                <p>{c!.text}</p>
+            {[
+              [hx.strength.millTitle, hx.strength.millText],
+              [hx.strength.teamTitle, hx.strength.teamText],
+            ].map(([title, text]) => (
+              <div key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
               </div>
             ))}
             <div className="ux-actions">
@@ -257,23 +258,26 @@ export default async function HomePage() {
             imageAlt: l.offer.photoAlts[i],
           }))}
         />
-        <div className="ux-guide">
-          <div className="ux-guide-head">
-            <h3>{t.bulk.analysis.guideTitle}</h3>
-            <Figures items={t.bulk.analysis.stats} />
+        <div className="ux-feature ux-studio">
+          <div className="ux-feature-media">
+            <Image src={studioFront} alt={studio.shots[1]!.alt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
           </div>
-          <ol className="ux-guide-list">
-            {t.bulk.analysis.guide.map((g) => (
-              <li key={g.volume}>
-                <span className="ux-guide-vol">{g.volume}</span>
-                <span className="ux-guide-fmt">{g.format}</span>
-                <span className="ux-guide-why">{g.why}</span>
-                <a href={contact({ interest: "bulk", topic: `${g.format} · ${g.volume}` })} className="ux-guide-go">
-                  {copy.ui.requestQuote} <span aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))}
-          </ol>
+          <div className="ux-feature-copy">
+            <div>
+              <span className="ux-kicker">{studio.eyebrow}</span>
+              <h3>{studio.title}</h3>
+              <p>{studio.text}</p>
+            </div>
+            <ul className="ux-checks">
+              {studio.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+            <div className="ux-actions">
+              <Button href={STUDIO} label={studio.button} />
+              <Button href={href("/private-label/label-design")} label={copy.routes.privateLabelStudio.name} variant="ghost" />
+            </div>
+          </div>
         </div>
       </Band>
 
@@ -316,7 +320,7 @@ export default async function HomePage() {
           <h3>{t.bulk.process.title}</h3>
         </div>
         <Steps items={t.bulk.process.steps} />
-        <Faq items={t.bulk.faq.items} />
+        <Faq items={[hx.faq.q1, t.bulk.faq.items[0]!, hx.faq.q2, hx.faq.q3, hx.faq.q4, hx.faq.q5, hx.faq.q6]} />
       </Band>
 
       {/* 10 The next chapter: the quote form */}

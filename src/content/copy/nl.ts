@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "Offerte aanvragen",
     requestSample: "Monster aanvragen",
     chapters: "Hoofdstukken",
+    search: {
+      button: "Zoeken",
+      placeholder: "Zoek pagina’s, producten, documenten…",
+      empty: "Geen resultaten voor ‘{query}’",
+      askTeam: "Vraag het ons exportteam",
+      suggested: "Suggesties",
+      groups: { pages: "Pagina’s", sections: "Hoofdstukken van de homepage", downloads: "Downloads & documenten", questions: "Vragen van inkopers", actions: "Snelle acties" },
+      hintMove: "om te bewegen",
+      hintOpen: "om te openen",
+      hintClose: "om te sluiten",
+    },
     requestDocument: "Dit document aanvragen",
     officialSource: "Officiële bron",
     openStudio: "OLIVED Studio openen",
@@ -195,6 +206,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "Monsteraanvraag: {product}",
     document: "Documentaanvraag: {document}",
     quote: "Offerteaanvraag: {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "Eigen molen, eigen tanks",
+      millText: "De olijven worden binnen enkele uren na de oogst geperst in onze molen in Sfax, en de olie rust tot verzending in temperatuurgeregelde rvs-tanks.",
+      teamTitle: "Eén team, van gaard tot uw haven",
+      teamText: "Wie de olijven teelt, verzorgt ook de analyses, de exportdocumenten en de verzending: één aanspreekpunt voor alles.",
+    },
+    faq: {
+      q1: { q: "Hoe kan ik bij OLIVED kopen?", a: "Op drie manieren: olijfolie in bulk, van vaten en IBC's tot flexitanks en tankwagens; de ORZETA-lijn, klaar voor distributeurs en retailers; en private label, onze olie gebotteld onder uw eigen merk in glas, PET of blik." },
+      q2: { q: "Kunt u olijfolie onder ons merk bottelen?", a: "Ja. Kies de fles, ontwerp het etiket voor uw markt in OLIVED Studio, en wij bottelen, controleren en verzenden met de exportdocumenten." },
+      q3: { q: "Wat is OLIVED Studio?", a: "Onze online tool voor etiketontwerp voor importeurs en distributeurs: de verplichte vermeldingen van uw markt, live conformiteitscontroles en een 3D-voorbeeld van de fles. Is het ontwerp klaar, dan stuurt u het ter controle naar ons team." },
+      q4: { q: "Kan ik de ORZETA-lijn distribueren?", a: "Ja. ORZETA bestaat in drie signatures, Sun, Grove en Organic, van 250 ml tot 5 L. Meld u aan als distributeur en wij sturen u de prijslijst en voorwaarden voor uw markt." },
+      q5: { q: "Welke certificaten en documenten horen bij de olie?", a: "Onze olie wordt geanalyseerd in een IOC-gecertificeerd laboratorium, de export wordt gecontroleerd door het ONH en SGS analyseert vóór verzending. Biologische olie is gecertificeerd EU Organic en USDA NOP. Certificaten en partijdocumenten gaan met elke bestelling mee." },
+      q6: { q: "Hoe krijg ik een monster en een offerte?", a: "Gebruik het formulier onderaan deze pagina, of vraag een monster aan, met product, volume en bestemming. Ons exportteam antwoordt binnen 24 werkuren." },
+    },
   },
   homeChapters: {
     origin: { label: "De oorsprong", title: "Alles begint bij het land." },

@@ -39,7 +39,7 @@ export default async function LabelDesignPage() {
         title: t.privateLabel.cta.title,
         text: s.account,
         primary: { href: STUDIO, label: t.privateLabel.cta.studio },
-        secondary: { href: contactHref(href, { topic: t.privateLabel.hero.eyebrow }), label: t.privateLabel.cta.quote },
+        secondary: { href: contactHref(href, { interest: "privateLabel", topic: t.privateLabel.hero.eyebrow }), label: t.privateLabel.cta.quote },
       }}
     >
       <Section id="features">
