@@ -46,12 +46,13 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
   // The chapters of the home page.
   const home = t.common.nav.home;
   const ch = copy.homeChapters;
+  const hx = copy.homeExtra;
   const chapters: [string, { label: string; title: string }][] = [
-    ["origin", ch.origin], ["legacy", ch.legacy], ["strength", ch.strength], ["craft", ch.craft], ["promise", ch.promise],
-    ["sourcing", ch.possibilities],
-    ["studio", { label: t.privateLabel.studio.eyebrow, title: t.privateLabel.studio.title }],
-    ["signature", ch.signature],
-    ["export", { label: t.home.export.eyebrow, title: t.home.export.title }],
+    ["strength", ch.strength], ["sourcing", ch.possibilities], ["promise", ch.promise], ["origin", ch.origin],
+    ["legacy", ch.legacy], ["craft", ch.craft], ["signature", ch.signature],
+    ["studio", { label: hx.chapters.yourSignature, title: t.privateLabel.studio.title }],
+    ["export", { label: hx.chapters.beyondBorders, title: t.home.export.title }],
+    ["evidence", hx.chapters.evidence],
     ["dialogue", ch.dialogue],
     ["export-enquiry", ch.nextChapter],
   ];

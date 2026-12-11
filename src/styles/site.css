@@ -872,3 +872,64 @@ html[lang="ar"] .ux-regions h3 { letter-spacing: 0; }
 .ux-export-note a { color: var(--ux-ink); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 @media (max-width: 1100px) { .ux-regions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .ux-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ----- Home 12: the quote form, by kind of buyer ----- */
+.quote-form { display: grid; gap: 34px; }
+.quote-step { margin: 0; padding: 0; border: 0; min-width: 0; }
+.quote-step-title { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(240, 236, 226, 0.75); }
+html[lang="ar"] .quote-step-title { letter-spacing: 0; }
+.quote-step-title span { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid rgba(240, 236, 226, 0.3); border-radius: 50%; font-size: 12px; letter-spacing: 0; color: #c9ad74; }
+.quote-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.quote-type { position: relative; display: grid; gap: 4px; padding: 16px 18px; border: 1px solid rgba(240, 236, 226, 0.2); border-radius: 14px; cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.quote-type:hover { border-color: rgba(240, 236, 226, 0.45); }
+.quote-type.is-on { border-color: #c9ad74; background: rgba(201, 173, 116, 0.1); }
+.quote-type:has(input:focus-visible) { outline: 2px solid #c9ad74; outline-offset: 2px; }
+.quote-type input { position: absolute; opacity: 0; pointer-events: none; }
+.quote-type strong { font-size: 15px; font-weight: 500; color: #f0ece2; }
+.quote-type span { font-size: 13px; line-height: 1.45; color: rgba(240, 236, 226, 0.6); }
+.quote-form input[type="month"] { color-scheme: light; }
+.quote-done { padding: 40px; border: 1px solid rgba(240, 236, 226, 0.25); border-radius: 18px; }
+.quote-ref { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin: 22px 0 0; padding: 14px 18px; border-radius: 12px; background: rgba(201, 173, 116, 0.12); }
+.quote-ref span { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(240, 236, 226, 0.65); }
+.quote-ref strong { font-size: 20px; font-weight: 500; letter-spacing: 0.06em; color: #c9ad74; }
+.quote-done-text { margin: 16px 0 0; font-size: 14px; color: rgba(240, 236, 226, 0.75); }
+.quote-next-title { margin: 26px 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(240, 236, 226, 0.65); }
+.quote-next { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; color: rgba(240, 236, 226, 0.85); }
+@media (max-width: 560px) { .quote-types { grid-template-columns: 1fr; } .quote-done { padding: 26px; } }
+
+/* ----- Trust centre ----- */
+.trust-bodies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.trust-bodies li { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; padding: 24px; border: 1px solid var(--ux-line); border-radius: var(--ux-radius, 14px); background: rgba(255, 255, 255, 0.45); }
+.trust-logo { display: flex; align-items: center; height: 56px; }
+.trust-logo img { width: auto; max-width: 120px; height: 100%; object-fit: contain; }
+.trust-bodies strong { font-family: var(--ux-display); font-size: 21px; font-weight: 400; line-height: 1.25; }
+.trust-bodies a { font-size: 11.5px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ux-ink); text-decoration: none; }
+.trust-bodies a:hover { color: var(--ux-gold); }
+.trust-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.trust-photos li { position: relative; overflow: hidden; border-radius: var(--ux-radius, 14px); aspect-ratio: 4 / 3; }
+.trust-photos img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.trust-photos li:hover img { transform: scale(1.03); }
+.trust-photos span { position: absolute; inset: auto 0 0; padding: 40px 18px 14px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)); font-size: 14px; color: #fff; }
+.lot-verify { display: grid; gap: 10px; max-width: 640px; }
+.lot-verify label { font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ux-soft); }
+.lot-verify > div { display: flex; gap: 10px; }
+.lot-verify input { flex: 1; min-width: 0; }
+.lot-verify button:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 1000px) { .trust-bodies, .trust-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .trust-bodies, .trust-photos { grid-template-columns: 1fr; } .lot-verify > div { flex-direction: column; } }
+
+/* ----- Volume calculator ----- */
+.calc { display: grid; gap: 20px; }
+.calc-card { display: grid; gap: 20px; padding: 32px; border: 1px solid var(--ux-line); border-radius: var(--ux-radius, 14px); background: rgba(255, 255, 255, 0.45); }
+.calc-card h3 { margin: 0; font-family: var(--ux-display); font-size: 28px; font-weight: 400; line-height: 1.2; }
+.calc-hint { margin: -8px 0 0; font-size: 14px; color: var(--ux-soft); }
+.calc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.calc-fields-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.calc-field { display: grid; gap: 6px; align-content: start; }
+.calc-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--ux-line); border-radius: var(--ux-radius-sm, 10px); background: var(--ux-line); }
+.calc-result { display: grid; gap: 4px; padding: 16px 20px; background: var(--ux-bg); }
+.calc-result span { font-size: 11.5px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ux-soft); }
+.calc-result strong { font-family: var(--ux-display); font-size: 32px; font-weight: 400; line-height: 1.1; color: var(--ux-ink); }
+.calc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.calc-foot p { margin: 0; max-width: 620px; font-size: 14px; color: var(--ux-soft); }
+@media (max-width: 700px) { .calc-card { padding: 22px; } .calc-fields, .calc-fields-3 { grid-template-columns: 1fr; } }

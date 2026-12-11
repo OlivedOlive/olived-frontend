@@ -156,7 +156,12 @@ export default async function BulkOliveOilPage() {
           tag={b.formats.eyebrow}
           title={b.formats.title}
           lead={b.formats.lead}
-          side={<Button href={href("/bulk-olive-oil/formats")} label={copy.routes.bulkFormats.name} variant="ghost-light" />}
+          side={
+            <div className="ux-actions">
+              <Button href={href("/bulk-olive-oil/formats")} label={copy.routes.bulkFormats.name} variant="ghost-light" />
+              <Button href={href("/bulk-olive-oil/calculator")} label={copy.routes.bulkCalculator.name} variant="ghost-light" />
+            </div>
+          }
         >
           <Tiles
             columns={3}

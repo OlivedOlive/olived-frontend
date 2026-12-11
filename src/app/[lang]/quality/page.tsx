@@ -72,6 +72,7 @@ export default async function QualityPage() {
         lead={q.hero.lead}
         actions={[
           { href: dossier, label: q.cta.title },
+          { href: href("/quality/trust-centre"), label: copy.routes.qualityTrust.name },
           { href: href("/quality/certifications"), label: copy.routes.qualityCertifications.name },
         ]}
         aside={
