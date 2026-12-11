@@ -422,6 +422,7 @@ export function Figures({ items }: { items: HeroStat[]; light?: boolean }) {
 
 /** A rounded photo on one side; label, heading, text, points and actions on the other, on the sand colour. */
 export function PhotoBand({
+  id,
   image,
   n,
   tag,
@@ -430,6 +431,7 @@ export function PhotoBand({
   cards = [],
   actions = [],
 }: {
+  id?: string;
   image: StaticImageData;
   n?: number;
   tag: string;
@@ -439,7 +441,7 @@ export function PhotoBand({
   actions?: Btn[];
 }) {
   return (
-    <section className="ux-photo-wrap">
+    <section id={id} className="ux-photo-wrap scroll-mt-[100px]">
       <div className="ux-photo">
         <div className="ux-photo-media">
           <Image

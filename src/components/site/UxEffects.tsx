@@ -30,6 +30,10 @@ const REVEAL = [
   ".o3d-section",
   ".ux-carousel",
   ".bulk-analysis > *",
+  ".ux-guide-head h3",
+  ".ux-guide-list li",
+  ".ux-subhead",
+  ".ux-dl-row",
 ].join(",");
 
 /** "1,500 ha" -> 1500 and " ha"; "40+" -> 40 and "+". Text that does not start with a number is left alone. */

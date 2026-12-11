@@ -7,8 +7,10 @@ import { PageEffects } from "@/components/layout/PageEffects";
 import { RouteShell } from "@/components/layout/RouteShell";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
+import { QuoteDock } from "@/components/site/QuoteDock";
+import { getSiteCopy } from "@/content/copy";
 import { SiteJsonLd } from "@/components/site/SiteJsonLd";
-import { localeDir, locales } from "@/i18n/config";
+import { localeDir, locales, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { buildMenus } from "@/lib/menu";
 import { openGraphDefaults, site } from "@/lib/site";
@@ -90,6 +92,7 @@ const themeScript = `(function(){var d=document.documentElement,t;try{t=localSto
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale, t } = await getDictionary();
+  const copy = await getSiteCopy(locale);
   const fonts = [serif.variable, sans.variable, interTight.variable, amiri.variable, plexArabic.variable].join(" ");
 
   return (
@@ -109,6 +112,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <Footer />
         </RouteShell>
         <WhatsAppFloat label={t.common.whatsapp} />
+        <QuoteDock
+          homeHref={localizeHref(locale, "/")}
+          contactHref={localizeHref(locale, "/contact")}
+          quoteLabel={t.common.requestQuote}
+          sampleLabel={copy.ui.requestSample}
+        />
         <PageEffects />
         <SmoothScroll />
       </body>

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Cards, Facts, Section, Table } from "@/components/site/blocks";
+import { SampleRequest } from "@/components/forms/SampleRequest";
+import { Downloads } from "@/components/site/commercial";
 import { SubPage } from "@/components/site/SubPage";
+import { commercial } from "@/content/commercial";
 import { bulkFormats, certifications, EVOO_LIMITS, grades } from "@/content/catalog";
 import { fill } from "@/content/copy";
 import { localizeHref } from "@/i18n/config";
@@ -97,6 +100,35 @@ export default async function BulkGradePage({ params }: PageProps<"/[lang]/bulk-
           ])}
           note={copy.qualityLaboratory.tableNote}
         />
+      </Section>
+
+      <Section id="sample" title={fill(copy.commercial.sampleTitle, { product: g.title })} lead={copy.commercial.sampleLead}>
+        <div className="ux-sample-grid">
+          <SampleRequest
+            product={fill(copy.contactTopics.sample, { product: g.title })}
+            interest="bulk"
+            t={t.form}
+            labels={{ quantity: copy.commercial.quantity, quantityPlaceholder: copy.commercial.quantityPlaceholder, submit: copy.commercial.sampleSubmit }}
+          />
+          <Downloads
+            items={[
+              {
+                title: fill(copy.commercial.specSheet, { grade: g.title }),
+                text: copy.commercial.specSheetText,
+                href: commercial.specSheetHref(locale, grade.slug),
+                meta: "PDF · A4",
+                action: copy.commercial.download,
+              },
+              {
+                title: copy.commercial.catalogue,
+                text: copy.commercial.catalogueText,
+                href: commercial.catalogue.href,
+                meta: `PDF · ${commercial.catalogue.size}`,
+                action: copy.commercial.download,
+              },
+            ]}
+          />
+        </div>
       </Section>
 
       <Section id="certifications" title={c.certificationsTitle}>
