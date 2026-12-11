@@ -933,3 +933,11 @@ html[lang="ar"] .quote-step-title { letter-spacing: 0; }
 .calc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .calc-foot p { margin: 0; max-width: 620px; font-size: 14px; color: var(--ux-soft); }
 @media (max-width: 700px) { .calc-card { padding: 22px; } .calc-fields, .calc-fields-3 { grid-template-columns: 1fr; } }
+
+/* ----- Dark mode: boxes that were drawn on a fixed light paper ----- */
+html[data-theme="dark"] .ux :is(.ux-harvest-box, .ux-downloads li, .ux-sample, .ux-sample-done, .trust-bodies li, .calc-card) { background: var(--ux-alt); }
+html[data-theme="dark"] .ux .ux-sample-field input { background: var(--ux-bg); }
+html[data-theme="dark"] .ux .ux-dl-row { border-color: var(--ux-line); background: var(--ux-alt); }
+html[data-theme="dark"] .ux .ux-dl-row:hover { border-color: rgba(236, 232, 222, 0.32); background: #23221d; }
+/* Certifier logos are made for white paper: keep them on a light chip. */
+html[data-theme="dark"] .ux .trust-logo { justify-self: start; padding: 6px 10px; border-radius: 8px; background: #f6f3ec; }

@@ -340,3 +340,17 @@ html[lang="ar"] .marquee-track li { font-style: normal; }
 }
 
 }
+
+/* Theme menu: Light, Dark, System (follows the device). */
+.theme-menu { position: relative; display: inline-flex; }
+.theme-menu-list { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 60; display: grid; gap: 2px; min-width: 168px; padding: 6px; border: 1px solid rgba(28, 27, 23, 0.12); border-radius: 14px; background: #fbf9f4; box-shadow: 0 18px 40px -18px rgba(28, 27, 23, 0.35); animation: theme-menu-in 0.18s ease-out; }
+.theme-menu-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 9px; font-size: 14px; color: #1c1b17; text-align: start; cursor: pointer; transition: background-color 0.15s ease; }
+.theme-menu-list button:hover { background: rgba(28, 27, 23, 0.06); }
+.theme-menu-list button.is-on { background: rgba(28, 27, 23, 0.08); font-weight: 500; }
+.theme-menu-list button.is-on::after { content: ""; width: 6px; height: 6px; margin-inline-start: auto; border-radius: 50%; background: #b08d4f; }
+[data-theme="dark"] .theme-menu-list { border-color: rgba(236, 232, 222, 0.14); background: #1c1b17; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7); }
+[data-theme="dark"] .theme-menu-list button { color: #ece8de; }
+[data-theme="dark"] .theme-menu-list button:hover { background: rgba(236, 232, 222, 0.08); }
+[data-theme="dark"] .theme-menu-list button.is-on { background: rgba(236, 232, 222, 0.12); }
+@keyframes theme-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .theme-menu-list { animation: none; } }
