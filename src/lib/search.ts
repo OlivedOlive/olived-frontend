@@ -48,7 +48,11 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
   const ch = copy.homeChapters;
   const chapters: [string, { label: string; title: string }][] = [
     ["origin", ch.origin], ["legacy", ch.legacy], ["strength", ch.strength], ["craft", ch.craft], ["promise", ch.promise],
-    ["sourcing", ch.possibilities], ["signature", ch.signature], ["difference", ch.difference], ["dialogue", ch.dialogue],
+    ["sourcing", ch.possibilities],
+    ["studio", { label: t.privateLabel.studio.eyebrow, title: t.privateLabel.studio.title }],
+    ["signature", ch.signature],
+    ["export", { label: t.home.export.eyebrow, title: t.home.export.title }],
+    ["dialogue", ch.dialogue],
     ["export-enquiry", ch.nextChapter],
   ];
   for (const [id, c] of chapters) items.push({ href: `${href("/")}#${id}`, title: c.label, text: c.title, group: "sections", where: home });
