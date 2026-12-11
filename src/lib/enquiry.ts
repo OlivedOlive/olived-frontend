@@ -25,7 +25,7 @@ export interface EnquiryPayload {
 export type FieldErrors = Partial<Record<keyof EnquiryPayload | "form", string>>;
 
 export type SubmitResult =
-  | { ok: true; mailed: boolean }
+  | { ok: true; mailed: boolean; reference?: string; confirmed?: boolean }
   | { ok: false; fields: FieldErrors; rateLimited: boolean };
 
 export async function submitEnquiry(payload: EnquiryPayload): Promise<SubmitResult> {
@@ -40,14 +40,16 @@ export async function submitEnquiry(payload: EnquiryPayload): Promise<SubmitResu
     return { ok: false, fields: {}, rateLimited: false };
   }
 
-  let data: { success?: boolean; mailed?: boolean; fields?: FieldErrors } = {};
+  let data: { success?: boolean; mailed?: boolean; reference?: string; confirmed?: boolean; fields?: FieldErrors } = {};
   try {
     data = await res.json();
   } catch {
     // Non-JSON response (proxy error page, etc.)
   }
 
-  if (res.ok && data.success) return { ok: true, mailed: Boolean(data.mailed) };
+  if (res.ok && data.success) {
+    return { ok: true, mailed: Boolean(data.mailed), reference: data.reference, confirmed: Boolean(data.confirmed) };
+  }
   return { ok: false, fields: data.fields ?? {}, rateLimited: res.status === 429 };
 }
 

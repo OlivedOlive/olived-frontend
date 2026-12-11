@@ -11,9 +11,10 @@ import { grades, markets, marketSlug, signatures } from "@/content/catalog";
 /** Keys of copy.routes, for pages whose name and summary live in the site copy. */
 export type CopyRouteKey =
   | "maisonHistory" | "maisonGroves"
-  | "qualityCertifications" | "qualityLaboratory" | "qualityTraceability" | "qualityDocuments"
-  | "bulkFormats" | "bulkBuying"
+  | "qualityCertifications" | "qualityLaboratory" | "qualityTraceability" | "qualityDocuments" | "qualityTrust"
+  | "bulkFormats" | "bulkBuying" | "bulkCalculator"
   | "packagedDistributors"
+  | "buyers" | "buyersImporters" | "buyersRetail" | "buyersFoodservice" | "buyersIndustry" | "buyersOrganic"
   | "privateLabelHow" | "privateLabelPackaging" | "privateLabelStudio" | "privateLabelMarkets";
 
 /** Keys of common.nav in the dictionary: the menu pages. */
@@ -36,6 +37,8 @@ export type Route = {
 
 const nav = (path: string, key: NavKey, parent: string | null = "/"): Route => ({ path, parent, name: { kind: "nav", key }, listed: true });
 const page = (path: string, parent: string, key: CopyRouteKey): Route => ({ path, parent, name: { kind: "copy", key }, listed: true });
+/** A page reached from the home page, other pages and the search, but not added to the menu's drop-downs. */
+const unlisted = (path: string, parent: string, key: CopyRouteKey): Route => ({ ...page(path, parent, key), listed: false });
 
 export const routes: Route[] = [
   nav("/", "home", null),
@@ -44,6 +47,7 @@ export const routes: Route[] = [
   ...grades.map((g): Route => ({ path: `/bulk-olive-oil/${g.slug}`, parent: "/bulk-olive-oil", name: { kind: "grade", key: g.key }, listed: true })),
   page("/bulk-olive-oil/formats", "/bulk-olive-oil", "bulkFormats"),
   page("/bulk-olive-oil/how-to-buy", "/bulk-olive-oil", "bulkBuying"),
+  unlisted("/bulk-olive-oil/calculator", "/bulk-olive-oil", "bulkCalculator"),
 
   nav("/packaged-products", "packaged"),
   ...signatures.map((s): Route => ({ path: `/packaged-products/${s.slug}`, parent: "/packaged-products", name: { kind: "signature", key: s.key }, listed: true })),
@@ -63,6 +67,14 @@ export const routes: Route[] = [
   page("/quality/laboratory", "/quality", "qualityLaboratory"),
   page("/quality/traceability", "/quality", "qualityTraceability"),
   page("/quality/documents", "/quality", "qualityDocuments"),
+  unlisted("/quality/trust-centre", "/quality", "qualityTrust"),
+
+  unlisted("/buyers", "/", "buyers"),
+  unlisted("/buyers/importers", "/buyers", "buyersImporters"),
+  unlisted("/buyers/supermarkets", "/buyers", "buyersRetail"),
+  unlisted("/buyers/foodservice", "/buyers", "buyersFoodservice"),
+  unlisted("/buyers/food-manufacturers", "/buyers", "buyersIndustry"),
+  unlisted("/buyers/organic", "/buyers", "buyersOrganic"),
 
   nav("/maison", "maison"),
   page("/maison/history", "/maison", "maisonHistory"),

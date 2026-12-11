@@ -27,7 +27,7 @@ export default async function BulkFormatsPage() {
       eyebrow={copy.bulkFormats.eyebrow}
       title={f.title}
       lead={f.lead}
-      cta={{ title: t.bulk.cta.title, text: t.bulk.cta.text, primary: { href: quote(f.title), label: copy.ui.requestQuote } }}
+      cta={{ title: t.bulk.cta.title, text: t.bulk.cta.text, primary: { href: quote(f.title), label: copy.ui.requestQuote }, secondary: { href: href("/bulk-olive-oil/calculator"), label: copy.routes.bulkCalculator.name } }}
     >
       <Section id="by-volume" eyebrow={a.eyebrow} title={a.guideTitle} lead={a.lead}>
         <Table

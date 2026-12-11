@@ -22,6 +22,8 @@ const translations: Partial<Record<Locale, () => Promise<DeepPartial<SiteCopy>>>
 function merge<T>(base: T, over: unknown): T {
   if (over === undefined || over === null) return base;
   if (typeof base === "string") return (typeof over === "string" && over ? over : base) as T;
+  // Lists keep their English length and order; each item is translated in place.
+  if (Array.isArray(base)) return base.map((item, i) => merge(item, Array.isArray(over) ? over[i] : undefined)) as T;
   const out = { ...(base as Record<string, unknown>) };
   for (const key of Object.keys(out)) out[key] = merge(out[key], (over as Record<string, unknown>)[key]);
   return out as T;

@@ -13,6 +13,7 @@ import groveMountain from "@/assets/images/site/grove-mountain.webp";
 import groveSunset from "@/assets/images/site/grove-sunset.webp";
 import labTasting from "@/assets/images/site/lab-tasting.webp";
 import leafShadow from "@/assets/images/site/leaf-shadow.webp";
+import millDecanters from "@/assets/images/site/mill-decanters.webp";
 import millTanks from "@/assets/images/site/mill-tanks.webp";
 import oliveLeaf from "@/assets/images/site/olive-leaf.webp";
 import oliveWashing from "@/assets/images/site/olive-washing.webp";
@@ -48,6 +49,15 @@ const covers: Record<string, StaticImageData> = {
   "/quality/laboratory": laboratory,
   "/quality/traceability": storageTanks,
   "/quality/documents": mill1,
+  "/quality/trust-centre": millDecanters,
+  "/bulk-olive-oil/calculator": containerShip,
+
+  "/buyers": groves,
+  "/buyers/importers": exportPort,
+  "/buyers/supermarkets": bottlingLine,
+  "/buyers/foodservice": groveCrates,
+  "/buyers/food-manufacturers": storageTanks,
+  "/buyers/organic": evooOrganic,
 
   "/maison": groveSunset,
   "/maison/history": ancientOliveTree,

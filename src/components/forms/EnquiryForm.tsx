@@ -30,7 +30,7 @@ const BUTTON: Record<EnquirySource, string> = {
   bulk: "btn btn-gold",
 };
 
-type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; mailed: boolean } | { kind: "error"; message: string };
+type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; mailed: boolean; reference?: string } | { kind: "error"; message: string };
 
 const noSubscribe = () => () => {};
 
@@ -131,7 +131,7 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
       form.reset();
       setInterests([]);
       prefill?.set({ oilCategory: "", organicPreference: "", format: "" });
-      setStatus({ kind: "sent", mailed: result.mailed });
+      setStatus({ kind: "sent", mailed: result.mailed, reference: result.reference });
     } else {
       // The backend answers in English; show our own translated message for each flagged field.
       const translated: FieldErrors = {};
@@ -186,6 +186,11 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
         className={`scroll-mt-[120px] rounded-[18px] border p-10 text-center outline-none ${onDark ? "border-sand-pale/25" : "border-border"}`}
       >
         <p className="font-serif text-h4">{t.thanks}</p>
+        {status.reference && (
+          <p className="mt-4 font-medium tracking-[0.06em] text-gold" dir="ltr">
+            {status.reference}
+          </p>
+        )}
         <p className={`mt-3 text-small ${onDark ? "text-sand-pale/70" : "text-mid"}`}>{status.mailed ? t.thanksText : t.thanksTextPending}</p>
         <button
           type="button"
