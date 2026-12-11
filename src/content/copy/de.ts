@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "Angebot anfordern",
     requestSample: "Muster anfordern",
     chapters: "Kapitel",
+    search: {
+      button: "Suchen",
+      placeholder: "Seiten, Produkte, Dokumente suchen…",
+      empty: "Keine Ergebnisse für „{query}“",
+      askTeam: "Unser Exportteam fragen",
+      suggested: "Vorschläge",
+      groups: { pages: "Seiten", sections: "Kapitel der Startseite", downloads: "Downloads & Dokumente", questions: "Fragen von Einkäufern", actions: "Schnellaktionen" },
+      hintMove: "zum Bewegen",
+      hintOpen: "zum Öffnen",
+      hintClose: "zum Schließen",
+    },
     requestDocument: "Dokument anfordern",
     officialSource: "Offizielle Quelle",
     openStudio: "OLIVED Studio öffnen",
@@ -195,6 +206,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "Musteranfrage: {product}",
     document: "Dokumentanfrage: {document}",
     quote: "Angebotsanfrage: {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "Eigene Mühle, eigene Tanks",
+      millText: "Die Oliven werden wenige Stunden nach der Ernte in unserer Mühle in Sfax gepresst, und das Öl lagert bis zum Versand in temperaturgeführten Edelstahltanks.",
+      teamTitle: "Ein Team, vom Hain bis zu Ihrem Hafen",
+      teamText: "Wer die Oliven anbaut, bereitet auch Laboranalysen, Exportdokumente und den Versand vor: ein Ansprechpartner für alles.",
+    },
+    faq: {
+      q1: { q: "Wie kann ich bei OLIVED einkaufen?", a: "Auf drei Wegen: Olivenöl lose, von Fässern und IBCs bis zu Flexitanks und Tankwagen; die ORZETA-Linie, bereit für Händler und Einzelhandel; und Eigenmarke – unser Öl abgefüllt unter Ihrer Marke, in Glas, PET oder Weißblech." },
+      q2: { q: "Können Sie Olivenöl unter unserer Marke abfüllen?", a: "Ja. Wählen Sie die Flasche, gestalten Sie das Etikett für Ihren Markt in OLIVED Studio, und wir füllen ab, prüfen und versenden mit den Exportdokumenten." },
+      q3: { q: "Was ist OLIVED Studio?", a: "Unser Online-Tool zur Etikettengestaltung für Importeure und Händler: die Pflichtangaben Ihres Marktes, Konformitätsprüfungen in Echtzeit und eine 3D-Vorschau der Flasche. Ist das Design fertig, senden Sie es unserem Team zur Prüfung." },
+      q4: { q: "Kann ich die ORZETA-Linie vertreiben?", a: "Ja. ORZETA gibt es in drei Signaturen, Sun, Grove und Organic, von 250 ml bis 5 L. Bewerben Sie sich als Vertriebspartner, und wir senden Ihnen Preisliste und Konditionen für Ihren Markt." },
+      q5: { q: "Welche Zertifikate und Dokumente gehören zum Öl?", a: "Unser Öl wird in einem IOC-zertifizierten Labor analysiert, Exporte werden vom ONH geprüft und SGS analysiert vor dem Versand. Bio-Öl ist EU-Bio- und USDA-NOP-zertifiziert. Zertifikate und Chargendokumente liegen jeder Bestellung bei." },
+      q6: { q: "Wie erhalte ich eine Probe und ein Angebot?", a: "Nutzen Sie das Formular unten auf dieser Seite oder fordern Sie eine Probe an, mit Produkt, Menge und Bestimmungsort. Unser Exportteam antwortet innerhalb von 24 Geschäftsstunden." },
+    },
   },
   homeChapters: {
     origin: { label: "Der Ursprung", title: "Alles beginnt mit dem Land." },

@@ -47,7 +47,7 @@ export default async function MarketPage({ params }: PageProps<"/[lang]/private-
   const { t, copy, href, locale } = ctx;
   const c = copy.market;
   const country = countryName(market.code, locale);
-  const quote = contactHref(href, { topic: `${t.privateLabel.hero.eyebrow} · ${country}` });
+  const quote = contactHref(href, { interest: "privateLabel", topic: `${t.privateLabel.hero.eyebrow} · ${country}` });
   const fields = [...commonLabelFields.map((f) => c.common[f]), ...market.extra.map((e) => c.extra[e])];
 
   return (

@@ -13,6 +13,17 @@ const en = {
     requestQuote: "Request a quote",
     requestSample: "Request a sample",
     chapters: "Chapters",
+    search: {
+      button: "Search",
+      placeholder: "Search pages, products, documents…",
+      empty: "No results for “{query}”",
+      askTeam: "Ask our export team",
+      suggested: "Suggested",
+      groups: { pages: "Pages", sections: "Home chapters", downloads: "Downloads & documents", questions: "Buyer questions", actions: "Quick actions" },
+      hintMove: "to move",
+      hintOpen: "to open",
+      hintClose: "to close",
+    },
     requestDocument: "Request this document",
     officialSource: "Official source",
     openStudio: "Open OLIVED Studio",
@@ -266,6 +277,23 @@ const en = {
     sample: "Sample request: {product}",
     document: "Document request: {document}",
     quote: "Quote request: {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "Our own mill, our own tanks",
+      millText: "Olives are crushed within hours of harvest in our mill in Sfax, and the oil rests in temperature-controlled stainless-steel tanks until it ships.",
+      teamTitle: "One team, from the grove to your port",
+      teamText: "The people who grow the olives also prepare the lab analyses, the export documents and the shipment, so you have one contact for everything.",
+    },
+    faq: {
+      q1: { q: "Which ways can I buy from OLIVED?", a: "Three: bulk olive oil, from barrels and totes to flexitanks and road tankers; the ORZETA range, ready for distributors and retailers; and private label, our oil bottled under your own brand in glass, PET or tin." },
+      q2: { q: "Can you bottle olive oil under our own brand?", a: "Yes. Choose the bottle, design your label for your market in OLIVED Studio, and we bottle, check and ship it with the export documents." },
+      q3: { q: "What is OLIVED Studio?", a: "Our online label design tool for importers and distributors: your market's required wording, live compliance checks and a 3D preview of the bottle. When the design is ready, you send it to our team for review." },
+      q4: { q: "Can I distribute the ORZETA range?", a: "Yes. ORZETA comes in three signatures, Sun, Grove and Organic, from 250 ml to 5 L. Apply as a distributor and we send you the price list and conditions for your market." },
+      q5: { q: "Which certifications and documents come with the oil?", a: "Our oil is analysed in an IOC-certified laboratory, exports are verified by the ONH, and SGS analyses it before shipment. Organic oil is certified EU Organic and USDA NOP. The certificates and lot documents come with each order." },
+      q6: { q: "How do I get a sample and a quote?", a: "Use the form at the bottom of this page, or request a sample, and tell us the product, the volume and the destination. Our export team replies within 24 business hours." },
+    },
   },
   /** The ten chapters of the home page: a short label and the chapter's line. */
   homeChapters: {

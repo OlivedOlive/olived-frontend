@@ -1,3 +1,4 @@
+import type { Interest } from "./enquiry";
 import type { Metadata } from "next";
 import { getSiteCopy } from "@/content/copy";
 import { alternates, localizeHref } from "@/i18n/config";
@@ -34,7 +35,7 @@ export async function sectionPageMetadata(path: string): Promise<Metadata> {
 }
 
 /** The contact page with the enquiry pre-filled: its type and a first line for the message. */
-export function contactHref(href: (path: string) => string, options: { interest?: "bulk" | "packaged" | "distributor"; topic?: string }) {
+export function contactHref(href: (path: string) => string, options: { interest?: Interest; topic?: string }) {
   const query = new URLSearchParams();
   if (options.interest) query.set("interest", options.interest);
   if (options.topic) query.set("topic", options.topic);

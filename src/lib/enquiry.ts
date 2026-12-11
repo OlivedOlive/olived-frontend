@@ -1,7 +1,7 @@
 import { apiUrl } from "./site";
 
 export type EnquirySource = "home" | "contact" | "bulk";
-export type Interest = "bulk" | "packaged" | "distributor";
+export type Interest = "bulk" | "packaged" | "privateLabel" | "distributor";
 
 export interface EnquiryPayload {
   source: EnquirySource;

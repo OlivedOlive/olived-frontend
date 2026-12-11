@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "Pedir orçamento",
     requestSample: "Pedir uma amostra",
     chapters: "Capítulos",
+    search: {
+      button: "Pesquisar",
+      placeholder: "Pesquisar páginas, produtos, documentos…",
+      empty: "Sem resultados para «{query}»",
+      askTeam: "Perguntar à nossa equipa de exportação",
+      suggested: "Sugestões",
+      groups: { pages: "Páginas", sections: "Capítulos da página inicial", downloads: "Downloads e documentos", questions: "Perguntas dos compradores", actions: "Ações rápidas" },
+      hintMove: "para mover",
+      hintOpen: "para abrir",
+      hintClose: "para fechar",
+    },
     requestDocument: "Pedir este documento",
     officialSource: "Fonte oficial",
     openStudio: "Abrir o OLIVED Studio",
@@ -195,6 +206,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "Pedido de amostra: {product}",
     document: "Pedido de documento: {document}",
     quote: "Pedido de orçamento: {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "O nosso lagar, os nossos tanques",
+      millText: "As azeitonas são moídas poucas horas após a colheita no nosso lagar em Sfax, e o azeite repousa em tanques de inox com temperatura controlada até ao envio.",
+      teamTitle: "Uma equipa, do olival ao seu porto",
+      teamText: "Quem cultiva as azeitonas prepara também as análises, os documentos de exportação e o envio: um só contacto para tudo.",
+    },
+    faq: {
+      q1: { q: "Como posso comprar à OLIVED?", a: "De três formas: azeite a granel, de barris e contentores IBC a flexitanks e camiões-cisterna; a gama ORZETA, pronta para distribuidores e retalhistas; e marca própria, o nosso azeite engarrafado com a sua marca em vidro, PET ou lata." },
+      q2: { q: "Podem engarrafar azeite com a nossa marca?", a: "Sim. Escolha a garrafa, crie o rótulo para o seu mercado no OLIVED Studio, e nós engarrafamos, controlamos e enviamos com os documentos de exportação." },
+      q3: { q: "O que é o OLIVED Studio?", a: "A nossa ferramenta online de criação de rótulos para importadores e distribuidores: as menções obrigatórias do seu mercado, verificações de conformidade em tempo real e uma pré-visualização 3D da garrafa. Quando o design estiver pronto, envia-o à nossa equipa para revisão." },
+      q4: { q: "Posso distribuir a gama ORZETA?", a: "Sim. A ORZETA tem três assinaturas, Sun, Grove e Organic, de 250 ml a 5 L. Candidate-se como distribuidor e enviamos a tabela de preços e as condições para o seu mercado." },
+      q5: { q: "Que certificados e documentos acompanham o azeite?", a: "O nosso azeite é analisado num laboratório certificado pelo COI, as exportações são verificadas pelo ONH e a SGS analisa-o antes do envio. O azeite biológico é certificado EU Organic e USDA NOP. Os certificados e documentos do lote acompanham cada encomenda." },
+      q6: { q: "Como obtenho uma amostra e um orçamento?", a: "Use o formulário no fim desta página, ou peça uma amostra, indicando o produto, o volume e o destino. A nossa equipa de exportação responde em 24 horas úteis." },
+    },
   },
   homeChapters: {
     origin: { label: "A origem", title: "Tudo começa na terra." },

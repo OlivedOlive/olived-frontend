@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "Richiedi un preventivo",
     requestSample: "Richiedi un campione",
     chapters: "Capitoli",
+    search: {
+      button: "Cerca",
+      placeholder: "Cerca pagine, prodotti, documenti…",
+      empty: "Nessun risultato per «{query}»",
+      askTeam: "Chiedi al nostro team export",
+      suggested: "Suggerimenti",
+      groups: { pages: "Pagine", sections: "Capitoli della home", downloads: "Download e documenti", questions: "Domande degli acquirenti", actions: "Azioni rapide" },
+      hintMove: "per spostarti",
+      hintOpen: "per aprire",
+      hintClose: "per chiudere",
+    },
     requestDocument: "Richiedi questo documento",
     officialSource: "Fonte ufficiale",
     openStudio: "Apri OLIVED Studio",
@@ -195,6 +206,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "Richiesta di campione: {product}",
     document: "Richiesta di documento: {document}",
     quote: "Richiesta di preventivo: {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "Il nostro frantoio, i nostri serbatoi",
+      millText: "Le olive vengono frante entro poche ore dalla raccolta nel nostro frantoio di Sfax, e l'olio riposa in serbatoi inox a temperatura controllata fino alla spedizione.",
+      teamTitle: "Un solo team, dall'oliveto al vostro porto",
+      teamText: "Chi coltiva le olive prepara anche le analisi, i documenti di esportazione e la spedizione: un unico referente per tutto.",
+    },
+    faq: {
+      q1: { q: "In che modo posso acquistare da OLIVED?", a: "In tre modi: olio sfuso, da fusti e cisternette IBC a flexitank e autocisterne; la linea ORZETA, pronta per distributori e rivenditori; e il private label, il nostro olio imbottigliato con il vostro marchio in vetro, PET o latta." },
+      q2: { q: "Potete imbottigliare l'olio con il nostro marchio?", a: "Sì. Scegliete la bottiglia, create l'etichetta per il vostro mercato in OLIVED Studio, e noi imbottigliamo, controlliamo e spediamo con i documenti di esportazione." },
+      q3: { q: "Che cos'è OLIVED Studio?", a: "Il nostro strumento online per creare etichette, per importatori e distributori: le diciture obbligatorie del vostro mercato, controlli di conformità in tempo reale e un'anteprima 3D della bottiglia. Quando il design è pronto, lo inviate al nostro team per la revisione." },
+      q4: { q: "Posso distribuire la linea ORZETA?", a: "Sì. ORZETA ha tre firme, Sun, Grove e Organic, da 250 ml a 5 L. Candidatevi come distributori e vi inviamo il listino e le condizioni per il vostro mercato." },
+      q5: { q: "Quali certificati e documenti accompagnano l'olio?", a: "Il nostro olio è analizzato in un laboratorio certificato COI, le esportazioni sono verificate dall'ONH e SGS lo analizza prima della spedizione. L'olio biologico è certificato EU Organic e USDA NOP. Certificati e documenti di lotto accompagnano ogni ordine." },
+      q6: { q: "Come ricevo un campione e un preventivo?", a: "Usate il modulo in fondo a questa pagina, o richiedete un campione, indicando prodotto, volume e destinazione. Il nostro team export risponde entro 24 ore lavorative." },
+    },
   },
   homeChapters: {
     origin: { label: "L’origine", title: "Tutto comincia dalla terra." },

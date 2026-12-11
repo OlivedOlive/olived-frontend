@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "Solicitar presupuesto",
     requestSample: "Solicitar una muestra",
     chapters: "Capítulos",
+    search: {
+      button: "Buscar",
+      placeholder: "Buscar páginas, productos, documentos…",
+      empty: "No hay resultados para «{query}»",
+      askTeam: "Preguntar a nuestro equipo de exportación",
+      suggested: "Sugerencias",
+      groups: { pages: "Páginas", sections: "Capítulos de inicio", downloads: "Descargas y documentos", questions: "Preguntas de compradores", actions: "Acciones rápidas" },
+      hintMove: "para moverte",
+      hintOpen: "para abrir",
+      hintClose: "para cerrar",
+    },
     requestDocument: "Solicitar este documento",
     officialSource: "Fuente oficial",
     openStudio: "Abrir OLIVED Studio",
@@ -195,6 +206,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "Solicitud de muestra: {product}",
     document: "Solicitud de documento: {document}",
     quote: "Solicitud de presupuesto: {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "Nuestra almazara, nuestros depósitos",
+      millText: "Las aceitunas se molturan a las pocas horas de la cosecha en nuestra almazara de Sfax, y el aceite reposa en depósitos de acero inoxidable a temperatura controlada hasta el envío.",
+      teamTitle: "Un equipo, del olivar a su puerto",
+      teamText: "Quienes cultivan las aceitunas preparan también los análisis, los documentos de exportación y el envío: un solo contacto para todo.",
+    },
+    faq: {
+      q1: { q: "¿Cómo puedo comprar a OLIVED?", a: "De tres formas: aceite a granel, de bidones y contenedores IBC a flexitanks y cisternas; la gama ORZETA, lista para distribuidores y minoristas; y marca blanca, nuestro aceite envasado con su propia marca en vidrio, PET o lata." },
+      q2: { q: "¿Pueden envasar aceite con nuestra marca?", a: "Sí. Elija la botella, diseñe la etiqueta para su mercado en OLIVED Studio y nosotros envasamos, controlamos y enviamos con los documentos de exportación." },
+      q3: { q: "¿Qué es OLIVED Studio?", a: "Nuestra herramienta en línea de diseño de etiquetas para importadores y distribuidores: las menciones obligatorias de su mercado, comprobaciones de conformidad en directo y una vista 3D de la botella. Cuando el diseño está listo, lo envía a nuestro equipo para su revisión." },
+      q4: { q: "¿Puedo distribuir la gama ORZETA?", a: "Sí. ORZETA tiene tres firmas, Sun, Grove y Organic, de 250 ml a 5 L. Solicite ser distribuidor y le enviamos la lista de precios y las condiciones para su mercado." },
+      q5: { q: "¿Qué certificados y documentos acompañan al aceite?", a: "Nuestro aceite se analiza en un laboratorio certificado por el COI, las exportaciones las verifica la ONH y SGS lo analiza antes del envío. El aceite ecológico está certificado EU Organic y USDA NOP. Los certificados y documentos del lote acompañan cada pedido." },
+      q6: { q: "¿Cómo obtengo una muestra y un presupuesto?", a: "Use el formulario al final de esta página, o solicite una muestra, indicando el producto, el volumen y el destino. Nuestro equipo de exportación responde en 24 horas laborables." },
+    },
   },
   homeChapters: {
     origin: { label: "El origen", title: "Todo empieza con la tierra." },

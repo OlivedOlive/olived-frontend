@@ -9,14 +9,26 @@ import logoBlack from "@/assets/images/logo-olived-black.png";
 import { localizeHref, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { Menus } from "@/lib/menu";
+import type { SearchItem, SearchLabels } from "@/lib/search";
 import { navItems, orzetaSite } from "@/lib/site";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { SiteSearch } from "./SiteSearch";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** "Get started" opens the OLIVED Studio sign-up (app/studio), which leads into the studio. */
 const STUDIO_SIGN_UP = "/studio/register";
 
-export function Header({ locale, t, menus }: { locale: Locale; t: Dictionary["common"]; menus: Menus }) {
+export function Header({
+  locale,
+  t,
+  menus,
+  search,
+}: {
+  locale: Locale;
+  t: Dictionary["common"];
+  menus: Menus;
+  search: { items: SearchItem[]; labels: SearchLabels; suggested: string[] };
+}) {
   const fullPath = usePathname();
   // Menu state is keyed on the full path, so switching language also closes it.
   const pathname = stripLocale(fullPath);
@@ -212,6 +224,7 @@ export function Header({ locale, t, menus }: { locale: Locale; t: Dictionary["co
             </nav>
 
             <div className="header-actions">
+              <SiteSearch {...search} />
               <LanguageSwitch locale={locale} label={t.language} />
               <ThemeToggle toDark={t.themeToDark} toLight={t.themeToLight} />
               <Link href={quoteHref} className="btn btn-outline-light">

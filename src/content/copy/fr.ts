@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "Demander un devis",
     requestSample: "Demander un échantillon",
     chapters: "Chapitres",
+    search: {
+      button: "Rechercher",
+      placeholder: "Rechercher pages, produits, documents…",
+      empty: "Aucun résultat pour « {query} »",
+      askTeam: "Demander à notre équipe export",
+      suggested: "Suggestions",
+      groups: { pages: "Pages", sections: "Chapitres de l’accueil", downloads: "Téléchargements et documents", questions: "Questions des acheteurs", actions: "Actions rapides" },
+      hintMove: "pour naviguer",
+      hintOpen: "pour ouvrir",
+      hintClose: "pour fermer",
+    },
     requestDocument: "Demander ce document",
     officialSource: "Source officielle",
     openStudio: "Ouvrir OLIVED Studio",
@@ -195,6 +206,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "Demande d'échantillon : {product}",
     document: "Demande de document : {document}",
     quote: "Demande de devis : {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "Notre moulin, nos cuves",
+      millText: "Les olives sont triturées dans les heures qui suivent la récolte dans notre moulin de Sfax, et l'huile repose en cuves inox à température contrôlée jusqu'à l'expédition.",
+      teamTitle: "Une équipe, de l'oliveraie à votre port",
+      teamText: "Ceux qui cultivent les olives préparent aussi les analyses, les documents d'export et l'expédition : un seul interlocuteur pour tout.",
+    },
+    faq: {
+      q1: { q: "Comment acheter chez OLIVED ?", a: "De trois façons : l'huile en vrac, des fûts et conteneurs IBC aux flexitanks et citernes ; la gamme ORZETA, prête pour les distributeurs et les détaillants ; et la marque de distributeur, notre huile embouteillée sous votre propre marque, en verre, PET ou fer-blanc." },
+      q2: { q: "Pouvez-vous embouteiller l'huile sous notre marque ?", a: "Oui. Choisissez la bouteille, créez l'étiquette pour votre marché dans OLIVED Studio, et nous embouteillons, contrôlons et expédions avec les documents d'export." },
+      q3: { q: "Qu'est-ce qu'OLIVED Studio ?", a: "Notre outil en ligne de création d'étiquettes pour importateurs et distributeurs : les mentions obligatoires de votre marché, des contrôles de conformité en direct et un aperçu 3D de la bouteille. Une fois prêt, vous envoyez le design à notre équipe pour validation." },
+      q4: { q: "Puis-je distribuer la gamme ORZETA ?", a: "Oui. ORZETA se décline en trois signatures, Sun, Grove et Organic, de 250 ml à 5 L. Proposez votre candidature de distributeur et nous vous envoyons la liste de prix et les conditions pour votre marché." },
+      q5: { q: "Quels certificats et documents accompagnent l'huile ?", a: "Notre huile est analysée dans un laboratoire certifié COI, les exportations sont vérifiées par l'ONH et SGS l'analyse avant l'expédition. L'huile bio est certifiée EU Organic et USDA NOP. Les certificats et documents de lot accompagnent chaque commande." },
+      q6: { q: "Comment obtenir un échantillon et un devis ?", a: "Utilisez le formulaire en bas de cette page, ou demandez un échantillon, en précisant le produit, le volume et la destination. Notre équipe export répond sous 24 heures ouvrées." },
+    },
   },
   homeChapters: {
     origin: { label: "L’origine", title: "Tout commence par la terre." },

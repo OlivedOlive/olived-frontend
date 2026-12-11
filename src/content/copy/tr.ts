@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "Teklif isteyin",
     requestSample: "Numune isteyin",
     chapters: "Bölümler",
+    search: {
+      button: "Ara",
+      placeholder: "Sayfa, ürün, belge ara…",
+      empty: "“{query}” için sonuç yok",
+      askTeam: "İhracat ekibimize sorun",
+      suggested: "Öneriler",
+      groups: { pages: "Sayfalar", sections: "Ana sayfa bölümleri", downloads: "İndirmeler ve belgeler", questions: "Alıcı soruları", actions: "Hızlı işlemler" },
+      hintMove: "gezinmek için",
+      hintOpen: "açmak için",
+      hintClose: "kapatmak için",
+    },
     requestDocument: "Bu belgeyi isteyin",
     officialSource: "Resmî kaynak",
     openStudio: "OLIVED Studio'yu açın",
@@ -195,6 +206,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "Numune talebi: {product}",
     document: "Belge talebi: {document}",
     quote: "Teklif talebi: {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "Kendi değirmenimiz, kendi tanklarımız",
+      millText: "Zeytinler hasattan birkaç saat sonra Sfaks'taki değirmenimizde sıkılır; yağ, sevkiyata kadar sıcaklık kontrollü paslanmaz çelik tanklarda bekler.",
+      teamTitle: "Zeytinlikten limanınıza tek ekip",
+      teamText: "Zeytinleri yetiştiren ekip, analizleri, ihracat belgelerini ve sevkiyatı da hazırlar: her şey için tek muhatap.",
+    },
+    faq: {
+      q1: { q: "OLIVED'den nasıl satın alabilirim?", a: "Üç yolla: varillerden IBC tanklara, flexitanklardan tankerlere dökme zeytinyağı; distribütörler ve perakendeciler için hazır ORZETA serisi; ve özel etiket, yani yağımızın cam, PET veya teneke ambalajda kendi markanızla şişelenmesi." },
+      q2: { q: "Zeytinyağını kendi markamızla şişeleyebilir misiniz?", a: "Evet. Şişeyi seçin, pazarınız için etiketinizi OLIVED Studio'da tasarlayın; biz şişeler, kontrol eder ve ihracat belgeleriyle sevk ederiz." },
+      q3: { q: "OLIVED Studio nedir?", a: "İthalatçılar ve distribütörler için çevrimiçi etiket tasarım aracımız: pazarınızın zorunlu ifadeleri, anlık uygunluk kontrolleri ve şişenin 3D önizlemesi. Tasarım hazır olduğunda incelemesi için ekibimize gönderirsiniz." },
+      q4: { q: "ORZETA serisinin distribütörü olabilir miyim?", a: "Evet. ORZETA; Sun, Grove ve Organic olmak üzere üç imzada, 250 ml'den 5 L'ye kadar sunulur. Distribütörlük başvurusu yapın, pazarınız için fiyat listesini ve koşulları gönderelim." },
+      q5: { q: "Yağla birlikte hangi sertifika ve belgeler gelir?", a: "Yağımız IOC sertifikalı bir laboratuvarda analiz edilir, ihracatlar ONH tarafından doğrulanır ve SGS sevkiyattan önce analiz eder. Organik yağ EU Organic ve USDA NOP sertifikalıdır. Sertifikalar ve parti belgeleri her siparişle birlikte gelir." },
+      q6: { q: "Numune ve teklif nasıl alırım?", a: "Bu sayfanın altındaki formu kullanın ya da numune isteyin; ürünü, miktarı ve varış yerini belirtin. İhracat ekibimiz 24 iş saati içinde yanıt verir." },
+    },
   },
   homeChapters: {
     origin: { label: "Köken", title: "Her şey toprakla başlar." },

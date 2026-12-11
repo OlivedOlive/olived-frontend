@@ -681,27 +681,6 @@ html[lang="ar"] .nav-panel-inner { font-family: var(--font-body); letter-spacing
 .ux-chapters a[aria-current] .ux-chapters-n { opacity: 1; color: var(--ux-gold); transform: scale(1.25); }
 @media (max-width: 1279px) { .ux-chapters { display: none; } }
 
-/* ----- Home: from your volume to a format ----- */
-.ux-content > .ux-guide { margin-top: clamp(80px, 9vw, 140px); }
-.ux-guide-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px; }
-.ux-guide-head h3 { max-width: 520px; margin: 0; font-family: var(--ux-display); font-size: clamp(30px, 3vw, 48px); font-weight: 400; line-height: 1.05; letter-spacing: -0.015em; }
-.ux-guide-head .ux-figures { flex: 0 1 680px; margin: 0; }
-.ux-guide-list { margin: 44px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ux-ink); }
-.ux-guide-list li { display: grid; grid-template-columns: 170px 230px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--ux-line); transition: background-color 0.35s ease, padding 0.35s ease, border-radius 0.35s ease; }
-.ux-guide-list li:hover { padding-inline: 18px; border-radius: var(--ux-radius-sm); background: var(--ux-alt); }
-.ux-guide-vol { font-family: var(--ux-display); font-size: 24px; line-height: 1.1; unicode-bidi: plaintext; text-align: start; }
-.ux-guide-fmt { font-size: 12.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
-.ux-guide-why { font-size: 15px; line-height: 1.6; color: var(--ux-soft); }
-.ux-guide-go { font-size: 11.5px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; color: var(--ux-ink); text-decoration: none; transition: color 0.3s ease; }
-.ux-guide-go:hover { color: var(--ux-gold); }
-@media (max-width: 900px) {
-  .ux-guide-list li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "vol go" "fmt fmt" "why why"; gap: 6px 16px; }
-  .ux-guide-vol { grid-area: vol; }
-  .ux-guide-go { grid-area: go; }
-  .ux-guide-fmt { grid-area: fmt; }
-  .ux-guide-why { grid-area: why; }
-}
-
 /* ----- Home: a sub-heading inside a chapter, and spacing of the blocks that follow ----- */
 .ux-subhead h3 { margin: 0; font-family: var(--ux-display); font-size: clamp(28px, 2.6vw, 40px); font-weight: 400; line-height: 1.1; }
 .ux-content > .ux-subhead + * { margin-top: 36px; }
@@ -820,3 +799,61 @@ html[lang="ar"] .nav-panel-inner { font-family: var(--font-body); letter-spacing
 .ux-dl-row:hover .ux-dl-action [aria-hidden] { transform: translateX(3px); }
 @media (max-width: 1000px) { .ux-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .ux-dl { grid-template-columns: 1fr; } .ux-dl-row { min-height: 0; } }
+
+/* ----- Site search: header button + search window ----- */
+.search-toggle { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 11px; flex-shrink: 0; border: 1px solid rgba(var(--olive-rgb), 0.18); border-radius: 999px; background: transparent; color: var(--ink); font-size: 14px; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; }
+.search-toggle:hover { background: rgba(var(--olive-rgb), 0.06); border-color: rgba(var(--olive-rgb), 0.32); }
+.search-toggle svg, .site-search-field svg { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.search-toggle-label { color: var(--mid); }
+.search-toggle-kbd { padding: 2px 6px; border: 1px solid rgba(var(--olive-rgb), 0.16); border-radius: 5px; font: 500 10.5px/1.4 inherit; font-family: inherit; color: var(--muted); }
+/* Wide screens: a pill with its label and shortcut; elsewhere a round icon like the theme switch. */
+@media (max-width: 1599px) {
+  .search-toggle { width: 38px; padding: 0; justify-content: center; }
+  .search-toggle-label, .search-toggle-kbd { display: none; }
+}
+@media (min-width: 1600px) { .search-toggle { padding: 0 8px 0 14px; min-width: 190px; } .search-toggle-kbd { margin-inline-start: auto; } }
+
+.site-search { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: flex-start; padding: min(12vh, 120px) 16px 16px; background: rgba(15, 18, 11, 0.42); backdrop-filter: blur(6px); animation: site-search-in 0.18s ease-out; }
+.site-search-panel { display: flex; flex-direction: column; width: min(680px, 100%); max-height: min(640px, 100%); overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--paper, #f8f6ef); color: var(--ink); box-shadow: 0 30px 90px -20px rgba(0, 0, 0, 0.45); animation: site-search-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes site-search-in { from { opacity: 0; } }
+@keyframes site-search-pop { from { opacity: 0; transform: translateY(-8px) scale(0.985); } }
+.site-search-field { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border); color: var(--muted); }
+.site-search-field svg { width: 20px; height: 20px; }
+.site-search-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 17px; }
+.site-search-field input::placeholder { color: var(--muted); }
+.site-search-field input::-webkit-search-cancel-button { display: none; }
+.site-search-esc, .site-search-foot kbd { padding: 3px 7px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--muted); font: 500 11px/1.3 inherit; font-family: inherit; cursor: pointer; }
+.site-search-results { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px; }
+.site-search-group + .site-search-group { margin-top: 6px; }
+.site-search-group-label { margin: 0; padding: 10px 12px 6px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.site-search-hit { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 10px; color: inherit; text-decoration: none; }
+.site-search-hit.is-active { background: rgba(var(--olive-rgb), 0.07); }
+.site-search-icon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--mid); }
+.site-search-icon.is-downloads { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; color: #9a7a3f; }
+.site-search-icon.is-actions { border-color: transparent; background: var(--ink); color: var(--paper, #f8f6ef); }
+.site-search-hit-body { min-width: 0; }
+.site-search-hit-title { display: block; overflow: hidden; font-size: 15px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.site-search-hit-title mark { background: rgba(176, 141, 79, 0.25); color: inherit; border-radius: 2px; }
+.site-search-hit-text { display: block; overflow: hidden; margin-top: 2px; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.site-search-enter { font-size: 14px; color: var(--muted); opacity: 0; }
+.site-search-hit.is-active .site-search-enter { opacity: 1; }
+.site-search-empty { padding: 40px 20px; text-align: center; color: var(--mid); }
+.site-search-empty p { margin: 0 0 14px; }
+.site-search-empty a { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.site-search-foot { display: flex; gap: 20px; padding: 12px 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+.site-search-foot kbd { margin-inline-end: 2px; cursor: default; }
+@media (max-width: 640px) {
+  .site-search { padding: 0; }
+  .site-search-panel { max-height: 100%; height: 100%; border-radius: 0; border: 0; }
+  .site-search-foot { display: none; }
+}
+.site-search-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.site-search-hit.is-active .site-search-icon:not(.is-actions) { border-color: rgba(var(--olive-rgb), 0.3); color: var(--ink); }
+
+/* ----- Home: OLIVED Studio inside "the possibilities" ----- */
+.ux-content > .ux-studio { margin-top: clamp(64px, 7vw, 112px); }
+.ux-studio .ux-feature-media img { object-fit: cover; object-position: left top; }
+.ux-checks { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ux-line, rgba(28, 27, 23, 0.14)); }
+.ux-checks li { position: relative; padding: 13px 0 13px 28px; border-bottom: 1px solid var(--ux-line, rgba(28, 27, 23, 0.14)); font-size: 15px; line-height: 1.5; }
+.ux-checks li::before { content: ""; position: absolute; inset-inline-start: 2px; top: 19px; width: 12px; height: 7px; border-left: 1.6px solid var(--ux-gold); border-bottom: 1.6px solid var(--ux-gold); transform: rotate(-45deg); }
+html[dir="rtl"] .ux-checks li { padding: 13px 28px 13px 0; }

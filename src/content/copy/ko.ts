@@ -9,6 +9,17 @@ const copy: DeepPartial<SiteCopy> = {
     requestQuote: "견적 요청",
     requestSample: "샘플 요청",
     chapters: "챕터",
+    search: {
+      button: "검색",
+      placeholder: "페이지, 제품, 문서 검색…",
+      empty: "“{query}”에 대한 결과가 없습니다",
+      askTeam: "수출팀에 문의하기",
+      suggested: "추천",
+      groups: { pages: "페이지", sections: "홈 챕터", downloads: "다운로드 및 문서", questions: "바이어 질문", actions: "빠른 실행" },
+      hintMove: "이동",
+      hintOpen: "열기",
+      hintClose: "닫기",
+    },
     requestDocument: "이 문서 요청",
     officialSource: "공식 출처",
     openStudio: "OLIVED Studio 열기",
@@ -196,6 +207,23 @@ const copy: DeepPartial<SiteCopy> = {
     sample: "샘플 요청: {product}",
     document: "문서 요청: {document}",
     quote: "견적 요청: {product}",
+  },
+  /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
+  homeExtra: {
+    strength: {
+      millTitle: "자체 착유소, 자체 탱크",
+      millText: "올리브는 수확 후 몇 시간 안에 스팍스의 자체 착유소에서 착유되며, 오일은 출하 전까지 온도가 관리되는 스테인리스 탱크에 보관됩니다.",
+      teamTitle: "농장에서 귀사의 항구까지, 하나의 팀",
+      teamText: "올리브를 기르는 팀이 분석, 수출 서류, 선적까지 준비합니다. 모든 일을 하나의 창구로.",
+    },
+    faq: {
+      q1: { q: "OLIVED에서는 어떻게 구매할 수 있나요?", a: "세 가지 방법이 있습니다. 드럼과 IBC부터 플렉시탱크, 탱크로리까지의 벌크 올리브오일, 유통사와 소매점을 위한 ORZETA 라인, 그리고 유리·PET·캔에 귀사 브랜드로 충전하는 PB(자체 브랜드)입니다." },
+      q2: { q: "저희 브랜드로 올리브오일을 충전할 수 있나요?", a: "네. 병을 고르고 OLIVED Studio에서 시장에 맞는 라벨을 디자인하시면, 저희가 충전·검사 후 수출 서류와 함께 선적합니다." },
+      q3: { q: "OLIVED Studio는 무엇인가요?", a: "수입사와 유통사를 위한 온라인 라벨 디자인 도구입니다. 시장별 필수 표기, 실시간 적합성 검사, 병의 3D 미리보기를 제공합니다. 디자인이 완성되면 검토를 위해 저희 팀에 보내시면 됩니다." },
+      q4: { q: "ORZETA 라인을 유통할 수 있나요?", a: "네. ORZETA는 Sun, Grove, Organic 세 가지로 250 ml부터 5 L까지 있습니다. 유통 파트너로 신청하시면 시장별 가격표와 조건을 보내 드립니다." },
+      q5: { q: "오일에는 어떤 인증과 서류가 함께 제공되나요?", a: "저희 오일은 IOC 인증 실험실에서 분석되고, 수출은 ONH가 검증하며, 선적 전 SGS가 분석합니다. 유기농 오일은 EU Organic 및 USDA NOP 인증을 받았습니다. 인증서와 로트 서류는 주문마다 함께 제공됩니다." },
+      q6: { q: "샘플과 견적은 어떻게 받나요?", a: "이 페이지 하단의 양식이나 샘플 요청을 통해 제품, 수량, 목적지를 알려 주세요. 수출팀이 24 영업시간 이내에 답변드립니다." },
+    },
   },
   homeChapters: {
     origin: { label: "기원", title: "모든 것은 땅에서 시작됩니다." },

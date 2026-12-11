@@ -37,7 +37,7 @@ const noSubscribe = () => () => {};
 /** The enquiry type named by a link to the contact page, if it is one of ours. */
 function linkedInterest(search: string): Interest[] {
   const value = new URLSearchParams(search).get("interest");
-  return value === "bulk" || value === "packaged" || value === "distributor" ? [value] : [];
+  return value === "bulk" || value === "packaged" || value === "privateLabel" || value === "distributor" ? [value] : [];
 }
 
 /** One form, three variants — matching the three forms of the static site. */
@@ -274,6 +274,10 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
                 <input type="radio" name="interest" value="packaged" />
                 <span>{t.interests.packaged}</span>
               </label>
+              <label className="form-checkbox">
+                <input type="radio" name="interest" value="privateLabel" />
+                <span>{t.interests.privateLabel}</span>
+              </label>
             </div>
           </fieldset>
         )}
@@ -292,6 +296,7 @@ export function EnquiryForm({ source, t }: { source: EnquirySource; t: FormText 
                 [
                   ["bulk", t.interests.bulk],
                   ["packaged", t.interests.packagedOrzeta],
+                  ["privateLabel", t.interests.privateLabel],
                   ["distributor", t.interests.distributor],
                 ] as const
               ).map(([value, label]) => (
