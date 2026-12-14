@@ -1,13 +1,13 @@
 import ancientOliveTrunk from "@/assets/images/site/ancient-olive-trunk.webp";
 import containerShip from "@/assets/images/site/container-ship.webp";
-import fillingLine from "@/assets/images/site/filling-line.webp";
+import privateLabelLogo from "@/assets/images/site/private-label-logo.webp";
 import groveAerial from "@/assets/images/site/grove-aerial.webp";
 import labTasting from "@/assets/images/site/lab-tasting.webp";
 import millDecanters from "@/assets/images/site/mill-decanters.webp";
 import type { Metadata } from "next";
 import Image from "next/image";
 import heritage from "@/assets/images/heritage.jpg";
-import orzetaGroveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
+import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
 import studioFront from "@/assets/images/private-label/studio-front.jpg";
 import certEuOrganic from "@/assets/images/cert-eu-organic.jpg";
 import certUsdaOrganic from "@/assets/images/cert-usda-organic.jpg";
@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Links and photos stay here; their labels come from the dictionary in the same order.
 const offerLinks = ["/bulk-olive-oil", "/packaged-products", "/private-label"];
-const offerImages = [containerShip, orzetaGroveCrates, fillingLine];
+const offerImages = [containerShip, orzetaTrio, privateLabelLogo];
 const rangeImages = [orzetaBottles.sun, orzetaBottles.grove, orzetaBottles.organic];
 const rangeLinks = ["/packaged-products/sun", "/packaged-products/grove", "/packaged-products/organic"];
 
