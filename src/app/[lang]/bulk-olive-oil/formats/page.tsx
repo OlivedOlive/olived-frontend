@@ -18,7 +18,7 @@ export default async function BulkFormatsPage() {
   const { t, copy, href } = ctx;
   const f = t.bulk.formats;
   const a = t.bulk.analysis;
-  const quote = (product: string) => contactHref(href, { interest: "bulk", topic: fill(copy.contactTopics.quote, { product }) });
+  const quote = (product: string, format?: string) => contactHref(href, { interest: "bulk", format, topic: fill(copy.contactTopics.quote, { product }) });
 
   return (
     <SubPage
@@ -55,7 +55,7 @@ export default async function BulkFormatsPage() {
                     <div><dt>{f.labels.container}</dt><dd>{item.container}</dd></div>
                     <div><dt>{f.labels.best}</dt><dd>{item.best}</dd></div>
                   </dl>
-                  <Button href={quote(item.name)} label={f.ask} variant="ghost" />
+                  <Button href={quote(item.name, format.enquiry)} label={f.ask} variant="ghost" />
                 </div>
               </article>
             );

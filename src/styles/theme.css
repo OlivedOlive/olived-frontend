@@ -112,6 +112,7 @@
 [data-theme="light"] .site-header.is-menu-open .logo-light { display: none; }
 [data-theme="light"] .site-header.is-menu-open .logo-dark { display: block; }
 [data-theme="light"] .site-header.is-menu-open .mobile-toggle span { background: var(--ink); }
+[data-theme="dark"] .site-header .mobile-toggle span { background: var(--ink); }
 [data-theme="light"] .site-header.is-menu-open .theme-toggle { color: var(--ink); border-color: rgba(var(--olive-rgb), 0.18); }
 .site-header.is-menu-open .header-inner { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; }
 

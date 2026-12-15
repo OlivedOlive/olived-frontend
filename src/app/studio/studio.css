@@ -1,3 +1,4 @@
+/* OLIVED Studio styles. Loaded only by app/studio/layout.tsx; the website uses globals.css. */
 @import "tailwindcss";
 
 /* The ORZETA Organic palette: cream paper, olive green, deep forest ink. Fonts as the OLIVED website. */

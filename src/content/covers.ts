@@ -38,8 +38,8 @@ const covers: Record<string, StaticImageData> = {
   "/packaged-products": groveCrates,
   "/packaged-products/distributors": harvestLadder,
 
-  "/private-label": fillingLine,
-  "/private-label/how-it-works": bottlingLine,
+  "/private-label": bottlingLine,
+  "/private-label/how-it-works": fillingLine,
   "/private-label/packaging": oliveLeaf,
   "/private-label/label-design": leafShadow,
   "/private-label/markets": exportPort,
@@ -52,7 +52,8 @@ const covers: Record<string, StaticImageData> = {
   "/quality/trust-centre": millDecanters,
   "/bulk-olive-oil/calculator": containerShip,
 
-  "/buyers": groves,
+  "/solutions": fillingLine,
+  "/global-export": exportPort,
   "/buyers/importers": exportPort,
   "/buyers/supermarkets": bottlingLine,
   "/buyers/foodservice": groveCrates,

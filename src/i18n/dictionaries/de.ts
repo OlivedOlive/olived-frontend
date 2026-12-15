@@ -3,14 +3,14 @@ import type { Dictionary } from "./en";
 /** Deutsch. Same shape as en.ts. */
 const de: Dictionary = {
   meta: {
-    siteTitle: "Lieferant für tunesisches natives Olivenöl extra | Lose & abgefüllt — OLIVED",
+    siteTitle: "OLIVED | Tunesischer Olivenölerzeuger: lose Ware, ORZETA, Eigenmarke",
     titleTemplate: "%s | OLIVED Tunesien",
     siteDescription:
-      "Familiengeführter tunesischer Olivenölproduzent seit 1916, im Export seit 2006. Natives Olivenöl extra lose und abgefüllt — IOC-zertifiziertes Labor, vom ONH geprüfte Exporte.",
+      "Natives Olivenöl extra für Importeure, Händler und Marken: lose, abgefüllt als ORZETA oder unter Ihrem eigenen Etikett.",
     ogImageAlt: "Olivenhaine von OLIVED in Sfax, Tunesien",
     home: {
-      ogTitle: "Lieferant für tunesisches natives Olivenöl extra | OLIVED",
-      ogDescription: "Familiengeführter tunesischer Olivenölproduzent seit 1916, im Export seit 2006. Natives Olivenöl extra lose und abgefüllt.",
+      ogTitle: "OLIVED | Tunesischer Olivenölerzeuger: lose Ware, ORZETA, Eigenmarke",
+      ogDescription: "Natives Olivenöl extra für Importeure, Händler und Marken: lose, abgefüllt als ORZETA oder unter Ihrem eigenen Etikett.",
     },
     maison: {
       title: "Notre Maison — Herkunft & Vision | OLIVED Tunesisches Olivenöl",
@@ -33,12 +33,12 @@ const de: Dictionary = {
     },
     privateLabel: {
       title: "Olivenöl als Eigenmarke aus Tunesien — Ihre Marke, unser Öl | OLIVED",
-      description: "Tunesisches natives Olivenöl extra unter Ihrer eigenen Marke abgefüllt, in Glas, PET oder Kanister. Gestalten Sie Ihr Etikett für Ihren Markt in OLIVED Studio, mit Live-Prüfungen und 3D-Vorschau.",
+      description: "Tunesisches natives Olivenöl extra unter Ihrer eigenen Marke abgefüllt, in Glas, PET oder Kanister. Gestalten Sie Ihr Etikett für Ihren Markt in OLIVED Studio, mit automatischen Etikettenprüfungen und 3D-Vorschau.",
     },
     contact: {
       title: "Kontakt & Angebotsanfrage | OLIVED — Premium-Olivenöl aus Tunesien",
       description:
-        "Kontaktieren Sie OLIVED für ein Angebot für lose Ware oder Fragen zur abgefüllten ORZETA-Kollektion. Wir antworten innerhalb von 24 Stunden.",
+        "Kontaktieren Sie OLIVED für ein Angebot für lose Ware oder Fragen zur abgefüllten ORZETA-Kollektion. Wir antworten innerhalb von 24 Geschäftsstunden.",
     },
   },
 
@@ -50,10 +50,12 @@ const de: Dictionary = {
   common: {
     nav: {
       home: "Startseite",
-      maison: "Maison",
+      solutions: "Lösungen",
+      export: "Export",
+      maison: "Unternehmen",
       quality: "Qualität",
-      bulk: "Lose Ware",
-      packaged: "Abgefüllt",
+      bulk: "Olivenöl lose",
+      packaged: "ORZETA-Vertrieb",
       privateLabel: "Eigenmarke",
       orzeta: "ORZETA",
       contact: "Kontakt",
@@ -61,12 +63,9 @@ const de: Dictionary = {
     mainNavigation: "Hauptnavigation",
     homeLink: "OLIVED — Startseite",
     requestQuote: "Angebot anfordern",
-    getStarted: "Etikett gestalten",
     language: "Sprache",
     openMenu: "Menü öffnen",
     closeMenu: "Menü schließen",
-    themeToDark: "Zum dunklen Modus wechseln",
-    themeToLight: "Zum hellen Modus wechseln",
     themeLabel: "Design",
     themeLight: "Hell",
     themeDark: "Dunkel",
@@ -78,79 +77,12 @@ const de: Dictionary = {
 
   footer: {
     tagline: "Produzent und Exporteur von tunesischem nativem Olivenöl extra. Heimat der Marke ORZETA.",
-    products: "Produkte",
-    bulkOliveOil: "Olivenöl lose",
-    packagedProducts: "Abgefüllte Produkte",
-    privateLabel: "Eigenmarke",
-    company: "Unternehmen",
-    ourMaison: "Unsere Maison",
-    quality: "Qualität",
     contact: "Kontakt",
     rights: "OLIVED. Alle Rechte vorbehalten. Premium-Olivenöl aus Tunesien.",
   },
 
   home: {
-    hero: {
-      eyebrow: "Tunesischer Produzent · Volle Rückverfolgbarkeit · Exportbereit",
-      title: "Tunesisches Olivenöl.\nAus unseren Hainen\n*in die Welt.*",
-      subtitle: "Wir bauen an, pressen und exportieren tunesisches natives Olivenöl extra — unter unserer Marke ORZETA, als Eigenmarke oder lose — für Partner, denen die Herkunft jedes Tropfens wichtig ist.",
-      primary: "Individuelles Exportangebot erhalten",
-      secondary: "Unsere Leistungen entdecken",
-      proof: "Antwort innerhalb von 24 Geschäftsstunden · Vertrauliche Anfrage · Exportdokumente inklusive",
-      facts: [
-        { label: "Herkunft", value: "Sfax, Tunesien" },
-        { label: "Familientradition", value: "Seit 1916" },
-        { label: "Export", value: "Seit 2006" },
-        { label: "Extraktion", value: "180 t / Tag" },
-      ],
-    },
-    marqueeLabel: "OLIVED auf einen Blick",
-    provenance: [
-      "Sfax, Tunesien",
-      "Chemlali & Chetoui",
-      "Familientradition seit 1916",
-      "IOC-zertifiziertes Labor",
-      "FDA-registrierter Betrieb",
-      "SGS-Analyse vor dem Versand",
-      "Flexitank · IBC · Fässer",
-      "Export seit 2006",
-    ],
-    sourcing: {
-      eyebrow: "Ihre Anfrage starten",
-      title: "Was möchten Sie beziehen?",
-      bulk: {
-        eyebrow: "Export lose",
-        title: "Olivenöl lose",
-        text: "Natives Olivenöl extra, konventionell und bio, in exportfertigen Großgebinden.",
-        link: "Lose Ware entdecken",
-      },
-      packaged: {
-        eyebrow: "Regalfertig",
-        title: "Abgefüllte Kollektion",
-        text: "ORZETA — drei Signaturen aus 100 % tunesischem nativem Olivenöl extra: Sun, Grove und Organic.",
-        link: "ORZETA entdecken",
-      },
-    },
-    trust: {
-      title: "Geprüfte Qualität für den internationalen Handel",
-      text: "FDA-registrierter Betrieb · IOC-zertifiziertes Labor · ONH-Exportprüfung · SGS-Analyse vor dem Versand",
-      link: "Qualitätsnachweise ansehen",
-    },
-    about: {
-      eyebrow: "Familientradition seit 1916",
-      title: "Tunesisches Olivenöl-Erbe, gebaut für internationale Märkte",
-      p1: "Seit 1916 in Sfax verwurzelt, verbindet unsere Familientradition das landwirtschaftliche Wissen von Generationen mit moderner Extraktion, Lagerung und Exportkompetenz.",
-      p2: "Unsere Philosophie aus einer Hand gibt uns die volle Kontrolle über die Produktion. Von uns geerntet, gepresst, abgefüllt und geliefert, bietet unser Olivenöl volle Rückverfolgbarkeit und gleichbleibende Qualität, Jahr für Jahr.",
-      link: "Unsere Maison entdecken",
-      imageAlt: "OLIVED — Olivenhaine in Sfax, Tunesien",
-    },
     stats: {
-      eyebrow: "Größe, Kontrolle & Verlässlichkeit",
-      title: "Gebaut, um internationale Märkte zu beliefern",
-      heroEyebrow: "Weltweite Stellung",
-      heroSuffix: ".",
-      heroLabel: "Tunesien: zweitgrößter Olivenölexporteur der Welt",
-      heroSub: "IOC — Saison 2024/25",
       labels: [
         "Hektar Olivenhaine",
         "t — Jahresproduktion",
@@ -161,10 +93,7 @@ const de: Dictionary = {
       ],
     },
     fullbleed: {
-      imageAlt: "Olivenhaine von OLIVED zur Erntezeit",
-      eyebrow: "Kontrolle aus einer Hand",
       title: "Von unseren tunesischen Hainen auf die Weltmärkte — in jedem Schritt kontrolliert.",
-      link: "Unsere Produktion ansehen",
     },
     journey: {
       eyebrow: "Rückverfolgbarkeit",
@@ -172,35 +101,17 @@ const de: Dictionary = {
       steps: [
         { step: "Hain", fact: "1.500 ha", text: "Handernte bei optimaler Reife, in Plantagen in der Region Sfax, Tunesien." },
         { step: "Extraktion", fact: "180 t/Tag", text: "Kalte Vermahlung (≤ 27 °C) wenige Stunden nach der Ernte, ergänzt durch vertrauenswürdige Partnermühlen." },
-        { step: "Labor", fact: "IOC-zertifiziert", text: "Ein hauseigenes Labor, zertifiziert vom Internationalen Olivenrat." },
+        { step: "Labor", fact: "IOC-anerkannt", text: "Ein hauseigenes Labor, anerkannt vom Internationalen Olivenrat." },
         { step: "Lagerung", fact: "900 t", text: "Edelstahltanks in temperaturkontrollierter Umgebung, für eine stabile, verlässliche Versorgung." },
         { step: "Versand", fact: "SGS-geprüft", text: "SGS-Analyse und Exportdokumente vor jedem Versand." },
       ],
     },
     solutions: {
-      eyebrow: "Unser Angebot",
-      title: "Zwei Wege, mit OLIVED zu arbeiten",
-      lead: "Lose oder abgefüllt — unter unserer Marke ORZETA oder Ihrer Eigenmarke.",
-      bulk: {
-        tag: "Export lose",
-        title: "Olivenöl lose",
-        text: "Natives Olivenöl extra, konventionell und bio, in exportfertigen Großgebinden vom Fass bis zum Flexitank, je nach Spezifikation und Verfügbarkeit.",
-        tags: ["Flexitank", "IBC", "Fässer"],
-        link: "Lösungen für lose Ware entdecken",
-      },
-      packaged: {
-        tag: "Abgefüllte Kollektion",
-        title: "ORZETA",
-        text: "Eine Herkunft, drei Ausprägungen: Sun zum Kochen, Grove zum Verfeinern, Organic für die achtsame Alltagsküche. Abgefüllt unter der Marke ORZETA oder Ihrer Eigenmarke.",
-        link: "ORZETA entdecken",
-      },
       distributorQuestion: "Möchten Sie ORZETA in Ihrem Markt vertreten?",
     },
     export: {
       eyebrow: "Exportkompetenz",
-      title: "Exportbereit für Ihr Zielland",
       lead: "Wir beliefern Importeure, Händler und Eigenmarken in mehr als 40 Ländern in Nordamerika, Europa, am Golf, in Asien und Ozeanien. Nennen Sie uns Produkt, geschätzte Menge und Zielland, und unser Team erstellt das passende kommerzielle und exportgerechte Angebot.",
-      cta: "Ihr Zielland besprechen",
       features: [
         "Lose und abgefüllte Lösungen",
         "Flexitank, IBC und Fässer",
@@ -212,20 +123,8 @@ const de: Dictionary = {
     landing: {
       hero: {
         title: ["Tunesisches Olivenöl,", "altes Land, unendlicher Wert, jeder Tropfen."],
-        link: "Unsere Maison entdecken",
-        card: { title: "Individuelles Exportangebot erhalten", text: "Antwort innerhalb von 24 Geschäftsstunden", button: "Angebot anfordern" },
-        bottleAlt: "ORZETA Grove Signature natives Olivenöl extra",
       },
       tunisia: {
-        tag: "Tunesien",
-        title: ["Tunesien,", "ein Land des Olivenöls"],
-        caption: "Olivenbäume zwischen antiken Steinen · Tunesien",
-        groveAlt: "Olivenbäume zwischen den Steinruinen einer antiken Stadt in Tunesien",
-        stats: [
-          { value: 80, unit: "Mio.", text: "Olivenbäume im ganzen Land" },
-          { value: 30, unit: "%", text: "Der Agrarfläche mit Olivenbäumen bepflanzt" },
-          { value: 2500, unit: "+", text: "Jahre Olivenölherstellung" },
-        ],
         text: "Tunesiens Geschichte mit dem Olivenbaum reicht fast dreitausend Jahre zurück. Vom phönizischen Karthago über die römischen Städte bis zu den weiten Hainen von Sfax hat der Olivenbaum das Land, seine Wirtschaft und seine Menschen geprägt. Heute zählt Tunesien zu den führenden Olivenölproduzenten der Welt, doch Olivenöl war hier nie nur eine Ernte: Es ist Erbe, Handwerk und Lebensart, weitergegeben von Generation zu Generation. Aus diesem Erbe ist OLIVED entstanden.",
         storyTag: "Olivenöl im Lauf der Zeit",
         chapters: [
@@ -256,18 +155,8 @@ const de: Dictionary = {
         ],
       },
       house: {
-        tag: "Das Haus",
-        title: ["Eine tunesische Geschichte,", "verwurzelt im Olivenhain"],
-        caption: "Unsere Plantagen · Region Sfax, Tunesien",
-        groveAlt: "Lange Reihen von Olivenbäumen auf roter Erde unter blauem Himmel in der Region Sfax",
-        stats: [
-          { value: 1500, unit: "ha", text: "Olivenplantagen" },
-          { value: 3000, unit: "t", text: "Olivenöl pro Jahr" },
-          { value: 40, unit: "+", text: "Länder, in denen wir vertreten sind" },
-        ],
-        text: "Seit Jahrtausenden ist Tunesien eine Wiege des Olivenöls. Olived führt dieses Erbe fort. Von uns geerntet, gepresst, abgefüllt und geliefert, bietet unser Olivenöl volle Rückverfolgbarkeit und gleichbleibende Qualität, Jahr für Jahr. Eine Quelle, vom Hain bis zur Flasche.",
+        text: "Seit Jahrtausenden ist Tunesien eine Wiege des Olivenöls. Olived führt dieses Erbe fort. Wir begleiten jede Charge vom Hain bis zur Flasche, für volle Rückverfolgbarkeit und gleichbleibende Qualität, Jahr für Jahr.",
         storyTag: "Unsere Geschichte",
-        storyNav: { previous: "Vorheriges Kapitel", next: "Nächstes Kapitel" },
         chapters: [
           {
             year: "1916",
@@ -290,9 +179,6 @@ const de: Dictionary = {
         ],
       },
       offer: {
-        tag: "Unser Angebot",
-        title: ["Tunesisches Olivenöl,", "drei Wege, es zu beziehen"],
-        button: "Angebot anfordern",
         cards: [
           { title: "Olivenöl lose", text: "Nativ extra, konventionell und bio. Vom Fass und IBC bis zum Flexitank." },
           { title: "ORZETA, unsere Marke", text: "Eine Herkunft, drei Ausprägungen: Sun zum Kochen, Grove zum Verfeinern, Organic." },
@@ -305,7 +191,6 @@ const de: Dictionary = {
         ],
       },
       process: {
-        tag: "Der Prozess",
         steps: [
           {
             name: "Ernte",
@@ -321,24 +206,13 @@ const de: Dictionary = {
           {
             name: "Prüfung",
             title: "Von akkreditierten Laboren getestet.",
-            text: "Ein IOC-zertifiziertes Labor und eine SGS-Analyse jedes Produkts vor dem Export.",
+            text: "Ein IOC-anerkanntes Labor und eine SGS-Analyse jedes Produkts vor dem Export.",
           },
           { name: "Versand", title: "Von der Parzelle bis zur Flasche rückverfolgbar.", text: "Abgefüllt oder lose, mit Exportdokumenten und voller Rückverfolgbarkeit." },
         ],
       },
       range: {
-        tag: "Das ORZETA-Sortiment",
-        title: ["Eine Herkunft,", "drei Ausprägungen"],
-        tabs: ["Glas", "PET", "Kanister"],
-        formats: ["Marasca 250 ml bis 1 L · Dorica 250 bis 750 ml", "1 L, 3 L und 5 L", "1 L, 3 L und 5 L"],
-        packs: [
-          { title: "Glas", text: "Dunkles Glas schützt das Öl vor Licht. Für den Tisch, das Geschenkregal und den Feinkosthandel.", alt: "" },
-          { title: "PET", text: "Leicht und bruchsicher. Für die Alltagsküche, große Familien und den Massenhandel.", alt: "ORZETA natives Olivenöl extra in einer 1-L-PET-Flasche mit orangefarbenem Etikett" },
-          { title: "Kanister", text: "Undurchsichtiges Weißblech hält Licht und Luft fern. Für Profiküchen, Restaurants und lange Lagerung.", alt: "ORZETA Grove Signature natives Olivenöl extra in einem grünen 5-L-Kanister" },
-        ],
-        button: "Sortiment ansehen",
         useLabel: "Verwendung",
-        formatsLabel: "Formate",
         rows: [
           {
             name: "ORZETA Sun Signature",
@@ -363,26 +237,6 @@ const de: Dictionary = {
           },
         ],
       },
-      edge: {
-        tag: "Unser Vorteil",
-        title: ["Eine Quelle,", "jeder Tropfen rückverfolgbar"],
-        cards: [
-          { title: "Aus einer Hand", text: "Von uns geerntet, gepresst, abgefüllt und geliefert." },
-          { title: "Verlässliche Größe", text: "Eigene Olivenhaine, eigene Mühle und Edelstahltanks halten die Versorgung von einer Ernte zur nächsten stabil." },
-          { title: "Geprüfte Qualität", text: "IOC-zertifiziertes Labor, vom ONH geprüfte Exporte, SGS-Analyse vor dem Versand." },
-          { title: "Bereit für Ihren Markt", text: "Glas, PET, Kanister oder lose, mit den Exportdokumenten, die Sie brauchen." },
-        ],
-      },
-      help: {
-        tag: "Hilfe",
-        title: ["Noch Fragen?", "Hier sind die Antworten"],
-      },
-      start: {
-        tag: "Loslegen",
-        title: "Bereit, tunesisches Olivenöl zu beziehen?",
-        text: "Wir beliefern Importeure, Händler und Eigenmarken in mehr als 40 Ländern.",
-      },
-      wordmark: "Olived",
     },
     cta: {
       title: "Sagen Sie uns, was Sie brauchen",
@@ -400,7 +254,6 @@ const de: Dictionary = {
       label: "Groupe OLIVED",
       title: "Ein Haus, gebaut\n*über Generationen*",
       body: "2006 in der Region Sfax gegründet, hat OLIVED über vier Generationen ein vollständig integriertes Modell aus einer Hand aufgebaut — von den eigenen Hainen über Extraktion und kontrollierte Lagerung bis zum weltweiten Vertrieb.",
-      more: "Weiterlesen",
     },
     figures: ["Gegründet", "Generationen", "Hektar", "Länder"],
     heritage: {
@@ -421,7 +274,7 @@ const de: Dictionary = {
     philosophy: {
       eyebrow: "Philosophie aus einer Hand",
       title: "Wenn die Herkunft bekannt ist,\n*folgt alles andere.*",
-      sub: "Von uns geerntet, gepresst, abgefüllt und geliefert — jeder Liter ist vom Hain bis zur Flasche rückverfolgbar.",
+      sub: "Wir begleiten jede Charge von der Ernte bis zum Versand: Jeder Liter ist vom Hain bis zur Flasche rückverfolgbar.",
       primary: "Präsentation anfordern",
       secondary: "Unsere Qualitäten entdecken",
     },
@@ -436,7 +289,7 @@ const de: Dictionary = {
     hero: {
       eyebrow: "Zertifikate",
       title: "Qualitätszertifikate & Standards",
-      lead: "OLIVED hält die höchsten Qualitätsstandards ein. Unser Labor ist vom Internationalen Olivenrat (IOC) zertifiziert, und alles exportierte Olivenöl wird vom ONH geprüft und zertifiziert. Unsere Betriebe sind zudem bei der FDA registriert, was die Sicherheit und Qualität unserer Produkte gewährleistet.",
+      lead: "OLIVED hält die höchsten Qualitätsstandards ein. Unser Labor ist vom Internationalen Olivenrat (IOC) anerkannt, und alles exportierte Olivenöl wird vom ONH geprüft und zertifiziert. Unsere Betriebe sind zudem bei der FDA registriert, was die Sicherheit und Qualität unserer Produkte gewährleistet.",
     },
     lab: {
       imageAlt: "Probenanalyse im Labor",
@@ -473,7 +326,7 @@ const de: Dictionary = {
     certsLabel: "Zertifikate und internationale Konformität",
     cta: {
       title: "Fordern Sie unsere Zertifikatsunterlagen an",
-      text: "IOC-, ONH- und FDA-Unterlagen sowie Laborberichte — innerhalb von 24 Stunden versandt.",
+      text: "IOC-, ONH- und FDA-Unterlagen sowie Laborberichte — innerhalb von 24 Geschäftsstunden versandt.",
       secondary: "Qualitäten entdecken",
     },
   },
@@ -583,11 +436,6 @@ const de: Dictionary = {
         { volume: "100 – 500 t", format: "Flexitanks oder Tankwagen", why: "Mehrere Container oder Straßenlieferungen von etwa 28 t." },
         { volume: "500 t +", format: "Massengutversand", why: "500 t auf dem Seeweg für die größten Mengen." },
       ],
-      stats: [
-        { value: "150+", label: "Belieferte Kunden" },
-        { value: "900 t", label: "Lagerkapazität" },
-        { value: "40+", label: "Länder, in denen wir vertreten sind" },
-      ],
     },
     process: {
       eyebrow: "Von der Anfrage bis zum Versand",
@@ -628,29 +476,16 @@ const de: Dictionary = {
   },
 
   packaged: {
-    rail: ["eine Herkunft", "kalt gewonnen", "drei Ausprägungen"],
     hero: {
       kicker: "Das ORZETA-Sortiment",
-      mini: "ORZETA / Unsere Produkte",
       titleSoft: "Eine Herkunft.",
       titleStrong: "Drei Ausprägungen.",
-      copy: "Drei Signaturen, alle aus 100 % tunesischem nativem Olivenöl extra, kalt gewonnen. Die Farbe des Etiketts zeigt die Verwendung: Sun zum Kochen, Grove zum Verfeinern, Organic für die achtsame Alltagsküche.",
       primary: "Das Sortiment entdecken",
       secondary: "Preisliste anfordern",
       meta: [
         { label: "Signaturen", value: "Sun · Grove · Organic" },
         { label: "Formate", value: "250 ml bis 5 L" },
         { label: "Lieferung", value: "Marke ORZETA oder Eigenmarke" },
-      ],
-      tags: ["Tunesien", "Nativ extra"],
-      blendLabel: "Der Name",
-      blend: "Orzeta verbindet „or“, Gold, und den Olivenbaum.",
-      shelfLabel: "Das Etikett",
-      shelf: "Seine Farbe zeigt, wie das Öl verwendet wird.",
-      footer: [
-        { label: "Herkunft", text: "100 % tunesisches natives Olivenöl extra, wenige Stunden nach der Ernte kalt gewonnen." },
-        { label: "Aus einer Hand", text: "Von OLIVED geerntet, gepresst, abgefüllt und geliefert." },
-        { label: "Versandbereit", text: "In Exportkartons auf Standardpaletten, bereit für die Containerzusammenstellung." },
       ],
     },
     collection: {
@@ -664,7 +499,6 @@ const de: Dictionary = {
         text: "Zum Kochen: Anbraten, Braten, Ofengemüse und die tägliche Küche.",
         chips: ["Sonnig", "Großzügig", "Alltag", "Mediterran"],
         note: "Kochen mit der Sonne",
-        link: "Spezifikationen erhalten",
       },
       grove: {
         imageAlt: "ORZETA Grove Signature natives Olivenöl extra, 1-L-Flasche mit tiefgrünem Etikett",
@@ -673,7 +507,6 @@ const de: Dictionary = {
         text: "Roh zum Verfeinern: Salate, Burrata, Hummus, Brot oder ein Schuss über jedes Gericht.",
         chips: ["Elegant", "Frisch", "Aromatisch", "Verfeinern"],
         note: "Verfeinern mit dem Hain",
-        link: "Muster anfordern",
       },
       organic: {
         imageAlt: "ORZETA Organic Signature natives Olivenöl extra, 1-L-Flasche mit cremefarbenem Etikett",
@@ -682,7 +515,6 @@ const de: Dictionary = {
         text: "Bio-zertifiziert (EU und USDA), für den Bio-Handel, das Reformhausregal und die Alltagsküche.",
         chips: ["Bio", "Authentisch", "Achtsam", "Alltag"],
         note: "Bio-zertifiziert",
-        link: "Verfügbarkeit anfragen",
       },
     },
     editorial: {
@@ -695,8 +527,6 @@ const de: Dictionary = {
         { title: "Aus einer Hand", text: "Von uns geerntet, gepresst, abgefüllt und geliefert, mit voller Rückverfolgbarkeit vom Hain bis zur Flasche." },
         { title: "Ein Etikettensystem", text: "Von der kleinsten Flasche bis zum größten Kanister bleibt das Sortiment wiedererkennbar." },
       ],
-      captionLabel: "ORZETA Signature",
-      caption: "Eine Herkunft. Drei Ausprägungen.",
     },
     formats: {
       eyebrow: "Verfügbare Formate",
@@ -783,7 +613,7 @@ const de: Dictionary = {
       eyebrow: "Warum Eigenmarke mit OLIVED",
       title: "Eine Quelle hinter Ihrer Marke",
       items: [
-        { title: "Rückverfolgbares Öl", text: "Von uns in der Region Sfax geerntet, kalt gewonnen, gelagert und abgefüllt: dieselbe Quelle vom Hain bis zu Ihrer Flasche." },
+        { title: "Rückverfolgbares Öl", text: "Öl aus ganz Tunesien, von uns in der Region Sfax gelagert und abgefüllt. Jede Charge wird vom Hain bis zu Ihrer Flasche verfolgt." },
         { title: "Vor dem Versand geprüft", text: "Jede Charge wird vor dem Export analysiert, mit den Dokumenten, die Ihr Importeur und Ihr Markt verlangen." },
         { title: "Etiketten für Ihren Markt", text: "Vorlagen mit den Pflichtangaben für 25 Länder und Prüfungen für jede Pflichtangabe, Schriftgröße und jeden Barcode." },
         { title: "Ein Partner für den ganzen Auftrag", text: "Flasche, Etikett, Karton und Versand von einem Lieferanten, in einer Bestellung kombiniert und auf Standardpaletten verpackt." },
@@ -799,7 +629,6 @@ const de: Dictionary = {
       ],
     },
     steps: {
-      eyebrow: "So funktioniert es",
       title: "Von Ihrer Idee bis ins Regal, in fünf Schritten",
       items: [
         { title: "Flasche wählen", text: "Glas, PET oder Kanister, die Größe und das Öl: konventionell oder bio, nativ extra." },
@@ -816,7 +645,7 @@ const de: Dictionary = {
       points: [
         "Die Pflichtangaben Ihres Marktes, bereit zum Ausfüllen",
         "Jeden Block verschieben, skalieren und gestalten; Ihre Logos hinzufügen",
-        "Live-Prüfungen für jede Pflichtangabe, Schriftgröße und jeden Barcode",
+        "Automatische Prüfungen für jede Pflichtangabe, Schriftgröße und jeden Barcode",
         "Eine 3D-Vorschau der Flasche von allen Seiten",
         "Nachrichten mit dem OLIVED-Team zu jedem Design",
       ],
@@ -838,18 +667,14 @@ const de: Dictionary = {
   },
   contact: {
     hero: {
-      eyebrow: "Kontakt aufnehmen",
       title: "OLIVED kontaktieren",
-      lead: "Fordern Sie ein Angebot für lose Ware an oder fragen Sie nach der ORZETA-Kollektion. Wir antworten innerhalb von 24 Stunden.",
     },
     info: {
       email: "E-Mail",
       phone: "Telefon",
       location: "Standort",
       responseTime: "Antwortzeit",
-      responseValue: "Innerhalb von 24 Stunden",
-      markets: "Exportmärkte",
-      marketsValue: "Nordamerika · Europa · Golf · Asien · Ozeanien",
+      responseValue: "Innerhalb von 24 Geschäftsstunden",
     },
     distributor: {
       eyebrow: "Vertriebsnetz",
@@ -873,17 +698,9 @@ const de: Dictionary = {
 
   form: {
     variants: {
-      home: {
-        submit: "Mein Exportangebot erhalten",
-        note: "Vertrauliche Anfrage · Unverbindlich · Antwort innerhalb von 24 Geschäftsstunden",
-      },
       contact: {
         submit: "Anfrage senden",
-        note: "Wir antworten innerhalb von 24 Stunden · Alle Anfragen werden streng vertraulich behandelt",
-      },
-      bulk: {
-        submit: "Anfrage für lose Ware senden",
-        note: "Vertrauliche Anfrage · Antwort innerhalb von 24 Geschäftsstunden",
+        note: "Wir antworten innerhalb von 24 Geschäftsstunden · Alle Anfragen werden streng vertraulich behandelt",
       },
     },
     fullName: "Vollständiger Name",
@@ -897,24 +714,17 @@ const de: Dictionary = {
     country: "Land / Zielland",
     destinationCountry: "Zielland",
     countryPlaceholder: "z. B. Deutschland, VAE, USA…",
-    sourcingNeed: "Bedarf",
-    enquiryType: "Art der Anfrage",
-    interests: { bulk: "Olivenöl lose", packaged: "Abgefüllte Kollektion", packagedOrzeta: "Abgefüllt / ORZETA", privateLabel: "Eigenmarke (Private Label)", distributor: "Vertriebspartner werden" },
-    oilCategory: "Olivenölkategorie",
-    selectCategory: "Kategorie wählen",
+    interests: { bulk: "Olivenöl lose", packagedOrzeta: "Abgefüllt / ORZETA", privateLabel: "Eigenmarke (Private Label)", distributor: "Vertriebspartner werden" },
     organicPreference: "Konventionell oder bio",
     selectOption: "Option wählen",
     preferredFormat: "Bevorzugtes Format",
     selectFormat: "Format wählen",
     volume: "Geschätzte Menge",
-    volumePerYear: "Geschätzte Menge / Jahr",
-    volumePlaceholder: "Ungefähre Menge",
     selectRange: "Bereich wählen",
     targetSpec: "Zielspezifikation oder Anwendung",
     targetSpecPlaceholder: "z. B. geplante Verwendung oder Zielspezifikation",
     message: "Nachricht",
     messagePlaceholder: "Erzählen Sie uns von Ihrem Projekt, Ihren Qualitätswünschen oder Verpackungsanforderungen…",
-    messagePlaceholderBulk: "Erzählen Sie uns mehr über Ihr Projekt…",
     options: {
       "Extra Virgin Olive Oil": "Natives Olivenöl extra",
       "Not sure yet": "Noch nicht sicher",

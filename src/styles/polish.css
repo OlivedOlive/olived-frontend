@@ -100,10 +100,6 @@ html { scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
 
 /* ===================== MOTION ===================== */
 
-/* Smooth scrolling on every page (components/layout/SmoothScroll.tsx, Lenis) */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
 

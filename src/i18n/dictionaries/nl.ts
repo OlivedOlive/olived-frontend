@@ -3,14 +3,14 @@ import type { Dictionary } from "./en";
 /** Nederlands. Same shape as en.ts. */
 const nl: Dictionary = {
   meta: {
-    siteTitle: "Leverancier van Tunesische extra vierge olijfolie | Bulk en verpakt — OLIVED",
+    siteTitle: "OLIVED | Tunesische olijfolieproducent: bulk, ORZETA en private label",
     titleTemplate: "%s | OLIVED Tunesië",
     siteDescription:
-      "Tunesisch familiebedrijf in olijfolie sinds 1916, exporteur sinds 2006. Extra vierge olijfolie in bulk en verpakt: IOC-gecertificeerd laboratorium, door de ONH gecontroleerde export.",
+      "Extra vierge olijfolie voor importeurs, distributeurs en merken: in bulk, gebotteld als ORZETA of onder uw eigen etiket.",
     ogImageAlt: "Olijfgaarden van OLIVED in Sfax, Tunesië",
     home: {
-      ogTitle: "Leverancier van Tunesische extra vierge olijfolie | OLIVED",
-      ogDescription: "Tunesisch familiebedrijf in olijfolie sinds 1916, exporteur sinds 2006. Extra vierge olijfolie in bulk en verpakt.",
+      ogTitle: "OLIVED | Tunesische olijfolieproducent: bulk, ORZETA en private label",
+      ogDescription: "Extra vierge olijfolie voor importeurs, distributeurs en merken: in bulk, gebotteld als ORZETA of onder uw eigen etiket.",
     },
     maison: {
       title: "Notre Maison — Erfgoed en visie | OLIVED Tunesische olijfolie",
@@ -33,12 +33,12 @@ const nl: Dictionary = {
     },
     privateLabel: {
       title: "Private label olijfolie uit Tunesië — Uw merk, onze olie | OLIVED",
-      description: "Tunesische extra vierge olijfolie gebotteld onder uw eigen merk, in glas, PET of blik. Ontwerp uw etiket voor uw markt in OLIVED Studio, met directe controles op de regels en een 3D-voorbeeld.",
+      description: "Tunesische extra vierge olijfolie gebotteld onder uw eigen merk, in glas, PET of blik. Ontwerp uw etiket voor uw markt in OLIVED Studio, met automatische etiketcontroles en een 3D-voorbeeld.",
     },
     contact: {
       title: "Contact en offerteaanvraag | OLIVED — Premium Tunesische olijfolie",
       description:
-        "Neem contact op met OLIVED voor een bulkofferte of meer informatie over de verpakte ORZETA-collectie. Wij antwoorden binnen 24 uur.",
+        "Neem contact op met OLIVED voor een bulkofferte of meer informatie over de verpakte ORZETA-collectie. Wij antwoorden binnen 24 werkuren.",
     },
   },
 
@@ -50,10 +50,12 @@ const nl: Dictionary = {
   common: {
     nav: {
       home: "Home",
-      maison: "Maison",
+      solutions: "Oplossingen",
+      export: "Export",
+      maison: "Bedrijf",
       quality: "Kwaliteit",
-      bulk: "Bulk",
-      packaged: "Verpakt",
+      bulk: "Olijfolie in bulk",
+      packaged: "ORZETA-distributie",
       privateLabel: "Private label",
       orzeta: "ORZETA",
       contact: "Contact",
@@ -61,12 +63,9 @@ const nl: Dictionary = {
     mainNavigation: "Hoofdnavigatie",
     homeLink: "OLIVED — home",
     requestQuote: "Offerte aanvragen",
-    getStarted: "Ontwerp uw etiket",
     language: "Taal",
     openMenu: "Menu openen",
     closeMenu: "Menu sluiten",
-    themeToDark: "Naar donkere modus",
-    themeToLight: "Naar lichte modus",
     themeLabel: "Thema",
     themeLight: "Licht",
     themeDark: "Donker",
@@ -78,79 +77,12 @@ const nl: Dictionary = {
 
   footer: {
     tagline: "Producent en exporteur van Tunesische extra vierge olijfolie. Het huis van het merk ORZETA.",
-    products: "Producten",
-    bulkOliveOil: "Olijfolie in bulk",
-    packagedProducts: "Verpakte producten",
-    privateLabel: "Private label",
-    company: "Bedrijf",
-    ourMaison: "Onze Maison",
-    quality: "Kwaliteit",
     contact: "Contact",
     rights: "OLIVED. Alle rechten voorbehouden. Premium Tunesische olijfolie.",
   },
 
   home: {
-    hero: {
-      eyebrow: "Tunesische producent · Volledige traceerbaarheid · Klaar voor export",
-      title: "Tunesische olijfolie.\nVan onze gaarden\n*naar de wereld.*",
-      subtitle: "Wij telen, persen en exporteren Tunesische extra vierge olijfolie —onder ons merk ORZETA, als private label of in bulk— voor partners die de herkomst van elke druppel waarderen.",
-      primary: "Ontvang een exportaanbod op maat",
-      secondary: "Bekijk onze mogelijkheden",
-      proof: "Antwoord binnen 24 werkuren · Vertrouwelijke aanvraag · Exportdocumenten inbegrepen",
-      facts: [
-        { label: "Herkomst", value: "Sfax, Tunesië" },
-        { label: "Familie-erfgoed", value: "Sinds 1916" },
-        { label: "Export", value: "Sinds 2006" },
-        { label: "Extractie", value: "180 t / dag" },
-      ],
-    },
-    marqueeLabel: "OLIVED in het kort",
-    provenance: [
-      "Sfax, Tunesië",
-      "Chemlali en Chetoui",
-      "Familie-erfgoed sinds 1916",
-      "IOC-gecertificeerd laboratorium",
-      "FDA-geregistreerde vestiging",
-      "SGS-analyse vóór verzending",
-      "Flexitank · IBC · Vaten",
-      "Export sinds 2006",
-    ],
-    sourcing: {
-      eyebrow: "Begin uw aanvraag",
-      title: "Wat zoekt u?",
-      bulk: {
-        eyebrow: "Bulkexport",
-        title: "Olijfolie in bulk",
-        text: "Extra vierge olijfolie, gangbaar en biologisch, in bulkformaten klaar voor export.",
-        link: "Bekijk bulk",
-      },
-      packaged: {
-        eyebrow: "Klaar voor de winkel",
-        title: "Verpakte collectie",
-        text: "ORZETA: drie signatures van 100% Tunesische extra vierge olijfolie: Sun, Grove en Organic.",
-        link: "Ontdek ORZETA",
-      },
-    },
-    trust: {
-      title: "Gecontroleerde kwaliteit voor de internationale handel",
-      text: "FDA-geregistreerde vestiging · IOC-gecertificeerd laboratorium · ONH-exportcontrole · SGS-analyse vóór verzending",
-      link: "Bekijk de kwaliteitsbewijzen",
-    },
-    about: {
-      eyebrow: "Familie-erfgoed sinds 1916",
-      title: "Tunesisch olijferfgoed, gebouwd voor internationale markten",
-      p1: "Ons familie-erfgoed is sinds 1916 geworteld in Sfax en verbindt generaties landbouwkennis met moderne mogelijkheden voor extractie, opslag en export.",
-      p2: "Onze filosofie van één bron geeft ons volledige controle over de productie. Door ons zelf geoogst, geperst, verpakt en geleverd: onze olijfolie is volledig traceerbaar en jaar na jaar van gelijkblijvende kwaliteit.",
-      link: "Ontdek onze Maison",
-      imageAlt: "OLIVED — olijfgaarden in Sfax, Tunesië",
-    },
     stats: {
-      eyebrow: "Schaal, controle en betrouwbaarheid",
-      title: "Gebouwd om internationale markten te bevoorraden",
-      heroEyebrow: "Wereldwijde positie",
-      heroSuffix: "e",
-      heroLabel: "Tunesië: 's werelds 2e exporteur van olijfolie",
-      heroSub: "IOC — seizoen 2024/25",
       labels: [
         "Hectare olijfgaard",
         "t — Jaarproductie",
@@ -161,10 +93,7 @@ const nl: Dictionary = {
       ],
     },
     fullbleed: {
-      imageAlt: "Olijfgaarden van OLIVED tijdens de oogst",
-      eyebrow: "Controle vanuit één bron",
       title: "Van onze Tunesische gaarden naar de wereldmarkt, gecontroleerd bij elke stap.",
-      link: "Bekijk onze productie",
     },
     journey: {
       eyebrow: "Traceerbaarheid",
@@ -172,35 +101,17 @@ const nl: Dictionary = {
       steps: [
         { step: "Gaard", fact: "1.500 ha", text: "Handmatige oogst op de beste rijpheid, in plantages in de regio Sfax in Tunesië." },
         { step: "Extractie", fact: "180 t/dag", text: "Koud malen (≤ 27 °C) binnen enkele uren na de oogst, aangevuld door vertrouwde partnermolens." },
-        { step: "Laboratorium", fact: "IOC-gecertificeerd", text: "Een eigen laboratorium, gecertificeerd door de Internationale Olijfraad." },
+        { step: "Laboratorium", fact: "IOC-erkend", text: "Een eigen laboratorium, erkend door de Internationale Olijfraad." },
         { step: "Opslag", fact: "900 t", text: "Roestvrijstalen tanks in een temperatuurgeregelde ruimte, voor een stabiele, betrouwbare levering." },
         { step: "Verzending", fact: "SGS-gecontroleerd", text: "SGS-analyse en exportdocumenten vóór elke zending." },
       ],
     },
     solutions: {
-      eyebrow: "Ons aanbod",
-      title: "Twee manieren om met OLIVED samen te werken",
-      lead: "In bulk of gebotteld: onder ons merk ORZETA of uw private label.",
-      bulk: {
-        tag: "Bulkexport",
-        title: "Olijfolie in bulk",
-        text: "Extra vierge olijfolie, gangbaar en biologisch, in bulkformaten klaar voor export, van vaten tot flexitanks, afhankelijk van specificatie en beschikbaarheid.",
-        tags: ["Flexitank", "IBC", "Vaten"],
-        link: "Bekijk de bulkoplossingen",
-      },
-      packaged: {
-        tag: "Verpakte collectie",
-        title: "ORZETA",
-        text: "Eén herkomst, drie expressies: Sun om mee te koken, Grove om rauw af te werken, Organic voor bewust dagelijks koken. Gebotteld onder het merk ORZETA of uw private label.",
-        link: "Ontdek ORZETA",
-      },
       distributorQuestion: "Wilt u ORZETA in uw markt vertegenwoordigen?",
     },
     export: {
       eyebrow: "Exportmogelijkheden",
-      title: "Klaar voor uw bestemming",
       lead: "Wij leveren aan importeurs, distributeurs en private labels in meer dan 40 landen in Noord-Amerika, Europa, de Golf, Azië en Oceanië. Vertel ons het product, het geschatte volume en de bestemming, en ons team stelt het passende commerciële en exportvoorstel op.",
-      cta: "Bespreek uw bestemming",
       features: [
         "Bulk- en verpakte oplossingen",
         "Flexitank, IBC en vaten",
@@ -212,20 +123,8 @@ const nl: Dictionary = {
     landing: {
       hero: {
         title: ["Tunesische olijfolie,", "oude grond, eindeloze waarde, in elke druppel."],
-        link: "Ontdek onze Maison",
-        card: { title: "Ontvang een exportaanbod op maat", text: "Antwoord binnen 24 werkuren", button: "Offerte aanvragen" },
-        bottleAlt: "ORZETA Grove Signature extra vierge olijfolie",
       },
       tunisia: {
-        tag: "Tunesië",
-        title: ["Tunesië,", "een land van olijfolie"],
-        caption: "Olijfbomen tussen oude stenen · Tunesië",
-        groveAlt: "Olijfbomen die groeien tussen de stenen ruïnes van een oude stad in Tunesië",
-        stats: [
-          { value: 80, unit: "M", text: "Olijfbomen in het hele land" },
-          { value: 30, unit: "%", text: "Van de landbouwgrond beplant met olijfbomen" },
-          { value: 2500, unit: "+", text: "Jaar olijfolie maken" },
-        ],
         text: "Het olijfverhaal van Tunesië beslaat bijna drieduizend jaar. Van het Fenicische Carthago tot de Romeinse steden en de uitgestrekte gaarden van Sfax heeft de olijfboom het land, de economie en de mensen gevormd. Vandaag behoort het land tot de grootste olijfolieproducenten ter wereld, maar olie is hier nooit alleen een gewas geweest: het is erfgoed, vakmanschap en een manier van leven, doorgegeven van generatie op generatie. OLIVED is uit die erfenis geboren.",
         storyTag: "Olijfolie door de eeuwen heen",
         chapters: [
@@ -256,18 +155,8 @@ const nl: Dictionary = {
         ],
       },
       house: {
-        tag: "Het huis",
-        title: ["Een Tunesisch verhaal,", "geworteld in de olijfgaard"],
-        caption: "Onze plantages · Regio Sfax, Tunesië",
-        groveAlt: "Lange rijen olijfbomen op rode aarde onder een blauwe lucht in de regio Sfax",
-        stats: [
-          { value: 1500, unit: "ha", text: "Olijfplantages" },
-          { value: 3000, unit: "t", text: "Olijfolie per jaar" },
-          { value: 40, unit: "+", text: "Landen waar wij aanwezig zijn" },
-        ],
-        text: "Al duizenden jaren is Tunesië een bakermat van olijfolie. Olived zet die erfenis voort. Door ons zelf geoogst, geperst, verpakt en geleverd: onze olijfolie is volledig traceerbaar en jaar na jaar van gelijkblijvende kwaliteit. Eén bron, van gaard tot fles.",
+        text: "Al duizenden jaren is Tunesië een bakermat van olijfolie. Olived zet die erfenis voort. Wij volgen elke partij van gaard tot fles, voor volledige traceerbaarheid en een gelijkblijvende kwaliteit, jaar na jaar.",
         storyTag: "Ons verhaal",
-        storyNav: { previous: "Vorig hoofdstuk", next: "Volgend hoofdstuk" },
         chapters: [
           {
             year: "1916",
@@ -290,9 +179,6 @@ const nl: Dictionary = {
         ],
       },
       offer: {
-        tag: "Ons aanbod",
-        title: ["Tunesische olijfolie,", "op drie manieren in te kopen"],
-        button: "Offerte aanvragen",
         cards: [
           { title: "Olijfolie in bulk", text: "Extra vierge, gangbaar en biologisch. Van vaten en IBC-containers tot flexitanks." },
           { title: "ORZETA, ons merk", text: "Eén herkomst, drie expressies: Sun om mee te koken, Grove om af te werken, Organic." },
@@ -305,7 +191,6 @@ const nl: Dictionary = {
         ],
       },
       process: {
-        tag: "Het proces",
         steps: [
           {
             name: "Oogst",
@@ -321,24 +206,13 @@ const nl: Dictionary = {
           {
             name: "Controle",
             title: "Getest door erkende laboratoria.",
-            text: "Een IOC-gecertificeerd laboratorium, en een SGS-analyse van elk product vóór export.",
+            text: "Een IOC-erkend laboratorium, en een SGS-analyse van elk product vóór export.",
           },
           { name: "Verzending", title: "Traceerbaar van perceel tot fles.", text: "Gebotteld of in bulk, met exportdocumenten en volledige traceerbaarheid." },
         ],
       },
       range: {
-        tag: "Het ORZETA-assortiment",
-        title: ["Eén herkomst,", "drie expressies"],
-        tabs: ["Glas", "PET", "Blik"],
-        formats: ["Marasca 250 ml tot 1 L · Dorica 250 tot 750 ml", "1 L, 3 L en 5 L", "1 L, 3 L en 5 L"],
-        packs: [
-          { title: "Glas", text: "Donker glas houdt het licht weg van de olie. Voor de tafel, het cadeauschap en de delicatessenwinkel.", alt: "" },
-          { title: "PET", text: "Licht en onbreekbaar. Voor de dagelijkse keuken, grote gezinnen en de grote retail.", alt: "ORZETA extra vierge olijfolie in een PET-fles van 1 L met oranje etiket" },
-          { title: "Blik", text: "Ondoorzichtig blik houdt licht en lucht buiten. Voor drukke keukens, restaurants en lange bewaring.", alt: "ORZETA Grove Signature extra vierge olijfolie in een groen blik van 5 L" },
-        ],
-        button: "Bekijk het assortiment",
         useLabel: "Gebruik",
-        formatsLabel: "Formaten",
         rows: [
           {
             name: "ORZETA Sun Signature",
@@ -363,26 +237,6 @@ const nl: Dictionary = {
           },
         ],
       },
-      edge: {
-        tag: "Ons voordeel",
-        title: ["Eén bron,", "elke druppel traceerbaar"],
-        cards: [
-          { title: "Eén bron", text: "Door ons zelf geoogst, geperst, verpakt en geleverd." },
-          { title: "Een schaal waarop u kunt bouwen", text: "Eigen olijfgaarden, eigen molen en rvs-opslag houden de aanvoer stabiel van de ene oogst tot de volgende." },
-          { title: "Gecontroleerde kwaliteit", text: "IOC-gecertificeerd laboratorium, door de ONH gecontroleerde export, SGS-analyse vóór verzending." },
-          { title: "Klaar voor uw markt", text: "Glas, PET, blik of bulk, met de exportdocumenten die u nodig hebt." },
-        ],
-      },
-      help: {
-        tag: "Hulp",
-        title: ["Nog vragen?", "Hier zijn de antwoorden"],
-      },
-      start: {
-        tag: "Aan de slag",
-        title: "Klaar om Tunesische olijfolie in te kopen?",
-        text: "Wij leveren aan importeurs, distributeurs en private labels in meer dan 40 landen.",
-      },
-      wordmark: "Olived",
     },
     cta: {
       title: "Vertel ons wat u nodig hebt",
@@ -400,7 +254,6 @@ const nl: Dictionary = {
       label: "Groupe OLIVED",
       title: "Een huis, gebouwd\n*over generaties*",
       body: "OLIVED, opgericht in 2006 in de regio Sfax, heeft over vier generaties een volledig geïntegreerd model vanuit één bron opgebouwd: van onze eigen gaarden tot extractie, gecontroleerde opslag en wereldwijde distributie.",
-      more: "Lees meer",
     },
     figures: ["Opgericht", "Generaties", "Hectare", "Landen"],
     heritage: {
@@ -421,7 +274,7 @@ const nl: Dictionary = {
     philosophy: {
       eyebrow: "Filosofie van één bron",
       title: "Wie de herkomst kent,\n*weet de rest.*",
-      sub: "Door ons zelf geoogst, geperst, verpakt en geleverd: elke liter is traceerbaar van gaard tot fles.",
+      sub: "Wij volgen elke partij van oogst tot verzending: elke liter is traceerbaar van gaard tot fles.",
       primary: "Vraag een presentatie aan",
       secondary: "Ontdek onze kwaliteiten",
     },
@@ -436,7 +289,7 @@ const nl: Dictionary = {
     hero: {
       eyebrow: "Certificaten",
       title: "Kwaliteitscertificaten en normen",
-      lead: "OLIVED houdt zich aan de strengste kwaliteitsnormen. Ons laboratorium is gecertificeerd door de Internationale Olijfraad (IOC) en alle geëxporteerde olijfolie wordt gecontroleerd en gecertificeerd door de ONH. Onze vestigingen zijn ook geregistreerd bij de FDA, wat de veiligheid en kwaliteit van onze producten waarborgt.",
+      lead: "OLIVED houdt zich aan de strengste kwaliteitsnormen. Ons laboratorium is erkend door de Internationale Olijfraad (IOC) en alle geëxporteerde olijfolie wordt gecontroleerd en gecertificeerd door de ONH. Onze vestigingen zijn ook geregistreerd bij de FDA, wat de veiligheid en kwaliteit van onze producten waarborgt.",
     },
     lab: {
       imageAlt: "Analyse van monsters in het laboratorium",
@@ -473,7 +326,7 @@ const nl: Dictionary = {
     certsLabel: "Certificaten en internationale naleving",
     cta: {
       title: "Vraag ons certificatendossier aan",
-      text: "Documenten van IOC, ONH en FDA en laboratoriumrapporten, binnen 24 uur verstuurd.",
+      text: "Documenten van IOC, ONH en FDA en laboratoriumrapporten, binnen 24 werkuren verstuurd.",
       secondary: "Bekijk de kwaliteiten",
     },
   },
@@ -583,11 +436,6 @@ const nl: Dictionary = {
         { volume: "100 – 500 t", format: "Flexitanks of tankwagens", why: "Meerdere containers, of leveringen over de weg van circa 28 t." },
         { volume: "500 t +", format: "Bulkverscheping", why: "500 t over zee voor de grootste volumes." },
       ],
-      stats: [
-        { value: "150+", label: "Klanten bediend" },
-        { value: "900 t", label: "Opslagcapaciteit" },
-        { value: "40+", label: "Landen waar wij aanwezig zijn" },
-      ],
     },
     process: {
       eyebrow: "Van aanvraag tot verzending",
@@ -628,29 +476,16 @@ const nl: Dictionary = {
   },
 
   packaged: {
-    rail: ["één herkomst", "koud geëxtraheerd", "drie expressies"],
     hero: {
       kicker: "Het ORZETA-assortiment",
-      mini: "ORZETA / Onze producten",
       titleSoft: "Eén herkomst.",
       titleStrong: "Drie expressies.",
-      copy: "Drie signatures, allemaal 100% Tunesische extra vierge olijfolie, koud geëxtraheerd. De kleur van het etiket vertelt hoe u de olie gebruikt: Sun om mee te koken, Grove om rauw af te werken, Organic voor bewust dagelijks koken.",
       primary: "Ontdek het assortiment",
       secondary: "Vraag de prijslijst aan",
       meta: [
         { label: "Signatures", value: "Sun · Grove · Organic" },
         { label: "Formaten", value: "250 ml tot 5 L" },
         { label: "Levering", value: "Merk ORZETA of private label" },
-      ],
-      tags: ["Tunesië", "Extra vierge"],
-      blendLabel: "De naam",
-      blend: "Orzeta verbindt or, goud, met de olijfboom.",
-      shelfLabel: "Het etiket",
-      shelf: "De kleur vertelt hoe u de olie gebruikt.",
-      footer: [
-        { label: "Herkomst", text: "100% Tunesische extra vierge olijfolie, koud geëxtraheerd binnen enkele uren na de oogst." },
-        { label: "Eén bron", text: "Door OLIVED zelf geoogst, geperst, verpakt en geleverd." },
-        { label: "Klaar voor verzending", text: "Verpakt in exportdozen op standaardpallets, klaar om in een container te combineren." },
       ],
     },
     collection: {
@@ -664,7 +499,6 @@ const nl: Dictionary = {
         text: "Om mee te koken: bakken, braden, groenten uit de oven en de dagelijkse keuken.",
         chips: ["Zonnig", "Royaal", "Dagelijks", "Mediterraan"],
         note: "Kook met de zon",
-        link: "Specificaties opvragen",
       },
       grove: {
         imageAlt: "ORZETA Grove Signature extra vierge olijfolie, fles van 1 L met donkergroen etiket",
@@ -673,7 +507,6 @@ const nl: Dictionary = {
         text: "Om rauw af te werken: salades, burrata, hummus, brood, of een scheutje over elk gerecht.",
         chips: ["Elegant", "Fris", "Aromatisch", "Afwerking"],
         note: "Werk af met de gaard",
-        link: "Monsters aanvragen",
       },
       organic: {
         imageAlt: "ORZETA Organic Signature extra vierge olijfolie, fles van 1 L met crèmekleurig etiket",
@@ -682,7 +515,6 @@ const nl: Dictionary = {
         text: "Gecertificeerd biologisch (EU en USDA), voor de biologische handel, het gezondheidsschap en de dagelijkse keuken.",
         chips: ["Biologisch", "Authentiek", "Zorgvuldig", "Dagelijks"],
         note: "Gecertificeerd biologisch",
-        link: "Beschikbaarheid vragen",
       },
     },
     editorial: {
@@ -695,8 +527,6 @@ const nl: Dictionary = {
         { title: "Eén bron", text: "Door ons geoogst, geperst, verpakt en geleverd, volledig traceerbaar van gaard tot fles." },
         { title: "Eén etiketsysteem", text: "Van de kleinste fles tot het grootste blik blijft het assortiment herkenbaar." },
       ],
-      captionLabel: "ORZETA Signature",
-      caption: "Eén herkomst. Drie expressies.",
     },
     formats: {
       eyebrow: "Beschikbare formaten",
@@ -783,7 +613,7 @@ const nl: Dictionary = {
       eyebrow: "Waarom private label met OLIVED",
       title: "Eén bron achter uw merk",
       items: [
-        { title: "Olie die u kunt traceren", text: "Door ons geoogst, koud geëxtraheerd, opgeslagen en gebotteld in de regio Sfax: dezelfde ene bron van gaard tot uw fles." },
+        { title: "Olie die u kunt traceren", text: "Olie uit heel Tunesië, door ons opgeslagen en gebotteld in de regio Sfax. Elke partij wordt gevolgd van gaard tot uw fles." },
         { title: "Gecontroleerd vóór verzending", text: "Elke partij wordt vóór export geanalyseerd, met de documenten die uw importeur en uw markt vragen." },
         { title: "Etiketten voor uw markt", text: "Sjablonen met de verplichte vermeldingen voor 25 landen, en controles op elke verplichte vermelding, tekstgrootte en barcode." },
         { title: "Eén partner voor de hele productie", text: "Fles, etiket, doos en zending van één leverancier, in dezelfde bestelling en verpakt op standaardpallets." },
@@ -799,7 +629,6 @@ const nl: Dictionary = {
       ],
     },
     steps: {
-      eyebrow: "Zo werkt het",
       title: "Van uw idee tot uw schap, in vijf stappen",
       items: [
         { title: "Kies de fles", text: "Glas, PET of blik, het formaat en de olie: gangbare of biologische extra vierge." },
@@ -816,7 +645,7 @@ const nl: Dictionary = {
       points: [
         "De verplichte vermeldingen van uw markt, klaar om in te vullen",
         "Verplaats, verschaal en restyle elk blok; voeg uw logo's toe",
-        "Directe controles op elke verplichte vermelding, tekstgrootte en barcode",
+        "Automatische controles op elke verplichte vermelding, tekstgrootte en barcode",
         "Een 3D-voorbeeld van de fles van alle kanten",
         "Berichten met het OLIVED-team bij elk ontwerp",
       ],
@@ -838,18 +667,14 @@ const nl: Dictionary = {
   },
   contact: {
     hero: {
-      eyebrow: "Neem contact op",
       title: "Contact met OLIVED",
-      lead: "Vraag een bulkofferte aan of informeer naar de ORZETA-collectie. Wij antwoorden binnen 24 uur.",
     },
     info: {
       email: "E-mail",
       phone: "Telefoon",
       location: "Locatie",
       responseTime: "Reactietijd",
-      responseValue: "Binnen 24 uur",
-      markets: "Exportmarkten",
-      marketsValue: "Noord-Amerika · Europa · Golf · Azië · Oceanië",
+      responseValue: "Binnen 24 werkuren",
     },
     distributor: {
       eyebrow: "Distributienetwerk",
@@ -873,17 +698,9 @@ const nl: Dictionary = {
 
   form: {
     variants: {
-      home: {
-        submit: "Ontvang mijn exportvoorstel",
-        note: "Vertrouwelijke aanvraag · Vrijblijvend · Antwoord binnen 24 werkuren",
-      },
       contact: {
         submit: "Aanvraag versturen",
-        note: "Wij antwoorden binnen 24 uur · Alle aanvragen worden strikt vertrouwelijk behandeld",
-      },
-      bulk: {
-        submit: "Bulkaanvraag versturen",
-        note: "Vertrouwelijke aanvraag · Antwoord binnen 24 werkuren",
+        note: "Wij antwoorden binnen 24 werkuren · Alle aanvragen worden strikt vertrouwelijk behandeld",
       },
     },
     fullName: "Volledige naam",
@@ -897,24 +714,17 @@ const nl: Dictionary = {
     country: "Land / Bestemming",
     destinationCountry: "Land van bestemming",
     countryPlaceholder: "bijv. Nederland, VAE, VS…",
-    sourcingNeed: "Behoefte",
-    enquiryType: "Soort aanvraag",
-    interests: { bulk: "Olijfolie in bulk", packaged: "Verpakte collectie", packagedOrzeta: "Verpakt / ORZETA", privateLabel: "Private label", distributor: "Distributeur worden" },
-    oilCategory: "Soort olijfolie",
-    selectCategory: "Kies een soort",
+    interests: { bulk: "Olijfolie in bulk", packagedOrzeta: "Verpakt / ORZETA", privateLabel: "Private label", distributor: "Distributeur worden" },
     organicPreference: "Gangbaar of biologisch",
     selectOption: "Kies een optie",
     preferredFormat: "Gewenst formaat",
     selectFormat: "Kies een formaat",
     volume: "Geschat volume",
-    volumePerYear: "Geschat volume / jaar",
-    volumePlaceholder: "Geschatte hoeveelheid",
     selectRange: "Kies een bereik",
     targetSpec: "Gewenste specificatie of toepassing",
     targetSpecPlaceholder: "bijv. beoogd gebruik of gewenste specificatie",
     message: "Bericht",
     messagePlaceholder: "Vertel ons over uw project, uw kwaliteitsvoorkeuren of uw verpakkingswensen…",
-    messagePlaceholderBulk: "Vertel ons meer over uw project…",
     options: {
       "Extra Virgin Olive Oil": "Extra vierge olijfolie",
       "Not sure yet": "Weet ik nog niet",

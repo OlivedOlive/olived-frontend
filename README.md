@@ -33,18 +33,20 @@ src/
       quality/            /en/quality
       bulk-olive-oil/     /en/bulk-olive-oil
       packaged-products/  /en/packaged-products
+      solutions/          /en/solutions (the three ways to buy)
+      global-export/      /en/global-export
       contact/            /en/contact
     studio/               OLIVED Studio: its own root layout and styles (studio.css), English only
       page.tsx            /studio
       login/, register/   /studio/login, /studio/register
       (app)/              pages behind login: /studio/designs, /studio/review
-    global-not-found.tsx  404 page, in all three languages
+    global-not-found.tsx  404 page, in every language
     robots.ts, sitemap.ts
-  i18n/                   languages, dictionaries (en / fr / ar) and helpers
+  i18n/                   languages, dictionaries (13 languages) and helpers
   components/
-    layout/               Header, Footer, WhatsApp button, PageEffects (scroll reveal + counters)
-    forms/                EnquiryForm (home / contact / bulk variants), bulk-form pre-fill
-    widgets/              GradeTabs, MillCarousel, HeroVideo
+    layout/               Header, Footer, search, WhatsApp button
+    forms/                QuoteForm (the one enquiry form), QuoteSection, QuotePrefill
+    widgets/              MillCarousel and other small widgets
     PageHero.tsx, icons.tsx
   lib/
     site.ts               company details and navigation — edit contact info here

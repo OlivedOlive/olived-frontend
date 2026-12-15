@@ -15,9 +15,6 @@ import { LanguageSwitch } from "./LanguageSwitch";
 import { SiteSearch } from "./SiteSearch";
 import { ThemeToggle } from "./ThemeToggle";
 
-/** "Get started" opens the OLIVED Studio sign-up (app/studio), which leads into the studio. */
-const STUDIO_SIGN_UP = "/studio/register";
-
 export function Header({
   locale,
   t,
@@ -75,7 +72,7 @@ export function Header({
 
   const isHome = pathname === "/";
   // On the home page the quote form is on the page itself.
-  const quoteHref = isHome ? "#export-enquiry" : href("/contact");
+  const quoteHref = isHome ? "#quote" : href("/contact");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -136,15 +133,15 @@ export function Header({
         <div className="container-wide">
           <div className="header-inner">
             <Link href={href("/")} className="logo" aria-label={t.homeLink}>
-              <Image src={logoWhite} alt="OLIVED" className="logo-light" loading="eager" fetchPriority="high" />
+              <Image src={logoWhite} alt="OLIVED" className="logo-light" loading="eager" />
               <Image src={logoBlack} alt="" className="logo-dark" loading="eager" />
             </Link>
 
             <nav className="main-nav" aria-label={t.mainNavigation} ref={navRef}>
               {navItems.map((item) => {
                 const current = pathname === item.href;
-                // A section's pages keep its menu item highlighted.
-                const active = current || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+                // A subject's pages keep its menu item highlighted; a page offered twice belongs to its first subject.
+                const active = current || pathname.startsWith(`${item.href}/`) || item.links.some((l) => pathname === l || pathname.startsWith(`${l}/`)) || (item.key === "solutions" && /^\/(bulk-olive-oil|packaged-products|private-label|buyers)\//.test(pathname));
                 const menu = menus[item.href];
                 const link = (
                   <Link
@@ -201,7 +198,7 @@ export function Header({
                                 aria-current={fullPath === l.href ? "page" : undefined}
                                 onClick={() => setDropdown(null)}
                               >
-                                <span className={l.bottle ? "nav-panel-thumb is-bottle" : "nav-panel-thumb"}>
+                                <span className="nav-panel-thumb">
                                   <Image src={l.image} alt="" sizes="64px" />
                                 </span>
                                 <span>
@@ -217,21 +214,20 @@ export function Header({
                   </div>
                 );
               })}
-              <a href={orzetaSite.href} target="_blank" rel="noopener" className="nav-item nav-item-external">
-                {t.nav[orzetaSite.key]}
-                <span aria-hidden="true">↗</span>
-              </a>
+              {/* The ORZETA brand's own website. */}
+              <span className="nav-group">
+                <a href={orzetaSite.href} target="_blank" rel="noopener" className="nav-item nav-item-external">
+                  {t.nav.orzeta} <span aria-hidden="true">↗</span>
+                </a>
+              </span>
             </nav>
 
             <div className="header-actions">
               <SiteSearch {...search} />
               <LanguageSwitch locale={locale} label={t.language} />
               <ThemeToggle labels={{ label: t.themeLabel, light: t.themeLight, dark: t.themeDark, system: t.themeSystem }} />
-              <Link href={quoteHref} className="btn btn-outline-light">
+              <Link href={quoteHref} className="btn btn-gold header-quote">
                 {t.requestQuote}
-              </Link>
-              <Link href={STUDIO_SIGN_UP} className="btn btn-gold">
-                {t.getStarted}
               </Link>
               <button
                 ref={toggleRef}
@@ -281,15 +277,14 @@ export function Header({
             )}
           </div>
         ))}
-        <a href={orzetaSite.href} target="_blank" rel="noopener" className="mobile-nav-link" onClick={() => closeMenu(false)}>
-          {t.nav[orzetaSite.key]} <span aria-hidden="true">↗</span>
-        </a>
+        <div className="mobile-nav-group">
+          <a href={orzetaSite.href} target="_blank" rel="noopener" className="mobile-nav-link" onClick={() => closeMenu(false)}>
+            {t.nav.orzeta} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
         <div className="mobile-nav-cta">
-          <Link href={quoteHref} className="btn btn-primary" onClick={() => closeMenu(false)}>
+          <Link href={quoteHref} className="btn btn-gold" onClick={() => closeMenu(false)}>
             {t.requestQuote}
-          </Link>
-          <Link href={STUDIO_SIGN_UP} className="btn btn-gold" onClick={() => closeMenu(false)}>
-            {t.getStarted}
           </Link>
         </div>
         <LanguageSwitch locale={locale} label={t.language} variant="menu" onNavigate={() => closeMenu(false)} />

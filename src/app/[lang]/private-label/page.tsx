@@ -7,7 +7,7 @@ import shotSides from "@/assets/images/private-label/studio-sides.jpg";
 import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
 import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
 import { StudioShowcase } from "@/components/landing/StudioShowcase";
-import { Steps } from "@/components/site/blocks";
+import { StartPaths } from "@/components/site/StartPaths";
 import { SectionIndex } from "@/components/site/SectionIndex";
 import { Band, Button, Closing, Hero, PhotoBand, Tiles, UxPage } from "@/components/site/ui";
 import { markets, type Market } from "@/content/catalog";
@@ -52,8 +52,9 @@ export default async function PrivateLabelPage() {
         title={`${p.hero.title}\n${p.hero.titleStrong}`}
         lead={p.hero.lead}
         actions={[
-          { href: STUDIO_URL, label: p.hero.studio },
           { href: quote, label: p.hero.quote },
+          { href: "#start", label: copy.business.start.label },
+          { href: contactHref(href, { interest: "sample" }), label: copy.ui.requestSample },
         ]}
         visual={
           <div className="ux-mark">
@@ -67,10 +68,23 @@ export default async function PrivateLabelPage() {
         <Tiles columns={4} numbered items={p.why.items.map((item) => ({ title: item.title, text: item.text }))} />
       </Band>
 
-      {/* 02 — OLIVED Studio */}
+      {/* 02 — three ways to start, and the whole path */}
+      <Band id="start" n={2} tone="card" tag={copy.business.start.label} title={copy.business.start.title}>
+        <StartPaths />
+        <div className="ux-subhead">
+          <h3>{copy.business.start.flowTitle}</h3>
+        </div>
+        <ol className="pl-flow">
+          {copy.business.start.flow.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </Band>
+
+      {/* 03 — OLIVED Studio */}
       <Band
         id="studio"
-        n={2}
+        n={3}
         tone="dark"
         tag={p.studio.eyebrow}
         title={p.studio.title}
@@ -87,24 +101,12 @@ export default async function PrivateLabelPage() {
               <Button href={href("/private-label/label-design")} label={copy.routes.privateLabelStudio.name} variant="ghost-light" />
             </div>
             <p className="s-note">{p.studio.account}</p>
+            <p className="s-note">{copy.business.start.note}</p>
           </>
         }
       >
-        <div data-rv>
+        <div>
           <StudioShowcase shots={p.studio.shots} images={SHOTS} />
-        </div>
-      </Band>
-
-      {/* 03 — the steps */}
-      <Band
-        id="steps"
-        n={3}
-        tag={p.steps.eyebrow}
-        title={p.steps.title}
-        side={<Button href={href("/private-label/how-it-works")} label={copy.routes.privateLabelHow.name} variant="ghost" />}
-      >
-        <div data-rv>
-          <Steps items={p.steps.items} />
         </div>
       </Band>
 
@@ -144,8 +146,8 @@ export default async function PrivateLabelPage() {
         title={p.cta.title}
         text={p.cta.text}
         actions={[
-          { href: STUDIO_URL, label: p.cta.studio },
           { href: quote, label: p.cta.quote },
+          { href: STUDIO_URL, label: p.cta.studio },
         ]}
       />
     </UxPage>

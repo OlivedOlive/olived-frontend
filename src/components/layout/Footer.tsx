@@ -4,12 +4,12 @@ import logoWhite from "@/assets/images/logo-olived-white.png";
 import { MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { getPageContext } from "@/lib/page-context";
 import { routeName } from "@/lib/route-names";
-import { childrenOf, routeAt } from "@/lib/routes";
-import { site } from "@/lib/site";
+import { routeAt } from "@/lib/routes";
+import { navItems, orzetaSite, site } from "@/lib/site";
 import { CopyrightYear } from "./CopyrightYear";
 
-/** The footer is the site map: each service and proof section with all its pages (lib/routes.ts). */
-const FOOTER_SECTIONS = ["/bulk-olive-oil", "/packaged-products", "/private-label", "/quality", "/maison"];
+/** The footer is the site map: the menu's subjects with their pages, then contact. */
+const FOOTER_SECTIONS = ["/solutions", "/global-export", "/quality", "/maison"];
 
 // Social links and the Privacy / Terms pages are intentionally absent until they exist
 // (the static site linked them to "#"). Add them here once real URLs are available.
@@ -22,7 +22,7 @@ export async function Footer() {
         <div className="footer-grid footer-grid-sitemap">
           <div className="footer-brand">
             <div className="logo">
-              <Image src={logoWhite} alt="OLIVED" className="h-11 w-auto" />
+              <Image src={logoWhite} alt="OLIVED" className="w-auto" />
             </div>
             <p className="footer-brand-desc">{t.footer.tagline}</p>
           </div>
@@ -31,20 +31,25 @@ export async function Footer() {
             const section = routeAt(path)!;
             return (
               <nav key={path} aria-label={routeName(section, names).name}>
-                <h4 className="footer-col-title">
+                <h2 className="footer-col-title">
                   <Link href={href(path)}>{routeName(section, names).name}</Link>
-                </h4>
+                </h2>
                 <div className="footer-links">
-                  {childrenOf(path).map((r) => (
+                  {navItems.find((i) => i.href === path)!.links.map((p) => routeAt(p)!).map((r) => (
                     <Link key={r.path} href={href(r.path)}>{routeName(r, names).name}</Link>
                   ))}
+                  {path === "/solutions" && (
+                    <a href={orzetaSite.href} target="_blank" rel="noopener">
+                      {t.common.nav.orzeta} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
                 </div>
               </nav>
             );
           })}
 
           <div>
-            <h4 className="footer-col-title">{t.footer.contact}</h4>
+            <h2 className="footer-col-title">{t.footer.contact}</h2>
             <div className="footer-contact-line">
               <PinIcon />
               <span>{t.common.address}</span>

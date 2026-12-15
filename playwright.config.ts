@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Browser tests of OLIVED Studio. They run on their own copy of the Studio, never on the one you work in:
+ * Browser tests of OLIVED Studio (studio.spec.ts) and the public website (site.spec.ts). They run on their own copy of the Studio, never on the one you work in:
  * the API on port 4100 with the TEST database (emptied first, see olived-backend/src/scripts/e2e-server.ts)
  * and the site on port 3100 in its own .next-e2e folder. Edge, already on Windows, runs them.
  *

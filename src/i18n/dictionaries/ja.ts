@@ -3,14 +3,14 @@ import type { Dictionary } from "./en";
 /** 日本語. Same shape as en.ts. */
 const ja: Dictionary = {
   meta: {
-    siteTitle: "チュニジア産エクストラバージンオリーブオイルのサプライヤー｜バルク・ボトル製品 — OLIVED",
+    siteTitle: "OLIVED | チュニジアのオリーブオイル生産者：バルク、ORZETA、プライベートブランド",
     titleTemplate: "%s | OLIVED チュニジア",
     siteDescription:
-      "1916年から続く家族経営のチュニジアのオリーブオイル生産者。2006年から輸出。バルクとボトル入りのエクストラバージンオリーブオイル — IOC認定ラボ、ONH検証済みの輸出。",
+      "輸入業者、販売代理店、ブランドのためのエクストラバージンオリーブオイル。バルク、ORZETAボトル、または貴社ラベルで。",
     ogImageAlt: "チュニジア・スファックスにあるOLIVEDのオリーブ畑",
     home: {
-      ogTitle: "チュニジア産エクストラバージンオリーブオイルのサプライヤー｜OLIVED",
-      ogDescription: "1916年から続く家族経営のチュニジアのオリーブオイル生産者。2006年から輸出。バルクとボトル入りのエクストラバージンオリーブオイル。",
+      ogTitle: "OLIVED | チュニジアのオリーブオイル生産者：バルク、ORZETA、プライベートブランド",
+      ogDescription: "輸入業者、販売代理店、ブランドのためのエクストラバージンオリーブオイル。バルク、ORZETAボトル、または貴社ラベルで。",
     },
     maison: {
       title: "Notre Maison — 伝統とビジョン｜OLIVED チュニジア産オリーブオイル",
@@ -33,12 +33,12 @@ const ja: Dictionary = {
     },
     privateLabel: {
       title: "チュニジア産オリーブオイルのプライベートブランド — あなたのブランド、私たちのオイル｜OLIVED",
-      description: "チュニジア産エクストラバージンオリーブオイルを、あなたのブランドでガラス瓶、PET、缶に充填します。OLIVED Studioで市場に合わせたラベルをデザイン。規制チェックと3Dプレビュー付き。",
+      description: "チュニジア産エクストラバージンオリーブオイルを、あなたのブランドでガラス瓶、PET、缶に充填します。OLIVED Studioで市場に合わせたラベルをデザイン。ラベルの自動チェックと3Dプレビュー付き。",
     },
     contact: {
       title: "お問い合わせ・お見積もり｜OLIVED — プレミアムチュニジア産オリーブオイル",
       description:
-        "バルクのお見積もりやORZETAボトル製品についてはOLIVEDまでお問い合わせください。24時間以内にご返信します。",
+        "バルクのお見積もりやORZETAボトル製品についてはOLIVEDまでお問い合わせください。24営業時間以内にご返信します。",
     },
   },
 
@@ -50,10 +50,12 @@ const ja: Dictionary = {
   common: {
     nav: {
       home: "ホーム",
-      maison: "メゾン",
+      solutions: "ソリューション",
+      export: "輸出",
+      maison: "会社情報",
       quality: "品質",
-      bulk: "バルク",
-      packaged: "ボトル製品",
+      bulk: "バルクオリーブオイル",
+      packaged: "ORZETA販売代理",
       privateLabel: "プライベートブランド",
       orzeta: "ORZETA",
       contact: "お問い合わせ",
@@ -61,12 +63,9 @@ const ja: Dictionary = {
     mainNavigation: "メインナビゲーション",
     homeLink: "OLIVED — ホーム",
     requestQuote: "見積もりを依頼",
-    getStarted: "ラベルをデザイン",
     language: "言語",
     openMenu: "メニューを開く",
     closeMenu: "メニューを閉じる",
-    themeToDark: "ダークモードに切り替え",
-    themeToLight: "ライトモードに切り替え",
     themeLabel: "テーマ",
     themeLight: "ライト",
     themeDark: "ダーク",
@@ -78,79 +77,12 @@ const ja: Dictionary = {
 
   footer: {
     tagline: "チュニジア産エクストラバージンオリーブオイルの生産者・輸出者。ORZETAブランドの本拠地。",
-    products: "製品",
-    bulkOliveOil: "バルクオリーブオイル",
-    packagedProducts: "ボトル製品",
-    privateLabel: "プライベートブランド",
-    company: "会社",
-    ourMaison: "私たちのメゾン",
-    quality: "品質",
     contact: "お問い合わせ",
     rights: "OLIVED. All rights reserved. プレミアムチュニジア産オリーブオイル。",
   },
 
   home: {
-    hero: {
-      eyebrow: "チュニジアの生産者 · 完全なトレーサビリティ · 輸出対応",
-      title: "チュニジアのオリーブオイル。\n私たちの畑から\n*世界へ。*",
-      subtitle: "チュニジア産エクストラバージンオリーブオイルを栽培・搾油し、輸出しています。自社ブランドORZETA、プライベートブランド、またはバルクで、一滴ごとの産地を大切にするパートナーへ。",
-      primary: "輸出オファーを受け取る",
-      secondary: "私たちの強みを見る",
-      proof: "24営業時間以内に返信 · 機密扱いのお問い合わせ · 輸出書類をご提供",
-      facts: [
-        { label: "産地", value: "チュニジア・スファックス" },
-        { label: "家族の歴史", value: "1916年から" },
-        { label: "輸出", value: "2006年から" },
-        { label: "搾油", value: "1日180トン" },
-      ],
-    },
-    marqueeLabel: "OLIVEDの概要",
-    provenance: [
-      "チュニジア・スファックス",
-      "シェムラリ & シェトゥイ",
-      "1916年から続く家族の歴史",
-      "IOC認定ラボ",
-      "FDA登録施設",
-      "出荷前のSGS分析",
-      "フレキシタンク · IBC · ドラム",
-      "2006年から輸出",
-    ],
-    sourcing: {
-      eyebrow: "お問い合わせを始める",
-      title: "何をお探しですか？",
-      bulk: {
-        eyebrow: "バルク輸出",
-        title: "バルクオリーブオイル",
-        text: "慣行栽培と有機のエクストラバージンオリーブオイルを、輸出に適したバルク形態で。",
-        link: "バルクを見る",
-      },
-      packaged: {
-        eyebrow: "店頭販売向け",
-        title: "ボトル製品コレクション",
-        text: "ORZETA — 100%チュニジア産エクストラバージンオリーブオイルの3つのシグネチャー：Sun、Grove、Organic。",
-        link: "ORZETAを見る",
-      },
-    },
-    trust: {
-      title: "国際取引のために検証された品質",
-      text: "FDA登録施設 · IOC認定ラボ · ONHによる輸出検証 · 出荷前のSGS分析",
-      link: "品質の証明を見る",
-    },
-    about: {
-      eyebrow: "1916年から続く家族の歴史",
-      title: "国際市場のために築かれた、チュニジアのオリーブオイルの伝統",
-      p1: "1916年からスファックスに根ざす私たちの家族は、何世代にもわたる農業の知恵と、現代的な搾油・貯蔵・輸出の能力を組み合わせています。",
-      p2: "一貫生産の哲学により、生産のすべてを自ら管理しています。収穫、搾油、充填、配送まで自社で行うことで、毎年変わらない品質と完全なトレーサビリティをお届けします。",
-      link: "私たちのメゾンを見る",
-      imageAlt: "OLIVED — チュニジア・スファックスのオリーブ畑",
-    },
     stats: {
-      eyebrow: "規模、管理、信頼性",
-      title: "国際市場への供給のために",
-      heroEyebrow: "世界での地位",
-      heroSuffix: "位",
-      heroLabel: "チュニジア：世界第2位のオリーブオイル輸出国",
-      heroSub: "IOC — 2024/25年シーズン",
       labels: [
         "ヘクタールのオリーブ畑",
         "トン — 年間生産量",
@@ -161,10 +93,7 @@ const ja: Dictionary = {
       ],
     },
     fullbleed: {
-      imageAlt: "収穫期のOLIVEDのオリーブ畑",
-      eyebrow: "一貫した管理",
       title: "チュニジアの畑から世界の市場へ — すべての工程を管理。",
-      link: "生産工程を見る",
     },
     journey: {
       eyebrow: "トレーサビリティ",
@@ -178,29 +107,11 @@ const ja: Dictionary = {
       ],
     },
     solutions: {
-      eyebrow: "私たちの提供内容",
-      title: "OLIVEDとの2つの取引方法",
-      lead: "バルクでもボトルでも — 自社ブランドORZETAでも、あなたのプライベートブランドでも。",
-      bulk: {
-        tag: "バルク輸出",
-        title: "バルクオリーブオイル",
-        text: "慣行栽培と有機のエクストラバージンオリーブオイルを、ドラムからフレキシタンクまで輸出に適したバルク形態で。規格と在庫状況によります。",
-        tags: ["フレキシタンク", "IBC", "ドラム"],
-        link: "バルクのソリューションを見る",
-      },
-      packaged: {
-        tag: "ボトル製品コレクション",
-        title: "ORZETA",
-        text: "ひとつの産地、3つの表情：加熱調理にはSun、仕上げにはGrove、日々の丁寧な料理にはOrganic。ORZETAブランドまたはあなたのプライベートブランドで充填します。",
-        link: "ORZETAを見る",
-      },
       distributorQuestion: "あなたの市場でORZETAを取り扱いませんか？",
     },
     export: {
       eyebrow: "輸出能力",
-      title: "あなたの仕向地への輸出に対応",
       lead: "北米、ヨーロッパ、湾岸諸国、アジア、オセアニアの40か国以上で、輸入業者、販売代理店、プライベートブランドに供給しています。製品、予定数量、仕向地をお知らせいただければ、最適な商業・輸出のご提案を準備します。",
-      cta: "仕向地について相談する",
       features: [
         "バルクとボトル製品のソリューション",
         "フレキシタンク、IBC、ドラム",
@@ -212,20 +123,8 @@ const ja: Dictionary = {
     landing: {
       hero: {
         title: ["チュニジアのオリーブオイル、", "古き大地、無限の価値、すべての一滴に。"],
-        link: "私たちのメゾンを見る",
-        card: { title: "輸出オファーを受け取る", text: "24営業時間以内に返信します", button: "見積もりを依頼" },
-        bottleAlt: "ORZETA Grove Signature エクストラバージンオリーブオイル",
       },
       tunisia: {
-        tag: "チュニジア",
-        title: ["チュニジア、", "オリーブオイルの大地"],
-        caption: "古代の石の間に立つオリーブの木 · チュニジア",
-        groveAlt: "チュニジアの古代都市の石の遺跡の間に育つオリーブの木",
-        stats: [
-          { value: 8000, unit: "万本", text: "国内のオリーブの木" },
-          { value: 30, unit: "%", text: "オリーブが植えられた農地の割合" },
-          { value: 2500, unit: "+", text: "年続くオリーブオイルづくり" },
-        ],
         text: "チュニジアとオリーブの歴史は、三千年近くに及びます。フェニキアのカルタゴからローマの都市、スファックスの広大なオリーブ畑まで、オリーブの木はこの国の大地と経済、そして人々を形づくってきました。今日チュニジアは世界有数のオリーブオイル生産国ですが、ここでオイルが単なる作物だったことは一度もありません。それは世代から世代へと受け継がれてきた遺産であり、技であり、暮らしそのものです。OLIVEDはその伝統から生まれました。",
         storyTag: "時代をこえるオリーブオイル",
         chapters: [
@@ -256,18 +155,8 @@ const ja: Dictionary = {
         ],
       },
       house: {
-        tag: "メゾン",
-        title: ["チュニジアの物語、", "オリーブ畑に根ざして"],
-        caption: "私たちの農園 · チュニジア・スファックス地方",
-        groveAlt: "スファックス地方の青空の下、赤い大地に続くオリーブの木の長い列",
-        stats: [
-          { value: 1500, unit: "ha", text: "のオリーブ農園" },
-          { value: 3000, unit: "t", text: "の年間オリーブオイル生産量" },
-          { value: 40, unit: "+", text: "か国で展開" },
-        ],
-        text: "何千年もの間、チュニジアはオリーブオイルのゆりかごでした。Olivedはこの遺産を受け継いでいます。収穫、搾油、充填、配送まで自社で行うことで、毎年変わらない品質と完全なトレーサビリティをお届けします。畑から瓶まで、ひとつの産地から。",
+        text: "何千年もの間、チュニジアはオリーブオイルのゆりかごでした。Olivedはこの遺産を受け継いでいます。畑から瓶まで各ロットを管理し、毎年変わらない品質と完全なトレーサビリティをお届けします。",
         storyTag: "私たちの物語",
-        storyNav: { previous: "前の章", next: "次の章" },
         chapters: [
           {
             year: "1916",
@@ -290,9 +179,6 @@ const ja: Dictionary = {
         ],
       },
       offer: {
-        tag: "私たちの提供内容",
-        title: ["チュニジアのオリーブオイル、", "3つの調達方法"],
-        button: "見積もりを依頼",
         cards: [
           { title: "バルクオリーブオイル", text: "エクストラバージン、慣行栽培と有機。ドラムやIBCからフレキシタンクまで。" },
           { title: "自社ブランドORZETA", text: "ひとつの産地、3つの表情：加熱調理にはSun、仕上げにはGrove、そしてOrganic。" },
@@ -305,7 +191,6 @@ const ja: Dictionary = {
         ],
       },
       process: {
-        tag: "工程",
         steps: [
           {
             name: "収穫",
@@ -327,18 +212,7 @@ const ja: Dictionary = {
         ],
       },
       range: {
-        tag: "ORZETAシリーズ",
-        title: ["ひとつの産地、", "3つの表情"],
-        tabs: ["ガラス瓶", "PET", "缶"],
-        formats: ["Marasca 250 ml〜1 L · Dorica 250〜750 ml", "1 L、3 L、5 L", "1 L、3 L、5 L"],
-        packs: [
-          { title: "ガラス瓶", text: "遮光ガラスがオイルを光から守ります。食卓、ギフト、高級小売に。", alt: "" },
-          { title: "PET", text: "軽くて割れにくい。毎日のキッチン、大家族、大量販売に。", alt: "オレンジ色のラベルが付いた1 L PETボトルのORZETAエクストラバージンオリーブオイル" },
-          { title: "缶", text: "光と空気を通さない缶。業務用キッチン、レストラン、長期保存に。", alt: "緑色の5 L缶に入ったORZETA Grove Signatureエクストラバージンオリーブオイル" },
-        ],
-        button: "シリーズを見る",
         useLabel: "用途",
-        formatsLabel: "容量",
         rows: [
           {
             name: "ORZETA Sun Signature",
@@ -363,26 +237,6 @@ const ja: Dictionary = {
           },
         ],
       },
-      edge: {
-        tag: "私たちの強み",
-        title: ["ひとつの産地、", "すべての一滴をたどれる"],
-        cards: [
-          { title: "一貫生産", text: "収穫、搾油、充填、配送まで自社で行います。" },
-          { title: "信頼できる規模", text: "自社のオリーブ園、搾油所、ステンレスタンクにより、収穫から次の収穫まで安定した供給を続けます。" },
-          { title: "検証された品質", text: "IOC認定ラボ、ONH検証済みの輸出、出荷前のSGS分析。" },
-          { title: "あなたの市場に対応", text: "ガラス瓶、PET、缶、バルクで、必要な輸出書類とともに。" },
-        ],
-      },
-      help: {
-        tag: "ヘルプ",
-        title: ["まだ気になることは？", "こちらが答えです"],
-      },
-      start: {
-        tag: "はじめる",
-        title: "チュニジア産オリーブオイルを調達しませんか？",
-        text: "40か国以上の輸入業者、販売代理店、プライベートブランドに供給しています。",
-      },
-      wordmark: "Olived",
     },
     cta: {
       title: "ご要望をお聞かせください",
@@ -400,7 +254,6 @@ const ja: Dictionary = {
       label: "Groupe OLIVED",
       title: "世代を重ねて\n*築かれたメゾン*",
       body: "2006年にスファックス地方で設立されたOLIVEDは、4世代にわたり、自社の畑から搾油、管理された貯蔵、世界への流通まで、完全に統合された一貫生産のモデルを築いてきました。",
-      more: "続きを読む",
     },
     figures: ["設立", "世代", "ヘクタール", "か国"],
     heritage: {
@@ -421,7 +274,7 @@ const ja: Dictionary = {
     philosophy: {
       eyebrow: "一貫生産の哲学",
       title: "産地がわかれば、\n*すべてがついてくる。*",
-      sub: "収穫、搾油、充填、配送まで自社で行い、1リットルごとに畑から瓶までたどれます。",
+      sub: "収穫から出荷まで各ロットを管理し、1リットルごとに畑から瓶までたどれます。",
       primary: "プレゼンテーションを依頼",
       secondary: "グレードを見る",
     },
@@ -473,7 +326,7 @@ const ja: Dictionary = {
     certsLabel: "認証と国際基準への適合",
     cta: {
       title: "認証資料を請求する",
-      text: "IOC、ONH、FDAの書類とラボ報告書 — 24時間以内にお送りします。",
+      text: "IOC、ONH、FDAの書類とラボ報告書 — 24営業時間以内にお送りします。",
       secondary: "グレードを見る",
     },
   },
@@ -583,11 +436,6 @@ const ja: Dictionary = {
         { volume: "100 – 500トン", format: "フレキシタンクまたはタンクローリー", why: "複数のコンテナ、または約28トンの陸路納品。" },
         { volume: "500トン以上", format: "バルク船積み", why: "最大の数量には海路で500トン。" },
       ],
-      stats: [
-        { value: "150+", label: "取引顧客" },
-        { value: "900トン", label: "貯蔵能力" },
-        { value: "40+", label: "展開国" },
-      ],
     },
     process: {
       eyebrow: "お問い合わせから出荷まで",
@@ -628,29 +476,16 @@ const ja: Dictionary = {
   },
 
   packaged: {
-    rail: ["ひとつの産地", "コールド抽出", "3つの表情"],
     hero: {
       kicker: "ORZETAシリーズ",
-      mini: "ORZETA / 製品",
       titleSoft: "ひとつの産地。",
       titleStrong: "3つの表情。",
-      copy: "3つのシグネチャーはすべて、コールド抽出の100%チュニジア産エクストラバージンオリーブオイル。ラベルの色が使い方を示します：加熱調理にはSun、仕上げにはGrove、日々の丁寧な料理にはOrganic。",
       primary: "シリーズを見る",
       secondary: "価格表を請求",
       meta: [
         { label: "シグネチャー", value: "Sun · Grove · Organic" },
         { label: "容量", value: "250 ml〜5 L" },
         { label: "供給", value: "ORZETAブランドまたはプライベートブランド" },
-      ],
-      tags: ["チュニジア", "エクストラバージン"],
-      blendLabel: "名前の由来",
-      blend: "Orzetaは「or」（金）とオリーブの木を合わせた名前です。",
-      shelfLabel: "ラベル",
-      shelf: "ラベルの色がオイルの使い方を示します。",
-      footer: [
-        { label: "産地", text: "収穫から数時間以内にコールド抽出した、100%チュニジア産エクストラバージンオリーブオイル。" },
-        { label: "一貫生産", text: "収穫、搾油、充填、配送までOLIVEDが行います。" },
-        { label: "出荷準備済み", text: "輸出用ケースに入れ標準パレットに積載、コンテナ混載に対応。" },
       ],
     },
     collection: {
@@ -664,7 +499,6 @@ const ja: Dictionary = {
         text: "加熱調理に：炒め物、ロースト、オーブン焼き野菜、毎日の料理に。",
         chips: ["太陽", "豊か", "毎日", "地中海"],
         note: "太陽とともに料理を",
-        link: "規格を取り寄せる",
       },
       grove: {
         imageAlt: "深緑のラベルが付いた1 LボトルのORZETA Grove Signatureエクストラバージンオリーブオイル",
@@ -673,7 +507,6 @@ const ja: Dictionary = {
         text: "生で仕上げに：サラダ、ブッラータ、フムス、パン、どんな料理にもひとかけ。",
         chips: ["エレガント", "爽やか", "香り高い", "仕上げ"],
         note: "オリーブ畑の香りで仕上げを",
-        link: "サンプルを依頼",
       },
       organic: {
         imageAlt: "クリーム色のラベルが付いた1 LボトルのORZETA Organic Signatureエクストラバージンオリーブオイル",
@@ -682,7 +515,6 @@ const ja: Dictionary = {
         text: "有機認証（EU・USDA）。オーガニック専門店、健康食品の棚、毎日の料理のために。",
         chips: ["有機", "本物", "心配り", "毎日"],
         note: "有機認証",
-        link: "在庫を問い合わせる",
       },
     },
     editorial: {
@@ -695,8 +527,6 @@ const ja: Dictionary = {
         { title: "一貫生産", text: "収穫、搾油、充填、配送まで自社で行い、畑から瓶まで完全にたどれます。" },
         { title: "ひとつのラベルシステム", text: "小さな瓶から大きな缶まで、シリーズがひと目でわかります。" },
       ],
-      captionLabel: "ORZETA Signature",
-      caption: "ひとつの産地。3つの表情。",
     },
     formats: {
       eyebrow: "ご用意できる容量",
@@ -783,7 +613,7 @@ const ja: Dictionary = {
       eyebrow: "OLIVEDでプライベートブランドを作る理由",
       title: "あなたのブランドの背後に、ひとつの産地",
       items: [
-        { title: "たどれるオイル", text: "スファックス地方で自社が収穫、コールド抽出、貯蔵、充填：畑からあなたのボトルまで同じひとつの産地。" },
+        { title: "たどれるオイル", text: "チュニジア全土のオイルを、スファックス地方で自社が貯蔵、充填します。各ロットは畑からあなたのボトルまで追跡されます。" },
         { title: "出荷前に検査", text: "すべてのロットを輸出前に分析し、輸入業者と市場が求める書類を添えます。" },
         { title: "市場に合わせたラベル", text: "25か国の必須表示を備えたテンプレートと、すべての必須表示、文字サイズ、バーコードのチェック。" },
         { title: "すべてをひとつのパートナーで", text: "ボトル、ラベル、ケース、出荷をひとつのサプライヤーで、同じ注文にまとめ、標準パレットで。" },
@@ -799,7 +629,6 @@ const ja: Dictionary = {
       ],
     },
     steps: {
-      eyebrow: "ご利用の流れ",
       title: "アイデアから店頭まで、5つのステップ",
       items: [
         { title: "ボトルを選ぶ", text: "ガラス瓶、PET、缶、サイズ、そしてオイル：慣行栽培または有機のエクストラバージン。" },
@@ -816,7 +645,7 @@ const ja: Dictionary = {
       points: [
         "市場で必要な表示が、すぐに入力できる状態で",
         "すべてのブロックを移動、拡大縮小、スタイル変更。ロゴも追加可能",
-        "必須表示、文字サイズ、バーコードをリアルタイムでチェック",
+        "必須表示、文字サイズ、バーコードを自動でチェック",
         "あらゆる角度から見られるボトルの3Dプレビュー",
         "デザインごとにOLIVEDチームとメッセージ",
       ],
@@ -838,18 +667,14 @@ const ja: Dictionary = {
   },
   contact: {
     hero: {
-      eyebrow: "お問い合わせ",
       title: "OLIVEDへのお問い合わせ",
-      lead: "バルクのお見積もりやORZETAコレクションについてお問い合わせください。24時間以内にご返信します。",
     },
     info: {
       email: "メール",
       phone: "電話",
       location: "所在地",
       responseTime: "返信時間",
-      responseValue: "24時間以内",
-      markets: "輸出市場",
-      marketsValue: "北米 · ヨーロッパ · 湾岸諸国 · アジア · オセアニア",
+      responseValue: "24営業時間以内",
     },
     distributor: {
       eyebrow: "販売ネットワーク",
@@ -873,17 +698,9 @@ const ja: Dictionary = {
 
   form: {
     variants: {
-      home: {
-        submit: "輸出のご提案を受け取る",
-        note: "機密扱いのお問い合わせ · 義務なし · 24営業時間以内に返信",
-      },
       contact: {
         submit: "送信する",
-        note: "24時間以内に返信します · すべてのお問い合わせは厳重に機密扱いします",
-      },
-      bulk: {
-        submit: "バルクのお問い合わせを送信",
-        note: "機密扱いのお問い合わせ · 24営業時間以内に返信",
+        note: "24営業時間以内に返信します · すべてのお問い合わせは厳重に機密扱いします",
       },
     },
     fullName: "氏名",
@@ -897,24 +714,17 @@ const ja: Dictionary = {
     country: "国 / 仕向地",
     destinationCountry: "仕向国",
     countryPlaceholder: "例：日本、アラブ首長国連邦、アメリカ…",
-    sourcingNeed: "ご要望",
-    enquiryType: "お問い合わせの種類",
-    interests: { bulk: "バルクオリーブオイル", packaged: "ボトル製品コレクション", packagedOrzeta: "ボトル製品 / ORZETA", privateLabel: "プライベートブランド", distributor: "販売代理店になる" },
-    oilCategory: "オリーブオイルの種類",
-    selectCategory: "種類を選択",
+    interests: { bulk: "バルクオリーブオイル", packagedOrzeta: "ボトル製品 / ORZETA", privateLabel: "プライベートブランド", distributor: "販売代理店になる" },
     organicPreference: "慣行栽培または有機",
     selectOption: "選択してください",
     preferredFormat: "ご希望の形態",
     selectFormat: "形態を選択",
     volume: "予定数量",
-    volumePerYear: "予定数量 / 年",
-    volumePlaceholder: "おおよその数量",
     selectRange: "範囲を選択",
     targetSpec: "目標規格または用途",
     targetSpecPlaceholder: "例：用途または目標規格",
     message: "メッセージ",
     messagePlaceholder: "プロジェクト、ご希望のグレード、包装の要件などをお聞かせください…",
-    messagePlaceholderBulk: "プロジェクトについて詳しくお聞かせください…",
     options: {
       "Extra Virgin Olive Oil": "エクストラバージンオリーブオイル",
       "Not sure yet": "まだ決めていない",

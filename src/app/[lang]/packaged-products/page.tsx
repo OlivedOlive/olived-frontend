@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
 import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
-import groveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
 import { SectionIndex } from "@/components/site/SectionIndex";
 import { Band, Button, Closing, Hero, Tiles, UxPage } from "@/components/site/ui";
@@ -40,10 +40,11 @@ export default async function PackagedProductsPage() {
         size="main"
         tag={p.hero.kicker}
         title={`${p.hero.titleSoft}\n${p.hero.titleStrong}`}
-        lead={p.hero.copy}
+        lead={copy.business.orzeta.lead}
         actions={[
-          { href: "#retail", label: p.hero.primary },
+          { href: contactHref(href, { interest: "distributor" }), label: t.common.becomeDistributor },
           { href: priceList, label: p.hero.secondary },
+          { href: "#retail", label: p.hero.primary },
         ]}
         stats={p.hero.meta.map((m) => ({ value: m.value, label: m.label }))}
         visual={
@@ -103,18 +104,19 @@ export default async function PackagedProductsPage() {
         side={<Button href={href("/packaged-products/distributors")} label={copy.routes.packagedDistributors.name} variant="ghost" />}
       >
         <Tiles columns={3} items={p.formats.cards.map((c) => ({ kicker: c.kicker, title: c.title, text: c.text, items: c.items }))} />
+        <p className="s-note">{copy.business.orzeta.note}</p>
       </Band>
 
       {/* 05 — the brand's own website */}
       <Band id="orzeta-website" n={5} tone="card" tag={p.website.eyebrow} title={p.website.title}>
         <div className="ux-feature" data-rv>
           <div className="ux-feature-media">
-            <Image src={groveCrates} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
+            <Image src={orzetaTrio} alt={`${alts.sun}, ${alts.grove}, ${alts.organic}`} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
           </div>
           <div className="ux-feature-copy">
             <div>
-              <span className="ux-kicker" dir="ltr">
-                orzeta.com
+              <span className="ux-kicker">
+                <bdi>orzeta.com</bdi>
               </span>
               <p style={{ marginTop: 0 }}>{p.website.text}</p>
             </div>

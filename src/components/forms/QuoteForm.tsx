@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { ArrowRight } from "@/components/icons";
 import type { SiteCopy } from "@/content/copy";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { submitEnquiry, validateEnquiry, type EnquiryPayload, type FieldErrors, type Interest } from "@/lib/enquiry";
+import { submitEnquiry, validateEnquiry, type EnquiryPayload, type EnquirySource, type FieldErrors, type Interest } from "@/lib/enquiry";
+import { useQuotePrefill } from "./QuotePrefill";
 
 type FormText = Dictionary["form"];
 type QuoteText = SiteCopy["quote"];
@@ -20,22 +21,50 @@ const MATERIALS = [
   ["PET", "pet"],
   ["Tin", "tin"],
 ] as const;
-const TYPES: Interest[] = ["bulk", "privateLabel", "packaged", "distributor"];
+const TYPES: Interest[] = ["bulk", "privateLabel", "packaged", "distributor", "sample", "general"];
 
+type Choice = { value: string; label: string };
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; reference?: string; confirmed: boolean; email: string; mailed: boolean } | { kind: "error"; message: string };
+
+const noSubscribe = () => () => {};
 
 const msSince = (start: number) => Date.now() - start;
 
 /**
- * The home page's quote form. The buyer first says what they need (bulk, private label, the ORZETA
- * range or distribution), and the form asks the questions that matter for it. Details without a
- * column of their own travel as labelled lines at the top of the message, in English, for the sales
- * team. After sending, the buyer sees their reference; the backend emails them a confirmation.
+ * The site's enquiry form. The buyer first says what they need (bulk, private label, the ORZETA
+ * range, distribution, a sample or a question), and the form asks only what matters for it. What the
+ * buyer already chose on another page arrives in the address (?interest, grade, format, topic) or
+ * from the same page (QuotePrefill). Details without a column of their own travel as labelled lines
+ * at the top of the message, in English, for the sales team. The buyer sees a confirmation and their
+ * reference only once the backend has accepted the enquiry.
  */
-export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; products: { value: string; label: string }[] }) {
+export function QuoteForm({
+  source,
+  defaultType,
+  t,
+  q,
+  b,
+  products,
+  samples,
+}: {
+  source: EnquirySource;
+  defaultType?: Interest;
+  t: FormText;
+  q: QuoteText;
+  b: SiteCopy["business"]["form"];
+  products: Choice[];
+  samples: Choice[];
+}) {
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
-  const [type, setType] = useState<Interest | null>(null);
+  // The address and the page's own links choose for the buyer until they choose themselves.
+  const linked = new URLSearchParams(useSyncExternalStore(noSubscribe, () => window.location.search, () => ""));
+  const known = useQuotePrefill();
+  const prefill = { organicPreference: known?.organicPreference ?? linked.get("grade") ?? "", format: known?.format ?? linked.get("format") ?? "" };
+  const linkedType = TYPES.find((v) => v === linked.get("interest"));
+  const topic = linked.get("topic")?.slice(0, 200);
+  const [picked, setType] = useState<Interest | null>(null);
+  const type = picked ?? linkedType ?? defaultType ?? null;
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const openedAt = useRef(0);
@@ -54,12 +83,16 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
     privateLabel: t.interests.privateLabel,
     packaged: t.interests.packagedOrzeta,
     distributor: t.interests.distributor,
+    sample: b.sample,
+    general: b.general,
   };
   const typeText: Record<Interest, string> = {
     bulk: q.bulkText,
     privateLabel: q.privateLabelText,
     packaged: q.packagedText,
     distributor: q.distributorText,
+    sample: b.sampleText,
+    general: b.generalText,
   };
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -78,11 +111,12 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
     // Lines for the sales team, in English; empty answers are left out.
     const lines: [string, string][] = [];
     const payload: EnquiryPayload = {
-      source: "home",
+      source,
       interests: [type],
       fullName: str("fullName"),
       company: str("company"),
       email: str("email"),
+      phone: str("phone"),
       country: str("country"),
       website: str("hp_ref_x7"),
       fillMs: openedAt.current ? msSince(openedAt.current) : undefined,
@@ -105,7 +139,9 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
     } else if (type === "packaged") {
       payload.volume = str("orderSize");
       lines.push(["Products", all("products")]);
-    } else {
+    } else if (type === "sample") {
+      lines.push(["Samples", all("products")]);
+    } else if (type === "distributor") {
       payload.volume = str("annualVolume");
       lines.push(["Distribution channels", str("channels")], ["Products", all("products")], ["Territory", str("territory")], ["Experience", str("experience")]);
     }
@@ -186,11 +222,11 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
   }
 
   const sending = status.kind === "sending";
-  const productChecks = (
+  const productChecks = (choices: Choice[], legend: string) => (
     <fieldset className="form-group form-full">
-      <legend className="form-label mb-1.5">{q.products}</legend>
+      <legend className="form-label mb-1.5">{legend}</legend>
       <div className="form-checkbox-group">
-        {products.map((p) => (
+        {choices.map((p) => (
           <label key={p.value} className="form-checkbox">
             <input type="checkbox" name="products" value={p.value} />
             <span>{p.label}</span>
@@ -229,7 +265,7 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
         {err("interests")}
       </fieldset>
 
-      {type && (
+      {type && type !== "general" && (
         <fieldset className="quote-step" key={type}>
           <legend className="quote-step-title">
             <span>2</span> {q.stepProject}
@@ -238,7 +274,7 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
             {type === "bulk" && (
               <>
                 <Field label={t.organicPreference} htmlFor={id("organicPreference")}>
-                  <select className="form-control" defaultValue="" {...props("organicPreference")}>
+                  <select key={prefill.organicPreference} className="form-control" defaultValue={prefill.organicPreference} {...props("organicPreference")}>
                     <option value="">{t.selectOption}</option>
                     {options(ORGANIC_PREFERENCES, opt)}
                   </select>
@@ -250,7 +286,7 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
                   </select>
                 </Field>
                 <Field label={t.preferredFormat} htmlFor={id("format")}>
-                  <select className="form-control" defaultValue="" {...props("format")}>
+                  <select key={prefill.format} className="form-control" defaultValue={prefill.format} {...props("format")}>
                     <option value="">{t.selectFormat}</option>
                     {options(FORMATS, opt)}
                   </select>
@@ -278,7 +314,7 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
             {type === "privateLabel" && (
               <>
                 <Field label={t.organicPreference} htmlFor={id("organicPreference")}>
-                  <select className="form-control" defaultValue="" {...props("organicPreference")}>
+                  <select key={prefill.organicPreference} className="form-control" defaultValue={prefill.organicPreference} {...props("organicPreference")}>
                     <option value="">{t.selectOption}</option>
                     {options(ORGANIC_PREFERENCES, opt)}
                   </select>
@@ -311,12 +347,14 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
 
             {type === "packaged" && (
               <>
-                {productChecks}
+                {productChecks(products, q.products)}
                 <Field label={q.orderSize} htmlFor={id("orderSize")} full>
                   <input className="form-control" type="text" maxLength={80} placeholder={q.orderSizePlaceholder} id={id("orderSize")} name="orderSize" />
                 </Field>
               </>
             )}
+
+            {type === "sample" && productChecks(samples, b.sampleProducts)}
 
             {type === "distributor" && (
               <>
@@ -332,7 +370,7 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
                 <Field label={q.experience} htmlFor={id("experience")}>
                   <input className="form-control" type="text" maxLength={300} placeholder={q.experiencePlaceholder} id={id("experience")} name="experience" />
                 </Field>
-                {productChecks}
+                {productChecks(products, q.products)}
               </>
             )}
           </div>
@@ -341,7 +379,7 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
 
       <fieldset className="quote-step">
         <legend className="quote-step-title">
-          <span>{type ? 3 : 2}</span> {q.stepDetails}
+          <span>{type && type !== "general" ? 3 : 2}</span> {q.stepDetails}
         </legend>
         <div className="form-grid">
           <Field label={t.fullName} htmlFor={id("fullName")} required>
@@ -360,8 +398,11 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
             <input className="form-control" type="text" placeholder={t.countryPlaceholder} autoComplete="country-name" {...props("country")} />
             {err("country")}
           </Field>
+          <Field label={t.phone} htmlFor={id("phone")} full>
+            <input className="form-control" type="tel" dir="ltr" maxLength={40} placeholder={t.phonePlaceholder} autoComplete="tel" {...props("phone")} />
+          </Field>
           <Field label={t.message} htmlFor={id("message")} full>
-            <textarea className="form-control" placeholder={t.messagePlaceholder} {...props("message")} />
+            <textarea key={topic} className="form-control" defaultValue={topic ? `${topic}\n\n` : undefined} placeholder={t.messagePlaceholder} {...props("message")} />
             {err("message")}
           </Field>
           <div className="form-full">
@@ -371,10 +412,10 @@ export function QuoteForm({ t, q, products }: { t: FormText; q: QuoteText; produ
               </p>
             )}
             <button type="submit" className="btn btn-gold w-full justify-center disabled:opacity-60" disabled={sending}>
-              {sending ? t.sending : t.variants.home.submit}
+              {sending ? t.sending : t.variants.contact.submit}
               {!sending && <ArrowRight />}
             </button>
-            <p className="mt-3.5 text-center text-micro tracking-[0.04em] text-sand-pale/60">{t.variants.home.note}</p>
+            <p className="mt-3.5 text-center text-micro tracking-[0.04em] text-sand-pale/60">{t.variants.contact.note}</p>
           </div>
         </div>
       </fieldset>

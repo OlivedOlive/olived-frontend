@@ -21,6 +21,8 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // AVIF first: clearly lighter photos on phones, WebP for browsers without it.
+  images: { formats: ["image/avif", "image/webp"] },
   // The browser tests (e2e/) run a second site in its own folder, beside the usual dev server.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   poweredByHeader: false,
@@ -36,6 +38,13 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Addresses of earlier versions of the site, with or without a language.
+  async redirects() {
+    return [
+      { source: "/buyers", destination: "/solutions", permanent: true },
+      { source: "/:lang(en|fr|de|es|it|pt|nl|tr|ar|ja|ru|zh-Hant|ko)/buyers", destination: "/:lang/solutions", permanent: true },
+    ];
   },
   // Studio pages call /api/studio/* on this site, which is forwarded to olived-backend. The browser
   // only talks to this site, so the studio login cookie needs no cross-site setup.

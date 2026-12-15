@@ -201,7 +201,7 @@ export function SiteSearch({ items, labels, suggested }: { items: SearchItem[]; 
           {grouped.flat.length === 0 ? (
             <div className="site-search-empty">
               <p>{labels.empty.replace("{query}", query.trim())}</p>
-              <a href={items.find((i) => i.group === "actions" && i.href.includes("#export-enquiry"))?.href} onClick={() => hide(false)}>
+              <a href={items.find((i) => i.group === "actions" && i.href.includes("#quote"))?.href} onClick={() => hide(false)}>
                 {labels.askTeam} <span aria-hidden="true">→</span>
               </a>
             </div>

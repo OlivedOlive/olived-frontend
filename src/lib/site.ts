@@ -24,18 +24,32 @@ export const openGraphDefaults = (imageAlt: string) => ({
 
 export const addressLine = `${site.address.street}, ${site.address.city}, ${site.address.country}`;
 
-/** Labels come from the dictionary (common.nav[key]); hrefs are prefixed with the language. */
+/**
+ * The menu: five subjects and the quote button. Each drop-down lists its pages here, in order, so a
+ * page can be offered where a buyer looks for it, whatever its place in the route tree
+ * (lib/routes.ts). Labels come from the dictionary (common.nav[key]); hrefs get the language prefix.
+ */
 export const navItems = [
-  { href: "/", key: "home" },
-  { href: "/maison", key: "maison" },
-  { href: "/quality", key: "quality" },
-  { href: "/bulk-olive-oil", key: "bulk" },
-  { href: "/packaged-products", key: "packaged" },
-  { href: "/private-label", key: "privateLabel" },
-  { href: "/contact", key: "contact" },
+  {
+    href: "/solutions",
+    key: "solutions",
+    links: ["/bulk-olive-oil", "/packaged-products", "/private-label", "/private-label/label-design", "/packaged-products/distributors", "/bulk-olive-oil/calculator"],
+  },
+  {
+    href: "/global-export",
+    key: "export",
+    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/quality/documents", "/private-label/markets"],
+  },
+  {
+    href: "/quality",
+    key: "quality",
+    links: ["/quality/certifications", "/quality/laboratory", "/quality/traceability", "/quality/documents"],
+  },
+  { href: "/maison", key: "maison", links: ["/maison/history", "/maison/groves-and-mill"] },
+  { href: "/contact", key: "contact", links: [] },
 ] as const;
 
-/** The ORZETA brand's own website, shown after the main items; it opens in a new tab. */
+/** The ORZETA brand's own website, linked from the footer and the ORZETA pages; it opens in a new tab. */
 export const orzetaSite = { href: "https://orzeta.com/", key: "orzeta" } as const;
 
 /** Base URL of the olived-backend API. */

@@ -11,10 +11,10 @@ import mill2 from "@/assets/images/mill-2.jpg";
 import mill3 from "@/assets/images/mill-3.jpg";
 import mill4 from "@/assets/images/mill-4.jpg";
 import { Steps } from "@/components/site/blocks";
+import { ProofTable } from "@/components/site/ProofTable";
 import { SectionIndex } from "@/components/site/SectionIndex";
-import { Band, Button, Closing, Hero, Tiles, UxPage } from "@/components/site/ui";
+import { Band, Button, Closing, Hero, UxPage } from "@/components/site/ui";
 import { MillCarousel } from "@/components/widgets/MillCarousel";
-import { certifications } from "@/content/catalog";
 import { coverOf } from "@/content/covers";
 import { alternates, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -49,7 +49,6 @@ const fdaBadge: Record<Locale, string> = {
   ko: "FDA 등록 시설",
 };
 
-const complianceNames = ["ISO 22000", "EU Organic", "USDA Organic", "IOC Compliance", "Halal"];
 
 /**
  * Quality: how OLIVED guarantees its oil. The controlled process, the laboratories, the
@@ -98,14 +97,14 @@ export default async function QualityPage() {
         lead={q.process.lead}
         side={<Button href={href("/quality/traceability")} label={copy.routes.qualityTraceability.name} variant="ghost" />}
       >
-        <div data-rv>
+        <div>
           <Steps items={q.process.steps} />
         </div>
       </Band>
 
       {/* 02 — the laboratories */}
       <Band id="laboratory" n={2} tone="card" tag={q.lab.eyebrow} title={copy.routes.qualityLaboratory.name}>
-        <div className="ux-feature" data-rv>
+        <div className="ux-feature">
           <div className="ux-feature-media">
             <Image src={laboratory} alt={q.lab.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
           </div>
@@ -137,25 +136,16 @@ export default async function QualityPage() {
         id="certifications"
         n={3}
         tag={q.certsLabel}
-        title={copy.qualityCertifications.title}
-        lead={copy.qualityCertifications.lead}
+        title={copy.business.quality.title}
         side={<Button href={href("/quality/certifications")} label={copy.routes.qualityCertifications.name} variant="ghost" />}
       >
         {/* NOTE: the organic certifications need a certificate number, certifying body and validity date before publication. */}
-        <Tiles
-          columns={3}
-          items={certifications.map((c) => ({ title: c.name, text: copy.qualityCertifications.items[c.id], href: c.url, external: true }))}
-        />
-        <ul className="s-chips" aria-label={q.certsLabel} data-rv>
-          {complianceNames.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
+        <ProofTable />
       </Band>
 
       {/* 04 — partner mills */}
       <Band id="mills" n={4} tone="dark" tag={q.mills.eyebrow} title={q.mills.title} lead={rich(q.mills.lead)}>
-        <div data-rv className="ux-carousel">
+        <div className="ux-carousel">
           <MillCarousel slides={millSlides} t={t.carousel} />
         </div>
       </Band>
@@ -167,7 +157,7 @@ export default async function QualityPage() {
         title={q.cta.title}
         text={q.cta.text}
         actions={[
-          { href: dossier, label: t.common.requestQuote },
+          { href: dossier, label: copy.ui.requestDocument },
           { href: href("/bulk-olive-oil"), label: q.cta.secondary },
         ]}
       />

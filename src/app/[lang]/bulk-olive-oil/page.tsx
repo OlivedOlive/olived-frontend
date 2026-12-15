@@ -1,26 +1,19 @@
 import type { Metadata } from "next";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import certEuOrganic from "@/assets/images/cert-eu-organic.jpg";
 import certUsdaOrganic from "@/assets/images/cert-usda-organic.jpg";
 import evooConventional from "@/assets/images/evoo-conventional.jpg";
 import evooOrganic from "@/assets/images/evoo-organic.png";
-import groves from "@/assets/images/groves-harvest.jpg";
-import photoBarrels from "@/assets/images/bulk/barrels.webp";
-import photoVessel from "@/assets/images/bulk/bulk-vessel.webp";
-import photoCarton from "@/assets/images/bulk/carton-totes.webp";
-import photoFlexitank from "@/assets/images/bulk/flexitank.webp";
-import photoIbc from "@/assets/images/bulk/ibc-tote.webp";
-import photoTanker from "@/assets/images/bulk/road-tanker.webp";
-import { BulkPrefillProvider, PrefillLink } from "@/components/forms/BulkPrefill";
-import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { Faq, Steps } from "@/components/site/blocks";
+import { PrefillLink, QuotePrefillProvider } from "@/components/forms/QuotePrefill";
+import { QuoteSection } from "@/components/forms/QuoteSection";
+import { Faq, Steps, Table } from "@/components/site/blocks";
 import { SectionIndex } from "@/components/site/SectionIndex";
-import { Band, Button, Closing, Hero, Tiles, UxPage } from "@/components/site/ui";
+import { Band, Button, Hero, UxPage } from "@/components/site/ui";
 import { bulkFormats, grades } from "@/content/catalog";
 import { coverOf } from "@/content/covers";
 import { alternates, intlLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { getPageContext } from "@/lib/page-context";
+import { contactHref, getPageContext } from "@/lib/page-context";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -34,13 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
 // In the catalogue's order (content/catalog.ts bulkFormats, the dictionary's formats.items).
 // Litres per load: 21 totes of 999–1,041 L or 120 barrels of 208–220 L per 40′ container,
 // a 22,000–25,000 L flexitank, a 30,000 L road tanker.
-const formats: { photo: StaticImageData; litres: [number, number] | null }[] = [
-  { photo: photoCarton, litres: [21 * 999, 21 * 1041] },
-  { photo: photoBarrels, litres: [120 * 208, 120 * 220] },
-  { photo: photoIbc, litres: [21 * 999, 21 * 1041] },
-  { photo: photoFlexitank, litres: [22000, 25000] },
-  { photo: photoTanker, litres: [30000, 30000] },
-  { photo: photoVessel, litres: null },
+const formats: { litres: [number, number] | null }[] = [
+  { litres: [21 * 999, 21 * 1041] },
+  { litres: [120 * 208, 120 * 220] },
+  { litres: [21 * 999, 21 * 1041] },
+  { litres: [22000, 25000] },
+  { litres: [30000, 30000] },
+  { litres: null },
 ];
 /** 500 t of olive oil at 0.916 kg/L, rounded to the thousand. */
 const VESSEL_LITRES = Math.round(500_000 / 0.916 / 1000) * 1000;
@@ -66,7 +59,7 @@ export default async function BulkOliveOilPage() {
       key: "conventional",
       d: b.conventional,
       image: evooConventional,
-      prefill: { oilCategory: "Extra Virgin Olive Oil", organicPreference: "Conventional" },
+      prefill: { organicPreference: "Conventional" },
       meta: (
         <dl className="ux-meta">
           <div>
@@ -84,7 +77,7 @@ export default async function BulkOliveOilPage() {
       key: "organic",
       d: b.organic,
       image: evooOrganic,
-      prefill: { oilCategory: "Extra Virgin Olive Oil", organicPreference: "Organic" },
+      prefill: { organicPreference: "Organic" },
       meta: (
         <div>
           <span className="ux-kicker">{b.organic.certsLabel}</span>
@@ -102,7 +95,7 @@ export default async function BulkOliveOilPage() {
   ] as const;
 
   return (
-    <BulkPrefillProvider>
+    <QuotePrefillProvider>
       <UxPage>
         <Hero
           size="main"
@@ -111,16 +104,16 @@ export default async function BulkOliveOilPage() {
           title={b.hero.title}
           lead={b.hero.lead}
           actions={[
-            { href: "#bulk-request-form", label: b.cta.title },
-            { href: href("/bulk-olive-oil/formats"), label: copy.routes.bulkFormats.name },
+            { href: "#quote", label: b.cta.title },
+            { href: "#formats", label: copy.routes.bulkFormats.name },
+            { href: contactHref(href, { interest: "sample" }), label: copy.ui.requestSample },
           ]}
-          stats={b.analysis.stats}
         />
 
         {/* 01 — the two grades */}
         <Band id="find-oil" n={1} tag={b.hero.eyebrow} title={b.tabsLabel}>
           {gradeRows.map((row, i) => (
-            <div key={row.key} className={i % 2 ? "ux-feature ux-feature-reverse" : "ux-feature"} data-rv>
+            <div key={row.key} className={i % 2 ? "ux-feature ux-feature-reverse" : "ux-feature"}>
               <div className="ux-feature-media">
                 <Image src={row.image} alt={row.d.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
               </div>
@@ -148,40 +141,44 @@ export default async function BulkOliveOilPage() {
           ))}
         </Band>
 
-        {/* 02 — six shipment formats */}
+        {/* 02 — six shipment formats, compared */}
         <Band
           id="formats"
           n={2}
-          tone="dark"
+          tone="card"
           tag={b.formats.eyebrow}
           title={b.formats.title}
           lead={b.formats.lead}
           side={
             <div className="ux-actions">
-              <Button href={href("/bulk-olive-oil/formats")} label={copy.routes.bulkFormats.name} variant="ghost-light" />
-              <Button href={href("/bulk-olive-oil/calculator")} label={copy.routes.bulkCalculator.name} variant="ghost-light" />
+              <Button href={href("/bulk-olive-oil/formats")} label={copy.routes.bulkFormats.name} variant="ghost" />
+              <Button href={href("/bulk-olive-oil/calculator")} label={copy.routes.bulkCalculator.name} variant="ghost" />
             </div>
           }
         >
-          <Tiles
-            columns={3}
-            items={formats.map((f, i) => {
+          <Table
+            caption={b.formats.title}
+            head={[b.analysis.tableFormat, b.formats.labels.capacity, b.formats.labels.container, b.formats.labels.best, ""]}
+            rows={bulkFormats.map((f, i) => {
               const item = b.formats.items[i]!;
-              return {
-                href: `${href("/bulk-olive-oil/formats")}#${bulkFormats[i]!.id}`,
-                title: item.name,
-                kicker: item.capacity,
-                text: `${b.formats.labels.best}: ${item.best}`,
-                image: f.photo,
-                imageAlt: item.alt,
-              };
+              return [
+                <a key="name" href={`${href("/bulk-olive-oil/formats")}#${f.id}`}>{item.name}</a>,
+                <span key="capacity" dir="auto">{item.capacity}</span>,
+                item.container,
+                item.best,
+                <PrefillLink key="ask" className="ux-button ux-button-text" prefill={{ format: f.enquiry }}>
+                  <span>{copy.ui.requestQuote}</span>
+                  <i aria-hidden="true">→</i>
+                </PrefillLink>,
+              ];
             })}
+            note={copy.business.quality.capacityNote}
           />
         </Band>
 
         {/* 03 — which format for which volume */}
         <Band id="choose-format" n={3} tag={b.analysis.eyebrow} title={b.analysis.title} lead={b.analysis.lead}>
-          <div className="bulk-analysis" data-rv>
+          <div className="bulk-analysis">
             <figure className="bulk-chart">
               <figcaption>{b.analysis.chartTitle}</figcaption>
               <table className="sr-only">
@@ -254,7 +251,7 @@ export default async function BulkOliveOilPage() {
           title={b.process.title}
           side={<Button href={href("/bulk-olive-oil/how-to-buy")} label={copy.routes.bulkBuying.name} variant="ghost" />}
         >
-          <div data-rv>
+          <div>
             <Steps items={b.process.steps} />
           </div>
         </Band>
@@ -266,10 +263,8 @@ export default async function BulkOliveOilPage() {
 
         <SectionIndex path="/bulk-olive-oil" n={6} />
 
-        <Closing id="bulk-request-form" image={groves} title={b.cta.title} text={b.cta.text}>
-          <EnquiryForm source="bulk" t={t.form} />
-        </Closing>
+        <QuoteSection source="bulk" type="bulk" id="quote" title={b.cta.title} text={b.cta.text} />
       </UxPage>
-    </BulkPrefillProvider>
+    </QuotePrefillProvider>
   );
 }
