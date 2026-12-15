@@ -3,14 +3,14 @@ import type { Dictionary } from "./en";
 /** 한국어. Same shape as en.ts. */
 const ko: Dictionary = {
   meta: {
-    siteTitle: "튀니지산 엑스트라 버진 올리브오일 공급업체 | 벌크 및 완제품 — OLIVED",
+    siteTitle: "OLIVED | 튀니지 올리브오일 생산자: 벌크, ORZETA, 자체 브랜드",
     titleTemplate: "%s | OLIVED 튀니지",
     siteDescription:
-      "1916년부터 이어온 튀니지의 가족 경영 올리브오일 생산자, 2006년부터 수출. 벌크 및 완제품 엑스트라 버진 올리브오일 — IOC 인증 실험실, ONH 검증 수출.",
+      "수입업체, 유통업체, 브랜드를 위한 엑스트라 버진 올리브오일: 벌크, ORZETA 병 제품 또는 귀사의 라벨로.",
     ogImageAlt: "튀니지 스팍스에 있는 OLIVED 올리브 농원",
     home: {
-      ogTitle: "튀니지산 엑스트라 버진 올리브오일 공급업체 | OLIVED",
-      ogDescription: "1916년부터 이어온 튀니지의 가족 경영 올리브오일 생산자, 2006년부터 수출. 벌크 및 완제품 엑스트라 버진 올리브오일.",
+      ogTitle: "OLIVED | 튀니지 올리브오일 생산자: 벌크, ORZETA, 자체 브랜드",
+      ogDescription: "수입업체, 유통업체, 브랜드를 위한 엑스트라 버진 올리브오일: 벌크, ORZETA 병 제품 또는 귀사의 라벨로.",
     },
     maison: {
       title: "Notre Maison — 유산과 비전 | OLIVED 튀니지 올리브오일",
@@ -33,12 +33,12 @@ const ko: Dictionary = {
     },
     privateLabel: {
       title: "튀니지산 올리브오일 자체 브랜드 — 당신의 브랜드, 우리의 오일 | OLIVED",
-      description: "튀니지산 엑스트라 버진 올리브오일을 당신의 브랜드로 유리병, PET, 캔에 담아드립니다. OLIVED Studio에서 실시간 규정 검사와 3D 미리보기로 시장에 맞는 라벨을 디자인하세요.",
+      description: "튀니지산 엑스트라 버진 올리브오일을 당신의 브랜드로 유리병, PET, 캔에 담아드립니다. OLIVED Studio에서 자동 라벨 검사와 3D 미리보기로 시장에 맞는 라벨을 디자인하세요.",
     },
     contact: {
       title: "문의 및 견적 요청 | OLIVED — 프리미엄 튀니지 올리브오일",
       description:
-        "벌크 견적이나 ORZETA 완제품 컬렉션에 대해 OLIVED에 문의하세요. 24시간 이내에 답변드립니다.",
+        "벌크 견적이나 ORZETA 완제품 컬렉션에 대해 OLIVED에 문의하세요. 영업일 기준 24시간 이내에 답변드립니다.",
     },
   },
 
@@ -50,10 +50,12 @@ const ko: Dictionary = {
   common: {
     nav: {
       home: "홈",
-      maison: "메종",
+      solutions: "비즈니스 솔루션",
+      export: "수출",
+      maison: "회사 소개",
       quality: "품질",
-      bulk: "벌크 오일",
-      packaged: "완제품",
+      bulk: "벌크 올리브오일",
+      packaged: "ORZETA 유통",
       privateLabel: "자체 브랜드",
       orzeta: "ORZETA",
       contact: "문의",
@@ -61,12 +63,9 @@ const ko: Dictionary = {
     mainNavigation: "주 메뉴",
     homeLink: "OLIVED — 홈",
     requestQuote: "견적 요청",
-    getStarted: "라벨 디자인하기",
     language: "언어",
     openMenu: "메뉴 열기",
     closeMenu: "메뉴 닫기",
-    themeToDark: "다크 모드로 전환",
-    themeToLight: "라이트 모드로 전환",
     themeLabel: "테마",
     themeLight: "라이트",
     themeDark: "다크",
@@ -78,79 +77,12 @@ const ko: Dictionary = {
 
   footer: {
     tagline: "튀니지산 엑스트라 버진 올리브오일 생산자이자 수출업체. ORZETA 브랜드의 본고장.",
-    products: "제품",
-    bulkOliveOil: "벌크 올리브오일",
-    packagedProducts: "완제품",
-    privateLabel: "자체 브랜드",
-    company: "회사",
-    ourMaison: "우리의 메종",
-    quality: "품질",
     contact: "문의",
     rights: "OLIVED. All rights reserved. 프리미엄 튀니지 올리브오일.",
   },
 
   home: {
-    hero: {
-      eyebrow: "튀니지 생산자 · 완전한 이력 추적 · 수출 준비 완료",
-      title: "튀니지 올리브오일.\n우리의 농원에서\n*세계로.*",
-      subtitle: "우리는 튀니지산 엑스트라 버진 올리브오일을 재배하고 착유하여 수출합니다. 자사 브랜드 ORZETA, 자체 브랜드, 또는 벌크로, 한 방울의 원산지까지 중요하게 여기는 파트너에게.",
-      primary: "맞춤 수출 제안 받기",
-      secondary: "우리의 역량 보기",
-      proof: "영업일 기준 24시간 이내 답변 · 비공개 문의 · 수출 서류 제공",
-      facts: [
-        { label: "원산지", value: "튀니지 스팍스" },
-        { label: "가문의 역사", value: "1916년부터" },
-        { label: "수출", value: "2006년부터" },
-        { label: "착유", value: "하루 180톤" },
-      ],
-    },
-    marqueeLabel: "한눈에 보는 OLIVED",
-    provenance: [
-      "튀니지 스팍스",
-      "셈랄리 & 셰투이",
-      "1916년부터 이어온 가문의 역사",
-      "IOC 인증 실험실",
-      "FDA 등록 시설",
-      "선적 전 SGS 분석",
-      "플렉시탱크 · IBC · 드럼",
-      "2006년부터 수출",
-    ],
-    sourcing: {
-      eyebrow: "문의 시작하기",
-      title: "무엇을 찾고 계신가요?",
-      bulk: {
-        eyebrow: "벌크 수출",
-        title: "벌크 올리브오일",
-        text: "관행 및 유기농 엑스트라 버진 올리브오일을 수출용 벌크 형태로.",
-        link: "벌크 보기",
-      },
-      packaged: {
-        eyebrow: "바로 진열 가능",
-        title: "완제품 컬렉션",
-        text: "ORZETA — 100% 튀니지산 엑스트라 버진 올리브오일 세 가지 시그니처: Sun, Grove, Organic.",
-        link: "ORZETA 보기",
-      },
-    },
-    trust: {
-      title: "국제 거래를 위해 검증된 품질",
-      text: "FDA 등록 시설 · IOC 인증 실험실 · ONH 수출 검증 · 선적 전 SGS 분석",
-      link: "품질 인증 보기",
-    },
-    about: {
-      eyebrow: "1916년부터 이어온 가문의 역사",
-      title: "국제 시장을 위해 쌓아온 튀니지 올리브오일의 유산",
-      p1: "1916년부터 스팍스에 뿌리내린 우리 가문은 여러 세대의 농업 지식과 현대적인 착유, 저장, 수출 역량을 결합해 왔습니다.",
-      p2: "단일 원산지 철학 덕분에 생산 전 과정을 직접 관리합니다. 직접 수확하고, 착유하고, 포장하고, 배송하기에 우리 올리브오일은 해마다 완전한 이력 추적과 한결같은 품질을 제공합니다.",
-      link: "우리의 메종 알아보기",
-      imageAlt: "OLIVED — 튀니지 스팍스의 올리브 농원",
-    },
     stats: {
-      eyebrow: "규모, 관리, 신뢰성",
-      title: "국제 시장 공급을 위해",
-      heroEyebrow: "세계적 위상",
-      heroSuffix: "위",
-      heroLabel: "튀니지: 세계 2위 올리브오일 수출국",
-      heroSub: "IOC — 2024/25 시즌",
       labels: [
         "헥타르의 농원",
         "톤 — 연간 생산량",
@@ -161,10 +93,7 @@ const ko: Dictionary = {
       ],
     },
     fullbleed: {
-      imageAlt: "수확기의 OLIVED 올리브 농원",
-      eyebrow: "단일 원산지 관리",
       title: "튀니지의 농원에서 세계 시장까지 — 모든 단계를 관리합니다.",
-      link: "생산 과정 보기",
     },
     journey: {
       eyebrow: "이력 추적",
@@ -172,35 +101,17 @@ const ko: Dictionary = {
       steps: [
         { step: "농원", fact: "1,500 ha", text: "튀니지 스팍스 지역의 농원에서 최적의 숙성도에 손으로 수확합니다." },
         { step: "착유", fact: "하루 180톤", text: "수확 후 몇 시간 이내에 냉압착(≤ 27 °C)하며, 신뢰할 수 있는 협력 착유소가 함께합니다." },
-        { step: "실험실", fact: "IOC 인증", text: "국제올리브협회가 인증한 자체 실험실." },
+        { step: "실험실", fact: "IOC 인정", text: "국제올리브협회가 인정한 자체 실험실." },
         { step: "저장", fact: "900톤", text: "온도가 관리되는 스테인리스 탱크로 안정적이고 믿을 수 있는 공급을." },
         { step: "선적", fact: "SGS 검증", text: "매 선적 전 SGS 분석과 수출 서류를 준비합니다." },
       ],
     },
     solutions: {
-      eyebrow: "우리의 제안",
-      title: "OLIVED와 함께하는 두 가지 방법",
-      lead: "벌크 또는 병입 — 자사 브랜드 ORZETA 또는 당신의 자체 브랜드로.",
-      bulk: {
-        tag: "벌크 수출",
-        title: "벌크 올리브오일",
-        text: "관행 및 유기농 엑스트라 버진 올리브오일을 드럼부터 플렉시탱크까지 수출용 벌크 형태로 공급합니다. 규격과 재고에 따라 달라집니다.",
-        tags: ["플렉시탱크", "IBC", "드럼"],
-        link: "벌크 솔루션 보기",
-      },
-      packaged: {
-        tag: "완제품 컬렉션",
-        title: "ORZETA",
-        text: "하나의 원산지, 세 가지 표현: 가열 요리에는 Sun, 마무리에는 Grove, 정성스러운 일상 요리에는 Organic. ORZETA 브랜드 또는 당신의 자체 브랜드로 병입합니다.",
-        link: "ORZETA 보기",
-      },
       distributorQuestion: "당신의 시장에서 ORZETA를 대표하고 싶으신가요?",
     },
     export: {
       eyebrow: "수출 역량",
-      title: "당신의 목적지로 수출 준비 완료",
       lead: "북미, 유럽, 걸프 지역, 아시아, 오세아니아의 40개국 이상에서 수입업체, 유통업체, 자체 브랜드에 공급하고 있습니다. 제품, 예상 물량, 목적지를 알려주시면 적합한 상업 및 수출 제안을 준비해 드립니다.",
-      cta: "목적지 상담하기",
       features: [
         "벌크 및 완제품 솔루션",
         "플렉시탱크, IBC, 드럼",
@@ -212,20 +123,8 @@ const ko: Dictionary = {
     landing: {
       hero: {
         title: ["튀니지 올리브오일,", "오래된 땅, 무한한 가치, 모든 한 방울에."],
-        link: "우리의 메종 알아보기",
-        card: { title: "맞춤 수출 제안 받기", text: "영업일 기준 24시간 이내 답변", button: "견적 요청" },
-        bottleAlt: "ORZETA Grove Signature 엑스트라 버진 올리브오일",
       },
       tunisia: {
-        tag: "튀니지",
-        title: ["튀니지,", "올리브오일의 땅"],
-        caption: "고대의 돌 사이에 선 올리브나무 · 튀니지",
-        groveAlt: "튀니지 고대 도시의 돌 유적 사이에서 자라는 올리브나무",
-        stats: [
-          { value: 8000, unit: "만 그루", text: "전국의 올리브나무" },
-          { value: 30, unit: "%", text: "올리브를 심은 농지 비율" },
-          { value: 2500, unit: "+", text: "년의 올리브오일 역사" },
-        ],
         text: "튀니지의 올리브 역사는 거의 삼천 년에 이릅니다. 페니키아의 카르타고에서 로마의 도시들, 스팍스의 광활한 올리브 숲까지, 올리브나무는 이 땅과 경제, 그리고 사람들을 빚어 왔습니다. 오늘날 튀니지는 세계 유수의 올리브오일 생산국이지만, 이곳에서 오일은 단 한 번도 단순한 작물이었던 적이 없습니다. 그것은 대대로 이어지는 유산이자 기술이며 삶의 방식입니다. OLIVED는 바로 그 유산에서 태어났습니다.",
         storyTag: "시대를 이어온 올리브오일",
         chapters: [
@@ -256,18 +155,8 @@ const ko: Dictionary = {
         ],
       },
       house: {
-        tag: "메종",
-        title: ["튀니지의 이야기,", "올리브 농원에 뿌리내리다"],
-        caption: "우리의 농원 · 튀니지 스팍스 지역",
-        groveAlt: "스팍스 지역의 푸른 하늘 아래 붉은 땅 위로 길게 늘어선 올리브나무",
-        stats: [
-          { value: 1500, unit: "ha", text: "올리브 농원" },
-          { value: 3000, unit: "t", text: "연간 올리브오일 생산량" },
-          { value: 40, unit: "+", text: "진출 국가" },
-        ],
-        text: "수천 년 동안 튀니지는 올리브오일의 요람이었습니다. Olived는 이 유산을 이어갑니다. 직접 수확하고, 착유하고, 포장하고, 배송하기에 우리 올리브오일은 해마다 완전한 이력 추적과 한결같은 품질을 제공합니다. 농원에서 병까지, 하나의 원산지.",
+        text: "수천 년 동안 튀니지는 올리브오일의 요람이었습니다. Olived는 이 유산을 이어갑니다. 농원에서 병까지 모든 로트를 관리하여 해마다 완전한 이력 추적과 한결같은 품질을 제공합니다.",
         storyTag: "우리의 이야기",
-        storyNav: { previous: "이전 장", next: "다음 장" },
         chapters: [
           {
             year: "1916",
@@ -290,9 +179,6 @@ const ko: Dictionary = {
         ],
       },
       offer: {
-        tag: "우리의 제안",
-        title: ["튀니지 올리브오일,", "세 가지 조달 방법"],
-        button: "견적 요청",
         cards: [
           { title: "벌크 올리브오일", text: "엑스트라 버진, 관행 및 유기농. 드럼과 IBC부터 플렉시탱크까지." },
           { title: "자사 브랜드 ORZETA", text: "하나의 원산지, 세 가지 표현: 가열 요리에는 Sun, 마무리에는 Grove, 그리고 Organic." },
@@ -305,7 +191,6 @@ const ko: Dictionary = {
         ],
       },
       process: {
-        tag: "공정",
         steps: [
           {
             name: "수확",
@@ -321,24 +206,13 @@ const ko: Dictionary = {
           {
             name: "검증",
             title: "공인 실험실에서 검사.",
-            text: "IOC 인증 실험실, 그리고 수출 전 모든 제품의 SGS 분석.",
+            text: "IOC 인정 실험실, 그리고 수출 전 모든 제품의 SGS 분석.",
           },
           { name: "선적", title: "필지에서 병까지 추적 가능.", text: "병입 또는 벌크로, 수출 서류와 완전한 이력 추적과 함께." },
         ],
       },
       range: {
-        tag: "ORZETA 라인업",
-        title: ["하나의 원산지,", "세 가지 표현"],
-        tabs: ["유리병", "PET", "캔"],
-        formats: ["Marasca 250 ml~1 L · Dorica 250~750 ml", "1 L, 3 L, 5 L", "1 L, 3 L, 5 L"],
-        packs: [
-          { title: "유리병", text: "어두운 유리가 빛으로부터 오일을 보호합니다. 식탁, 선물, 고급 소매점에.", alt: "" },
-          { title: "PET", text: "가볍고 잘 깨지지 않습니다. 일상 주방, 대가족, 대량 소매에.", alt: "주황색 라벨이 붙은 1 L PET 병에 담긴 ORZETA 엑스트라 버진 올리브오일" },
-          { title: "캔", text: "빛과 공기를 차단하는 캔. 바쁜 주방, 레스토랑, 장기 보관에.", alt: "초록색 5 L 캔에 담긴 ORZETA Grove Signature 엑스트라 버진 올리브오일" },
-        ],
-        button: "라인업 보기",
         useLabel: "용도",
-        formatsLabel: "용량",
         rows: [
           {
             name: "ORZETA Sun Signature",
@@ -363,26 +237,6 @@ const ko: Dictionary = {
           },
         ],
       },
-      edge: {
-        tag: "우리의 강점",
-        title: ["하나의 원산지,", "모든 한 방울을 추적"],
-        cards: [
-          { title: "단일 원산지", text: "직접 수확하고, 착유하고, 포장하고, 배송합니다." },
-          { title: "믿을 수 있는 규모", text: "자체 올리브 농장, 착유소, 스테인리스 저장 탱크로 수확기마다 안정적인 공급을 이어 갑니다." },
-          { title: "검증된 품질", text: "IOC 인증 실험실, ONH 검증 수출, 선적 전 SGS 분석." },
-          { title: "당신의 시장에 맞춰", text: "유리병, PET, 캔 또는 벌크로, 필요한 수출 서류와 함께." },
-        ],
-      },
-      help: {
-        tag: "도움말",
-        title: ["아직 궁금하신가요?", "여기 답이 있습니다"],
-      },
-      start: {
-        tag: "시작하기",
-        title: "튀니지 올리브오일을 조달할 준비가 되셨나요?",
-        text: "40개국 이상의 수입업체, 유통업체, 자체 브랜드에 공급하고 있습니다.",
-      },
-      wordmark: "Olived",
     },
     cta: {
       title: "필요한 것을 알려주세요",
@@ -400,7 +254,6 @@ const ko: Dictionary = {
       label: "Groupe OLIVED",
       title: "여러 세대에 걸쳐\n*세운 메종*",
       body: "2006년 스팍스 지역에서 설립된 OLIVED는 네 세대에 걸쳐 자체 농원부터 착유, 관리된 저장, 세계 유통까지 완전히 통합된 단일 원산지 모델을 구축했습니다.",
-      more: "더 읽기",
     },
     figures: ["설립", "세대", "헥타르", "국가"],
     heritage: {
@@ -421,7 +274,7 @@ const ko: Dictionary = {
     philosophy: {
       eyebrow: "단일 원산지 철학",
       title: "원산지를 알면,\n*나머지는 따라옵니다.*",
-      sub: "직접 수확하고, 착유하고, 포장하고, 배송합니다 — 모든 리터를 농원에서 병까지 추적할 수 있습니다.",
+      sub: "수확부터 선적까지 모든 로트를 관리하므로 모든 리터를 농원에서 병까지 추적할 수 있습니다.",
       primary: "소개 자료 요청",
       secondary: "등급 알아보기",
     },
@@ -436,7 +289,7 @@ const ko: Dictionary = {
     hero: {
       eyebrow: "인증",
       title: "품질 인증 및 기준",
-      lead: "OLIVED는 최고 수준의 품질 기준을 지킵니다. 우리 실험실은 국제올리브협회(IOC)의 인증을 받았으며, 수출하는 모든 올리브오일은 ONH의 검증과 인증을 거칩니다. 시설은 FDA에도 등록되어 제품의 안전과 품질을 보장합니다.",
+      lead: "OLIVED는 최고 수준의 품질 기준을 지킵니다. 우리 실험실은 국제올리브협회(IOC)의 인정을 받았으며, 수출하는 모든 올리브오일은 ONH의 검증과 인증을 거칩니다. 시설은 FDA에도 등록되어 제품의 안전과 품질을 보장합니다.",
     },
     lab: {
       imageAlt: "실험실 시료 분석",
@@ -473,7 +326,7 @@ const ko: Dictionary = {
     certsLabel: "인증 및 국제 규정 준수",
     cta: {
       title: "인증 자료를 요청하세요",
-      text: "IOC, ONH, FDA 서류와 실험실 보고서 — 24시간 이내에 보내드립니다.",
+      text: "IOC, ONH, FDA 서류와 실험실 보고서 — 영업일 기준 24시간 이내에 보내드립니다.",
       secondary: "등급 알아보기",
     },
   },
@@ -583,11 +436,6 @@ const ko: Dictionary = {
         { volume: "100 – 500톤", format: "플렉시탱크 또는 탱크로리", why: "여러 컨테이너 또는 약 28톤의 육로 배송." },
         { volume: "500톤 이상", format: "벌크 해상 운송", why: "가장 큰 물량은 해상으로 500톤." },
       ],
-      stats: [
-        { value: "150+", label: "거래 고객" },
-        { value: "900톤", label: "저장 능력" },
-        { value: "40+", label: "진출 국가" },
-      ],
     },
     process: {
       eyebrow: "문의부터 선적까지",
@@ -628,29 +476,16 @@ const ko: Dictionary = {
   },
 
   packaged: {
-    rail: ["하나의 원산지", "냉압착", "세 가지 표현"],
     hero: {
       kicker: "ORZETA 라인업",
-      mini: "ORZETA / 제품",
       titleSoft: "하나의 원산지.",
       titleStrong: "세 가지 표현.",
-      copy: "세 가지 시그니처 모두 냉압착한 100% 튀니지산 엑스트라 버진 올리브오일입니다. 라벨 색이 사용법을 알려줍니다: 가열 요리에는 Sun, 마무리에는 Grove, 정성스러운 일상 요리에는 Organic.",
       primary: "라인업 보기",
       secondary: "가격표 요청",
       meta: [
         { label: "시그니처", value: "Sun · Grove · Organic" },
         { label: "용량", value: "250 ml~5 L" },
         { label: "공급", value: "ORZETA 브랜드 또는 자체 브랜드" },
-      ],
-      tags: ["튀니지", "엑스트라 버진"],
-      blendLabel: "이름",
-      blend: "Orzeta는 ‘or’(금)와 올리브나무를 합친 이름입니다.",
-      shelfLabel: "라벨",
-      shelf: "라벨 색이 오일의 사용법을 알려줍니다.",
-      footer: [
-        { label: "원산지", text: "수확 후 몇 시간 이내에 냉압착한 100% 튀니지산 엑스트라 버진 올리브오일." },
-        { label: "단일 원산지", text: "OLIVED가 직접 수확하고, 착유하고, 포장하고, 배송합니다." },
-        { label: "바로 선적 가능", text: "수출용 상자에 담아 표준 팔레트에 적재, 컨테이너 혼적 가능." },
       ],
     },
     collection: {
@@ -664,7 +499,6 @@ const ko: Dictionary = {
         text: "가열 요리용: 볶음, 로스트, 오븐 구이 채소, 일상 요리에.",
         chips: ["햇살", "풍성함", "일상", "지중해"],
         note: "햇살과 함께 요리하세요",
-        link: "규격 받기",
       },
       grove: {
         imageAlt: "짙은 초록 라벨의 1 L 병에 담긴 ORZETA Grove Signature 엑스트라 버진 올리브오일",
@@ -673,7 +507,6 @@ const ko: Dictionary = {
         text: "생으로 마무리: 샐러드, 부라타, 후무스, 빵, 또는 어떤 요리에든 한 줄기.",
         chips: ["우아함", "신선함", "향긋함", "마무리"],
         note: "올리브 농원으로 마무리하세요",
-        link: "샘플 요청",
       },
       organic: {
         imageAlt: "크림색 라벨의 1 L 병에 담긴 ORZETA Organic Signature 엑스트라 버진 올리브오일",
@@ -682,7 +515,6 @@ const ko: Dictionary = {
         text: "유기농 인증(EU·USDA). 유기농 매장, 건강식품 진열대, 일상 요리를 위해.",
         chips: ["유기농", "진정성", "세심함", "일상"],
         note: "유기농 인증",
-        link: "재고 문의",
       },
     },
     editorial: {
@@ -695,8 +527,6 @@ const ko: Dictionary = {
         { title: "단일 원산지", text: "직접 수확하고, 착유하고, 포장하고, 배송하며, 농원에서 병까지 완전히 추적할 수 있습니다." },
         { title: "하나의 라벨 시스템", text: "가장 작은 병부터 가장 큰 캔까지, 라인업이 한눈에 알아보입니다." },
       ],
-      captionLabel: "ORZETA Signature",
-      caption: "하나의 원산지. 세 가지 표현.",
     },
     formats: {
       eyebrow: "제공 용량",
@@ -783,7 +613,7 @@ const ko: Dictionary = {
       eyebrow: "OLIVED와 자체 브랜드를 만드는 이유",
       title: "당신의 브랜드 뒤에 있는 하나의 원산지",
       items: [
-        { title: "추적 가능한 오일", text: "스팍스 지역에서 직접 수확, 냉압착, 저장, 병입: 농원에서 당신의 병까지 같은 하나의 원산지." },
+        { title: "추적 가능한 오일", text: "튀니지 전역의 오일을 스팍스 지역에서 직접 저장하고 병입합니다. 모든 로트를 농원에서 당신의 병까지 추적합니다." },
         { title: "선적 전 검사", text: "모든 로트를 수출 전에 분석하고, 수입업체와 시장이 요구하는 서류를 함께 제공합니다." },
         { title: "시장에 맞춘 라벨", text: "25개국의 필수 문구가 담긴 템플릿과, 모든 필수 표시, 글자 크기, 바코드 검사." },
         { title: "전 과정을 하나의 파트너와", text: "병, 라벨, 상자, 선적을 한 공급업체에서, 한 주문으로 묶어 표준 팔레트에 포장합니다." },
@@ -799,7 +629,6 @@ const ko: Dictionary = {
       ],
     },
     steps: {
-      eyebrow: "진행 방법",
       title: "아이디어에서 진열대까지, 다섯 단계",
       items: [
         { title: "병 선택", text: "유리병, PET 또는 캔, 크기, 그리고 오일: 관행 또는 유기농 엑스트라 버진." },
@@ -816,7 +645,7 @@ const ko: Dictionary = {
       points: [
         "시장에 필요한 문구가 바로 입력할 수 있게 준비",
         "모든 블록을 이동, 크기 조절, 스타일 변경하고 로고를 추가",
-        "필수 표시, 글자 크기, 바코드를 실시간으로 검사",
+        "필수 표시, 글자 크기, 바코드를 자동으로 검사",
         "모든 방향에서 보는 병의 3D 미리보기",
         "디자인마다 OLIVED 팀과 메시지 주고받기",
       ],
@@ -838,18 +667,14 @@ const ko: Dictionary = {
   },
   contact: {
     hero: {
-      eyebrow: "연락하기",
       title: "OLIVED에 문의하기",
-      lead: "벌크 견적을 요청하거나 ORZETA 컬렉션에 대해 문의하세요. 24시간 이내에 답변드립니다.",
     },
     info: {
       email: "이메일",
       phone: "전화",
       location: "위치",
       responseTime: "답변 시간",
-      responseValue: "24시간 이내",
-      markets: "수출 시장",
-      marketsValue: "북미 · 유럽 · 걸프 지역 · 아시아 · 오세아니아",
+      responseValue: "영업일 기준 24시간 이내",
     },
     distributor: {
       eyebrow: "유통 네트워크",
@@ -873,17 +698,9 @@ const ko: Dictionary = {
 
   form: {
     variants: {
-      home: {
-        submit: "수출 제안 받기",
-        note: "비공개 문의 · 의무 없음 · 영업일 기준 24시간 이내 답변",
-      },
       contact: {
         submit: "요청 보내기",
-        note: "24시간 이내에 답변드립니다 · 모든 문의는 엄격히 비공개로 처리됩니다",
-      },
-      bulk: {
-        submit: "벌크 문의 보내기",
-        note: "비공개 문의 · 영업일 기준 24시간 이내 답변",
+        note: "영업일 기준 24시간 이내에 답변드립니다 · 모든 문의는 엄격히 비공개로 처리됩니다",
       },
     },
     fullName: "성명",
@@ -897,24 +714,17 @@ const ko: Dictionary = {
     country: "국가 / 목적지",
     destinationCountry: "목적지 국가",
     countryPlaceholder: "예: 한국, 아랍에미리트, 미국…",
-    sourcingNeed: "조달 요구 사항",
-    enquiryType: "문의 유형",
-    interests: { bulk: "벌크 올리브오일", packaged: "완제품 컬렉션", packagedOrzeta: "완제품 / ORZETA", privateLabel: "자체 브랜드(PB)", distributor: "유통 파트너 되기" },
-    oilCategory: "올리브오일 종류",
-    selectCategory: "종류 선택",
+    interests: { bulk: "벌크 올리브오일", packagedOrzeta: "완제품 / ORZETA", privateLabel: "자체 브랜드(PB)", distributor: "유통 파트너 되기" },
     organicPreference: "관행 또는 유기농",
     selectOption: "옵션 선택",
     preferredFormat: "선호 형태",
     selectFormat: "형태 선택",
     volume: "예상 물량",
-    volumePerYear: "예상 물량 / 연",
-    volumePlaceholder: "대략적인 수량",
     selectRange: "범위 선택",
     targetSpec: "목표 규격 또는 용도",
     targetSpecPlaceholder: "예: 사용 목적 또는 목표 규격",
     message: "메시지",
     messagePlaceholder: "프로젝트, 선호 등급, 포장 요구 사항을 알려주세요…",
-    messagePlaceholderBulk: "프로젝트에 대해 더 알려주세요…",
     options: {
       "Extra Virgin Olive Oil": "엑스트라 버진 올리브오일",
       "Not sure yet": "아직 모르겠음",

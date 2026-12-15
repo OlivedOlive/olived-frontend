@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import grovesHarvest from "@/assets/images/groves-harvest.jpg";
 import { PageHero } from "@/components/PageHero";
 import { localeDir, localizeHref, locales } from "@/i18n/config";
@@ -16,20 +15,8 @@ import pt from "@/i18n/dictionaries/pt";
 import ru from "@/i18n/dictionaries/ru";
 import tr from "@/i18n/dictionaries/tr";
 import zhHant from "@/i18n/dictionaries/zh-Hant";
+import { sans, serif } from "@/lib/fonts";
 import "./globals.css";
-
-const serif = Instrument_Serif({
-  subsets: ["latin", "latin-ext"],
-  weight: "400",
-  variable: "--font-serif-face",
-  display: "swap",
-});
-
-const sans = Instrument_Sans({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-sans-face",
-  display: "swap",
-});
 
 export const metadata: Metadata = { title: "404 | OLIVED" };
 

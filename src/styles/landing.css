@@ -24,7 +24,7 @@
   --ld-pad: clamp(20px, 3.4vw, 52px);
   background: var(--ld-bg);
   color: var(--ld-ink);
-  font-family: var(--font-inter-tight), var(--font-body);
+  font-family: var(--font-body);
   font-size: 17px;
   letter-spacing: -0.03em;
   line-height: 1.4;

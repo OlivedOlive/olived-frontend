@@ -1,53 +1,5 @@
 import Image from "next/image";
 import catalogueCover from "@/assets/images/site/catalogue-cover.webp";
-import { commercial } from "@/content/commercial";
-import { fill } from "@/content/copy";
-
-type CommercialCopy = {
-  harvest: string;
-  harvestInProgress: string;
-  harvestComplete: string;
-  available: string;
-  nextShipment: string;
-  onRequest: string;
-  checkAvailability: string;
-};
-
-/**
- * The live harvest box under the home page's opening: season, harvest status, extra virgin
- * available and next shipment. Figures come from content/commercial.ts; until the team fills
- * them in, they read "Confirmed within 24 h".
- */
-export function HarvestBox({ c, locale, availabilityHref }: { c: CommercialCopy; locale: string; availabilityHref: string }) {
-  const h = commercial.harvest;
-  const cells = [
-    { label: fill(c.harvest, { season: h.season }), value: h.status === "complete" ? c.harvestComplete : c.harvestInProgress, live: h.status !== "complete" },
-    { label: c.available, value: h.availableTonnes != null ? `${h.availableTonnes.toLocaleString(locale)} t` : c.onRequest },
-    { label: c.nextShipment, value: h.nextShipment ?? c.onRequest },
-  ];
-  return (
-    <section className="ux-harvest" aria-label={fill(c.harvest, { season: h.season })}>
-      <div className="ux-wrap">
-        <div className="ux-harvest-box">
-          <dl>
-            {cells.map((cell) => (
-              <div key={cell.label}>
-                <dt>{cell.label}</dt>
-                <dd>
-                  {cell.live && <span className="ux-harvest-pulse" aria-hidden="true" />}
-                  {cell.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <a href={availabilityHref} className="ux-button ux-button-primary">
-            {c.checkAvailability} <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export type DownloadItem = {
   title: string;
@@ -85,7 +37,7 @@ type FileLink = { title: string; text: string; href: string; meta: string };
 type RequestLink = { title: string; text: string; href: string };
 
 /**
- * The home page's download centre: the catalogue as a cover, the specification sheets beside it,
+ * The download centre of the trust centre page: the catalogue as a cover, the specification sheets beside it,
  * and the documents sent on request underneath, so files and requests never look alike.
  */
 export function DownloadCenter({

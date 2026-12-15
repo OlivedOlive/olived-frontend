@@ -1,7 +1,7 @@
 import { apiUrl } from "./site";
 
 export type EnquirySource = "home" | "contact" | "bulk";
-export type Interest = "bulk" | "packaged" | "privateLabel" | "distributor";
+export type Interest = "bulk" | "packaged" | "privateLabel" | "distributor" | "sample" | "general";
 
 export interface EnquiryPayload {
   source: EnquirySource;
@@ -73,12 +73,6 @@ export type ValidationMessages = Record<
   | "email"
   | "country"
   | "interests"
-  | "oilCategory"
-  | "organicPreference"
-  | "volume"
-  | "format"
-  | "targetSpec"
-  | "message"
   | "tooLong",
   string
 >;
@@ -91,16 +85,7 @@ export function validateEnquiry(p: EnquiryPayload, m: ValidationMessages): Field
   if (!p.email || !EMAIL_RE.test(p.email)) errors.email = m.email;
   if (!p.country) errors.country = m.country;
 
-  if (p.source === "contact" && !p.interests?.length) errors.interests = m.interests;
-
-  if (p.source === "bulk") {
-    if (!p.oilCategory) errors.oilCategory = m.oilCategory;
-    if (!p.organicPreference) errors.organicPreference = m.organicPreference;
-    if (!p.volume) errors.volume = m.volume;
-    if (!p.format) errors.format = m.format;
-    if (!p.targetSpec) errors.targetSpec = m.targetSpec;
-    if (!p.message) errors.message = m.message;
-  }
+  if (!p.interests?.length) errors.interests = m.interests;
 
   for (const [field, max] of Object.entries(MAX_LENGTH) as [keyof typeof MAX_LENGTH, number][]) {
     if ((p[field]?.length ?? 0) > max) errors[field] = m.tooLong;

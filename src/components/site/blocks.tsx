@@ -5,6 +5,7 @@
  */
 import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
+import { CountUp } from "./CountUp";
 import { Button, Heading, Tiles, type Tile } from "./ui";
 
 /** **bold** in copy -> <strong>. */
@@ -75,10 +76,12 @@ export function Section({
 export function Facts({ items }: { items: { value: string; label: string }[] }) {
   return (
     <dl className="s-facts">
-      {items.map((f) => (
+      {items.map((f, i) => (
         <div key={f.label}>
           <dt>{f.label}</dt>
-          <dd>{f.value}</dd>
+          <dd>
+            <CountUp value={f.value} index={i} />
+          </dd>
         </div>
       ))}
     </dl>

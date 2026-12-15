@@ -12,7 +12,6 @@ const en = {
     inThisSection: "In this section",
     requestQuote: "Request a quote",
     requestSample: "Request a sample",
-    chapters: "Chapters",
     search: {
       button: "Search",
       placeholder: "Search pages, products, documents…",
@@ -32,9 +31,10 @@ const en = {
 
   /** Name and one-line summary of each page: menu cards, footer, page titles and descriptions. */
   routes: {
+    solutions: { name: "Business Solutions", description: "Bulk olive oil, ORZETA distribution or private label manufacturing: compare the three and start with the one that fits your business." },
+    globalExport: { name: "Global Export", description: "Export regions, shipping formats, delivery terms and documents for importers of Tunisian extra virgin olive oil." },
     qualityTrust: { name: "Trust centre", description: "Certifications, mill photographs, documents and lot verification: the evidence behind OLIVED's Tunisian olive oil." },
     bulkCalculator: { name: "Volume and shipping calculator", description: "Convert bottles into litres and tonnes, and estimate the barrels, totes, flexitanks, pallets and containers an order needs." },
-    buyers: { name: "Who we serve", description: "Importers, supermarkets, foodservice, food manufacturers and organic buyers: what each needs from a Tunisian olive oil supplier, and how OLIVED answers." },
     buyersImporters: { name: "Importers & wholesalers", description: "Bulk and packaged Tunisian extra virgin olive oil, export documents and steady supply for importers and wholesalers." },
     buyersRetail: { name: "Supermarkets & retail", description: "Private label and ORZETA olive oil for supermarket and retail shelves, with labels made for each market." },
     buyersFoodservice: { name: "Foodservice & HoReCa", description: "Extra virgin olive oil in kitchen formats, glass for the table and bulk, for restaurants, hotels and caterers." },
@@ -50,7 +50,7 @@ const en = {
     },
     qualityCertifications: {
       name: "Certifications",
-      description: "IOC-certified laboratory, ONH export verification, FDA registration and EU and USDA organic certification.",
+      description: "IOC-recognised laboratory, ONH export verification, FDA registration and EU and USDA organic certification.",
     },
     qualityLaboratory: {
       name: "Laboratory & analysis",
@@ -86,7 +86,7 @@ const en = {
     },
     privateLabelStudio: {
       name: "Label design studio",
-      description: "Design your label online with your market's required wording, live compliance checks and a 3D bottle preview.",
+      description: "Design your label online with your market's required wording, automatic label checks and a 3D bottle preview.",
     },
     privateLabelMarkets: {
       name: "Label rules by country",
@@ -105,7 +105,7 @@ const en = {
   maisonGroves: {
     eyebrow: "Groves & mill",
     title: "Our groves, our mill, our tanks: one source",
-    lead: "We grow, harvest, mill and store our oil ourselves in the Sfax region, so every litre is traceable to its grove.",
+    lead: "Beside our own groves and mill in the Sfax region, we work with olive oil from all over Tunisia. Each lot keeps the record of its origin.",
     grovesTitle: "The groves",
     grovesText: "1,500 hectares of plantations in the Sfax region, one of the largest olive forests in the world. Olives are picked by hand at optimal ripeness and carried in ventilated crates.",
     varietiesTitle: "Our varieties",
@@ -117,16 +117,13 @@ const en = {
 
   qualityCertifications: {
     eyebrow: "Certifications",
-    title: "Certified at every step, from the laboratory to the border",
-    lead: "Our laboratory, our exports, our facilities and our organic oil are each certified by an independent body.",
     items: {
-      ioc: "Our in-house laboratory is certified by the International Olive Council, the intergovernmental body that sets the trade standard for olive oil.",
+      ioc: "Our in-house laboratory is recognised by the International Olive Council, the intergovernmental body that sets the trade standard for olive oil.",
       onh: "All the olive oil we export is verified and certified by Tunisia's national oil office.",
       fda: "Our facilities are registered with the U.S. Food and Drug Administration.",
       euOrganic: "Our organic extra virgin olive oil is certified to the EU organic regulation.",
       usdaOrganic: "Our organic extra virgin olive oil is certified to the USDA National Organic Program.",
     },
-    labsTitle: "Independent laboratories",
     labs: {
       sgs: "Analyses every product before export, with sampling by third parties for impartiality.",
       olea: "Tastes and selects our olive oils, confirming their flavour profiles.",
@@ -157,14 +154,14 @@ const en = {
   qualityTraceability: {
     eyebrow: "Traceability",
     title: "Every litre traceable, from the plot to the bottle",
-    lead: "One company holds the oil from the tree to your shipment. Each lot keeps its records, analyses and documents from harvest to export.",
+    lead: "We follow the oil from the grove to your shipment. Each lot keeps its records, analyses and documents from harvest to export.",
     chainTitle: "The chain of custody",
   },
 
   qualityDocuments: {
     eyebrow: "Documents",
     title: "The documents your buyers, importers and auditors ask for",
-    lead: "We send each document for the exact oil and lot you are considering, usually within 24 hours.",
+    lead: "We send each document for the exact oil and lot you are considering, usually within 24 business hours.",
     items: {
       specSheet: { name: "Specification sheet", text: "Grade, chemical and sensory specification of the oil on offer." },
       coa: { name: "Certificate of analysis", text: "The measured values of a lot, from our laboratory and SGS." },
@@ -184,7 +181,7 @@ const en = {
     otherGrade: "Also available",
     facts: {
       origin: "Origin",
-      originValue: "Sfax, Tunisia",
+      originValue: "Tunisia",
       extraction: "Extraction",
       extractionValue: "Cold, ≤ 27 °C",
       acidity: "Free acidity",
@@ -214,10 +211,6 @@ const en = {
     seeIn3d: "See the bottles in 3D",
     supply: "Available under the ORZETA brand or as your private label.",
     privateLabelLink: "Bottle it under your own brand",
-  },
-
-  packagedDistributors: {
-    eyebrow: "Distribution",
   },
 
   privateLabelHow: {
@@ -289,7 +282,7 @@ const en = {
   /** /quality/trust-centre */
   trustCentre: {
     eyebrow: "Trust centre",
-    title: "Evidence, not promises.",
+    title: "Certifications, documents and lot verification",
     lead: "Everything a buyer needs to check us: certifications, the mill, the laboratory, the documents and the traceability of each lot.",
     certsTitle: "Certifications and partners",
     certsLead: "The bodies that certify, verify and test our oil. Copies of the current certificates are sent on request.",
@@ -334,7 +327,7 @@ const en = {
       lead: "Your own label or our ORZETA brand on the shelf, with bottles, labels and mentions made for your market.",
       needs: [
         { title: "Your brand on the shelf", text: "Private label in glass, PET or tin, from 250 ml to 5 L, designed with you in OLIVED Studio." },
-        { title: "Labels that comply", text: "Each label is checked against the rules of its market: languages, mandatory mentions and nutrition table." },
+        { title: "Labels prepared for your market", text: "Each label starts from a template for its market, with automatic checks on languages, mandatory mentions and the nutrition table, then a review by our team." },
         { title: "The same oil every time", text: "Every lot is analysed and tasted before bottling, so the bottle stays the same order after order." },
       ],
     },
@@ -351,7 +344,7 @@ const en = {
       title: "Olive oil for food manufacturers",
       lead: "Bulk extra virgin olive oil to your specification, for sauces, conserves, bakeries, bottlers and blenders.",
       needs: [
-        { title: "Your specification", text: "Acidity, peroxides, UV absorbance and sensory profile agreed in advance and checked in our IOC-certified laboratory." },
+        { title: "Your specification", text: "Acidity, peroxides, UV absorbance and sensory profile agreed in advance and checked in our IOC-recognised laboratory." },
         { title: "An analysis with each delivery", text: "Every delivery comes with its certificate of analysis; independent analysis by an accredited laboratory on request." },
         { title: "Industrial formats", text: "IBC totes, flexitanks, road tankers and bulk vessels, delivered into your storage." },
       ],
@@ -435,52 +428,15 @@ const en = {
   },
   /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
   homeExtra: {
-    hero: { tag: "Tunisian origin · Global supply · Since 1916", lead: "Your trusted Tunisian olive oil partner. From our groves to your market: bulk supply, branded products and private-label manufacturing.", solutions: "Explore our solutions" },
-    chapters: {
-      yourSignature: "Your signature",
-      beyondBorders: "Beyond borders",
-      evidence: { label: "The evidence", title: "Proof you can download." },
-    },
-    strength: {
-      millTitle: "Our own mill, our own tanks",
-      millText: "Olives are crushed within hours of harvest in our mill in Sfax, and the oil rests in temperature-controlled stainless-steel tanks until it ships.",
-      teamTitle: "One team, from the grove to your port",
-      teamText: "The people who grow the olives also prepare the lab analyses, the export documents and the shipment, so you have one contact for everything.",
-    },
+    hero: { solutions: "Explore our solutions" },
     faq: {
-      q1: { q: "Which ways can I buy from OLIVED?", a: "Three: bulk olive oil, from barrels and totes to flexitanks and road tankers; the ORZETA range, ready for distributors and retailers; and private label, our oil bottled under your own brand in glass, PET or tin." },
       q2: { q: "Can you bottle olive oil under our own brand?", a: "Yes. Choose the bottle, design your label for your market in OLIVED Studio, and we bottle, check and ship it with the export documents." },
-      q3: { q: "What is OLIVED Studio?", a: "Our online label design tool for importers and distributors: your market's required wording, live compliance checks and a 3D preview of the bottle. When the design is ready, you send it to our team for review." },
-      q4: { q: "Can I distribute the ORZETA range?", a: "Yes. ORZETA comes in three signatures, Sun, Grove and Organic, from 250 ml to 5 L. Apply as a distributor and we send you the price list and conditions for your market." },
-      q5: { q: "Which certifications and documents come with the oil?", a: "Our oil is analysed in an IOC-certified laboratory, exports are verified by the ONH, and SGS analyses it before shipment. Organic oil is certified EU Organic and USDA NOP. The certificates and lot documents come with each order." },
+      q5: { q: "Which certifications and documents come with the oil?", a: "Our oil is analysed in an IOC-recognised laboratory, exports are verified by the ONH, and SGS analyses it before shipment. Organic oil is certified EU Organic and USDA NOP. The certificates and lot documents come with each order." },
       q6: { q: "How do I get a sample and a quote?", a: "Use the form at the bottom of this page, or request a sample, and tell us the product, the volume and the destination. Our export team replies within 24 business hours." },
     },
   },
-  /** The ten chapters of the home page: a short label and the chapter's line. */
-  homeChapters: {
-    origin: { label: "The origin", title: "Everything begins with the land." },
-    legacy: { label: "The legacy", title: "A century of knowledge in every drop." },
-    strength: { label: "The strength", title: "Rooted locally. Built globally." },
-    craft: { label: "The craft", title: "Nature, perfected by precision." },
-    promise: { label: "The promise", title: "Quality is our constant." },
-    possibilities: { label: "The possibilities", title: "One origin. Three ways to partner." },
-    signature: { label: "The signature", title: "The finest expression of our expertise." },
-    difference: { label: "The difference", title: "Beyond production. Beyond expectations." },
-    dialogue: { label: "The dialogue", title: "Transparency at every step." },
-    nextChapter: { label: "The next chapter", title: "The future grows together." },
-  },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    harvest: "Harvest {season}",
-    harvestInProgress: "Harvest in progress",
-    harvestComplete: "Harvest complete · oil in storage",
-    available: "Extra virgin available",
-    nextShipment: "Next shipment",
-    onRequest: "Confirmed within 24 h",
-    checkAvailability: "Check availability",
-    bookCall: "Book a 15-minute call",
-    bookCallTopic: "Call request: 15 minutes with the export team",
-    downloads: "Downloads",
     downloadsLead: "The catalogue and specification sheets, free to download. Certificates and lot documents are sent on request.",
     catalogue: "Catalogue 2026",
     catalogueText: "The house, the ORZETA range, formats and bulk supply. Prices come with your quote.",
@@ -494,6 +450,141 @@ const en = {
     quantity: "Quantity",
     quantityPlaceholder: "e.g. 1 × 20 ft flexitank, 2 pallets",
     sampleSubmit: "Send sample request",
+  },
+  /** The commercial pages: the home page, /solutions, /global-export and the forms' extra choices. */
+  business: {
+    pages: {
+      solutionsTitle: "Choose how you buy Tunisian olive oil",
+      solutionsLead: "Bulk olive oil, ORZETA distribution or private label manufacturing: compare the three and start with the one that fits your business.",
+      exportTitle: "Tunisian olive oil, shipped to your market",
+      exportLead: "Export regions, shipping formats, delivery terms and documents for importers of Tunisian extra virgin olive oil.",
+    },
+    hero: {
+      tag: "Tunisian producer and exporter · Family heritage since 1916",
+      lead: "Extra virgin olive oil for importers, distributors and brands: in bulk, bottled as ORZETA, or under your own label.",
+      statements: [
+        "A trusted partner worldwide, we deliver Tunisian extra virgin olive oil of consistent quality, harvest after harvest.",
+        "Heirs to a land of thousand-year-old olive trees, we share with the world the very best that Tunisia produces.",
+        "One barrel or a full vessel. Your brand or ours. One Tunisian team stands behind every order.",
+        "The green hills of the north. The endless groves of the south. The patience of a whole people. This is what Tunisia tastes like.",
+      ],
+      statementsPause: "Pause the texts",
+      statementsPlay: "Play the texts",
+      statementsPrevious: "Previous text",
+      statementsNext: "Next text",
+    },
+    solutions: {
+      title: "Three ways to buy from OLIVED",
+      bulk: {
+        who: "For importers, bottlers and food manufacturers",
+        points: [
+          "Conventional and certified organic extra virgin",
+          "Barrels, IBC totes, flexitanks, road tankers and vessels",
+          "Specification, sample and analysis before you confirm",
+        ],
+        cta: "See bulk olive oil",
+      },
+      orzeta: {
+        who: "For distributors, retailers and foodservice",
+        points: [
+          "Sun, Grove and Organic, ready for the shelf",
+          "Glass, PET and tin, from 250 ml to 5 L",
+          "Territory options, samples and sales materials",
+        ],
+        cta: "See ORZETA for distributors",
+      },
+      label: {
+        who: "For supermarkets, brands and importers",
+        points: [
+          "Your brand on our extra virgin olive oil",
+          "Send your artwork, or design the label in OLIVED Studio",
+          "Label templates for 25 countries, reviewed by our team",
+        ],
+        cta: "See private label",
+      },
+    },
+    quality: {
+      label: "Capacity & quality",
+      title: "Production capacity, quality control and certifications",
+      kinds: {
+        recognition: "Laboratory recognition",
+        control: "Official export control",
+        registration: "Facility registration",
+        certification: "Organic certification",
+        testing: "Independent testing",
+      },
+      note: "FDA registration is not a product approval. Certificates are sent on request.",
+      capacityNote: "These figures are capacities, not stock. We confirm the available oil for each request.",
+    },
+    grove: {
+      label: "From grove to shipment",
+      title: "One supply chain, from the groves of Tunisia to your port",
+      lead: "Our family has grown olives near Sfax since 1916. OLIVED was founded there in 2006 to press, store and export the oil; trusted partner mills add to our own production. Our oil comes from groves all over Tunisia.",
+    },
+    export: {
+      regions: "Export regions",
+      regionsText: "We export to North America, Europe, the Gulf, Asia and Oceania. Ask our sales team about your country.",
+      formats: "Shipping formats",
+      formatsText: "Barrels, carton and IBC totes, flexitanks, road tankers, bulk vessels and palletised cases.",
+      terms: "Delivery terms",
+      termsText: "EXW, FCA, FOB, CFR, CIF or DAP, agreed in your quotation.",
+      documents: "Export documentation",
+      labels: "Label requirements",
+      labelsText: "We have label templates for 25 countries. A template covers a country's label rules; it does not mean we already sell there.",
+    },
+    start: {
+      label: "Private label & Studio",
+      title: "Start your project the way that suits you",
+      quoteTitle: "Get a quote first",
+      quoteText: "No design needed. Tell us the oil, the bottle, the quantity and the market.",
+      artTitle: "Use your own artwork",
+      artText: "You already have a label. Tell us about it, and our team checks that it fits the bottle and can be printed.",
+      artCta: "Send your project",
+      studioTitle: "Design in OLIVED Studio",
+      studioText: "Start from a template for your market and see the label on the bottle in 3D.",
+      note: "Automatic label checks are a first help. Before printing, have the final label confirmed by a person who knows the rules of your market.",
+      flowTitle: "Private label, step by step",
+      flow: [
+        "Choose the oil",
+        "Choose the packaging",
+        "Set the quantity",
+        "Name the market",
+        "Prepare the artwork",
+        "Receive the quotation",
+        "Technical review",
+        "Your approval",
+        "Production and shipment",
+      ],
+    },
+    quote: {
+      label: "Quotation",
+      title: "Request a quotation",
+      text: "Tell us the product, the quantity and the destination. We reply with availability, the right format and commercial terms.",
+    },
+    compare: {
+      title: "Compare the three solutions",
+      brand: "Brand on the pack",
+      firstStep: "First step",
+      minimum: "Minimum order",
+      brandBulk: "None: you bottle or use the oil",
+      brandLabel: "Your brand",
+      stepBulk: "Sample and specification",
+      stepOrzeta: "Distributor application",
+      stepLabel: "Quote, artwork or Studio",
+      minimumValue: "Confirmed in your quotation",
+      who: "Who it is for",
+    },
+    form: {
+      sample: "Sample request",
+      sampleText: "Taste and analyse before you order",
+      general: "General enquiry",
+      generalText: "Any other question",
+      sampleProducts: "What would you like to sample?",
+    },
+    orzeta: {
+      lead: "Three 100% Tunisian extra virgin olive oils, bottled at origin for retail and foodservice. Mix formats on one order, packed in export cases on standard pallets, and apply to represent ORZETA in your market.",
+      note: "EAN codes, carton dimensions, weights and pallet layouts are sent with the price list.",
+    },
   },
 };
 

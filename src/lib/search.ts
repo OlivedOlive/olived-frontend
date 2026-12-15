@@ -25,7 +25,7 @@ export type SearchLabels = Awaited<ReturnType<typeof getSiteCopy>>["ui"]["search
 
 /**
  * Everything the site search can find, in the page's language: every page of the route tree,
- * the home page chapters, the downloads, the documents sent on request, the buyer questions and
+ * the home page sections, the downloads, the documents sent on request, the buyer questions and
  * the two main actions. Built on the server and handed to the header with the labels.
  */
 export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<SearchItem[]> {
@@ -43,20 +43,18 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
     items.push({ href: href(route.path), title: name, text: description, group: "pages", where, keywords: route.path.replaceAll("-", " ") });
   }
 
-  // The chapters of the home page.
+  // The sections of the home page.
   const home = t.common.nav.home;
-  const ch = copy.homeChapters;
-  const hx = copy.homeExtra;
-  const chapters: [string, { label: string; title: string }][] = [
-    ["strength", ch.strength], ["sourcing", ch.possibilities], ["promise", ch.promise], ["origin", ch.origin],
-    ["legacy", ch.legacy], ["craft", ch.craft], ["signature", ch.signature],
-    ["studio", { label: hx.chapters.yourSignature, title: t.privateLabel.studio.title }],
-    ["export", { label: hx.chapters.beyondBorders, title: t.home.export.title }],
-    ["evidence", hx.chapters.evidence],
-    ["dialogue", ch.dialogue],
-    ["export-enquiry", ch.nextChapter],
+  const b = copy.business;
+  const sections: [string, string, string][] = [
+    ["solutions", copy.routes.solutions.name, b.solutions.title],
+    ["quality", b.quality.label, b.quality.title],
+    ["grove", b.grove.label, b.grove.title],
+    ["export", copy.routes.globalExport.name, b.pages.exportTitle],
+    ["start", b.start.label, b.start.title],
+    ["quote", b.quote.label, b.quote.title],
   ];
-  for (const [id, c] of chapters) items.push({ href: `${href("/")}#${id}`, title: c.label, text: c.title, group: "sections", where: home });
+  for (const [id, title, text] of sections) items.push({ href: `${href("/")}#${id}`, title, text, group: "sections", where: home });
 
   // Downloads and documents.
   const cm = copy.commercial;
@@ -82,8 +80,8 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
   for (const f of t.bulk.faq.items) items.push({ href: `${href("/bulk-olive-oil/how-to-buy")}#questions`, title: f.q, text: f.a, group: "questions", where: faqWhere });
 
   // The two main actions.
-  items.push({ href: `${href("/")}#export-enquiry`, title: t.common.requestQuote, text: t.home.export.lead, group: "actions", keywords: "price prices offer quotation contact buy" });
-  items.push({ href: contact({ topic: copy.ui.requestSample }), title: copy.ui.requestSample, text: copy.commercial.sampleLead, group: "actions", keywords: "sample samples test" });
+  items.push({ href: `${href("/")}#quote`, title: t.common.requestQuote, text: b.quote.text, group: "actions", keywords: "price prices offer quotation contact buy" });
+  items.push({ href: contact({ interest: "sample" }), title: copy.ui.requestSample, text: copy.commercial.sampleLead, group: "actions", keywords: "sample samples test" });
 
   return items;
 }

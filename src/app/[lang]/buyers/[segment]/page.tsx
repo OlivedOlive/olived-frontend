@@ -58,7 +58,7 @@ export default async function BuyerSegmentPage({ params }: PageProps<"/[lang]/bu
         />
       </Section>
 
-      <Section id="others" title={copy.routes.buyers.name}>
+      <Section id="others" title={copy.buyers.eyebrow}>
         <Cards
           columns={4}
           items={others.map((x) => ({ title: copy.routes[x.route].name, text: copy.routes[x.route].description, href: href(`/buyers/${x.slug}`) }))}

@@ -3,14 +3,14 @@ import type { Dictionary } from "./en";
 /** Español. Same shape as en.ts. */
 const es: Dictionary = {
   meta: {
-    siteTitle: "Proveedor de aceite de oliva virgen extra tunecino | A granel y envasado — OLIVED",
+    siteTitle: "OLIVED | Productor de aceite de oliva tunecino: granel, ORZETA y marca propia",
     titleTemplate: "%s | OLIVED Túnez",
     siteDescription:
-      "Productor familiar tunecino de aceite de oliva desde 1916, exportador desde 2006. AOVE a granel y envasado: laboratorio certificado por el COI, exportaciones verificadas por la ONH.",
+      "Aceite de oliva virgen extra para importadores, distribuidores y marcas: a granel, envasado como ORZETA o con su propia etiqueta.",
     ogImageAlt: "Olivares de OLIVED en Sfax, Túnez",
     home: {
-      ogTitle: "Proveedor de aceite de oliva virgen extra tunecino | OLIVED",
-      ogDescription: "Productor familiar tunecino de aceite de oliva desde 1916, exportador desde 2006. AOVE a granel y envasado.",
+      ogTitle: "OLIVED | Productor de aceite de oliva tunecino: granel, ORZETA y marca propia",
+      ogDescription: "Aceite de oliva virgen extra para importadores, distribuidores y marcas: a granel, envasado como ORZETA o con su propia etiqueta.",
     },
     maison: {
       title: "Notre Maison — Herencia y visión | OLIVED Aceite de oliva tunecino",
@@ -33,12 +33,12 @@ const es: Dictionary = {
     },
     privateLabel: {
       title: "Aceite de oliva de marca propia desde Túnez — Su marca, nuestro aceite | OLIVED",
-      description: "Aceite de oliva virgen extra tunecino envasado con su propia marca, en vidrio, PET o lata. Diseñe la etiqueta para su mercado en OLIVED Studio, con controles de conformidad en directo y vista previa en 3D.",
+      description: "Aceite de oliva virgen extra tunecino envasado con su propia marca, en vidrio, PET o lata. Diseñe la etiqueta para su mercado en OLIVED Studio, con controles automáticos de la etiqueta y vista previa en 3D.",
     },
     contact: {
       title: "Contacto y solicitud de presupuesto | OLIVED — Aceite de oliva tunecino premium",
       description:
-        "Contacte con OLIVED para pedir un presupuesto a granel o informarse sobre la colección envasada ORZETA. Respondemos en 24 horas.",
+        "Contacte con OLIVED para pedir un presupuesto a granel o informarse sobre la colección envasada ORZETA. Respondemos en 24 horas laborables.",
     },
   },
 
@@ -50,10 +50,12 @@ const es: Dictionary = {
   common: {
     nav: {
       home: "Inicio",
-      maison: "Maison",
+      solutions: "Soluciones",
+      export: "Exportación",
+      maison: "Empresa",
       quality: "Calidad",
-      bulk: "A granel",
-      packaged: "Envasado",
+      bulk: "Aceite de oliva a granel",
+      packaged: "Distribución ORZETA",
       privateLabel: "Marca propia",
       orzeta: "ORZETA",
       contact: "Contacto",
@@ -61,12 +63,9 @@ const es: Dictionary = {
     mainNavigation: "Navegación principal",
     homeLink: "OLIVED — inicio",
     requestQuote: "Pedir presupuesto",
-    getStarted: "Diseñar su etiqueta",
     language: "Idioma",
     openMenu: "Abrir el menú",
     closeMenu: "Cerrar el menú",
-    themeToDark: "Cambiar al modo oscuro",
-    themeToLight: "Cambiar al modo claro",
     themeLabel: "Tema",
     themeLight: "Claro",
     themeDark: "Oscuro",
@@ -78,79 +77,12 @@ const es: Dictionary = {
 
   footer: {
     tagline: "Productor y exportador de aceite de oliva virgen extra tunecino. La casa de la marca ORZETA.",
-    products: "Productos",
-    bulkOliveOil: "Aceite de oliva a granel",
-    packagedProducts: "Productos envasados",
-    privateLabel: "Marca propia",
-    company: "Empresa",
-    ourMaison: "Nuestra Maison",
-    quality: "Calidad",
     contact: "Contacto",
     rights: "OLIVED. Todos los derechos reservados. Aceite de oliva tunecino premium.",
   },
 
   home: {
-    hero: {
-      eyebrow: "Productor tunecino · Trazabilidad total · Listo para exportar",
-      title: "Aceite de oliva tunecino.\nDe nuestros olivares\n*al mundo.*",
-      subtitle: "Cultivamos, molturamos y exportamos aceite de oliva virgen extra tunecino —con nuestra marca ORZETA, con marca propia o a granel— para socios que valoran el origen en cada gota.",
-      primary: "Recibir una oferta de exportación a medida",
-      secondary: "Descubrir nuestras capacidades",
-      proof: "Respuesta en 24 horas laborables · Consulta confidencial · Documentación de exportación incluida",
-      facts: [
-        { label: "Origen", value: "Sfax, Túnez" },
-        { label: "Herencia familiar", value: "Desde 1916" },
-        { label: "Exportación", value: "Desde 2006" },
-        { label: "Extracción", value: "180 t / día" },
-      ],
-    },
-    marqueeLabel: "OLIVED en resumen",
-    provenance: [
-      "Sfax, Túnez",
-      "Chemlali y Chetoui",
-      "Herencia familiar desde 1916",
-      "Laboratorio certificado por el COI",
-      "Instalación registrada en la FDA",
-      "Análisis SGS antes del envío",
-      "Flexitank · IBC · Bidones",
-      "Exportando desde 2006",
-    ],
-    sourcing: {
-      eyebrow: "Inicie su consulta",
-      title: "¿Qué está buscando?",
-      bulk: {
-        eyebrow: "Exportación a granel",
-        title: "Aceite de oliva a granel",
-        text: "Aceite de oliva virgen extra, convencional y ecológico, en formatos a granel listos para exportar.",
-        link: "Ver el granel",
-      },
-      packaged: {
-        eyebrow: "Listo para la venta",
-        title: "Colección envasada",
-        text: "ORZETA: tres firmas de aceite de oliva virgen extra 100 % tunecino: Sun, Grove y Organic.",
-        link: "Descubrir ORZETA",
-      },
-    },
-    trust: {
-      title: "Calidad verificada para el comercio internacional",
-      text: "Instalación registrada en la FDA · Laboratorio certificado por el COI · Verificación de exportación ONH · Análisis SGS antes del envío",
-      link: "Ver las acreditaciones de calidad",
-    },
-    about: {
-      eyebrow: "Herencia familiar desde 1916",
-      title: "Una herencia oleícola tunecina, pensada para los mercados internacionales",
-      p1: "Arraigada en Sfax desde 1916, nuestra herencia familiar une generaciones de saber agrícola con capacidades modernas de extracción, almacenamiento y exportación.",
-      p2: "Nuestra filosofía de origen único nos da el control total de la producción. Cosechado, molturado, envasado y entregado directamente por nosotros, nuestro aceite ofrece trazabilidad total y una calidad constante, año tras año.",
-      link: "Descubrir nuestra Maison",
-      imageAlt: "OLIVED — olivares en Sfax, Túnez",
-    },
     stats: {
-      eyebrow: "Escala, control y fiabilidad",
-      title: "Preparados para abastecer los mercados internacionales",
-      heroEyebrow: "Posición mundial",
-      heroSuffix: "º",
-      heroLabel: "Túnez: 2º exportador mundial de aceite de oliva",
-      heroSub: "COI — campaña 2024/25",
       labels: [
         "Hectáreas de olivar",
         "t — Producción anual",
@@ -161,10 +93,7 @@ const es: Dictionary = {
       ],
     },
     fullbleed: {
-      imageAlt: "Olivares de OLIVED en plena cosecha",
-      eyebrow: "Control de origen único",
       title: "De nuestros olivares tunecinos a los mercados mundiales, controlado en cada etapa.",
-      link: "Ver nuestra producción",
     },
     journey: {
       eyebrow: "Trazabilidad",
@@ -172,35 +101,17 @@ const es: Dictionary = {
       steps: [
         { step: "Olivar", fact: "1.500 ha", text: "Cosecha manual en el punto óptimo de maduración, en plantaciones arraigadas en la región de Sfax, en Túnez." },
         { step: "Extracción", fact: "180 t/día", text: "Molturación en frío (≤ 27 °C) pocas horas después de la cosecha, completada por almazaras asociadas de confianza." },
-        { step: "Laboratorio", fact: "Certificado COI", text: "Un laboratorio propio certificado por el Consejo Oleícola Internacional." },
+        { step: "Laboratorio", fact: "Reconocido por el COI", text: "Un laboratorio propio reconocido por el Consejo Oleícola Internacional." },
         { step: "Almacenamiento", fact: "900 t", text: "Depósitos de acero inoxidable en atmósfera de temperatura controlada, para un suministro estable y fiable." },
         { step: "Envío", fact: "Verificado por SGS", text: "Análisis SGS y documentación de exportación antes de cada envío." },
       ],
     },
     solutions: {
-      eyebrow: "Nuestra oferta",
-      title: "Dos formas de trabajar con OLIVED",
-      lead: "A granel o envasado: con nuestra marca ORZETA o con su marca propia.",
-      bulk: {
-        tag: "Exportación a granel",
-        title: "Aceite de oliva a granel",
-        text: "Aceite de oliva virgen extra, convencional y ecológico, en formatos a granel listos para exportar, del bidón al flexitank, según especificación y disponibilidad.",
-        tags: ["Flexitank", "IBC", "Bidones"],
-        link: "Ver las soluciones a granel",
-      },
-      packaged: {
-        tag: "Colección envasada",
-        title: "ORZETA",
-        text: "Un origen, tres expresiones: Sun para cocinar, Grove para aliñar, Organic para la cocina cotidiana cuidada. Envasado con la marca ORZETA o con su marca propia.",
-        link: "Descubrir ORZETA",
-      },
       distributorQuestion: "¿Le interesa representar ORZETA en su mercado?",
     },
     export: {
       eyebrow: "Capacidades de exportación",
-      title: "Listos para exportar a su destino",
       lead: "Abastecemos a importadores, distribuidores y marcas propias en más de 40 países de Norteamérica, Europa, el Golfo, Asia y Oceanía. Indíquenos el producto, el volumen estimado y el destino, y nuestro equipo preparará la respuesta comercial y de exportación adecuada.",
-      cta: "Hablar de su destino",
       features: [
         "Soluciones a granel y envasadas",
         "Flexitank, IBC y bidones",
@@ -212,20 +123,8 @@ const es: Dictionary = {
     landing: {
       hero: {
         title: ["Aceite de oliva tunecino,", "tierras antiguas, valor infinito, en cada gota."],
-        link: "Descubrir nuestra Maison",
-        card: { title: "Reciba una oferta de exportación a medida", text: "Respuesta en 24 horas laborables", button: "Pedir presupuesto" },
-        bottleAlt: "Aceite de oliva virgen extra ORZETA Grove Signature",
       },
       tunisia: {
-        tag: "Túnez",
-        title: ["Túnez,", "tierra de aceite de oliva"],
-        caption: "Olivos entre piedras antiguas · Túnez",
-        groveAlt: "Olivos que crecen entre las ruinas de piedra de una antigua ciudad de Túnez",
-        stats: [
-          { value: 80, unit: "M", text: "Olivos en todo el país" },
-          { value: 30, unit: "%", text: "De la tierra agrícola plantada de olivos" },
-          { value: 2500, unit: "+", text: "Años elaborando aceite de oliva" },
-        ],
         text: "La historia del olivo en Túnez abarca casi tres mil años. De la Cartago fenicia a las ciudades romanas y los inmensos olivares de Sfax, el olivo ha dado forma a su tierra, a su economía y a su gente. Hoy el país figura entre los principales productores de aceite de oliva del mundo, pero aquí el aceite nunca ha sido solo un cultivo: es un patrimonio, un oficio y una forma de vida, transmitida de generación en generación. OLIVED nació de ese legado.",
         storyTag: "El aceite de oliva a través de los siglos",
         chapters: [
@@ -256,18 +155,8 @@ const es: Dictionary = {
         ],
       },
       house: {
-        tag: "La casa",
-        title: ["Una historia tunecina,", "arraigada en el olivar"],
-        caption: "Nuestras plantaciones · Región de Sfax, Túnez",
-        groveAlt: "Largas hileras de olivos sobre tierra roja bajo un cielo azul en la región de Sfax",
-        stats: [
-          { value: 1500, unit: "ha", text: "De plantaciones de olivar" },
-          { value: 3000, unit: "t", text: "De aceite de oliva al año" },
-          { value: 40, unit: "+", text: "Países donde estamos presentes" },
-        ],
-        text: "Desde hace milenios, Túnez es una cuna del aceite de oliva. Olived continúa ese legado. Cosechado, molturado, envasado y entregado directamente por nosotros, nuestro aceite ofrece trazabilidad total y una calidad constante, año tras año. Un solo origen, del olivar a la botella.",
+        text: "Desde hace milenios, Túnez es una cuna del aceite de oliva. Olived continúa ese legado. Seguimos cada lote del olivar a la botella, para una trazabilidad total y una calidad constante, año tras año.",
         storyTag: "Nuestra historia",
-        storyNav: { previous: "Capítulo anterior", next: "Capítulo siguiente" },
         chapters: [
           {
             year: "1916",
@@ -290,9 +179,6 @@ const es: Dictionary = {
         ],
       },
       offer: {
-        tag: "Nuestra oferta",
-        title: ["Aceite de oliva tunecino,", "tres formas de abastecerse"],
-        button: "Pedir presupuesto",
         cards: [
           { title: "Aceite a granel", text: "Virgen extra, convencional y ecológico. Del bidón y el contenedor IBC al flexitank." },
           { title: "ORZETA, nuestra marca", text: "Un origen, tres expresiones: Sun para cocinar, Grove para aliñar, Organic." },
@@ -305,7 +191,6 @@ const es: Dictionary = {
         ],
       },
       process: {
-        tag: "El proceso",
         steps: [
           {
             name: "Cosecha",
@@ -321,24 +206,13 @@ const es: Dictionary = {
           {
             name: "Control",
             title: "Analizada por laboratorios acreditados.",
-            text: "Un laboratorio certificado por el COI y análisis SGS de cada producto antes de exportar.",
+            text: "Un laboratorio reconocido por el COI y análisis SGS de cada producto antes de exportar.",
           },
           { name: "Envío", title: "Trazable de la parcela a la botella.", text: "Envasado o a granel, con documentación de exportación y trazabilidad total." },
         ],
       },
       range: {
-        tag: "La gama ORZETA",
-        title: ["Un origen,", "tres expresiones"],
-        tabs: ["Vidrio", "PET", "Lata"],
-        formats: ["Marasca de 250 ml a 1 L · Dorica de 250 a 750 ml", "1 L, 3 L y 5 L", "1 L, 3 L y 5 L"],
-        packs: [
-          { title: "Vidrio", text: "El vidrio oscuro protege el aceite de la luz. Para la mesa, el regalo y el comercio gourmet.", alt: "" },
-          { title: "PET", text: "Ligero e irrompible. Para la cocina diaria, las familias numerosas y la gran distribución.", alt: "Aceite de oliva virgen extra ORZETA en botella PET de 1 L con etiqueta naranja" },
-          { title: "Lata", text: "La lata opaca impide el paso de la luz y del aire. Para cocinas con mucho movimiento, restaurantes y larga conservación.", alt: "Aceite de oliva virgen extra ORZETA Grove Signature en lata verde de 5 L" },
-        ],
-        button: "Ver la gama",
         useLabel: "Uso",
-        formatsLabel: "Formatos",
         rows: [
           {
             name: "ORZETA Sun Signature",
@@ -363,26 +237,6 @@ const es: Dictionary = {
           },
         ],
       },
-      edge: {
-        tag: "Nuestra ventaja",
-        title: ["Un solo origen,", "cada gota trazable"],
-        cards: [
-          { title: "Origen único", text: "Cosechado, molturado, envasado y entregado directamente por nosotros." },
-          { title: "Una escala fiable", text: "Nuestros olivares, nuestra almazara y nuestros depósitos de acero inoxidable mantienen el suministro estable de una cosecha a otra." },
-          { title: "Calidad verificada", text: "Laboratorio certificado por el COI, exportaciones verificadas por la ONH, análisis SGS antes del envío." },
-          { title: "Listo para su mercado", text: "Vidrio, PET, lata o granel, con la documentación de exportación que necesita." },
-        ],
-      },
-      help: {
-        tag: "Ayuda",
-        title: ["¿Aún tiene dudas?", "Aquí están las respuestas"],
-      },
-      start: {
-        tag: "Empezar",
-        title: "¿Listo para abastecerse de aceite de oliva tunecino?",
-        text: "Abastecemos a importadores, distribuidores y marcas propias en más de 40 países.",
-      },
-      wordmark: "Olived",
     },
     cta: {
       title: "Díganos qué necesita",
@@ -400,7 +254,6 @@ const es: Dictionary = {
       label: "Groupe OLIVED",
       title: "Una casa construida\n*a lo largo de generaciones*",
       body: "Fundada en 2006 en la región de Sfax, OLIVED ha construido en cuatro generaciones un modelo integrado de origen único: de nuestros propios olivares a la extracción, el almacenamiento controlado y la distribución mundial.",
-      more: "Leer más",
     },
     figures: ["Fundación", "Generaciones", "Hectáreas", "Países"],
     heritage: {
@@ -421,7 +274,7 @@ const es: Dictionary = {
     philosophy: {
       eyebrow: "Filosofía de origen único",
       title: "Cuando se conoce el origen,\n*todo lo demás viene después.*",
-      sub: "Cosechado, molturado, envasado y entregado directamente por nosotros: cada litro es trazable del olivar a la botella.",
+      sub: "Seguimos cada lote de la cosecha al envío: cada litro es trazable del olivar a la botella.",
       primary: "Solicitar una presentación",
       secondary: "Descubrir nuestras calidades",
     },
@@ -436,7 +289,7 @@ const es: Dictionary = {
     hero: {
       eyebrow: "Certificaciones",
       title: "Certificaciones y normas de calidad",
-      lead: "OLIVED cumple las normas de calidad más exigentes. Nuestro laboratorio está certificado por el Consejo Oleícola Internacional (COI) y todo el aceite exportado está verificado y certificado por la ONH. Nuestras instalaciones también están registradas en la FDA, lo que garantiza la seguridad y la calidad de nuestros productos.",
+      lead: "OLIVED cumple las normas de calidad más exigentes. Nuestro laboratorio está reconocido por el Consejo Oleícola Internacional (COI) y todo el aceite exportado está verificado y certificado por la ONH. Nuestras instalaciones también están registradas en la FDA, lo que garantiza la seguridad y la calidad de nuestros productos.",
     },
     lab: {
       imageAlt: "Análisis de muestras en laboratorio",
@@ -473,7 +326,7 @@ const es: Dictionary = {
     certsLabel: "Certificaciones y conformidad internacional",
     cta: {
       title: "Solicite nuestro dossier de certificaciones",
-      text: "Documentación del COI, la ONH y la FDA e informes de laboratorio, enviados en 24 horas.",
+      text: "Documentación del COI, la ONH y la FDA e informes de laboratorio, enviados en 24 horas laborables.",
       secondary: "Ver las calidades",
     },
   },
@@ -583,11 +436,6 @@ const es: Dictionary = {
         { volume: "100 – 500 t", format: "Flexitanks o camiones cisterna", why: "Varios contenedores, o entregas por carretera de unas 28 t." },
         { volume: "500 t +", format: "Envío a granel", why: "500 t por mar para los mayores volúmenes." },
       ],
-      stats: [
-        { value: "150+", label: "Clientes atendidos" },
-        { value: "900 t", label: "Capacidad de almacenamiento" },
-        { value: "40+", label: "Países donde estamos presentes" },
-      ],
     },
     process: {
       eyebrow: "De la consulta al envío",
@@ -628,29 +476,16 @@ const es: Dictionary = {
   },
 
   packaged: {
-    rail: ["un origen", "extraído en frío", "tres expresiones"],
     hero: {
       kicker: "La gama ORZETA",
-      mini: "ORZETA / Nuestros productos",
       titleSoft: "Un origen.",
       titleStrong: "Tres expresiones.",
-      copy: "Tres firmas, todas de aceite de oliva virgen extra 100 % tunecino, extraído en frío. El color de la etiqueta indica cómo usarlo: Sun para cocinar, Grove para aliñar, Organic para la cocina cotidiana cuidada.",
       primary: "Descubrir la gama",
       secondary: "Pedir la tarifa",
       meta: [
         { label: "Firmas", value: "Sun · Grove · Organic" },
         { label: "Formatos", value: "De 250 ml a 5 L" },
         { label: "Suministro", value: "Marca ORZETA o marca propia" },
-      ],
-      tags: ["Túnez", "Virgen extra"],
-      blendLabel: "El nombre",
-      blend: "Orzeta une or, el oro, y el olivo.",
-      shelfLabel: "La etiqueta",
-      shelf: "Su color indica cómo usar el aceite.",
-      footer: [
-        { label: "Origen", text: "Aceite de oliva virgen extra 100 % tunecino, extraído en frío pocas horas después de la cosecha." },
-        { label: "Origen único", text: "Cosechado, molturado, envasado y entregado directamente por OLIVED." },
-        { label: "Listo para enviar", text: "Embalado en cajas de exportación sobre palés estándar, listo para la consolidación en contenedor." },
       ],
     },
     collection: {
@@ -664,7 +499,6 @@ const es: Dictionary = {
         text: "Para cocinar: salteados, asados, verduras al horno y la cocina de cada día.",
         chips: ["Solar", "Generoso", "Diario", "Mediterráneo"],
         note: "Cocine con el sol",
-        link: "Ver las especificaciones",
       },
       grove: {
         imageAlt: "Aceite de oliva virgen extra ORZETA Grove Signature, botella de 1 L con etiqueta verde intenso",
@@ -673,7 +507,6 @@ const es: Dictionary = {
         text: "Para aliñar en crudo: ensaladas, burrata, hummus, pan, o un chorrito sobre cualquier plato.",
         chips: ["Elegante", "Fresco", "Aromático", "Aliño"],
         note: "Termine con el olivar",
-        link: "Pedir muestras",
       },
       organic: {
         imageAlt: "Aceite de oliva virgen extra ORZETA Organic Signature, botella de 1 L con etiqueta crema",
@@ -682,7 +515,6 @@ const es: Dictionary = {
         text: "Ecológico certificado (UE y USDA), para tiendas ecológicas, lineales de salud y la cocina diaria.",
         chips: ["Ecológico", "Auténtico", "Cuidadoso", "Diario"],
         note: "Ecológico certificado",
-        link: "Consultar disponibilidad",
       },
     },
     editorial: {
@@ -695,8 +527,6 @@ const es: Dictionary = {
         { title: "Origen único", text: "Cosechado, molturado, envasado y entregado por nosotros, con trazabilidad total del olivar a la botella." },
         { title: "Un sistema de etiquetas", text: "De la botella más pequeña a la lata más grande, la gama sigue siendo reconocible." },
       ],
-      captionLabel: "ORZETA Signature",
-      caption: "Un origen. Tres expresiones.",
     },
     formats: {
       eyebrow: "Formatos disponibles",
@@ -783,7 +613,7 @@ const es: Dictionary = {
       eyebrow: "Por qué una marca propia con OLIVED",
       title: "Un solo origen detrás de su marca",
       items: [
-        { title: "Un aceite trazable", text: "Cosechado, extraído en frío, almacenado y envasado por nosotros en la región de Sfax: el mismo origen único del olivar a su botella." },
+        { title: "Un aceite trazable", text: "Aceite de todo Túnez, almacenado y envasado por nosotros en la región de Sfax. Cada lote se sigue del olivar a su botella." },
         { title: "Controlado antes de salir", text: "Cada lote se analiza antes de la exportación, con los documentos que piden su importador y su mercado." },
         { title: "Etiquetas pensadas para su mercado", text: "Plantillas con las menciones obligatorias para 25 países, y controles de cada mención obligatoria, tamaño de texto y código de barras." },
         { title: "Un solo socio para toda la producción", text: "Botella, etiqueta, caja y envío de un solo proveedor, combinados en el mismo pedido y embalados en palés estándar." },
@@ -799,7 +629,6 @@ const es: Dictionary = {
       ],
     },
     steps: {
-      eyebrow: "Cómo funciona",
       title: "De su idea a su lineal, en cinco pasos",
       items: [
         { title: "Elija la botella", text: "Vidrio, PET o lata, el tamaño y el aceite: virgen extra convencional o ecológico." },
@@ -816,7 +645,7 @@ const es: Dictionary = {
       points: [
         "Las menciones obligatorias de su mercado, listas para completar",
         "Mueva, cambie de tamaño y de estilo cada bloque; añada sus logotipos",
-        "Controles en directo de cada mención obligatoria, tamaño de texto y código de barras",
+        "Controles automáticos de cada mención obligatoria, tamaño de texto y código de barras",
         "Una vista previa en 3D de la botella desde todos los lados",
         "Mensajes con el equipo de OLIVED en cada diseño",
       ],
@@ -838,18 +667,14 @@ const es: Dictionary = {
   },
   contact: {
     hero: {
-      eyebrow: "Contacte con nosotros",
       title: "Contactar con OLIVED",
-      lead: "Pida un presupuesto a granel o infórmese sobre la colección ORZETA. Respondemos en 24 horas.",
     },
     info: {
       email: "Correo electrónico",
       phone: "Teléfono",
       location: "Ubicación",
       responseTime: "Plazo de respuesta",
-      responseValue: "En 24 horas",
-      markets: "Mercados de exportación",
-      marketsValue: "Norteamérica · Europa · Golfo · Asia · Oceanía",
+      responseValue: "En 24 horas laborables",
     },
     distributor: {
       eyebrow: "Red de distribución",
@@ -873,17 +698,9 @@ const es: Dictionary = {
 
   form: {
     variants: {
-      home: {
-        submit: "Recibir mi propuesta de exportación",
-        note: "Consulta confidencial · Sin compromiso · Respuesta en 24 horas laborables",
-      },
       contact: {
         submit: "Enviar la solicitud",
-        note: "Respondemos en 24 horas · Todas las consultas se tratan con estricta confidencialidad",
-      },
-      bulk: {
-        submit: "Enviar la consulta a granel",
-        note: "Consulta confidencial · Respuesta en 24 horas laborables",
+        note: "Respondemos en 24 horas laborables · Todas las consultas se tratan con estricta confidencialidad",
       },
     },
     fullName: "Nombre y apellidos",
@@ -897,24 +714,17 @@ const es: Dictionary = {
     country: "País / Destino",
     destinationCountry: "País de destino",
     countryPlaceholder: "p. ej., España, EAU, EE. UU.…",
-    sourcingNeed: "Necesidad",
-    enquiryType: "Tipo de consulta",
-    interests: { bulk: "Aceite de oliva a granel", packaged: "Colección envasada", packagedOrzeta: "Envasado / ORZETA", privateLabel: "Marca blanca", distributor: "Hacerse distribuidor" },
-    oilCategory: "Categoría de aceite",
-    selectCategory: "Elija una categoría",
+    interests: { bulk: "Aceite de oliva a granel", packagedOrzeta: "Envasado / ORZETA", privateLabel: "Marca blanca", distributor: "Hacerse distribuidor" },
     organicPreference: "Convencional o ecológico",
     selectOption: "Elija una opción",
     preferredFormat: "Formato preferido",
     selectFormat: "Elija un formato",
     volume: "Volumen estimado",
-    volumePerYear: "Volumen estimado / año",
-    volumePlaceholder: "Cantidad aproximada",
     selectRange: "Elija un rango",
     targetSpec: "Especificación objetivo o uso",
     targetSpecPlaceholder: "p. ej., uso previsto o especificación objetivo",
     message: "Mensaje",
     messagePlaceholder: "Háblenos de su proyecto, sus preferencias de calidad o sus necesidades de envase…",
-    messagePlaceholderBulk: "Cuéntenos más sobre su proyecto…",
     options: {
       "Extra Virgin Olive Oil": "Aceite de oliva virgen extra",
       "Not sure yet": "Aún no lo sé",

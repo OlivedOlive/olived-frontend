@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /**
- * A slim "Request a quote · Request a sample" bar that appears once the visitor has scrolled
+ * On small screens, where the header has no room for its quote button: a slim "Request a quote ·
+ * Request a sample" bar that appears once the visitor has scrolled
  * past the opening screen, on every page. It steps aside while a form or the footer is on
  * screen (the visitor is already there), on the contact page and in OLIVED Studio.
  */
@@ -48,8 +49,8 @@ export function QuoteDock({
 
   if (hiddenHere) return null;
   const visible = scrolled && !blocked;
-  const quoteHref = isHome ? "#export-enquiry" : contactHref;
-  const sampleHref = `${contactHref}?topic=${encodeURIComponent(sampleLabel)}`;
+  const quoteHref = isHome ? "#quote" : contactHref;
+  const sampleHref = `${contactHref}?interest=sample#enquiry`;
 
   return (
     <div className={`ux-dock${visible ? " is-visible" : ""}`} aria-hidden={!visible}>

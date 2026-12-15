@@ -40,7 +40,7 @@ export function SampleRequest({
     const str = (k: string) => String(data.get(k) ?? "").trim();
     const payload: EnquiryPayload = {
       source: "contact",
-      interests: [interest],
+      interests: [interest, "sample"],
       fullName: str("fullName"),
       company: str("company"),
       email: str("email"),

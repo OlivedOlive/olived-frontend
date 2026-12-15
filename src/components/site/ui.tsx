@@ -1,40 +1,19 @@
 /**
  * The site's design system, used by every page (the home page, the seven main pages and every page
  * below them): luxury minimal. An off-white page, very large thin serif headings, a lot of empty
- * space, hairlines instead of boxes, a few large photos, quiet rectangular buttons and slow motion
- * (UxEffects). Styles: src/styles/site.css ("ux-").
+ * space, hairlines instead of boxes, a few large photos and quiet buttons. Content is always visible:
+ * nothing waits for a script or for scrolling. Styles: src/styles/site.css ("ux-").
  */
 import Image, { type StaticImageData } from "next/image";
-import { Cinzel } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { rich } from "@/i18n/rich";
-import { UxEffects } from "./UxEffects";
-
-// The first letter of each word of a title, when asked for: engraved Roman capitals.
-const initialFace = Cinzel({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
-
-/** A line with the first letter of each word in its own span, to style it. */
-function withInitials(line: string) {
-  return line.split(/(\s+)/).map((word, i) => {
-    if (!word.trim()) return word;
-    const [first = "", ...rest] = Array.from(word);
-    return (
-      <span key={i}>
-        <span className={`ux-initial ${initialFace.className}`}>{first}</span>
-        {rest.join("")}
-      </span>
-    );
-  });
-}
+import { CountUp } from "./CountUp";
+import { Words } from "./Words";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** The page frame, with the design's motion. */
+/** The page frame. */
 export function UxPage({
   children,
   className,
@@ -45,7 +24,6 @@ export function UxPage({
   return (
     <div className={`ux${className ? ` ${className}` : ""}`}>
       {children}
-      <UxEffects />
     </div>
   );
 }
@@ -57,6 +35,7 @@ const buttonClass = {
   light: "ux-button ux-button-light",
   ghost: "ux-button ux-button-secondary",
   "ghost-light": "ux-button ux-button-outline-light",
+  text: "ux-button ux-button-text",
 } as const;
 
 /**
@@ -116,14 +95,11 @@ export function Heading({
   as: As = "h2",
   children,
   id,
-  initials,
 }: {
   as?: "h1" | "h2";
   children: string | string[];
   id?: string;
   soft?: boolean;
-  /** Style the first letter of each word. */
-  initials?: boolean;
 }) {
   const lines = Array.isArray(children) ? children : children.split("\n");
   return (
@@ -131,7 +107,7 @@ export function Heading({
       {lines.map((line, i) => (
         <span key={line}>
           {i > 0 && " "}
-          {initials ? withInitials(line) : rich(line)}
+          {rich(line)}
         </span>
       ))}
     </As>
@@ -157,7 +133,7 @@ export function Hero({
   actions = [],
   stats = [],
   aside,
-  initials,
+  statement,
 }: {
   image?: StaticImageData;
   /** A product shown on its own (bottle, screenshot) instead of a photo. */
@@ -168,13 +144,14 @@ export function Hero({
   tag: string;
   title: string;
   lead: string;
+  /** The first is the page's main action, the second a button, any other a quiet link. */
   actions?: (Btn & { ghost?: boolean })[];
   stats?: HeroStat[];
   size?: "main" | "page";
   /** Extra content under the actions (e.g. certification logos). */
   aside?: ReactNode;
-  /** Style the first letter of each word of the title. */
-  initials?: boolean;
+  /** The company's word to the reader (see Statements), on a card over the photo, beside the title. */
+  statement?: ReactNode;
 }) {
   const buttons = actions.length > 0 && (
     <div className="ux-actions">
@@ -182,7 +159,7 @@ export function Hero({
         <Button
           key={a.href + a.label}
           {...a}
-          variant={i === 0 && !a.ghost ? "dark" : "ghost"}
+          variant={i === 0 && !a.ghost ? "dark" : i > 1 ? "text" : "ghost"}
         />
       ))}
     </div>
@@ -200,7 +177,7 @@ export function Hero({
           <div className="ux-hero-copy">
             {crumbs}
             <Tag>{tag}</Tag>
-            <Heading as="h1" initials={initials}>
+            <Heading as="h1">
               {title}
             </Heading>
             <p className="ux-hero-lead">{lead}</p>
@@ -216,13 +193,39 @@ export function Hero({
     );
   }
 
+  if (statement && image) {
+    return (
+      <header className="ux-hero ux-hero-statement">
+        <div className="ux-hero-scene">
+          <Image src={image} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
+          <div className="ux-hero-title">
+            <Tag>{tag}</Tag>
+            <h1 className="ux-heading">
+              {title.split("\n").map((line) => (
+                <span key={line}>
+                  <Words>{line}</Words>{" "}
+                </span>
+              ))}
+            </h1>
+          </div>
+          <div className="ux-hero-card">{statement}</div>
+        </div>
+        <div className="ux-wrap ux-hero-after">
+          <p className="ux-hero-lead">{lead}</p>
+          {buttons}
+        </div>
+        {figures}
+      </header>
+    );
+  }
+
   return (
     <header className="ux-hero ux-hero-photo">
       <div className="ux-wrap">
         {crumbs}
         <div className="ux-hero-head">
           <Tag>{tag}</Tag>
-          <Heading as="h1" initials={initials}>
+          <Heading as="h1">
             {title}
           </Heading>
         </div>
@@ -241,10 +244,10 @@ export function Hero({
               src={image}
               alt=""
               fill
-              priority
+              preload
+              fetchPriority="high"
               sizes="100vw"
               placeholder="blur"
-              className="ux-parallax"
             />
           </div>
         </div>
@@ -316,6 +319,8 @@ export type Tile = {
   visual?: ReactNode;
   stage?: string;
   items?: string[];
+  /** The words of the link, when an arrow alone is not enough. */
+  cta?: string;
   external?: boolean;
 };
 
@@ -371,8 +376,9 @@ export function Tiles({
                 </ul>
               )}
               {tile.href && (
-                <span className="ux-tile-go" aria-hidden="true">
-                  <span />→
+                <span className="ux-tile-go" aria-hidden={tile.cta ? undefined : true}>
+                  {tile.cta ? <b>{tile.cta}</b> : <span />}
+                  <i aria-hidden="true">→</i>
                 </span>
               )}
             </div>
@@ -406,14 +412,16 @@ export function Tiles({
   );
 }
 
-/** Key figures between hairlines; numbers count up when first seen. */
+/** Key figures between hairlines; the numbers count up when they come on screen. */
 export function Figures({ items }: { items: HeroStat[]; light?: boolean }) {
   return (
     <dl className="ux-figures">
-      {items.map((s) => (
+      {items.map((s, i) => (
         <div key={s.label}>
           <dt>{s.label}</dt>
-          <dd>{s.value}</dd>
+          <dd>
+            <CountUp value={s.value} index={i} />
+          </dd>
         </div>
       ))}
     </dl>
@@ -450,7 +458,6 @@ export function PhotoBand({
             fill
             sizes="(max-width: 900px) 100vw, 50vw"
             placeholder="blur"
-            className="ux-parallax"
           />
         </div>
         <div className="ux-photo-copy">
@@ -487,30 +494,6 @@ export function PhotoBand({
   );
 }
 
-/** A quiet line of names that slides by on its own (certifications, laboratories). */
-export function Marquee({ label, items }: { label: string; items: string[] }) {
-  const row = (hidden?: boolean) => (
-    <ul aria-hidden={hidden || undefined}>
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-  return (
-    <section className="ux-marquee" aria-label={label}>
-      <div className="ux-wrap">
-        <p className="ux-marquee-label">{label}</p>
-      </div>
-      <div className="ux-marquee-window" dir="ltr">
-        <div className="ux-marquee-track">
-          {row()}
-          {row(true)}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /** The close of every page, on deep ink: a large heading, a line of text, actions and, when there is one, the form. */
 export function Closing({
   n,
@@ -518,6 +501,8 @@ export function Closing({
   title,
   text,
   actions = [],
+  aside,
+  as,
   children,
   id,
 }: {
@@ -528,6 +513,10 @@ export function Closing({
   title: string;
   text: string;
   actions?: Btn[];
+  /** More beside the form, e.g. the ways to reach the team. */
+  aside?: ReactNode;
+  /** "h1" when the panel opens the page (contact). */
+  as?: "h1" | "h2";
   children?: ReactNode;
   id?: string;
 }) {
@@ -543,7 +532,7 @@ export function Closing({
       >
         <div>
           {tag && <Tag n={n}>{tag}</Tag>}
-          <Heading id={headingId}>{title}</Heading>
+          <Heading as={as} id={headingId}>{title}</Heading>
           <p className="ux-cta-text">{text}</p>
           {actions.length > 0 && (
             <div className="ux-actions">
@@ -556,6 +545,7 @@ export function Closing({
               ))}
             </div>
           )}
+          {aside}
         </div>
         {children && <div className="ux-cta-form">{children}</div>}
       </div>

@@ -1083,7 +1083,7 @@ textarea.form-control { resize: vertical; min-height: 140px; }
 }
 .footer-copyright {
   font-size: var(--t-xs);
-  color: rgba(var(--sand-pale-rgb),0.48);
+  color: rgba(var(--sand-pale-rgb),0.62);
   letter-spacing: 0;
 }
 
@@ -1161,7 +1161,9 @@ textarea.form-control { resize: vertical; min-height: 140px; }
   z-index: 999;
   display: flex;
   flex-direction: column;
-  padding: 100px var(--cont-pad) 40px;
+  /* The border holds the header's place: the links scroll out of sight under it, not behind the logo. */
+  border-top: 92px solid var(--paper);
+  padding: 8px var(--cont-pad) 40px;
   transform: translateX(100%);
   transition: transform var(--t-speed) var(--ease);
   overflow-y: auto;
@@ -2807,19 +2809,21 @@ textarea.form-control { resize: vertical; min-height: 140px; }
   background: rgb(255 255 255 / 0.75); backdrop-filter: blur(6px); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; color: var(--ink); white-space: nowrap; direction: ltr; }
 [dir="rtl"] .orz-web-tag { translate: 50% 0; }
 
-/* The header holds eight links and two buttons: tighten it on laptop widths, and use the menu
-   button below 1366px, where the links no longer fit in every language. */
-@media (max-width: 1535px) {
+/* The header holds five links and one button: tighten it on laptop widths, and use the menu button
+   below 1180px, where the links no longer fit in every language. */
+@media (max-width: 1399px) {
   .main-nav { gap: 0; }
   .nav-item { padding: 8px 9px; }
   .header-actions { gap: 10px; }
   .header-actions .btn { padding-inline: 16px; }
 }
-@media (max-width: 1365px) {
+@media (max-width: 1179px) {
   .main-nav { display: none; }
   .mobile-toggle { display: flex; }
-  .header-actions .btn { display: none; }
 }
+/* Between a phone and the full menu, the quote button stays in the header. */
+@media (min-width: 720px) { .header-actions .btn.header-quote { display: inline-flex; } }
+@media (max-width: 719px) { .header-actions .btn { display: none; } }
 
 /* ===== Packaged: the ORZETA bottles in 3D (components/widgets/OrzetaViewer3D.tsx) ===== */
 .o3d-section { background: linear-gradient(180deg, var(--paper) 0%, color-mix(in srgb, var(--cream) 55%, var(--paper)) 100%); }
@@ -2896,7 +2900,9 @@ textarea.form-control { resize: vertical; min-height: 140px; }
   .o3d { grid-template-columns: 1fr; }
   .o3d-stage { aspect-ratio: 4 / 5; max-height: 70vh; }
   .o3d-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .o3d-tab { flex-direction: column; gap: 8px; padding: 14px; }
+  .o3d-tab { flex-direction: column; gap: 8px; padding: 14px 10px; }
+  .o3d-tab-copy { min-width: 0; width: 100%; overflow-wrap: anywhere; }
+  .o3d-kicker { font-size: clamp(9px, 2.55vw, 12px); letter-spacing: 0; line-height: 1.4; }
   .o3d-text { display: none !important; }
   .o3d-title { font-size: 1rem; }
 }

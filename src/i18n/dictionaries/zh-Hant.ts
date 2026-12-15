@@ -3,14 +3,14 @@ import type { Dictionary } from "./en";
 /** 繁體中文. Same shape as en.ts. */
 const zhHant: Dictionary = {
   meta: {
-    siteTitle: "突尼西亞特級初榨橄欖油供應商｜散裝與瓶裝 — OLIVED",
+    siteTitle: "OLIVED | 突尼西亞橄欖油生產商：散裝、ORZETA、自有品牌",
     titleTemplate: "%s | OLIVED 突尼西亞",
     siteDescription:
-      "自1916年起的突尼西亞家族橄欖油生產商，2006年開始出口。散裝與瓶裝特級初榨橄欖油 — IOC認證實驗室，ONH驗證出口。",
+      "為進口商、經銷商與品牌供應特級初榨橄欖油：散裝、ORZETA 瓶裝，或貼上您自己的標籤。",
     ogImageAlt: "OLIVED位於突尼西亞斯法克斯的橄欖園",
     home: {
-      ogTitle: "突尼西亞特級初榨橄欖油供應商｜OLIVED",
-      ogDescription: "自1916年起的突尼西亞家族橄欖油生產商，2006年開始出口。散裝與瓶裝特級初榨橄欖油。",
+      ogTitle: "OLIVED | 突尼西亞橄欖油生產商：散裝、ORZETA、自有品牌",
+      ogDescription: "為進口商、經銷商與品牌供應特級初榨橄欖油：散裝、ORZETA 瓶裝，或貼上您自己的標籤。",
     },
     maison: {
       title: "Notre Maison — 傳承與願景｜OLIVED 突尼西亞橄欖油",
@@ -33,12 +33,12 @@ const zhHant: Dictionary = {
     },
     privateLabel: {
       title: "突尼西亞橄欖油自有品牌 — 您的品牌，我們的油｜OLIVED",
-      description: "以您自己的品牌灌裝突尼西亞特級初榨橄欖油，可選玻璃瓶、PET或鐵罐。在OLIVED Studio為您的市場設計標籤，附即時法規檢查與3D預覽。",
+      description: "以您自己的品牌灌裝突尼西亞特級初榨橄欖油，可選玻璃瓶、PET或鐵罐。在OLIVED Studio為您的市場設計標籤，附標籤自動檢查與3D預覽。",
     },
     contact: {
       title: "聯絡與報價｜OLIVED — 優質突尼西亞橄欖油",
       description:
-        "聯絡OLIVED索取散裝報價，或詢問ORZETA瓶裝系列。我們會在24小時內回覆。",
+        "聯絡OLIVED索取散裝報價，或詢問ORZETA瓶裝系列。我們會在24個工作小時內回覆。",
     },
   },
 
@@ -50,10 +50,12 @@ const zhHant: Dictionary = {
   common: {
     nav: {
       home: "首頁",
-      maison: "品牌之家",
+      solutions: "商務方案",
+      export: "全球出口",
+      maison: "公司介紹",
       quality: "品質",
-      bulk: "散裝油",
-      packaged: "瓶裝產品",
+      bulk: "散裝橄欖油",
+      packaged: "ORZETA 經銷",
       privateLabel: "自有品牌",
       orzeta: "ORZETA",
       contact: "聯絡我們",
@@ -61,12 +63,9 @@ const zhHant: Dictionary = {
     mainNavigation: "主選單",
     homeLink: "OLIVED — 首頁",
     requestQuote: "索取報價",
-    getStarted: "設計您的標籤",
     language: "語言",
     openMenu: "開啟選單",
     closeMenu: "關閉選單",
-    themeToDark: "切換為深色模式",
-    themeToLight: "切換為淺色模式",
     themeLabel: "主題",
     themeLight: "淺色",
     themeDark: "深色",
@@ -78,79 +77,12 @@ const zhHant: Dictionary = {
 
   footer: {
     tagline: "突尼西亞特級初榨橄欖油的生產商與出口商。ORZETA品牌的家。",
-    products: "產品",
-    bulkOliveOil: "散裝橄欖油",
-    packagedProducts: "瓶裝產品",
-    privateLabel: "自有品牌",
-    company: "公司",
-    ourMaison: "我們的品牌之家",
-    quality: "品質",
     contact: "聯絡我們",
     rights: "OLIVED. 版權所有。優質突尼西亞橄欖油。",
   },
 
   home: {
-    hero: {
-      eyebrow: "突尼西亞生產商 · 完整可追溯 · 可直接出口",
-      title: "突尼西亞橄欖油。\n從我們的橄欖園\n*走向世界。*",
-      subtitle: "我們種植、壓榨並出口突尼西亞特級初榨橄欖油 — 以我們的ORZETA品牌、自有品牌或散裝形式，提供給重視每一滴產地的合作夥伴。",
-      primary: "取得專屬出口方案",
-      secondary: "了解我們的能力",
-      proof: "24個工作小時內回覆 · 保密諮詢 · 提供出口文件",
-      facts: [
-        { label: "產地", value: "突尼西亞斯法克斯" },
-        { label: "家族傳承", value: "始於1916年" },
-        { label: "出口", value: "始於2006年" },
-        { label: "壓榨", value: "每日180公噸" },
-      ],
-    },
-    marqueeLabel: "OLIVED一覽",
-    provenance: [
-      "突尼西亞斯法克斯",
-      "Chemlali與Chetoui",
-      "始於1916年的家族傳承",
-      "IOC認證實驗室",
-      "FDA註冊工廠",
-      "出貨前SGS分析",
-      "軟袋 · IBC · 桶裝",
-      "始於2006年的出口",
-    ],
-    sourcing: {
-      eyebrow: "開始諮詢",
-      title: "您想採購什麼？",
-      bulk: {
-        eyebrow: "散裝出口",
-        title: "散裝橄欖油",
-        text: "慣行與有機特級初榨橄欖油，以適合出口的散裝形式供應。",
-        link: "了解散裝",
-      },
-      packaged: {
-        eyebrow: "可直接上架",
-        title: "瓶裝系列",
-        text: "ORZETA — 三款100%突尼西亞特級初榨橄欖油：Sun、Grove與Organic。",
-        link: "探索ORZETA",
-      },
-    },
-    trust: {
-      title: "經國際貿易驗證的品質",
-      text: "FDA註冊工廠 · IOC認證實驗室 · ONH出口驗證 · 出貨前SGS分析",
-      link: "查看品質證明",
-    },
-    about: {
-      eyebrow: "始於1916年的家族傳承",
-      title: "為國際市場打造的突尼西亞橄欖油傳承",
-      p1: "自1916年扎根斯法克斯，我們的家族結合了數代的農業知識與現代化的壓榨、儲存與出口能力。",
-      p2: "單一來源的理念讓我們完全掌控生產。由我們親自採收、壓榨、灌裝並配送，我們的橄欖油年復一年保有完整的可追溯性與穩定品質。",
-      link: "認識我們的品牌之家",
-      imageAlt: "OLIVED — 突尼西亞斯法克斯的橄欖園",
-    },
     stats: {
-      eyebrow: "規模、掌控與可靠",
-      title: "為供應國際市場而建",
-      heroEyebrow: "全球地位",
-      heroSuffix: "",
-      heroLabel: "突尼西亞：全球第二大橄欖油出口國",
-      heroSub: "IOC — 2024/25產季",
       labels: [
         "公頃橄欖園",
         "公噸 — 年產量",
@@ -161,10 +93,7 @@ const zhHant: Dictionary = {
       ],
     },
     fullbleed: {
-      imageAlt: "採收季節的OLIVED橄欖園",
-      eyebrow: "單一來源掌控",
       title: "從突尼西亞橄欖園到全球市場 — 每一步都在掌控之中。",
-      link: "查看我們的生產",
     },
     journey: {
       eyebrow: "可追溯性",
@@ -172,35 +101,17 @@ const zhHant: Dictionary = {
       steps: [
         { step: "橄欖園", fact: "1,500公頃", text: "在突尼西亞斯法克斯地區的種植園，於最佳成熟度人工採收。" },
         { step: "壓榨", fact: "每日180公噸", text: "採收後數小時內冷壓（≤ 27 °C），並有值得信賴的合作油坊輔助。" },
-        { step: "實驗室", fact: "IOC認證", text: "經國際橄欖理事會認證的自有實驗室。" },
+        { step: "實驗室", fact: "IOC認可", text: "經國際橄欖理事會認可的自有實驗室。" },
         { step: "儲存", fact: "900公噸", text: "溫控環境中的不鏽鋼槽，確保穩定可靠的供應。" },
         { step: "出貨", fact: "SGS驗證", text: "每次出貨前進行SGS分析並備妥出口文件。" },
       ],
     },
     solutions: {
-      eyebrow: "我們的服務",
-      title: "與OLIVED合作的兩種方式",
-      lead: "散裝或瓶裝 — 使用我們的ORZETA品牌或您的自有品牌。",
-      bulk: {
-        tag: "散裝出口",
-        title: "散裝橄欖油",
-        text: "慣行與有機特級初榨橄欖油，從桶裝到軟袋，以適合出口的散裝形式供應，依規格與供應情況而定。",
-        tags: ["軟袋", "IBC", "桶裝"],
-        link: "了解散裝方案",
-      },
-      packaged: {
-        tag: "瓶裝系列",
-        title: "ORZETA",
-        text: "一個產地，三種風味：Sun適合烹調，Grove適合最後淋上，Organic適合用心的日常料理。以ORZETA品牌或您的自有品牌灌裝。",
-        link: "探索ORZETA",
-      },
       distributorQuestion: "有興趣在您的市場代理ORZETA嗎？",
     },
     export: {
       eyebrow: "出口能力",
-      title: "可直接出口至您的目的地",
       lead: "我們為北美、歐洲、海灣地區、亞洲與大洋洲40多個國家的進口商、經銷商與自有品牌供貨。告訴我們產品、預估數量與目的地，我們的團隊將準備合適的商業與出口方案。",
-      cta: "討論您的目的地",
       features: [
         "散裝與瓶裝方案",
         "軟袋、IBC與桶裝",
@@ -212,20 +123,8 @@ const zhHant: Dictionary = {
     landing: {
       hero: {
         title: ["突尼西亞橄欖油，", "古老土地，無限價值，每一滴。"],
-        link: "認識我們的品牌之家",
-        card: { title: "取得專屬出口方案", text: "24個工作小時內回覆", button: "索取報價" },
-        bottleAlt: "ORZETA Grove Signature特級初榨橄欖油",
       },
       tunisia: {
-        tag: "突尼西亞",
-        title: ["突尼西亞，", "橄欖油的國度"],
-        caption: "古老石塊間的橄欖樹 · 突尼西亞",
-        groveAlt: "生長在突尼西亞古城石造遺跡間的橄欖樹",
-        stats: [
-          { value: 8000, unit: "萬棵", text: "全國的橄欖樹" },
-          { value: 30, unit: "%", text: "種植橄欖的農地比例" },
-          { value: 2500, unit: "+", text: "年的橄欖油製作歷史" },
-        ],
         text: "突尼西亞的橄欖故事綿延近三千年。從腓尼基人的迦太基到羅馬城市，再到斯法克斯廣袤的橄欖園，橄欖樹塑造了這片土地、這裡的經濟與人民。如今突尼西亞已躋身全球主要橄欖油產國之列，但在這裡，橄欖油從來不只是農作物：它是一代傳一代的傳承、技藝與生活方式。OLIVED正是從這份傳承中誕生。",
         storyTag: "歷代的橄欖油",
         chapters: [
@@ -256,18 +155,8 @@ const zhHant: Dictionary = {
         ],
       },
       house: {
-        tag: "品牌之家",
-        title: ["一段突尼西亞的故事，", "扎根於橄欖園"],
-        caption: "我們的種植園 · 突尼西亞斯法克斯地區",
-        groveAlt: "斯法克斯地區藍天下紅土上一排排的橄欖樹",
-        stats: [
-          { value: 1500, unit: "公頃", text: "橄欖種植園" },
-          { value: 3000, unit: "公噸", text: "每年橄欖油產量" },
-          { value: 40, unit: "+", text: "我們所在的國家" },
-        ],
-        text: "數千年來，突尼西亞一直是橄欖油的搖籃。Olived延續這份傳承。由我們親自採收、壓榨、灌裝並配送，我們的橄欖油年復一年保有完整的可追溯性與穩定品質。從橄欖園到瓶中，只有一個來源。",
+        text: "數千年來，突尼西亞一直是橄欖油的搖籃。Olived延續這份傳承。我們從橄欖園到瓶中追蹤每一批次，年復一年保有完整的可追溯性與穩定品質。",
         storyTag: "我們的故事",
-        storyNav: { previous: "上一章", next: "下一章" },
         chapters: [
           {
             year: "1916",
@@ -290,9 +179,6 @@ const zhHant: Dictionary = {
         ],
       },
       offer: {
-        tag: "我們的服務",
-        title: ["突尼西亞橄欖油，", "三種採購方式"],
-        button: "索取報價",
         cards: [
           { title: "散裝橄欖油", text: "特級初榨，慣行與有機。從桶裝、IBC到軟袋。" },
           { title: "我們的品牌ORZETA", text: "一個產地，三種風味：Sun適合烹調，Grove適合最後淋上，以及Organic。" },
@@ -305,7 +191,6 @@ const zhHant: Dictionary = {
         ],
       },
       process: {
-        tag: "製程",
         steps: [
           {
             name: "採收",
@@ -321,24 +206,13 @@ const zhHant: Dictionary = {
           {
             name: "檢驗",
             title: "經認可實驗室檢測。",
-            text: "IOC認證實驗室，且每項產品出口前皆經SGS分析。",
+            text: "IOC認可實驗室，且每項產品出口前皆經SGS分析。",
           },
           { name: "出貨", title: "從地塊到瓶中皆可追溯。", text: "瓶裝或散裝，附出口文件與完整可追溯性。" },
         ],
       },
       range: {
-        tag: "ORZETA系列",
-        title: ["一個產地，", "三種風味"],
-        tabs: ["玻璃瓶", "PET", "鐵罐"],
-        formats: ["Marasca 250 ml至1 L · Dorica 250至750 ml", "1 L、3 L與5 L", "1 L、3 L與5 L"],
-        packs: [
-          { title: "玻璃瓶", text: "深色玻璃為油隔絕光線。適合餐桌、禮品架與精品零售。", alt: "" },
-          { title: "PET", text: "輕巧且不易破裂。適合日常廚房、大家庭與大量零售。", alt: "裝在橘色標籤1 L PET瓶中的ORZETA特級初榨橄欖油" },
-          { title: "鐵罐", text: "不透光的鐵罐隔絕光線與空氣。適合繁忙廚房、餐廳與長期保存。", alt: "裝在綠色5 L鐵罐中的ORZETA Grove Signature特級初榨橄欖油" },
-        ],
-        button: "查看系列",
         useLabel: "用途",
-        formatsLabel: "規格",
         rows: [
           {
             name: "ORZETA Sun Signature",
@@ -363,26 +237,6 @@ const zhHant: Dictionary = {
           },
         ],
       },
-      edge: {
-        tag: "我們的優勢",
-        title: ["一個來源，", "每一滴皆可追溯"],
-        cards: [
-          { title: "單一來源", text: "由我們親自採收、壓榨、灌裝並配送。" },
-          { title: "值得信賴的規模", text: "自有橄欖園、榨油廠與不鏽鋼儲槽，讓每一季之間的供應都穩定不斷。" },
-          { title: "經驗證的品質", text: "IOC認證實驗室、ONH驗證出口、出貨前SGS分析。" },
-          { title: "為您的市場準備", text: "玻璃瓶、PET、鐵罐或散裝，附您需要的出口文件。" },
-        ],
-      },
-      help: {
-        tag: "說明",
-        title: ["還有疑問嗎？", "答案在這裡"],
-      },
-      start: {
-        tag: "開始",
-        title: "準備好採購突尼西亞橄欖油了嗎？",
-        text: "我們為40多個國家的進口商、經銷商與自有品牌供貨。",
-      },
-      wordmark: "Olived",
     },
     cta: {
       title: "告訴我們您的需求",
@@ -400,7 +254,6 @@ const zhHant: Dictionary = {
       label: "Groupe OLIVED",
       title: "歷經數代\n*建立的品牌之家*",
       body: "OLIVED於2006年在斯法克斯地區成立，歷經四代建立了完全整合的單一來源模式 — 從自有橄欖園到壓榨、控溫儲存與全球配銷。",
-      more: "閱讀更多",
     },
     figures: ["成立", "世代", "公頃", "國家"],
     heritage: {
@@ -421,7 +274,7 @@ const zhHant: Dictionary = {
     philosophy: {
       eyebrow: "單一來源理念",
       title: "知道產地，\n*其他一切自然隨之而來。*",
-      sub: "由我們親自採收、壓榨、灌裝並配送 — 每一公升都能從橄欖園追溯到瓶中。",
+      sub: "我們從採收到出貨追蹤每一批次，每一公升都能從橄欖園追溯到瓶中。",
       primary: "索取簡報",
       secondary: "了解我們的等級",
     },
@@ -436,7 +289,7 @@ const zhHant: Dictionary = {
     hero: {
       eyebrow: "認證",
       title: "品質認證與標準",
-      lead: "OLIVED遵循最高的品質標準。我們的實驗室經國際橄欖理事會（IOC）認證，所有出口的橄欖油皆經ONH驗證與認證。我們的工廠也在FDA註冊，確保產品的安全與品質。",
+      lead: "OLIVED遵循最高的品質標準。我們的實驗室經國際橄欖理事會（IOC）認可，所有出口的橄欖油皆經ONH驗證與認證。我們的工廠也在FDA註冊，確保產品的安全與品質。",
     },
     lab: {
       imageAlt: "實驗室樣品分析",
@@ -473,7 +326,7 @@ const zhHant: Dictionary = {
     certsLabel: "認證與國際合規",
     cta: {
       title: "索取我們的認證資料",
-      text: "IOC、ONH與FDA文件及實驗室報告 — 24小時內寄出。",
+      text: "IOC、ONH與FDA文件及實驗室報告 — 24個工作小時內寄出。",
       secondary: "了解等級",
     },
   },
@@ -583,11 +436,6 @@ const zhHant: Dictionary = {
         { volume: "100 – 500公噸", format: "軟袋或油罐車", why: "多個貨櫃，或每次約28公噸的公路配送。" },
         { volume: "500公噸以上", format: "散裝海運", why: "最大數量以海運500公噸。" },
       ],
-      stats: [
-        { value: "150+", label: "服務客戶" },
-        { value: "900公噸", label: "儲存量" },
-        { value: "40+", label: "我們所在的國家" },
-      ],
     },
     process: {
       eyebrow: "從諮詢到出貨",
@@ -628,29 +476,16 @@ const zhHant: Dictionary = {
   },
 
   packaged: {
-    rail: ["一個產地", "冷萃", "三種風味"],
     hero: {
       kicker: "ORZETA系列",
-      mini: "ORZETA / 我們的產品",
       titleSoft: "一個產地。",
       titleStrong: "三種風味。",
-      copy: "三款系列，皆為100%突尼西亞冷萃特級初榨橄欖油。標籤顏色告訴您用法：Sun適合烹調，Grove適合最後淋上，Organic適合用心的日常料理。",
       primary: "探索系列",
       secondary: "索取價目表",
       meta: [
         { label: "系列", value: "Sun · Grove · Organic" },
         { label: "規格", value: "250 ml至5 L" },
         { label: "供貨", value: "ORZETA品牌或自有品牌" },
-      ],
-      tags: ["突尼西亞", "特級初榨"],
-      blendLabel: "名稱",
-      blend: "Orzeta結合了「or」（黃金）與橄欖樹。",
-      shelfLabel: "標籤",
-      shelf: "標籤顏色告訴您油的用法。",
-      footer: [
-        { label: "產地", text: "100%突尼西亞特級初榨橄欖油，採收後數小時內冷萃。" },
-        { label: "單一來源", text: "由OLIVED親自採收、壓榨、灌裝並配送。" },
-        { label: "可直接出貨", text: "以出口紙箱裝於標準棧板，可直接併櫃。" },
       ],
     },
     collection: {
@@ -664,7 +499,6 @@ const zhHant: Dictionary = {
         text: "烹調用：煎炒、燒烤、烤蔬菜與日常料理。",
         chips: ["陽光", "豐厚", "日常", "地中海"],
         note: "與陽光一起烹調",
-        link: "取得規格",
       },
       grove: {
         imageAlt: "ORZETA Grove Signature特級初榨橄欖油，深綠色標籤1 L瓶",
@@ -673,7 +507,6 @@ const zhHant: Dictionary = {
         text: "生食淋上：沙拉、布拉塔起司、鷹嘴豆泥、麵包，或淋在任何料理上。",
         chips: ["優雅", "清新", "芳香", "收尾"],
         note: "以橄欖園收尾",
-        link: "索取樣品",
       },
       organic: {
         imageAlt: "ORZETA Organic Signature特級初榨橄欖油，米色標籤1 L瓶",
@@ -682,7 +515,6 @@ const zhHant: Dictionary = {
         text: "有機認證（歐盟與USDA），適合有機通路、健康食品貨架與日常料理。",
         chips: ["有機", "真實", "貼心", "日常"],
         note: "有機認證",
-        link: "詢問供應",
       },
     },
     editorial: {
@@ -695,8 +527,6 @@ const zhHant: Dictionary = {
         { title: "單一來源", text: "由我們親自採收、壓榨、灌裝並配送，從橄欖園到瓶中完整可追溯。" },
         { title: "一套標籤系統", text: "從最小的瓶子到最大的鐵罐，系列一眼就能認出。" },
       ],
-      captionLabel: "ORZETA Signature",
-      caption: "一個產地。三種風味。",
     },
     formats: {
       eyebrow: "可選規格",
@@ -783,7 +613,7 @@ const zhHant: Dictionary = {
       eyebrow: "為什麼選擇OLIVED做自有品牌",
       title: "您品牌背後的單一來源",
       items: [
-        { title: "可追溯的油", text: "在斯法克斯地區由我們採收、冷萃、儲存與灌裝：從橄欖園到您的瓶子都是同一來源。" },
+        { title: "可追溯的油", text: "來自突尼西亞各地的橄欖油，由我們在斯法克斯地區儲存與灌裝。每批皆從橄欖園追蹤到您的瓶中。" },
         { title: "出貨前檢驗", text: "每批在出口前皆經分析，附您的進口商與市場要求的文件。" },
         { title: "為您的市場打造的標籤", text: "提供25個國家必要標示的範本，並檢查每項必要標示、字體大小與條碼。" },
         { title: "全程一個夥伴", text: "瓶子、標籤、紙箱與出貨由同一供應商提供，合併在同一張訂單並以標準棧板包裝。" },
@@ -799,7 +629,6 @@ const zhHant: Dictionary = {
       ],
     },
     steps: {
-      eyebrow: "運作方式",
       title: "從構想到上架，五個步驟",
       items: [
         { title: "選擇瓶子", text: "玻璃瓶、PET或鐵罐，尺寸與油品：慣行或有機特級初榨。" },
@@ -816,7 +645,7 @@ const zhHant: Dictionary = {
       points: [
         "您市場的必要標示，已準備好可填寫",
         "移動、縮放與調整每個區塊；加入您的標誌",
-        "即時檢查每項必要標示、字體大小與條碼",
+        "自動檢查每項必要標示、字體大小與條碼",
         "從各個角度檢視瓶子的3D預覽",
         "每個設計都能與OLIVED團隊傳訊息",
       ],
@@ -838,18 +667,14 @@ const zhHant: Dictionary = {
   },
   contact: {
     hero: {
-      eyebrow: "與我們聯絡",
       title: "聯絡OLIVED",
-      lead: "索取散裝報價或詢問ORZETA系列。我們會在24小時內回覆。",
     },
     info: {
       email: "電子郵件",
       phone: "電話",
       location: "地點",
       responseTime: "回覆時間",
-      responseValue: "24小時內",
-      markets: "出口市場",
-      marketsValue: "北美 · 歐洲 · 海灣地區 · 亞洲 · 大洋洲",
+      responseValue: "24個工作小時內",
     },
     distributor: {
       eyebrow: "經銷網絡",
@@ -873,17 +698,9 @@ const zhHant: Dictionary = {
 
   form: {
     variants: {
-      home: {
-        submit: "取得我的出口方案",
-        note: "保密諮詢 · 無需承諾 · 24個工作小時內回覆",
-      },
       contact: {
         submit: "送出",
-        note: "我們會在24小時內回覆 · 所有諮詢皆嚴格保密",
-      },
-      bulk: {
-        submit: "送出散裝諮詢",
-        note: "保密諮詢 · 24個工作小時內回覆",
+        note: "我們會在24個工作小時內回覆 · 所有諮詢皆嚴格保密",
       },
     },
     fullName: "姓名",
@@ -897,24 +714,17 @@ const zhHant: Dictionary = {
     country: "國家 / 目的地",
     destinationCountry: "目的地國家",
     countryPlaceholder: "例如：台灣、阿聯酋、美國…",
-    sourcingNeed: "採購需求",
-    enquiryType: "諮詢類型",
-    interests: { bulk: "散裝橄欖油", packaged: "瓶裝系列", packagedOrzeta: "瓶裝 / ORZETA", privateLabel: "自有品牌代工", distributor: "成為經銷商" },
-    oilCategory: "橄欖油類別",
-    selectCategory: "選擇類別",
+    interests: { bulk: "散裝橄欖油", packagedOrzeta: "瓶裝 / ORZETA", privateLabel: "自有品牌代工", distributor: "成為經銷商" },
     organicPreference: "慣行或有機",
     selectOption: "選擇一個選項",
     preferredFormat: "偏好的方式",
     selectFormat: "選擇方式",
     volume: "預估數量",
-    volumePerYear: "預估數量 / 年",
-    volumePlaceholder: "大約數量",
     selectRange: "選擇範圍",
     targetSpec: "目標規格或用途",
     targetSpecPlaceholder: "例如：預定用途或目標規格",
     message: "訊息",
     messagePlaceholder: "告訴我們您的專案、等級偏好或包裝需求…",
-    messagePlaceholderBulk: "告訴我們更多關於您的專案…",
     options: {
       "Extra Virgin Olive Oil": "特級初榨橄欖油",
       "Not sure yet": "尚未確定",

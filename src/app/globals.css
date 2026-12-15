@@ -1,3 +1,4 @@
+/* OLIVED website styles. Loaded only by app/[lang]/layout.tsx; the Studio uses studio.css. */
 @import "tailwindcss";
 @import "../styles/components.css";
 @import "../styles/modern.css";
@@ -32,7 +33,7 @@
     --gold-light: #d2b36c;
     --gold-pale: #e7dcb9;
     --olive-drop: #b38f45;
-    --olive-drop-deep: #8a6d3d;
+    --olive-drop-deep: #856839;
     --olive-rgb: 26, 31, 20;
     --olive-soft-rgb: 107, 101, 96;
     --sand-rgb: 244, 240, 230;
@@ -97,6 +98,7 @@
   }
   body {
     font-family: var(--font-body);
+    font-feature-settings: "lnum"; /* figures of one height, in Playfair too */
     font-size: var(--t-body);
     font-weight: 400;
     color: var(--ink);

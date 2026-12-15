@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, IBM_Plex_Sans_Arabic, Instrument_Sans, Instrument_Serif, Inter_Tight } from "next/font/google";
+import { Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { InlineScript } from "@/components/InlineScript";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { PageEffects } from "@/components/layout/PageEffects";
 import { RouteShell } from "@/components/layout/RouteShell";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteDock } from "@/components/site/QuoteDock";
 import { commercial } from "@/content/commercial";
@@ -14,31 +12,10 @@ import { buildSearchIndex } from "@/lib/search";
 import { SiteJsonLd } from "@/components/site/SiteJsonLd";
 import { localeDir, locales, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { sans, serif, serifItalic } from "@/lib/fonts";
 import { buildMenus } from "@/lib/menu";
 import { openGraphDefaults, site } from "@/lib/site";
 import "../globals.css";
-
-const serif = Instrument_Serif({
-  subsets: ["latin", "latin-ext"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif-face",
-  display: "swap",
-});
-
-const sans = Instrument_Sans({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-sans-face",
-  display: "swap",
-});
-
-// The home page landing design uses one neo-grotesque sans for headings and text.
-const interTight = Inter_Tight({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
-  variable: "--font-inter-tight",
-  display: "swap",
-});
 
 // Arabic faces: a classic Naskh serif for headings, a clean sans for text.
 // Not preloaded, so English and French pages don't download them.
@@ -95,7 +72,7 @@ const themeScript = `(function(){var d=document.documentElement,t;try{t=localSto
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale, t } = await getDictionary();
   const copy = await getSiteCopy(locale);
-  const fonts = [serif.variable, sans.variable, interTight.variable, amiri.variable, plexArabic.variable].join(" ");
+  const fonts = [serif.variable, serifItalic.variable, sans.variable, amiri.variable, plexArabic.variable].join(" ");
 
   return (
     <html lang={locale} dir={localeDir[locale]} className={fonts} data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -103,10 +80,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <InlineScript html={themeScript} />
       </head>
       <body suppressHydrationWarning>
-        {/* Without JavaScript, scroll-reveal content must still be visible. */}
-        <noscript>
-          <style>{`.reveal,.reveal>*,.fade-in,[data-rv],.ld-line>span{opacity:1!important;transform:none!important;filter:none!important}`}</style>
-        </noscript>
         <SiteJsonLd locale={locale} description={t.meta.siteDescription} />
         <RouteShell>
           <Header
@@ -117,8 +90,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
               items: await buildSearchIndex(locale, t),
               labels: copy.ui.search,
               suggested: [
-                `${localizeHref(locale, "/")}#export-enquiry`,
-                ...["/bulk-olive-oil", "/packaged-products", "/private-label", "/quality", "/maison", "/contact"].map((p) => localizeHref(locale, p)),
+                `${localizeHref(locale, "/")}#quote`,
+                ...["/bulk-olive-oil", "/packaged-products", "/private-label", "/global-export", "/quality"].map((p) => localizeHref(locale, p)),
                 commercial.catalogue.href,
               ],
             }}
@@ -133,8 +106,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           quoteLabel={t.common.requestQuote}
           sampleLabel={copy.ui.requestSample}
         />
-        <PageEffects />
-        <SmoothScroll />
       </body>
     </html>
   );

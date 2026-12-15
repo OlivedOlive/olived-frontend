@@ -3,8 +3,7 @@
  * ("breadcrumbs"), the section indexes, the sitemap, llms.txt and the structured data.
  * Adding a page means adding it here; nothing else has to be kept in step.
  *
- * The seven main pages are the menu (lib/site.ts navItems, unchanged). The pages below them are
- * reached from their section's page, the footer and the page paths.
+ * The menu (lib/site.ts navItems) picks its pages from this tree.
  */
 import { grades, markets, marketSlug, signatures } from "@/content/catalog";
 
@@ -14,7 +13,7 @@ export type CopyRouteKey =
   | "qualityCertifications" | "qualityLaboratory" | "qualityTraceability" | "qualityDocuments" | "qualityTrust"
   | "bulkFormats" | "bulkBuying" | "bulkCalculator"
   | "packagedDistributors"
-  | "buyers" | "buyersImporters" | "buyersRetail" | "buyersFoodservice" | "buyersIndustry" | "buyersOrganic"
+  | "solutions" | "globalExport" | "buyersImporters" | "buyersRetail" | "buyersFoodservice" | "buyersIndustry" | "buyersOrganic"
   | "privateLabelHow" | "privateLabelPackaging" | "privateLabelStudio" | "privateLabelMarkets";
 
 /** Keys of common.nav in the dictionary: the menu pages. */
@@ -37,23 +36,25 @@ export type Route = {
 
 const nav = (path: string, key: NavKey, parent: string | null = "/"): Route => ({ path, parent, name: { kind: "nav", key }, listed: true });
 const page = (path: string, parent: string, key: CopyRouteKey): Route => ({ path, parent, name: { kind: "copy", key }, listed: true });
-/** A page reached from the home page, other pages and the search, but not added to the menu's drop-downs. */
+/** A page reached from other pages and the search, but not listed in its section's index and the footer. */
 const unlisted = (path: string, parent: string, key: CopyRouteKey): Route => ({ ...page(path, parent, key), listed: false });
 
 export const routes: Route[] = [
   nav("/", "home", null),
 
-  nav("/bulk-olive-oil", "bulk"),
+  page("/solutions", "/", "solutions"),
+
+  nav("/bulk-olive-oil", "bulk", "/solutions"),
   ...grades.map((g): Route => ({ path: `/bulk-olive-oil/${g.slug}`, parent: "/bulk-olive-oil", name: { kind: "grade", key: g.key }, listed: true })),
   page("/bulk-olive-oil/formats", "/bulk-olive-oil", "bulkFormats"),
   page("/bulk-olive-oil/how-to-buy", "/bulk-olive-oil", "bulkBuying"),
   unlisted("/bulk-olive-oil/calculator", "/bulk-olive-oil", "bulkCalculator"),
 
-  nav("/packaged-products", "packaged"),
+  nav("/packaged-products", "packaged", "/solutions"),
   ...signatures.map((s): Route => ({ path: `/packaged-products/${s.slug}`, parent: "/packaged-products", name: { kind: "signature", key: s.key }, listed: true })),
   page("/packaged-products/distributors", "/packaged-products", "packagedDistributors"),
 
-  nav("/private-label", "privateLabel"),
+  nav("/private-label", "privateLabel", "/solutions"),
   page("/private-label/how-it-works", "/private-label", "privateLabelHow"),
   page("/private-label/packaging", "/private-label", "privateLabelPackaging"),
   page("/private-label/label-design", "/private-label", "privateLabelStudio"),
@@ -62,6 +63,8 @@ export const routes: Route[] = [
     path: `/private-label/markets/${marketSlug(m.code)}`, parent: "/private-label/markets", name: { kind: "market", code: m.code }, listed: false,
   })),
 
+  page("/global-export", "/", "globalExport"),
+
   nav("/quality", "quality"),
   page("/quality/certifications", "/quality", "qualityCertifications"),
   page("/quality/laboratory", "/quality", "qualityLaboratory"),
@@ -69,12 +72,11 @@ export const routes: Route[] = [
   page("/quality/documents", "/quality", "qualityDocuments"),
   unlisted("/quality/trust-centre", "/quality", "qualityTrust"),
 
-  unlisted("/buyers", "/", "buyers"),
-  unlisted("/buyers/importers", "/buyers", "buyersImporters"),
-  unlisted("/buyers/supermarkets", "/buyers", "buyersRetail"),
-  unlisted("/buyers/foodservice", "/buyers", "buyersFoodservice"),
-  unlisted("/buyers/food-manufacturers", "/buyers", "buyersIndustry"),
-  unlisted("/buyers/organic", "/buyers", "buyersOrganic"),
+  unlisted("/buyers/importers", "/solutions", "buyersImporters"),
+  unlisted("/buyers/supermarkets", "/solutions", "buyersRetail"),
+  unlisted("/buyers/foodservice", "/solutions", "buyersFoodservice"),
+  unlisted("/buyers/food-manufacturers", "/solutions", "buyersIndustry"),
+  unlisted("/buyers/organic", "/solutions", "buyersOrganic"),
 
   nav("/maison", "maison"),
   page("/maison/history", "/maison", "maisonHistory"),
