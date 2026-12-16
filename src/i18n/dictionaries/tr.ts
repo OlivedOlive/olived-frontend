@@ -28,17 +28,17 @@ const tr: Dictionary = {
         "Profesyonel alıcılar için Tunus’tan dökme natürel sızma zeytinyağı: işinize uygun spesifikasyonu ve sevkiyat biçimini seçin; flexitank, IBC veya varillerle.",
     },
     packaged: {
-      title: "ORZETA zeytinyağı — Sun, Grove ve Organic imzaları | OLIVED Tunus",
-      description: "OLIVED’den ORZETA: soğuk sıkım, %100 Tunus natürel sızma zeytinyağından üç imza. Pişirmek için Sun, çiğ kullanım için Grove, özenli günlük mutfak için Organic. Cam, PET ve teneke ambalajda.",
+      title: "ORZETA zeytinyağı: toptan satış ve distribütörlük | OLIVED Tunus",
+      description: "ORZETA, OLIVED'in Tunus natürel sızma zeytinyağlarından oluşan markalı serisidir; cam, PET ve teneke ambalajlarda uluslararası toptan satış ve dağıtım için sunulur.",
     },
     privateLabel: {
       title: "Tunus’tan özel markalı zeytinyağı — Sizin markanız, bizim yağımız | OLIVED",
-      description: "Kendi markanızla şişelenmiş Tunus natürel sızma zeytinyağı; cam, PET veya teneke. Pazarınızın etiketini OLIVED Studio’da tasarlayın: otomatik etiket kontrolleri ve 3B önizleme ile.",
+      description: "Kendi markanızla şişelenen Tunus natürel sızma zeytinyağı; cam, PET veya teneke. Önce teklif isteyin, hazır tasarımınızı gönderin ya da etiketinizi OLIVED Studio'da tasarlayın.",
     },
     contact: {
       title: "İletişim ve teklif talebi | OLIVED — Premium Tunus zeytinyağı",
       description:
-        "Dökme teklif almak veya ambalajlı ORZETA koleksiyonu hakkında bilgi almak için OLIVED ile iletişime geçin. 24 iş saati içinde yanıt veriyoruz.",
+        "Dökme zeytinyağı, ORZETA toptan satış, özel marka üretimi, distribütörlük ortaklığı veya numune için OLIVED ile iletişime geçin.",
     },
   },
 
@@ -56,7 +56,7 @@ const tr: Dictionary = {
       quality: "Kalite",
       bulk: "Dökme zeytinyağı",
       packaged: "ORZETA Distribütörlüğü",
-      privateLabel: "Özel marka",
+      privateLabel: "Özel marka üretimi",
       orzeta: "ORZETA",
       contact: "İletişim",
     },
@@ -72,7 +72,13 @@ const tr: Dictionary = {
     themeSystem: "Sistem",
     whatsapp: "OLIVED ile WhatsApp’tan yazışın",
     address: "Rue Saltianya, Sfaks, Tunus",
-    becomeDistributor: "Distribütör olun",
+    categories: {
+      packaged: "ORZETA toptan satış",
+      distributor: "Distribütörlük ortaklığı",
+      sample: "Numune isteyin",
+      general: "Genel soru",
+    },
+    response: "İhracat ekibimiz talebinizi en kısa sürede yanıtlayacaktır.",
   },
 
   footer: {
@@ -179,11 +185,6 @@ const tr: Dictionary = {
         ],
       },
       offer: {
-        cards: [
-          { title: "Dökme zeytinyağı", text: "Natürel sızma, konvansiyonel ve organik. Varil ve IBC tanklardan flexitanklara." },
-          { title: "Markamız ORZETA", text: "Tek köken, üç ifade: pişirmek için Sun, çiğ kullanım için Grove, Organic." },
-          { title: "Özel marka", text: "Aynı yağ cam, PET veya tenekede, kendi etiketinizle şişelenir." },
-        ],
         photoAlts: [
           "Dökme zeytinyağı ihracatı için deniz konteynerleri",
           "Üç ORZETA şişesi: Sun, Grove ve Organic",
@@ -240,7 +241,7 @@ const tr: Dictionary = {
     },
     cta: {
       title: "İhtiyacınızı bize anlatın",
-      text: "Ürününüzü, tahmini hacminizi ve varış ülkenizi paylaşın. İhracat ekibimiz 24 iş saati içinde yanıt verecek.",
+      text: "Ürününüzü, tahmini miktarı ve varış ülkenizi paylaşın. İhracat ekibimiz yanıtınızı hazırlar.",
     },
   },
 
@@ -326,7 +327,7 @@ const tr: Dictionary = {
     certsLabel: "Sertifikalar ve uluslararası uygunluk",
     cta: {
       title: "Sertifika dosyamızı isteyin",
-      text: "UZK, ONH ve FDA belgeleri ve laboratuvar raporları, 24 iş saati içinde gönderilir.",
+      text: "UZK ve ONH belgeleri ile laboratuvar raporları, talep üzerine gönderilir.",
       secondary: "Kaliteleri inceleyin",
     },
   },
@@ -480,8 +481,6 @@ const tr: Dictionary = {
       kicker: "ORZETA serisi",
       titleSoft: "Tek köken.",
       titleStrong: "Üç ifade.",
-      primary: "Seriyi keşfedin",
-      secondary: "Fiyat listesini isteyin",
       meta: [
         { label: "İmzalar", value: "Sun · Grove · Organic" },
         { label: "Ambalajlar", value: "250 ml’den 5 L’ye" },
@@ -491,12 +490,12 @@ const tr: Dictionary = {
     collection: {
       eyebrow: "Ürünlerimiz",
       title: "Üç imza, tek etiket sistemi",
-      lead: "Etiketin rengi nasıl kullanacağınızı söyler.",
+      lead: "Her birinin raftaki yeri belli üç ürün; etiketin rengiyle ayırt edilir.",
       sun: {
         imageAlt: "Turuncu etiketli 750 ml şişede ORZETA Sun Signature natürel sızma zeytinyağı",
         kicker: "Günlük vazgeçilmez",
         title: "ORZETA Sun Signature",
-        text: "Pişirmek için: sote, kızartma, fırında sebze ve günlük mutfak.",
+        text: "Serinin günlük pişirme yağı; süpermarket ve bakkal rafları ile profesyonel mutfaklar için.",
         chips: ["Güneşli", "Cömert", "Günlük", "Akdenizli"],
         note: "Güneşle pişirin",
       },
@@ -504,7 +503,7 @@ const tr: Dictionary = {
         imageAlt: "Koyu yeşil etiketli 1 L şişede ORZETA Grove Signature natürel sızma zeytinyağı",
         kicker: "Son dokunuşun vazgeçilmezi",
         title: "ORZETA Grove Signature",
-        text: "Çiğ kullanım için: salatalar, burrata, humus, ekmek ya da her yemeğin üzerine biraz.",
+        text: "Serinin çiğ kullanım yağı; gurme mağazalar, şarküteriler ve restoran masaları için.",
         chips: ["Zarif", "Taze", "Aromatik", "Son dokunuş"],
         note: "Zeytinlikle tamamlayın",
       },
@@ -512,19 +511,19 @@ const tr: Dictionary = {
         imageAlt: "Krem etiketli 1 L şişede ORZETA Organic Signature natürel sızma zeytinyağı",
         kicker: "Organik vazgeçilmez",
         title: "ORZETA Organic Signature",
-        text: "Sertifikalı organik (AB ve USDA); organik perakende, sağlıklı gıda rafları ve günlük mutfak için.",
+        text: "Serinin organik sertifikalı yağı (AB ve USDA); organik perakendeciler ve sağlıklı gıda mağazaları için.",
         chips: ["Organik", "Otantik", "Özenli", "Günlük"],
         note: "Sertifikalı organik",
       },
     },
     editorial: {
       eyebrow: "ORZETA imzası",
-      title: "Altın ve zeytin ağacı, tek bir adda",
-      text: "Orzeta adı, or’u (altın) ve zeytin ağacını birleştirir. Her şişe Tunus zeytinliklerinin ışığını ve onları hasat eden ellerin özenini taşır.",
+      title: "Rafta kolayca tanınan tek bir marka",
+      text: "Orzeta adı altını (“or”) ve zeytin ağacını birleştirir. Tüm şişe ve tenekelerde tek bir etiket sistemi kullanılır; seriyi listelemek, sergilemek ve yeniden sipariş etmek kolaydır.",
       notes: [
         { title: "Tek köken", text: "Fenikeliler zamanından beri zeytinyağı yapılan bir topraktan, %100 Tunus natürel sızma zeytinyağı." },
         { title: "Soğuk sıkım", text: "Aromaları korumak için hasattan birkaç saat sonra, 27 °C veya altında soğuk sıkım." },
-        { title: "Tek kaynak", text: "Bizim tarafımızdan hasat edilir, sıkılır, ambalajlanır ve teslim edilir; zeytinlikten şişeye tam izlenebilirlikle." },
+        { title: "Parti bazında izlenebilir", text: "Her parti, analizi ve ihracat belgeleriyle hasattan şişeye kadar izlenir." },
         { title: "Tek etiket sistemi", text: "En küçük şişeden en büyük tenekeye kadar seri tanınır kalır." },
       ],
     },
@@ -579,11 +578,11 @@ const tr: Dictionary = {
     },
     website: {
       eyebrow: "ORZETA web sitesi",
-      title: "ORZETA ile kendi evinde, orzeta.com’da tanışın",
-      text: "orzeta.com markanın kendi web sitesi. Üç Signature’ı ayrıntılı olarak tanıtır, her yağ için Akdeniz tarifleri paylaşır ve markanın hikâyesini anlatır. Fransızca, İngilizce ve Arapça yayındadır.",
+      title: "Markanın kendi sitesi, orzeta.com",
+      text: "orzeta.com üç Signature'ı tüketicilere tanıtır ve ticari ortaklar için bir sayfa sunar; ürün pazarınıza ulaştığında marka zaten anlatılmış olur. Fransızca, İngilizce ve Arapça.",
       points: [
         "Sun, Grove ve Organic; 250 ml’den 1 L’ye Marasca ve Dorica şişelerde",
-        "Her biri doğru yağla eşleştirilmiş dokuz Akdeniz tarifi",
+        "Tüketiciye hangi yağı kullanacağını gösteren tarifler",
         "ORZETA’nın hikâyesi: Tunus’ta doğdu, dünya için yapıldı",
         "Distribütörler, restoranlar, şarküteriler ve kurumsal hediyeler için bir ortak sayfası",
       ],
@@ -594,17 +593,29 @@ const tr: Dictionary = {
     cta: {
       title: "Siparişinizi karıştırın, sevkiyata hazır",
       text: "Ambalajlar ve imzalar aynı siparişte birleştirilebilir; standart paletler üzerinde ihracat kolilerinde paketlenir. Fiyat listesini veya hacme göre teklif isteyin.",
-      primary: "Fiyat listesini isteyin",
-      secondary: "Teklif isteyin",
+      primary: "Toptan satış teklifi isteyin",
+      secondary: "Distribütörlük fırsatlarını keşfedin",
+      catalogue: "Ticari kataloğu indirin",
+      samples: "Ürün numunesi isteyin",
+    },
+    data: {
+      title: "Ticari bilgiler",
+      sizes: "Malzemeler ve boyutlar",
+      cartons: "Koli başına adet",
+      codes: "SKU ve EAN kodları",
+      dimensions: "Şişe ve koli ölçüleri, ağırlıkları",
+      pallets: "Palet düzeni",
+      shelfLife: "Raf ömrü ve saklama koşulları",
+      markets: "Mevcut pazarlar",
     },
   },
 
   privateLabel: {
     hero: {
-      eyebrow: "Özel marka",
+      eyebrow: "Özel marka üretimi",
       title: "Sizin markanız.",
       titleStrong: "Bizim Tunus zeytinyağımız.",
-      lead: "Natürel sızma zeytinyağımızı kendi etiketinizle; cam, PET veya tenekede, pazarınızın raflarına hazır şekilde şişeliyoruz. Etiketi OLIVED Studio’da siz tasarlarsınız; biz kontrol eder, üretir ve göndeririz.",
+      lead: "Natürel sızma zeytinyağımızı kendi markanızla cam, PET veya teneke ambalajda dolduruyoruz. Önce teklif isteyin, hazır tasarımınızı gönderin ya da OLIVED Studio'da etiket tasarlayın. Ekibimiz üretimden önce teknik gereklilikleri inceler.",
       studio: "Etiketinizi OLIVED Studio’da tasarlayın",
       quote: "Teklif isteyin",
       imageAlt: "Markanıza hazır, boş etiketli zeytinyağı şişeleri",
@@ -615,7 +626,7 @@ const tr: Dictionary = {
       items: [
         { title: "İzlenebilir bir yağ", text: "Tunus'un her yerinden gelen yağ, Sfaks bölgesinde bizim tarafımızdan depolanır ve şişelenir. Her parti zeytinlikten şişenize kadar izlenir." },
         { title: "Sevkiyattan önce kontrol", text: "Her parti ihracattan önce analiz edilir; ithalatçınızın ve pazarınızın istediği belgelerle." },
-        { title: "Pazarınız için etiketler", text: "25 ülke için zorunlu ifadeleri içeren şablonlar; her zorunlu ifade, yazı boyutu ve barkod için kontroller." },
+        { title: "Pazarınız için etiketler", text: "25 ülke için şablonlar ve otomatik kontroller etiketi hazırlamanıza yardımcı olur. Bunlar yasal onay değildir: nihai metni ithalatçınız onaylar." },
         { title: "Tüm üretim için tek ortak", text: "Şişe, etiket, koli ve sevkiyat tek tedarikçiden; aynı siparişte birleşir, standart paletlerde paketlenir." },
       ],
     },
@@ -631,17 +642,17 @@ const tr: Dictionary = {
     steps: {
       title: "Fikrinizden rafınıza, beş adımda",
       items: [
-        { title: "Şişeyi seçin", text: "Cam, PET veya teneke, boyut ve yağ: konvansiyonel veya organik natürel sızma." },
-        { title: "Etiketi tasarlayın", text: "OLIVED Studio’da: logonuz, renkleriniz ve metinleriniz; ön yüzde ve iki yanda." },
-        { title: "Pazar kontrollerini geçin", text: "Studio, siz yazarken pazarınızın her zorunlu ifadesini kontrol eder." },
-        { title: "OLIVED incelemesi", text: "Ekibimiz, hiçbir şey basılmadan önce tasarımı sizinle birlikte gözden geçirir." },
+        { title: "Yağı ve ambalajı seçin", text: "Konvansiyonel veya organik natürel sızma; cam, PET veya teneke; miktar ve pazar. Teklif için bu kadarı yeterlidir." },
+        { title: "Etiketi hazırlayın", text: "Hazır tasarımınızı gönderin veya OLIVED Studio'da yeni bir tasarım oluşturun. Studio isteğe bağlıdır." },
+        { title: "Teknik inceleme", text: "Ekibimiz etiketin şişeye uygun ve basılabilir olduğunu kontrol eder, eksikleri size bildirir." },
+        { title: "Onayınız", text: "Nihai etiketi onaylamadan hiçbir şey basılmaz." },
         { title: "Üretim ve sevkiyat", text: "Varış ülkenizin ihracat belgeleriyle şişeler, paketler ve göndeririz." },
       ],
     },
     studio: {
       eyebrow: "OLIVED Studio",
       title: "Etiketinizi çevrim içi tasarlayın, şişede görün",
-      text: "OLIVED Studio, ithalatçılar ve distribütörler için çevrim içi tasarım aracımızdır. Pazarınızın şablonuyla başlayın, kendinize göre düzenleyin ve incelemeye gönderin.",
+      text: "OLIVED Studio, ithalatçılar ve distribütörler için isteğe bağlı çevrim içi tasarım aracımızdır. Pazarınızın şablonuyla başlayın, kendinize göre uyarlayın ve teknik inceleme için bize gönderin.",
       points: [
         "Pazarınızın zorunlu ifadeleri, doldurulmaya hazır",
         "Her bloğu taşıyın, boyutlandırın ve stilini değiştirin; logolarınızı ekleyin",
@@ -650,7 +661,7 @@ const tr: Dictionary = {
         "Her tasarımda OLIVED ekibiyle mesajlaşma",
       ],
       button: "OLIVED Studio’yu açın",
-      account: "Şirketiniz için bir dakikada hesap oluşturun.",
+      account: "Studio bir şirket hesabı gerektirir. Hesap açmadan da teklif isteyebilirsiniz.",
       shots: [
         { alt: "OLIVED Studio: 3B önizlemeyle marka, ürün ve şişe seçimi", caption: "1 · Markayı, ürünü ve şişeyi seçin" },
         { alt: "OLIVED Studio: 3B şişenin yanında etiketin ön yüzünü tasarlama", caption: "2 · Ön yüzü tasarlayın ve şişede görün" },
@@ -660,7 +671,7 @@ const tr: Dictionary = {
     },
     cta: {
       title: "Tunus zeytinyağına adınızı koymaya hazır mısınız?",
-      text: "Etiketinizi Studio’da tasarlayın ya da projenizi anlatın, size teklif hazırlayalım.",
+      text: "Etiketinizi hazırlamadan önce teklif isteyin, hazır tasarımınızı gönderin veya OLIVED Studio'da tasarlayın.",
       studio: "OLIVED Studio’da başlayın",
       quote: "Teklif isteyin",
     },
@@ -673,13 +684,12 @@ const tr: Dictionary = {
       email: "E-posta",
       phone: "Telefon",
       location: "Konum",
-      responseTime: "Yanıt süresi",
-      responseValue: "24 iş saati içinde",
+      responseTime: "Yanıt",
     },
     distributor: {
       eyebrow: "Dağıtım ağı",
-      title: "OLIVED distribütörü olun",
-      text: "Kilit pazarlarda münhasır dağıtım anlaşmaları kuruyoruz. Güvenilir bir premium Tunus zeytinyağı kaynağı arayan köklü bir ithalatçı veya distribütörseniz, sizi tanımak isteriz.",
+      title: "ORZETA'yı bölgenizde temsil edin",
+      text: "ORZETA'yı bir bölgede temsil etmek ve dağıtmak isteyen şirketler için. Bölgeyi, satış kanallarınızı ve mevcut faaliyetlerinizi bize bildirin. Yeniden satış için ORZETA ürünleri almak isterseniz ORZETA toptan satışı seçin.",
       benefits: [
         { title: "Münhasır bölge seçenekleri", text: "Nitelikli ortaklar için pazar münhasırlığı anlaşmaları" },
         { title: "Pazarlama desteği", text: "Satış materyalleri, numuneler ve size özel müşteri temsilcisi" },
@@ -700,7 +710,7 @@ const tr: Dictionary = {
     variants: {
       contact: {
         submit: "Talebi gönder",
-        note: "24 iş saati içinde yanıt veriyoruz · Tüm talepler kesinlikle gizli tutulur",
+        note: "Tüm talepler kesinlikle gizli tutulur.",
       },
     },
     fullName: "Ad soyad",
@@ -711,16 +721,13 @@ const tr: Dictionary = {
     emailPlaceholder: "siz@sirket.com",
     phone: "Telefon",
     phonePlaceholder: "+90 500 000 00 00",
-    country: "Ülke / Varış yeri",
+    country: "Ülkeniz",
     destinationCountry: "Varış ülkesi",
     countryPlaceholder: "ör. Türkiye, BAE, ABD…",
-    interests: { bulk: "Dökme zeytinyağı", packagedOrzeta: "Ambalajlı / ORZETA", privateLabel: "Özel etiket (Private label)", distributor: "Distribütör olmak" },
-    organicPreference: "Konvansiyonel veya organik",
+    organicPreference: "Zeytinyağı kategorisi",
     selectOption: "Bir seçenek seçin",
     preferredFormat: "Tercih edilen biçim",
     selectFormat: "Bir biçim seçin",
-    volume: "Tahmini hacim",
-    selectRange: "Bir aralık seçin",
     targetSpec: "Hedef spesifikasyon veya kullanım",
     targetSpecPlaceholder: "ör. kullanım amacı veya hedef spesifikasyon",
     message: "Mesaj",
@@ -737,16 +744,10 @@ const tr: Dictionary = {
       "Carton Totes": "Karton tanklar",
       "Road Tanker": "Tanker",
       "Bulk Shipment": "Dökme sevkiyat",
-      "Under 5 MT": "5 tonun altı",
-      "5 – 20 MT": "5 – 20 ton",
-      "20 – 100 MT": "20 – 100 ton",
-      "100 – 500 MT": "100 – 500 ton",
-      "500 MT +": "500 ton +",
     },
     sending: "Gönderiliyor…",
     thanks: "Teşekkürler: talebiniz alındı.",
-    thanksText: "İhracat ekibimiz 24 iş saati içinde yanıt verecek.",
-    thanksTextPending: "Talebinizi kaydettik. 24 iş saati içinde bizden haber alamazsanız Contact@olived.tn adresine yazın.",
+    thanksTextPending: "Talebinizi kaydettik. Bizden haber alamazsanız Contact@olived.tn adresine yazın.",
     another: "Başka bir talep gönder",
     errors: {
       fullName: "Ad soyad zorunludur",
@@ -764,7 +765,9 @@ const tr: Dictionary = {
       server: "Lütfen işaretli alanları kontrol edin.",
       rateLimit: "Bu bağlantıdan çok fazla talep geldi. Lütfen daha sonra tekrar deneyin veya Contact@olived.tn adresine yazın.",
       tooLong: "Bu metin çok uzun. Lütfen kısaltın.",
+      artwork: "En fazla 10 MB boyutunda PDF, PNG veya JPEG dosyası ekleyin.",
     },
+    additional: "Ek gereksinimler",
   },
 };
 

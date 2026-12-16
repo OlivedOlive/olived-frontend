@@ -1,63 +1,91 @@
-import Image, { type StaticImageData } from "next/image";
-import certEuOrganic from "@/assets/images/cert-eu-organic.jpg";
-import certUsdaOrganic from "@/assets/images/cert-usda-organic.jpg";
-import iocLogo from "@/assets/images/certs/ioc-logo.png";
-import onhLogo from "@/assets/images/certs/onh-logo.png";
-import sgsLogo from "@/assets/images/certs/sgs-logo.svg";
-import ttsLogo from "@/assets/images/certs/tts-logo.png";
-import { getPageContext } from "@/lib/page-context";
-
-type Body = { name: string; text: string; logo?: StaticImageData };
+import Image from "next/image";
+import { fill } from "@/content/copy";
+import { evidence, evidenceGroups, type Evidence } from "@/content/evidence";
+import { contactHref, getPageContext, type PageContext } from "@/lib/page-context";
 
 /**
  * Who vouches for OLIVED, by what each body does: a recognition, an official control, a
- * registration, a certification and an independent test are different things and are never shown as
+ * certification, an independent test and a registration are different things and are never shown as
  * one list of "certifications". Names are proper names, the same in every language.
+ *
+ * `detail` adds, under each body, the state of its document, what is confirmed about it and how to
+ * get it; the home page and the overviews stay a summary.
  */
-export async function ProofTable() {
-  const { copy } = await getPageContext();
+export async function ProofTable({ detail = false }: { detail?: boolean }) {
+  const ctx = await getPageContext();
+  const { copy } = ctx;
   const { kinds, note } = copy.business.quality;
-  const { items, labs } = copy.qualityCertifications;
-  const rows: { kind: string; bodies: Body[] }[] = [
-    { kind: kinds.recognition, bodies: [{ name: "International Olive Council (IOC)", text: items.ioc, logo: iocLogo }] },
-    { kind: kinds.control, bodies: [{ name: "Office National de l'Huile (ONH)", text: items.onh, logo: onhLogo }] },
-    {
-      kind: kinds.certification,
-      bodies: [
-        { name: "EU Organic", text: items.euOrganic, logo: certEuOrganic },
-        { name: "USDA Organic (NOP)", text: items.usdaOrganic, logo: certUsdaOrganic },
-      ],
-    },
-    {
-      kind: kinds.testing,
-      bodies: [
-        { name: "SGS", text: labs.sgs, logo: sgsLogo },
-        { name: "Oléa Conseil", text: labs.olea },
-        { name: "TTS Monastir", text: labs.tts, logo: ttsLogo },
-      ],
-    },
-    { kind: kinds.registration, bodies: [{ name: "U.S. FDA", text: items.fda }] },
-  ];
 
   return (
     <div className="proof">
       <dl>
-        {rows.map((row) => (
-          <div key={row.kind} className="proof-row">
-            <dt>{row.kind}</dt>
-            {row.bodies.map((body) => (
-              <dd key={body.name}>
-                <span className="proof-logo">{body.logo && <Image src={body.logo} alt="" sizes="80px" />}</span>
-                <span>
-                  <strong>{body.name}</strong>
-                  <span>{body.text}</span>
-                </span>
-              </dd>
-            ))}
+        {evidenceGroups.map((group) => (
+          <div key={group} className="proof-row">
+            <dt>{kinds[group]}</dt>
+            {evidence
+              .filter((e) => e.group === group)
+              .map((e) => (
+                <dd key={e.id}>
+                  <span className="proof-logo">{e.logo && <Image src={e.logo} alt="" sizes="80px" />}</span>
+                  <span>
+                    <strong>{e.name}</strong>
+                    <span>{textOf(e, copy)}</span>
+                    {detail && <Record e={e} ctx={ctx} />}
+                  </span>
+                </dd>
+              ))}
           </div>
         ))}
       </dl>
-      <p className="s-note">{note}</p>
+      <p className="s-note">
+        {note}
+        {detail && ` ${copy.qualityDocuments.statesNote}`}
+      </p>
     </div>
+  );
+}
+
+function textOf(e: Evidence, copy: PageContext["copy"]): string {
+  const { items, labs } = copy.qualityCertifications;
+  return e.id in items ? items[e.id as keyof typeof items] : labs[e.id as keyof typeof labs];
+}
+
+/** The document's state and its confirmed details; what is not confirmed is said to be on request. */
+function Record({ e, ctx: { copy, href, locale } }: { e: Evidence; ctx: PageContext }) {
+  const { fields, states } = copy.qualityDocuments;
+  const r = e.record;
+  const date = (iso: string | null) => iso && new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
+  const rows = [
+    [fields.entity, r.entity],
+    [fields.facility, r.facility],
+    [fields.reference, r.reference],
+    [fields.issued, date(r.issued)],
+    [fields.expires, date(r.expires)],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
+  const request = contactHref(href, { interest: "general", topic: fill(copy.contactTopics.document, { document: e.name }) });
+
+  return (
+    <span className="proof-record">
+      <span className="doc-state" data-state={e.status}>
+        {states[e.status]}
+      </span>
+      {rows.length > 0 ? rows.map(([label, value]) => <span key={label}>{`${label}: ${value}`}</span>) : <span>{`${fields.pending}: ${states.request}`}</span>}
+      <span className="proof-links">
+        {r.file && e.status === "download" ? (
+          <a href={r.file} download>
+            {copy.commercial.download} <span aria-hidden="true">↓</span>
+          </a>
+        ) : (
+          <a href={request} aria-label={`${copy.ui.requestDocument}: ${e.name}`}>
+            {copy.ui.requestDocument} <span aria-hidden="true">→</span>
+          </a>
+        )}
+        {(r.verifyUrl ?? e.url) && (
+          <a href={(r.verifyUrl ?? e.url)!} target="_blank" rel="noopener" aria-label={`${r.verifyUrl ? fields.verify : copy.ui.officialSource}: ${e.name} (${copy.ui.newTab})`}>
+            {r.verifyUrl ? fields.verify : copy.ui.officialSource} <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </span>
+    </span>
   );
 }

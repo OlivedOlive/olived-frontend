@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Cards, Section, Steps } from "@/components/site/blocks";
 import { ExportFacts } from "@/components/site/ExportFacts";
 import { SubPage } from "@/components/site/SubPage";
+import { Button } from "@/components/site/ui";
 import { bulkFormats } from "@/content/catalog";
+import { documentsIn, libraryHref } from "@/content/evidence";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
 
 const PATH = "/global-export";
@@ -17,7 +19,7 @@ export default async function GlobalExportPage() {
   const { t, copy, href } = ctx;
   const b = copy.business;
   const f = t.bulk.formats;
-  const docs = copy.qualityDocuments.items;
+  const docs = copy.qualityDocuments;
   const quote = contactHref(href, { interest: "bulk" });
 
   return (
@@ -28,10 +30,10 @@ export default async function GlobalExportPage() {
       title={b.pages.exportTitle}
       lead={b.pages.exportLead}
       actions={{
-        primary: { href: quote, label: copy.ui.requestQuote },
+        primary: { href: quote, label: t.common.requestQuote },
         secondary: { href: href("/bulk-olive-oil/calculator"), label: copy.routes.bulkCalculator.name },
       }}
-      cta={{ title: b.quote.title, text: b.quote.text, primary: { href: quote, label: copy.ui.requestQuote } }}
+      cta={{ title: b.quote.title, text: b.quote.text, primary: { href: quote, label: t.common.requestQuote } }}
     >
       <Section id="facts">
         <ExportFacts />
@@ -50,10 +52,11 @@ export default async function GlobalExportPage() {
         />
       </Section>
 
-      <Section id="documents" title={b.export.documents} lead={copy.qualityDocuments.lead}>
-        <Cards
-          items={[docs.specSheet, docs.coa, docs.organicCert, docs.fdaRegistration, docs.dossier, docs.originCert].map((d) => ({ title: d.name, text: d.text }))}
-        />
+      <Section id="documents" title={docs.categories.export.name} lead={docs.categories.export.text}>
+        <Cards items={documentsIn("export").map((d) => ({ title: docs.items[d.key].name, text: docs.items[d.key].text, href: href(libraryHref("export")) }))} />
+        <div className="ux-actions">
+          <Button href={href(libraryHref("technical"))} label={docs.categories.technical.name} variant="ghost" />
+        </div>
       </Section>
 
       <Section id="process" tone="cream" title={t.bulk.process.title}>

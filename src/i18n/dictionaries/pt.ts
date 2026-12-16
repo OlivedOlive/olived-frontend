@@ -28,17 +28,17 @@ const pt: Dictionary = {
         "Azeite virgem extra tunisino a granel para compradores profissionais: escolha a especificação e o formato de expedição adequados ao seu negócio, em flexitank, IBC ou bidões.",
     },
     packaged: {
-      title: "Azeite ORZETA — Assinaturas Sun, Grove e Organic | OLIVED Tunísia",
-      description: "ORZETA da OLIVED: três assinaturas de azeite virgem extra 100% tunisino, extraído a frio. Sun para cozinhar, Grove para temperar em cru, Organic para a cozinha do dia a dia cuidada. Em vidro, PET e lata.",
+      title: "Azeite ORZETA: venda por grosso e distribuição | OLIVED Tunísia",
+      description: "ORZETA é a gama de marca da OLIVED: azeites virgem extra tunisinos para venda por grosso e distribuição internacional, em vidro, PET e lata.",
     },
     privateLabel: {
       title: "Azeite de marca própria da Tunísia — A sua marca, o nosso azeite | OLIVED",
-      description: "Azeite virgem extra tunisino embalado com a sua própria marca, em vidro, PET ou lata. Desenhe o rótulo para o seu mercado no OLIVED Studio, com verificações automáticas do rótulo e pré-visualização 3D.",
+      description: "Azeite virgem extra tunisino engarrafado com a sua marca, em vidro, PET ou lata. Peça primeiro um orçamento, envie a sua arte ou crie o rótulo no OLIVED Studio.",
     },
     contact: {
       title: "Contacto e pedido de orçamento | OLIVED — Azeite tunisino premium",
       description:
-        "Contacte a OLIVED para pedir um orçamento a granel ou saber mais sobre a coleção embalada ORZETA. Respondemos em 24 horas úteis.",
+        "Contacte a OLIVED para azeite a granel, ORZETA por grosso, produção de marca própria, uma parceria de distribuição ou uma amostra.",
     },
   },
 
@@ -56,7 +56,7 @@ const pt: Dictionary = {
       quality: "Qualidade",
       bulk: "Azeite a granel",
       packaged: "Distribuição ORZETA",
-      privateLabel: "Marca própria",
+      privateLabel: "Produção de marca própria",
       orzeta: "ORZETA",
       contact: "Contacto",
     },
@@ -72,7 +72,13 @@ const pt: Dictionary = {
     themeSystem: "Sistema",
     whatsapp: "Falar com a OLIVED no WhatsApp",
     address: "Rue Saltianya, Sfax, Tunísia",
-    becomeDistributor: "Torne-se distribuidor",
+    categories: {
+      packaged: "ORZETA por grosso",
+      distributor: "Parceria de distribuição",
+      sample: "Pedir uma amostra",
+      general: "Pedido geral",
+    },
+    response: "A nossa equipa de exportação responderá ao seu pedido o mais brevemente possível.",
   },
 
   footer: {
@@ -179,11 +185,6 @@ const pt: Dictionary = {
         ],
       },
       offer: {
-        cards: [
-          { title: "Azeite a granel", text: "Virgem extra, convencional e biológico. Dos bidões e contentores IBC aos flexitanks." },
-          { title: "ORZETA, a nossa marca", text: "Uma origem, três expressões: Sun para cozinhar, Grove para temperar, Organic." },
-          { title: "Marca própria", text: "O mesmo azeite em vidro, PET ou lata, engarrafado com o seu próprio rótulo." },
-        ],
         photoAlts: [
           "Contentores marítimos para a exportação de azeite a granel",
           "As três garrafas ORZETA: Sun, Grove e Organic",
@@ -240,7 +241,7 @@ const pt: Dictionary = {
     },
     cta: {
       title: "Diga-nos o que precisa",
-      text: "Indique-nos o produto, o volume estimado e o destino. A nossa equipa de exportação responde em 24 horas úteis.",
+      text: "Indique-nos o produto, a quantidade estimada e o destino. A nossa equipa de exportação prepara a resposta.",
     },
   },
 
@@ -326,7 +327,7 @@ const pt: Dictionary = {
     certsLabel: "Certificações e conformidade internacional",
     cta: {
       title: "Peça o nosso dossier de certificações",
-      text: "Documentação do COI, do ONH e da FDA e relatórios de laboratório, enviados em 24 horas úteis.",
+      text: "Documentação do COI e do ONH e relatórios de laboratório, enviados a pedido.",
       secondary: "Ver as qualidades",
     },
   },
@@ -480,8 +481,6 @@ const pt: Dictionary = {
       kicker: "A gama ORZETA",
       titleSoft: "Uma origem.",
       titleStrong: "Três expressões.",
-      primary: "Descobrir a gama",
-      secondary: "Pedir a tabela de preços",
       meta: [
         { label: "Assinaturas", value: "Sun · Grove · Organic" },
         { label: "Formatos", value: "De 250 ml a 5 L" },
@@ -491,12 +490,12 @@ const pt: Dictionary = {
     collection: {
       eyebrow: "Os nossos produtos",
       title: "Três assinaturas, um sistema de rótulos",
-      lead: "A cor do rótulo indica como o usar.",
+      lead: "Três produtos, cada um com o seu lugar na prateleira, reconhecíveis pela cor do rótulo.",
       sun: {
         imageAlt: "Azeite virgem extra ORZETA Sun Signature, garrafa de 750 ml com rótulo laranja",
         kicker: "Essencial do dia a dia",
         title: "ORZETA Sun Signature",
-        text: "Para cozinhar: salteados, assados, legumes no forno e a cozinha de todos os dias.",
+        text: "O azeite da gama para cozinhar todos os dias, para supermercados, mercearias e cozinhas profissionais.",
         chips: ["Solar", "Generoso", "Diário", "Mediterrânico"],
         note: "Cozinhe com o sol",
       },
@@ -504,7 +503,7 @@ const pt: Dictionary = {
         imageAlt: "Azeite virgem extra ORZETA Grove Signature, garrafa de 1 L com rótulo verde-escuro",
         kicker: "Essencial para temperar",
         title: "ORZETA Grove Signature",
-        text: "Para temperar em cru: saladas, burrata, húmus, pão, ou um fio sobre qualquer prato.",
+        text: "O azeite da gama para finalizar, para lojas gourmet, charcutarias finas e a mesa do restaurante.",
         chips: ["Elegante", "Fresco", "Aromático", "Em cru"],
         note: "Termine com o olival",
       },
@@ -512,19 +511,19 @@ const pt: Dictionary = {
         imageAlt: "Azeite virgem extra ORZETA Organic Signature, garrafa de 1 L com rótulo creme",
         kicker: "Essencial biológico",
         title: "ORZETA Organic Signature",
-        text: "Biológico certificado (UE e USDA), para lojas biológicas, prateleiras de saúde e a cozinha do dia a dia.",
+        text: "O azeite com certificação biológica da gama (UE e USDA), para lojas biológicas e de alimentação saudável.",
         chips: ["Biológico", "Autêntico", "Cuidadoso", "Diário"],
         note: "Biológico certificado",
       },
     },
     editorial: {
       eyebrow: "A assinatura ORZETA",
-      title: "O ouro e a oliveira, num só nome",
-      text: "O nome Orzeta junta or, o ouro, e a oliveira. Cada garrafa leva a luz dos olivais tunisinos e o cuidado das mãos que os colhem.",
+      title: "Uma marca fácil de reconhecer na prateleira",
+      text: "O nome Orzeta une o ouro e a oliveira. Um único sistema de rótulos percorre todas as garrafas e latas: a gama é simples de referenciar, expor e repor.",
       notes: [
         { title: "Uma origem", text: "Azeite virgem extra 100% tunisino, de uma terra onde se faz azeite desde o tempo dos fenícios." },
         { title: "Extraído a frio", text: "Moído a frio, a 27 °C ou menos, poucas horas após a colheita para conservar os aromas." },
-        { title: "Origem única", text: "Colhido, moído, embalado e entregue por nós, com rastreabilidade total do olival à garrafa." },
+        { title: "Rastreável por lote", text: "Cada lote é seguido da colheita à garrafa, com a sua análise e os documentos de exportação." },
         { title: "Um sistema de rótulos", text: "Da garrafa mais pequena à lata maior, a gama mantém-se reconhecível." },
       ],
     },
@@ -579,11 +578,11 @@ const pt: Dictionary = {
     },
     website: {
       eyebrow: "O site da ORZETA",
-      title: "Conheça a ORZETA em casa, em orzeta.com",
-      text: "orzeta.com é o site da própria marca. Apresenta em pormenor as três Signatures, partilha receitas mediterrânicas para cada azeite e conta a história da marca. Está em francês, inglês e árabe.",
+      title: "O site da marca, orzeta.com",
+      text: "orzeta.com apresenta as três Signatures aos consumidores e tem uma página para parceiros comerciais: a marca já está explicada quando o produto chega ao seu mercado. Em francês, inglês e árabe.",
       points: [
         "Sun, Grove e Organic, em garrafas Marasca e Dorica de 250 ml a 1 L",
-        "Nove receitas mediterrânicas, cada uma com o azeite certo",
+        "Receitas que mostram ao consumidor que azeite usar",
         "A história da ORZETA: nascida na Tunísia, feita para o mundo",
         "Uma página para parceiros: distribuidores, restaurantes, mercearias finas e ofertas empresariais",
       ],
@@ -594,17 +593,29 @@ const pt: Dictionary = {
     cta: {
       title: "Combine a sua encomenda, pronta a expedir",
       text: "Formatos e assinaturas podem ser combinados na mesma encomenda, embalada em caixas de exportação em paletes normalizadas. Peça-nos a tabela de preços ou um orçamento por volume.",
-      primary: "Pedir a tabela de preços",
-      secondary: "Pedir um orçamento",
+      primary: "Pedir orçamento por grosso",
+      secondary: "Ver oportunidades de distribuição",
+      catalogue: "Descarregar o catálogo comercial",
+      samples: "Pedir amostras dos produtos",
+    },
+    data: {
+      title: "Informação comercial",
+      sizes: "Materiais e tamanhos",
+      cartons: "Unidades por caixa",
+      codes: "Códigos SKU e EAN",
+      dimensions: "Dimensões e pesos das garrafas e caixas",
+      pallets: "Configuração de paletes",
+      shelfLife: "Prazo de validade e condições de armazenamento",
+      markets: "Mercados disponíveis",
     },
   },
 
   privateLabel: {
     hero: {
-      eyebrow: "Marca própria",
+      eyebrow: "Produção de marca própria",
       title: "A sua marca.",
       titleStrong: "O nosso azeite tunisino.",
-      lead: "Engarrafamos o nosso azeite virgem extra com o seu próprio rótulo, em vidro, PET ou lata, pronto para as prateleiras do seu mercado. Desenha o rótulo no OLIVED Studio; nós verificamo-lo, produzimo-lo e expedimo-lo.",
+      lead: "Engarrafamos o nosso azeite virgem extra com a sua marca, em vidro, PET ou lata. Peça primeiro um orçamento, envie a sua arte existente ou crie um rótulo no OLIVED Studio. A nossa equipa verifica os requisitos técnicos antes da produção.",
       studio: "Desenhe o seu rótulo no OLIVED Studio",
       quote: "Pedir orçamento",
       imageAlt: "Garrafas de azeite com rótulos em branco, prontas para a sua marca",
@@ -615,7 +626,7 @@ const pt: Dictionary = {
       items: [
         { title: "Um azeite rastreável", text: "Azeite de toda a Tunísia, armazenado e engarrafado por nós na região de Sfax. Cada lote é acompanhado do olival à sua garrafa." },
         { title: "Controlado antes de sair", text: "Cada lote é analisado antes da exportação, com os documentos que o seu importador e o seu mercado pedem." },
-        { title: "Rótulos pensados para o seu mercado", text: "Modelos com as menções obrigatórias para 25 países, e verificações de cada menção obrigatória, tamanho de texto e código de barras." },
+        { title: "Rótulos pensados para o seu mercado", text: "Modelos para 25 países e verificações automáticas ajudam a preparar o rótulo. Não são uma aprovação legal: o seu importador confirma o texto final." },
         { title: "Um só parceiro para toda a produção", text: "Garrafa, rótulo, caixa e expedição de um só fornecedor, na mesma encomenda e embalados em paletes normalizadas." },
       ],
     },
@@ -631,17 +642,17 @@ const pt: Dictionary = {
     steps: {
       title: "Da sua ideia à sua prateleira, em cinco passos",
       items: [
-        { title: "Escolha a garrafa", text: "Vidro, PET ou lata, o tamanho e o azeite: virgem extra convencional ou biológico." },
-        { title: "Desenhe o rótulo", text: "No OLIVED Studio: o seu logótipo, as suas cores e os seus textos, na frente e nos dois lados." },
-        { title: "Passe as verificações do mercado", text: "O Studio verifica cada menção obrigatória do seu mercado enquanto escreve." },
-        { title: "Revisão da OLIVED", text: "A nossa equipa revê o design consigo antes de qualquer impressão." },
+        { title: "Escolha o azeite e a embalagem", text: "Virgem extra convencional ou biológico, em vidro, PET ou lata, com a quantidade e o mercado. É o suficiente para um orçamento." },
+        { title: "Prepare o rótulo", text: "Envie a sua arte existente ou crie um novo design no OLIVED Studio. O Studio é opcional." },
+        { title: "Revisão técnica", text: "A nossa equipa verifica se o rótulo se ajusta à garrafa e pode ser impresso, e indica-lhe o que falta." },
+        { title: "A sua aprovação", text: "Nada é impresso antes de aprovar o rótulo final." },
         { title: "Produção e expedição", text: "Engarrafamos, embalamos e expedimos com os documentos de exportação do seu destino." },
       ],
     },
     studio: {
       eyebrow: "OLIVED Studio",
       title: "Desenhe o seu rótulo online e veja-o na garrafa",
-      text: "O OLIVED Studio é a nossa ferramenta de design online para importadores e distribuidores. Parta do modelo do seu mercado, torne-o seu e envie-no-lo para revisão.",
+      text: "O OLIVED Studio é a nossa ferramenta de design online, opcional, para importadores e distribuidores. Parta do modelo do seu mercado, adapte-o e envie-nos para revisão técnica.",
       points: [
         "As menções obrigatórias do seu mercado, prontas a preencher",
         "Mova, redimensione e mude o estilo de cada bloco; acrescente os seus logótipos",
@@ -650,7 +661,7 @@ const pt: Dictionary = {
         "Mensagens com a equipa OLIVED em cada design",
       ],
       button: "Abrir o OLIVED Studio",
-      account: "Crie uma conta para a sua empresa num minuto.",
+      account: "O Studio requer uma conta de empresa. Pode pedir um orçamento sem conta.",
       shots: [
         { alt: "OLIVED Studio: escolha da marca, do produto e da garrafa, com a pré-visualização 3D", caption: "1 · Escolha a marca, o produto e a garrafa" },
         { alt: "OLIVED Studio: design da frente do rótulo ao lado da garrafa em 3D", caption: "2 · Desenhe a frente e veja-a na garrafa" },
@@ -660,7 +671,7 @@ const pt: Dictionary = {
     },
     cta: {
       title: "Pronto para pôr o seu nome num azeite tunisino?",
-      text: "Desenhe o seu rótulo no Studio, ou fale-nos do seu projeto e preparamos um orçamento.",
+      text: "Peça um orçamento antes de preparar o rótulo, envie a sua arte existente ou crie-o no OLIVED Studio.",
       studio: "Começar no OLIVED Studio",
       quote: "Pedir orçamento",
     },
@@ -673,13 +684,12 @@ const pt: Dictionary = {
       email: "E-mail",
       phone: "Telefone",
       location: "Localização",
-      responseTime: "Prazo de resposta",
-      responseValue: "Em 24 horas úteis",
+      responseTime: "Resposta",
     },
     distributor: {
       eyebrow: "Rede de distribuição",
-      title: "Torne-se distribuidor da OLIVED",
-      text: "Estamos a estabelecer acordos de distribuição exclusiva em mercados-chave. Se é um importador ou distribuidor estabelecido à procura de uma fonte fiável de azeite tunisino premium, queremos conhecê-lo.",
+      title: "Represente a ORZETA no seu território",
+      text: "Para empresas que querem representar e distribuir a ORZETA num território. Indique-nos o território, os seus canais de venda e as suas atividades atuais. Para comprar produtos ORZETA para revenda, escolha ORZETA por grosso.",
       benefits: [
         { title: "Opções de território exclusivo", text: "Acordos de exclusividade de mercado para parceiros qualificados" },
         { title: "Apoio de marketing", text: "Materiais de venda, amostras e um gestor de conta dedicado" },
@@ -700,7 +710,7 @@ const pt: Dictionary = {
     variants: {
       contact: {
         submit: "Enviar o pedido",
-        note: "Respondemos em 24 horas úteis · Todos os pedidos são tratados com estrita confidencialidade",
+        note: "Todos os pedidos são tratados com estrita confidencialidade.",
       },
     },
     fullName: "Nome completo",
@@ -711,16 +721,13 @@ const pt: Dictionary = {
     emailPlaceholder: "voce@empresa.com",
     phone: "Telefone",
     phonePlaceholder: "+351 900 000 000",
-    country: "País / Destino",
+    country: "O seu país",
     destinationCountry: "País de destino",
     countryPlaceholder: "ex.: Portugal, EAU, EUA…",
-    interests: { bulk: "Azeite a granel", packagedOrzeta: "Embalado / ORZETA", privateLabel: "Marca própria", distributor: "Tornar-se distribuidor" },
-    organicPreference: "Convencional ou biológico",
+    organicPreference: "Categoria de azeite",
     selectOption: "Escolha uma opção",
     preferredFormat: "Formato preferido",
     selectFormat: "Escolha um formato",
-    volume: "Volume estimado",
-    selectRange: "Escolha um intervalo",
     targetSpec: "Especificação pretendida ou utilização",
     targetSpecPlaceholder: "ex.: utilização prevista ou especificação pretendida",
     message: "Mensagem",
@@ -737,16 +744,10 @@ const pt: Dictionary = {
       "Carton Totes": "Contentores de cartão",
       "Road Tanker": "Camião-cisterna",
       "Bulk Shipment": "Expedição a granel",
-      "Under 5 MT": "Menos de 5 t",
-      "5 – 20 MT": "5 – 20 t",
-      "20 – 100 MT": "20 – 100 t",
-      "100 – 500 MT": "100 – 500 t",
-      "500 MT +": "500 t +",
     },
     sending: "A enviar…",
     thanks: "Obrigado: recebemos o seu pedido.",
-    thanksText: "A nossa equipa de exportação responde em 24 horas úteis.",
-    thanksTextPending: "Guardámos o seu pedido. Se não tiver notícias nossas em 24 horas úteis, escreva para Contact@olived.tn.",
+    thanksTextPending: "Guardámos o seu pedido. Se não tiver notícias nossas, escreva para Contact@olived.tn.",
     another: "Enviar outro pedido",
     errors: {
       fullName: "O nome é obrigatório",
@@ -764,7 +765,9 @@ const pt: Dictionary = {
       server: "Verifique os campos assinalados.",
       rateLimit: "Demasiados pedidos a partir desta ligação. Tente mais tarde ou escreva para Contact@olived.tn.",
       tooLong: "Este texto é demasiado longo. Encurte-o, por favor.",
+      artwork: "Anexe um ficheiro PDF, PNG ou JPEG de 10 MB no máximo.",
     },
+    additional: "Requisitos adicionais",
   },
 };
 

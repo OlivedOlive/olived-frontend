@@ -5,6 +5,7 @@ import bottles from "@/assets/images/studio/bottles.jpg";
 import { RedirectIfLoggedIn } from "@/components/studio/RedirectIfLoggedIn";
 import { LanguageSwitcher } from "@/components/studio/LanguageSwitcher";
 import { StudioMark } from "@/components/studio/StudioMark";
+import { localizeHref } from "@/i18n/config";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 
 /** The line icon of each feature card, in the order of the catalog's landing.features. */
@@ -41,6 +42,9 @@ export default async function HomePage() {
               <Link href="/studio/register" className="studio-cta">{t.register} <span className="studio-arrow" aria-hidden="true">→</span></Link>
               <Link href="/studio/login" className="studio-cta-outline">{t.login}</Link>
             </div>
+            <p className="studio-hero-quote">
+              {t.quoteNote} <a href={`${localizeHref(locale, "/contact")}?interest=privateLabel#enquiry`}>{t.quoteLink} <span className="studio-arrow" aria-hidden="true">→</span></a>
+            </p>
             <ul className="studio-hero-points">
               {t.points.map((point) => <li key={point}>{point}</li>)}
             </ul>

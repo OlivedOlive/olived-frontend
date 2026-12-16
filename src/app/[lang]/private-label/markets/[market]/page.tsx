@@ -47,7 +47,7 @@ export default async function MarketPage({ params }: PageProps<"/[lang]/private-
   const { t, copy, href, locale } = ctx;
   const c = copy.market;
   const country = countryName(market.code, locale);
-  const quote = contactHref(href, { interest: "privateLabel", topic: `${t.privateLabel.hero.eyebrow} · ${country}` });
+  const quote = contactHref(href, { interest: "privateLabel", destination: country });
   const fields = [...commonLabelFields.map((f) => c.common[f]), ...market.extra.map((e) => c.extra[e])];
 
   return (
@@ -57,7 +57,7 @@ export default async function MarketPage({ params }: PageProps<"/[lang]/private-
       eyebrow={fill(c.eyebrow, { country })}
       title={fill(c.title, { country })}
       lead={fill(c.lead, { country })}
-      actions={{ primary: { href: STUDIO, label: fill(c.start, { country }) }, secondary: { href: quote, label: copy.ui.requestQuote } }}
+      actions={{ primary: { href: STUDIO, label: fill(c.start, { country }) }, secondary: { href: quote, label: t.common.requestQuote } }}
       cta={{
         title: t.privateLabel.cta.title,
         text: t.privateLabel.cta.text,

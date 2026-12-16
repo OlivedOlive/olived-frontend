@@ -4,7 +4,7 @@ import certEuOrganic from "@/assets/images/cert-eu-organic.jpg";
 import certUsdaOrganic from "@/assets/images/cert-usda-organic.jpg";
 import evooConventional from "@/assets/images/evoo-conventional.jpg";
 import evooOrganic from "@/assets/images/evoo-organic.png";
-import { PrefillLink, QuotePrefillProvider } from "@/components/forms/QuotePrefill";
+import { PrefillLink } from "@/components/forms/QuotePrefill";
 import { QuoteSection } from "@/components/forms/QuoteSection";
 import { Faq, Steps, Table } from "@/components/site/blocks";
 import { SectionIndex } from "@/components/site/SectionIndex";
@@ -95,176 +95,174 @@ export default async function BulkOliveOilPage() {
   ] as const;
 
   return (
-    <QuotePrefillProvider>
-      <UxPage>
-        <Hero
-          size="main"
-          image={coverOf("/bulk-olive-oil")}
-          tag={b.hero.eyebrow}
-          title={b.hero.title}
-          lead={b.hero.lead}
-          actions={[
-            { href: "#quote", label: b.cta.title },
-            { href: "#formats", label: copy.routes.bulkFormats.name },
-            { href: contactHref(href, { interest: "sample" }), label: copy.ui.requestSample },
-          ]}
+    <UxPage>
+      <Hero
+        size="main"
+        image={coverOf("/bulk-olive-oil")}
+        tag={b.hero.eyebrow}
+        title={b.hero.title}
+        lead={b.hero.lead}
+        actions={[
+          { href: "#quote", label: b.cta.title },
+          { href: "#formats", label: copy.routes.bulkFormats.name },
+          { href: contactHref(href, { interest: "sample" }), label: t.common.categories.sample },
+        ]}
+      />
+
+      {/* 01 — the two grades */}
+      <Band id="find-oil" n={1} tag={b.hero.eyebrow} title={b.tabsLabel}>
+        {gradeRows.map((row, i) => (
+          <div key={row.key} className={i % 2 ? "ux-feature ux-feature-reverse" : "ux-feature"}>
+            <div className="ux-feature-media">
+              <Image src={row.image} alt={row.d.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
+            </div>
+            <div className="ux-feature-copy">
+              <div>
+                <span className="ux-kicker">{row.d.tab}</span>
+                <h3>{row.d.title}</h3>
+                <p>{row.d.text}</p>
+              </div>
+              {row.meta}
+              <div>
+                <div className="ux-actions">
+                  <PrefillLink className="ux-button ux-button-primary" prefill={row.prefill}>
+                    <span>{b.requestOil}</span>
+                    <i aria-hidden="true">→</i>
+                  </PrefillLink>
+                  <Button href={href(gradePath(row.key))} label={copy.bulkGrade.specTitle} variant="ghost" />
+                </div>
+                <p className="s-note" style={{ marginTop: 14 }}>
+                  {row.d.footnote}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </Band>
+
+      {/* 02 — six shipment formats, compared */}
+      <Band
+        id="formats"
+        n={2}
+        tone="card"
+        tag={b.formats.eyebrow}
+        title={b.formats.title}
+        lead={b.formats.lead}
+        side={
+          <div className="ux-actions">
+            <Button href={href("/bulk-olive-oil/formats")} label={copy.routes.bulkFormats.name} variant="ghost" />
+            <Button href={href("/bulk-olive-oil/calculator")} label={copy.routes.bulkCalculator.name} variant="ghost" />
+          </div>
+        }
+      >
+        <Table
+          caption={b.formats.title}
+          head={[b.analysis.tableFormat, b.formats.labels.capacity, b.formats.labels.container, b.formats.labels.best, ""]}
+          rows={bulkFormats.map((f, i) => {
+            const item = b.formats.items[i]!;
+            return [
+              <a key="name" href={`${href("/bulk-olive-oil/formats")}#${f.id}`}>{item.name}</a>,
+              <span key="capacity" dir="auto">{item.capacity}</span>,
+              item.container,
+              item.best,
+              <PrefillLink key="ask" className="ux-button ux-button-text" prefill={{ format: f.enquiry }}>
+                <span>{t.common.requestQuote}</span>
+                <i aria-hidden="true">→</i>
+              </PrefillLink>,
+            ];
+          })}
+          note={copy.business.quality.capacityNote}
         />
+      </Band>
 
-        {/* 01 — the two grades */}
-        <Band id="find-oil" n={1} tag={b.hero.eyebrow} title={b.tabsLabel}>
-          {gradeRows.map((row, i) => (
-            <div key={row.key} className={i % 2 ? "ux-feature ux-feature-reverse" : "ux-feature"}>
-              <div className="ux-feature-media">
-                <Image src={row.image} alt={row.d.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
-              </div>
-              <div className="ux-feature-copy">
-                <div>
-                  <span className="ux-kicker">{row.d.tab}</span>
-                  <h3>{row.d.title}</h3>
-                  <p>{row.d.text}</p>
-                </div>
-                {row.meta}
-                <div>
-                  <div className="ux-actions">
-                    <PrefillLink className="ux-button ux-button-primary" prefill={row.prefill}>
-                      <span>{b.requestOil}</span>
-                      <i aria-hidden="true">→</i>
-                    </PrefillLink>
-                    <Button href={href(gradePath(row.key))} label={copy.bulkGrade.specTitle} variant="ghost" />
+      {/* 03 — which format for which volume */}
+      <Band id="choose-format" n={3} tag={b.analysis.eyebrow} title={b.analysis.title} lead={b.analysis.lead}>
+        <div className="bulk-analysis">
+          <figure className="bulk-chart">
+            <figcaption>{b.analysis.chartTitle}</figcaption>
+            <table className="sr-only">
+              <caption>{b.analysis.tableCaption}</caption>
+              <thead>
+                <tr>
+                  <th>{b.analysis.tableFormat}</th>
+                  <th>{b.analysis.tableLitres}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {formats.map((f, i) =>
+                  f.litres ? (
+                    <tr key={i}>
+                      <th>{b.formats.items[i]!.name}</th>
+                      <td dir="ltr">{litres(f.litres)}</td>
+                    </tr>
+                  ) : null,
+                )}
+              </tbody>
+            </table>
+            <div className="bulk-bars" aria-hidden="true">
+              {formats.map((f, i) => {
+                if (!f.litres) return null;
+                const [low, high] = f.litres;
+                const name = b.formats.items[i]!.name;
+                return (
+                  <div key={i} className="bulk-bar" title={`${name}: ${litres(f.litres)}`}>
+                    <span className="bulk-bar-name">{name}</span>
+                    <span className="bulk-bar-track">
+                      <span className="bulk-bar-fill" style={{ width: `${(low / CHART_MAX) * 100}%` }} />
+                      {high > low && (
+                        <span
+                          className="bulk-bar-range"
+                          style={{ insetInlineStart: `${(low / CHART_MAX) * 100}%`, width: `${((high - low) / CHART_MAX) * 100}%` }}
+                        />
+                      )}
+                    </span>
+                    <span className="bulk-bar-value" dir="ltr">
+                      {litres(f.litres)}
+                    </span>
                   </div>
-                  <p className="s-note" style={{ marginTop: 14 }}>
-                    {row.d.footnote}
-                  </p>
-                </div>
-              </div>
+                );
+              })}
             </div>
-          ))}
-        </Band>
+            <p className="bulk-chart-note">{chartNote}</p>
+          </figure>
 
-        {/* 02 — six shipment formats, compared */}
-        <Band
-          id="formats"
-          n={2}
-          tone="card"
-          tag={b.formats.eyebrow}
-          title={b.formats.title}
-          lead={b.formats.lead}
-          side={
-            <div className="ux-actions">
-              <Button href={href("/bulk-olive-oil/formats")} label={copy.routes.bulkFormats.name} variant="ghost" />
-              <Button href={href("/bulk-olive-oil/calculator")} label={copy.routes.bulkCalculator.name} variant="ghost" />
-            </div>
-          }
-        >
-          <Table
-            caption={b.formats.title}
-            head={[b.analysis.tableFormat, b.formats.labels.capacity, b.formats.labels.container, b.formats.labels.best, ""]}
-            rows={bulkFormats.map((f, i) => {
-              const item = b.formats.items[i]!;
-              return [
-                <a key="name" href={`${href("/bulk-olive-oil/formats")}#${f.id}`}>{item.name}</a>,
-                <span key="capacity" dir="auto">{item.capacity}</span>,
-                item.container,
-                item.best,
-                <PrefillLink key="ask" className="ux-button ux-button-text" prefill={{ format: f.enquiry }}>
-                  <span>{copy.ui.requestQuote}</span>
-                  <i aria-hidden="true">→</i>
-                </PrefillLink>,
-              ];
-            })}
-            note={copy.business.quality.capacityNote}
-          />
-        </Band>
-
-        {/* 03 — which format for which volume */}
-        <Band id="choose-format" n={3} tag={b.analysis.eyebrow} title={b.analysis.title} lead={b.analysis.lead}>
-          <div className="bulk-analysis">
-            <figure className="bulk-chart">
-              <figcaption>{b.analysis.chartTitle}</figcaption>
-              <table className="sr-only">
-                <caption>{b.analysis.tableCaption}</caption>
-                <thead>
-                  <tr>
-                    <th>{b.analysis.tableFormat}</th>
-                    <th>{b.analysis.tableLitres}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {formats.map((f, i) =>
-                    f.litres ? (
-                      <tr key={i}>
-                        <th>{b.formats.items[i]!.name}</th>
-                        <td dir="ltr">{litres(f.litres)}</td>
-                      </tr>
-                    ) : null,
-                  )}
-                </tbody>
-              </table>
-              <div className="bulk-bars" aria-hidden="true">
-                {formats.map((f, i) => {
-                  if (!f.litres) return null;
-                  const [low, high] = f.litres;
-                  const name = b.formats.items[i]!.name;
-                  return (
-                    <div key={i} className="bulk-bar" title={`${name}: ${litres(f.litres)}`}>
-                      <span className="bulk-bar-name">{name}</span>
-                      <span className="bulk-bar-track">
-                        <span className="bulk-bar-fill" style={{ width: `${(low / CHART_MAX) * 100}%` }} />
-                        {high > low && (
-                          <span
-                            className="bulk-bar-range"
-                            style={{ insetInlineStart: `${(low / CHART_MAX) * 100}%`, width: `${((high - low) / CHART_MAX) * 100}%` }}
-                          />
-                        )}
-                      </span>
-                      <span className="bulk-bar-value" dir="ltr">
-                        {litres(f.litres)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="bulk-chart-note">{chartNote}</p>
-            </figure>
-
-            <div className="bulk-guide">
-              <h3>{b.analysis.guideTitle}</h3>
-              <ol>
-                {b.analysis.guide.map((row) => (
-                  <li key={row.volume}>
-                    <span className="bulk-guide-volume">{row.volume}</span>
-                    <span className="bulk-guide-format">{row.format}</span>
-                    <span className="bulk-guide-why">{row.why}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+          <div className="bulk-guide">
+            <h3>{b.analysis.guideTitle}</h3>
+            <ol>
+              {b.analysis.guide.map((row) => (
+                <li key={row.volume}>
+                  <span className="bulk-guide-volume">{row.volume}</span>
+                  <span className="bulk-guide-format">{row.format}</span>
+                  <span className="bulk-guide-why">{row.why}</span>
+                </li>
+              ))}
+            </ol>
           </div>
-        </Band>
+        </div>
+      </Band>
 
-        {/* 04 — how buying works */}
-        <Band
-          id="process"
-          n={4}
-          tone="card"
-          tag={b.process.eyebrow}
-          title={b.process.title}
-          side={<Button href={href("/bulk-olive-oil/how-to-buy")} label={copy.routes.bulkBuying.name} variant="ghost" />}
-        >
-          <div>
-            <Steps items={b.process.steps} />
-          </div>
-        </Band>
+      {/* 04 — how buying works */}
+      <Band
+        id="process"
+        n={4}
+        tone="card"
+        tag={b.process.eyebrow}
+        title={b.process.title}
+        side={<Button href={href("/bulk-olive-oil/how-to-buy")} label={copy.routes.bulkBuying.name} variant="ghost" />}
+      >
+        <div>
+          <Steps items={b.process.steps} />
+        </div>
+      </Band>
 
-        {/* 05 — questions */}
-        <Band id="faq" n={5} tag={b.faq.eyebrow} title={b.faq.title}>
-          <Faq items={b.faq.items} />
-        </Band>
+      {/* 05 — questions */}
+      <Band id="faq" n={5} tag={b.faq.eyebrow} title={b.faq.title}>
+        <Faq items={b.faq.items} />
+      </Band>
 
-        <SectionIndex path="/bulk-olive-oil" n={6} />
+      <SectionIndex path="/bulk-olive-oil" n={6} />
 
-        <QuoteSection source="bulk" type="bulk" id="quote" title={b.cta.title} text={b.cta.text} />
-      </UxPage>
-    </QuotePrefillProvider>
+      <QuoteSection source="bulk" type="bulk" id="quote" title={b.cta.title} text={b.cta.text} />
+    </UxPage>
   );
 }

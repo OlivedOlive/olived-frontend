@@ -28,17 +28,17 @@ const ko: Dictionary = {
         "전문 바이어를 위한 튀니지산 벌크 엑스트라 버진 올리브오일 — 플렉시탱크, IBC, 드럼 중 사업에 맞는 규격과 운송 형태를 선택하세요.",
     },
     packaged: {
-      title: "ORZETA 올리브오일 — Sun, Grove, Organic 시그니처 | OLIVED 튀니지",
-      description: "OLIVED의 ORZETA: 냉압착한 100% 튀니지산 엑스트라 버진 올리브오일 세 가지 시그니처. 가열 요리에는 Sun, 마무리에는 Grove, 정성스러운 일상 요리에는 Organic. 유리병, PET, 캔으로 제공합니다.",
+      title: "ORZETA 올리브오일 도매 및 유통 | OLIVED 튀니지",
+      description: "ORZETA는 튀니지산 엑스트라 버진 올리브오일로 구성된 OLIVED의 브랜드 제품군으로, 유리병, PET, 캔 형태로 해외 도매 및 유통용으로 공급됩니다.",
     },
     privateLabel: {
       title: "튀니지산 올리브오일 자체 브랜드 — 당신의 브랜드, 우리의 오일 | OLIVED",
-      description: "튀니지산 엑스트라 버진 올리브오일을 당신의 브랜드로 유리병, PET, 캔에 담아드립니다. OLIVED Studio에서 자동 라벨 검사와 3D 미리보기로 시장에 맞는 라벨을 디자인하세요.",
+      description: "귀사 브랜드로 유리병, PET, 캔에 담는 튀니지산 엑스트라 버진 올리브오일. 먼저 견적을 요청하거나, 기존 디자인을 보내거나, OLIVED Studio에서 라벨을 디자인하세요.",
     },
     contact: {
       title: "문의 및 견적 요청 | OLIVED — 프리미엄 튀니지 올리브오일",
       description:
-        "벌크 견적이나 ORZETA 완제품 컬렉션에 대해 OLIVED에 문의하세요. 영업일 기준 24시간 이내에 답변드립니다.",
+        "벌크 올리브오일, ORZETA 도매, 자체 브랜드 생산, 유통 파트너십 또는 샘플에 대해 OLIVED에 문의하세요.",
     },
   },
 
@@ -56,7 +56,7 @@ const ko: Dictionary = {
       quality: "품질",
       bulk: "벌크 올리브오일",
       packaged: "ORZETA 유통",
-      privateLabel: "자체 브랜드",
+      privateLabel: "자체 브랜드 생산",
       orzeta: "ORZETA",
       contact: "문의",
     },
@@ -72,7 +72,13 @@ const ko: Dictionary = {
     themeSystem: "시스템 설정",
     whatsapp: "WhatsApp으로 OLIVED와 채팅",
     address: "Rue Saltianya, Sfax, Tunisia (튀니지)",
-    becomeDistributor: "유통 파트너 되기",
+    categories: {
+      packaged: "ORZETA 도매",
+      distributor: "유통 파트너십",
+      sample: "샘플 요청",
+      general: "일반 문의",
+    },
+    response: "수출팀이 최대한 빨리 문의에 답변드리겠습니다.",
   },
 
   footer: {
@@ -179,11 +185,6 @@ const ko: Dictionary = {
         ],
       },
       offer: {
-        cards: [
-          { title: "벌크 올리브오일", text: "엑스트라 버진, 관행 및 유기농. 드럼과 IBC부터 플렉시탱크까지." },
-          { title: "자사 브랜드 ORZETA", text: "하나의 원산지, 세 가지 표현: 가열 요리에는 Sun, 마무리에는 Grove, 그리고 Organic." },
-          { title: "자체 브랜드", text: "같은 오일을 유리병, PET, 캔에 담아 당신의 라벨로." },
-        ],
         photoAlts: [
           "벌크 올리브오일 수출용 컨테이너",
           "세 가지 ORZETA 병: Sun, Grove, Organic",
@@ -240,7 +241,7 @@ const ko: Dictionary = {
     },
     cta: {
       title: "필요한 것을 알려주세요",
-      text: "제품, 예상 물량, 목적지를 알려주세요. 수출팀이 영업일 기준 24시간 이내에 답변드립니다.",
+      text: "제품, 예상 수량, 목적지를 알려 주세요. 수출팀이 답변을 준비해 드립니다.",
     },
   },
 
@@ -326,7 +327,7 @@ const ko: Dictionary = {
     certsLabel: "인증 및 국제 규정 준수",
     cta: {
       title: "인증 자료를 요청하세요",
-      text: "IOC, ONH, FDA 서류와 실험실 보고서 — 영업일 기준 24시간 이내에 보내드립니다.",
+      text: "IOC·ONH 서류와 실험실 보고서를 요청 시 보내 드립니다.",
       secondary: "등급 알아보기",
     },
   },
@@ -480,8 +481,6 @@ const ko: Dictionary = {
       kicker: "ORZETA 라인업",
       titleSoft: "하나의 원산지.",
       titleStrong: "세 가지 표현.",
-      primary: "라인업 보기",
-      secondary: "가격표 요청",
       meta: [
         { label: "시그니처", value: "Sun · Grove · Organic" },
         { label: "용량", value: "250 ml~5 L" },
@@ -491,12 +490,12 @@ const ko: Dictionary = {
     collection: {
       eyebrow: "제품",
       title: "세 가지 시그니처, 하나의 라벨 시스템",
-      lead: "라벨 색이 사용법을 알려줍니다.",
+      lead: "진열대에서 각자의 자리가 분명한 세 가지 제품, 라벨 색으로 구별됩니다.",
       sun: {
         imageAlt: "주황색 라벨의 750 ml 병에 담긴 ORZETA Sun Signature 엑스트라 버진 올리브오일",
         kicker: "일상의 필수품",
         title: "ORZETA Sun Signature",
-        text: "가열 요리용: 볶음, 로스트, 오븐 구이 채소, 일상 요리에.",
+        text: "일상 조리용 오일로, 슈퍼마켓과 식료품점 진열대, 전문 주방에 적합합니다.",
         chips: ["햇살", "풍성함", "일상", "지중해"],
         note: "햇살과 함께 요리하세요",
       },
@@ -504,7 +503,7 @@ const ko: Dictionary = {
         imageAlt: "짙은 초록 라벨의 1 L 병에 담긴 ORZETA Grove Signature 엑스트라 버진 올리브오일",
         kicker: "마무리의 필수품",
         title: "ORZETA Grove Signature",
-        text: "생으로 마무리: 샐러드, 부라타, 후무스, 빵, 또는 어떤 요리에든 한 줄기.",
+        text: "마무리용 오일로, 고급 식료품점, 델리, 레스토랑 테이블에 적합합니다.",
         chips: ["우아함", "신선함", "향긋함", "마무리"],
         note: "올리브 농원으로 마무리하세요",
       },
@@ -512,19 +511,19 @@ const ko: Dictionary = {
         imageAlt: "크림색 라벨의 1 L 병에 담긴 ORZETA Organic Signature 엑스트라 버진 올리브오일",
         kicker: "유기농 필수품",
         title: "ORZETA Organic Signature",
-        text: "유기농 인증(EU·USDA). 유기농 매장, 건강식품 진열대, 일상 요리를 위해.",
+        text: "유기농 인증(EU, USDA) 오일로, 유기농 전문점과 건강식품점에 적합합니다.",
         chips: ["유기농", "진정성", "세심함", "일상"],
         note: "유기농 인증",
       },
     },
     editorial: {
       eyebrow: "ORZETA Signature",
-      title: "금과 올리브나무를 하나의 이름에",
-      text: "Orzeta라는 이름은 ‘or’(금)와 올리브나무를 합친 것입니다. 모든 병에는 튀니지 농원의 빛과 그것을 수확하는 손의 정성이 담겨 있습니다.",
+      title: "진열대에서 쉽게 알아보는 하나의 브랜드",
+      text: "Orzeta라는 이름은 금(or)과 올리브나무를 결합한 것입니다. 모든 병과 캔에 하나의 라벨 체계를 적용해 입점, 진열, 재주문이 간편합니다.",
       notes: [
         { title: "하나의 원산지", text: "페니키아 시대부터 올리브오일을 만들어 온 땅의 100% 튀니지산 엑스트라 버진 올리브오일." },
         { title: "냉압착", text: "오일의 향을 지키기 위해 수확 후 몇 시간 이내에 27 °C 이하로 착유." },
-        { title: "단일 원산지", text: "직접 수확하고, 착유하고, 포장하고, 배송하며, 농원에서 병까지 완전히 추적할 수 있습니다." },
+        { title: "로트별 추적 가능", text: "각 로트를 수확부터 병입까지 추적하며 분석 결과와 수출 서류를 함께 제공합니다." },
         { title: "하나의 라벨 시스템", text: "가장 작은 병부터 가장 큰 캔까지, 라인업이 한눈에 알아보입니다." },
       ],
     },
@@ -579,11 +578,11 @@ const ko: Dictionary = {
     },
     website: {
       eyebrow: "ORZETA 웹사이트",
-      title: "orzeta.com에서 ORZETA를 만나보세요",
-      text: "orzeta.com은 브랜드의 공식 웹사이트입니다. 세 가지 시그니처를 자세히 소개하고, 오일별 지중해 레시피를 공유하며, 브랜드 이야기를 전합니다. 프랑스어, 영어, 아랍어로 제공됩니다.",
+      title: "브랜드 공식 웹사이트 orzeta.com",
+      text: "orzeta.com은 세 가지 Signature를 소비자에게 소개하고 거래 파트너용 페이지를 제공합니다. 제품이 귀사 시장에 도착할 때 브랜드 소개가 이미 준비되어 있습니다. 프랑스어, 영어, 아랍어 지원.",
       points: [
         "Sun, Grove, Organic을 250 ml~1 L의 Marasca 및 Dorica 병으로",
-        "각각 알맞은 오일과 짝지은 지중해 레시피 9가지",
+        "소비자에게 알맞은 오일을 알려 주는 레시피",
         "ORZETA 이야기: 튀니지에서 태어나 세계를 위해 만들어진",
         "유통업체, 레스토랑, 고급 식료품점, 기업 선물을 위한 파트너 페이지",
       ],
@@ -594,17 +593,29 @@ const ko: Dictionary = {
     cta: {
       title: "주문을 조합하고 바로 선적하세요",
       text: "용량과 시그니처를 한 주문에 조합할 수 있으며, 수출용 상자에 담아 표준 팔레트에 적재합니다. 가격표나 물량별 견적을 요청하세요.",
-      primary: "가격표 요청",
-      secondary: "견적 문의",
+      primary: "도매 견적 요청",
+      secondary: "유통 기회 살펴보기",
+      catalogue: "상업 카탈로그 다운로드",
+      samples: "제품 샘플 요청",
+    },
+    data: {
+      title: "거래 정보",
+      sizes: "소재 및 용량",
+      cartons: "카톤당 수량",
+      codes: "SKU 및 EAN 코드",
+      dimensions: "병·카톤 치수 및 중량",
+      pallets: "팔레트 구성",
+      shelfLife: "유통기한 및 보관 조건",
+      markets: "공급 가능 시장",
     },
   },
 
   privateLabel: {
     hero: {
-      eyebrow: "자체 브랜드",
+      eyebrow: "자체 브랜드 생산",
       title: "당신의 브랜드.",
       titleStrong: "우리의 튀니지 올리브오일.",
-      lead: "엑스트라 버진 올리브오일을 당신의 라벨로 유리병, PET, 캔에 담아 당신 시장의 진열대에 바로 올릴 수 있게 준비합니다. 라벨은 OLIVED Studio에서 디자인하고, 검토, 생산, 선적은 우리가 맡습니다.",
+      lead: "당사의 엑스트라 버진 올리브오일을 귀사 브랜드로 유리병, PET, 캔에 담아 드립니다. 먼저 견적을 요청하거나, 기존 디자인을 보내거나, OLIVED Studio에서 라벨을 디자인하세요. 생산 전에 당사 팀이 기술 요건을 검토합니다.",
       studio: "OLIVED Studio에서 라벨 디자인하기",
       quote: "견적 요청",
       imageAlt: "당신의 브랜드를 기다리는 빈 라벨의 올리브오일 병",
@@ -615,7 +626,7 @@ const ko: Dictionary = {
       items: [
         { title: "추적 가능한 오일", text: "튀니지 전역의 오일을 스팍스 지역에서 직접 저장하고 병입합니다. 모든 로트를 농원에서 당신의 병까지 추적합니다." },
         { title: "선적 전 검사", text: "모든 로트를 수출 전에 분석하고, 수입업체와 시장이 요구하는 서류를 함께 제공합니다." },
-        { title: "시장에 맞춘 라벨", text: "25개국의 필수 문구가 담긴 템플릿과, 모든 필수 표시, 글자 크기, 바코드 검사." },
+        { title: "시장에 맞춘 라벨", text: "25개국 템플릿과 자동 검사가 라벨 준비를 도와 드립니다. 법적 승인은 아니며, 최종 문구는 귀사의 수입업체가 확인합니다." },
         { title: "전 과정을 하나의 파트너와", text: "병, 라벨, 상자, 선적을 한 공급업체에서, 한 주문으로 묶어 표준 팔레트에 포장합니다." },
       ],
     },
@@ -631,17 +642,17 @@ const ko: Dictionary = {
     steps: {
       title: "아이디어에서 진열대까지, 다섯 단계",
       items: [
-        { title: "병 선택", text: "유리병, PET 또는 캔, 크기, 그리고 오일: 관행 또는 유기농 엑스트라 버진." },
-        { title: "라벨 디자인", text: "OLIVED Studio에서: 로고, 색상, 문구를 앞면과 양옆에." },
-        { title: "시장 검사 통과", text: "입력하는 동안 Studio가 시장의 모든 필수 표시를 검사합니다." },
-        { title: "OLIVED 검토", text: "인쇄하기 전에 우리 팀이 당신과 함께 디자인을 검토합니다." },
+        { title: "오일과 포장 선택", text: "일반 또는 유기농 엑스트라 버진, 유리병·PET·캔, 수량과 시장. 견적에는 이것으로 충분합니다." },
+        { title: "라벨 준비", text: "기존 디자인을 보내거나 OLIVED Studio에서 새로 만드세요. Studio 사용은 선택 사항입니다." },
+        { title: "기술 검토", text: "라벨이 병에 맞고 인쇄 가능한지 당사 팀이 확인하고 부족한 점을 알려 드립니다." },
+        { title: "귀사의 승인", text: "최종 라벨을 승인하기 전에는 아무것도 인쇄하지 않습니다." },
         { title: "생산 및 선적", text: "목적지에 맞는 수출 서류와 함께 병입, 포장, 선적합니다." },
       ],
     },
     studio: {
       eyebrow: "OLIVED Studio",
       title: "온라인으로 라벨을 디자인하고 병에서 확인하세요",
-      text: "OLIVED Studio는 수입업체와 유통업체를 위한 온라인 디자인 도구입니다. 시장 템플릿에서 시작해 나만의 디자인으로 만들고, 검토를 위해 보내주세요.",
+      text: "OLIVED Studio는 수입업체와 유통업체를 위한 선택형 온라인 디자인 도구입니다. 시장 템플릿에서 시작해 귀사에 맞게 바꾸고 기술 검토를 위해 보내 주세요.",
       points: [
         "시장에 필요한 문구가 바로 입력할 수 있게 준비",
         "모든 블록을 이동, 크기 조절, 스타일 변경하고 로고를 추가",
@@ -650,7 +661,7 @@ const ko: Dictionary = {
         "디자인마다 OLIVED 팀과 메시지 주고받기",
       ],
       button: "OLIVED Studio 열기",
-      account: "1분 만에 회사 계정을 만드세요.",
+      account: "Studio를 이용하려면 회사 계정이 필요합니다. 견적은 계정 없이도 요청할 수 있습니다.",
       shots: [
         { alt: "OLIVED Studio: 3D 미리보기와 함께 브랜드, 제품, 병을 선택하는 화면", caption: "1 · 브랜드, 제품, 병 선택" },
         { alt: "OLIVED Studio: 3D 병 옆에서 라벨 앞면을 디자인하는 화면", caption: "2 · 앞면을 디자인하고 병에서 확인" },
@@ -660,7 +671,7 @@ const ko: Dictionary = {
     },
     cta: {
       title: "튀니지 올리브오일에 당신의 이름을 올릴 준비가 되셨나요?",
-      text: "Studio에서 라벨을 디자인하거나, 프로젝트를 알려주시면 견적을 준비해 드립니다.",
+      text: "라벨을 준비하기 전에 견적을 요청하거나, 기존 디자인을 보내거나, OLIVED Studio에서 디자인하세요.",
       studio: "OLIVED Studio에서 시작하기",
       quote: "견적 요청",
     },
@@ -673,13 +684,12 @@ const ko: Dictionary = {
       email: "이메일",
       phone: "전화",
       location: "위치",
-      responseTime: "답변 시간",
-      responseValue: "영업일 기준 24시간 이내",
+      responseTime: "답변",
     },
     distributor: {
       eyebrow: "유통 네트워크",
-      title: "OLIVED 유통 파트너가 되세요",
-      text: "주요 시장에서 독점 유통 계약을 적극적으로 맺고 있습니다. 믿을 수 있는 프리미엄 튀니지 올리브오일 공급처를 찾는 기존 수입업체나 유통업체라면 연락 주세요.",
+      title: "귀사 지역에서 ORZETA를 대표하세요",
+      text: "특정 지역에서 ORZETA를 대표하고 유통하려는 기업을 위한 것입니다. 지역, 판매 채널, 현재 사업을 알려 주세요. 재판매용 ORZETA 제품 구매는 ORZETA 도매를 선택하세요.",
       benefits: [
         { title: "독점 지역 옵션", text: "자격을 갖춘 파트너에게 시장 독점 계약 제공" },
         { title: "마케팅 지원", text: "판매 자료, 샘플, 전담 담당자" },
@@ -700,7 +710,7 @@ const ko: Dictionary = {
     variants: {
       contact: {
         submit: "요청 보내기",
-        note: "영업일 기준 24시간 이내에 답변드립니다 · 모든 문의는 엄격히 비공개로 처리됩니다",
+        note: "모든 문의는 엄격히 비공개로 처리됩니다.",
       },
     },
     fullName: "성명",
@@ -711,16 +721,13 @@ const ko: Dictionary = {
     emailPlaceholder: "you@company.co.kr",
     phone: "전화",
     phonePlaceholder: "+82 00 0000 0000",
-    country: "국가 / 목적지",
+    country: "귀사 소재 국가",
     destinationCountry: "목적지 국가",
     countryPlaceholder: "예: 한국, 아랍에미리트, 미국…",
-    interests: { bulk: "벌크 올리브오일", packagedOrzeta: "완제품 / ORZETA", privateLabel: "자체 브랜드(PB)", distributor: "유통 파트너 되기" },
-    organicPreference: "관행 또는 유기농",
+    organicPreference: "올리브오일 등급",
     selectOption: "옵션 선택",
     preferredFormat: "선호 형태",
     selectFormat: "형태 선택",
-    volume: "예상 물량",
-    selectRange: "범위 선택",
     targetSpec: "목표 규격 또는 용도",
     targetSpecPlaceholder: "예: 사용 목적 또는 목표 규격",
     message: "메시지",
@@ -737,16 +744,10 @@ const ko: Dictionary = {
       "Carton Totes": "카톤 토트",
       "Road Tanker": "탱크로리",
       "Bulk Shipment": "벌크 해상 운송",
-      "Under 5 MT": "5톤 미만",
-      "5 – 20 MT": "5 – 20톤",
-      "20 – 100 MT": "20 – 100톤",
-      "100 – 500 MT": "100 – 500톤",
-      "500 MT +": "500톤 이상",
     },
     sending: "보내는 중…",
     thanks: "감사합니다 — 문의가 접수되었습니다.",
-    thanksText: "수출팀이 영업일 기준 24시간 이내에 답변드립니다.",
-    thanksTextPending: "요청을 저장했습니다. 영업일 기준 24시간 이내에 연락이 없으면 Contact@olived.tn으로 이메일을 보내주세요.",
+    thanksTextPending: "요청을 저장했습니다. 연락이 없으면 Contact@olived.tn으로 이메일을 보내 주세요.",
     another: "다른 문의 보내기",
     errors: {
       fullName: "성명을 입력하세요",
@@ -764,7 +765,9 @@ const ko: Dictionary = {
       server: "표시된 항목을 확인하세요.",
       rateLimit: "이 연결에서 너무 많은 문의가 왔습니다. 나중에 다시 시도하거나 Contact@olived.tn으로 이메일을 보내주세요.",
       tooLong: "텍스트가 너무 깁니다. 줄여주세요.",
+      artwork: "10MB 이하의 PDF, PNG 또는 JPEG 파일을 첨부하세요.",
     },
+    additional: "추가 요구사항",
   },
 };
 

@@ -25,7 +25,7 @@ export default async function BulkCalculatorPage() {
       eyebrow={c.eyebrow}
       title={c.title}
       lead={c.lead}
-      cta={{ title: t.bulk.cta.title, text: t.bulk.cta.text, primary: { href: quote, label: copy.ui.requestQuote } }}
+      cta={{ title: t.bulk.cta.title, text: t.bulk.cta.text, primary: { href: quote, label: t.common.requestQuote } }}
     >
       <Section id="calculator">
         <VolumeCalculator l={c} locale={locale} formats={t.bulk.formats.items.map((f) => f.name)} quoteHref={quote} />

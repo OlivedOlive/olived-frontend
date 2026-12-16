@@ -1,41 +1,77 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { ArrowRight } from "@/components/icons";
 import type { SiteCopy } from "@/content/copy";
+import { localeLabel } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { submitEnquiry, validateEnquiry, type EnquiryPayload, type EnquirySource, type FieldErrors, type Interest } from "@/lib/enquiry";
-import { useQuotePrefill } from "./QuotePrefill";
+import {
+  ARTWORK_TYPES,
+  DETAIL_MAX,
+  isArtwork,
+  newRequestId,
+  submitEnquiry,
+  uploadArtwork,
+  validateEnquiry,
+  type DetailKey,
+  type EnquiryPayload,
+  type EnquirySource,
+  type FieldErrors,
+  type Interest,
+} from "@/lib/enquiry";
+import { clearDraft, useFormDraft, writeDraft, type FormValues } from "@/lib/form-draft";
 
 type FormText = Dictionary["form"];
 type QuoteText = SiteCopy["quote"];
-type OptionValue = keyof FormText["options"];
+type Choice = { value: string; label: string };
 
 // Values go to the sales team in English, whatever language the buyer uses; only labels are translated.
-const VOLUME_RANGES: OptionValue[] = ["Under 5 MT", "5 – 20 MT", "20 – 100 MT", "100 – 500 MT", "500 MT +"];
-const ORGANIC_PREFERENCES: OptionValue[] = ["Conventional", "Organic", "No preference"];
-const FORMATS: OptionValue[] = ["Carton Totes", "Food-Grade Drums", "IBC 1000L", "Flexitank", "Road Tanker", "Bulk Shipment", "Not sure yet"];
-const INCOTERMS = ["EXW", "FCA", "FOB", "CFR", "CIF", "DAP"] as const;
+const CATEGORIES = ["Conventional", "Organic", "No preference"] as const;
+const FORMATS = ["Carton Totes", "Food-Grade Drums", "IBC 1000L", "Flexitank", "Road Tanker", "Bulk Shipment", "Not sure yet"] as const;
+const INCOTERMS = ["EXW", "FCA", "FOB", "CFR", "CIF", "DAP"];
+const UNITS = ["MT", "Litres", "Containers"] as const;
+const BUSINESS_TYPES = ["Retailer", "Importer", "Wholesaler", "Foodservice", "Online", "Other"] as const;
 const MATERIALS = [
   ["Glass", "glass"],
   ["PET", "pet"],
   ["Tin", "tin"],
 ] as const;
-const TYPES: Interest[] = ["bulk", "privateLabel", "packaged", "distributor", "sample", "general"];
+/** The four ways to start a private label; "have" is the one that takes a file. */
+const ARTWORK = [
+  ["I already have artwork", "have"],
+  ["I need design assistance", "help"],
+  ["I want to use OLIVED Studio", "studio"],
+  ["I want a quotation before preparing artwork", "quote"],
+] as const;
+const HAVE_ARTWORK = ARTWORK[0][0];
+const TYPES: Interest[] = ["bulk", "packaged", "distributor", "privateLabel", "sample", "general"];
 
-type Choice = { value: string; label: string };
-type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; reference?: string; confirmed: boolean; email: string; mailed: boolean } | { kind: "error"; message: string };
+type FieldDef = {
+  name: string;
+  label: string;
+  full?: boolean;
+  required?: boolean;
+  placeholder?: string;
+  max?: number;
+} & (
+  | { kind: "text"; numeric?: boolean; input?: "email" | "tel" | "url"; autoComplete?: string }
+  | { kind: "month" | "textarea" | "file" }
+  | { kind: "select" | "checks"; choices: Choice[]; empty?: string }
+  | { kind: "quantity"; choices: Choice[] }
+);
+
+type Status = { kind: "edit" } | { kind: "review" } | { kind: "sending" } | { kind: "sent"; reference?: string; confirmed: boolean; email: string; mailed: boolean };
 
 const noSubscribe = () => () => {};
-
 const msSince = (start: number) => Date.now() - start;
 
 /**
- * The site's enquiry form. The buyer first says what they need (bulk, private label, the ORZETA
- * range, distribution, a sample or a question), and the form asks only what matters for it. What the
- * buyer already chose on another page arrives in the address (?interest, grade, format, topic) or
- * from the same page (QuotePrefill). Details without a column of their own travel as labelled lines
- * at the top of the message, in English, for the sales team. The buyer sees a confirmation and their
+ * The site's enquiry form. The buyer says what they need (one of the six categories), answers only
+ * the questions of that category, gives their details, checks the summary and sends. What the buyer
+ * already chose on another page arrives in the address (?interest, grade, format, product,
+ * destination, artwork, topic) or from the same page (PrefillLink). Answers stay when the category changes, after a
+ * failed sending and when the page changes language. The buyer sees a confirmation and their
  * reference only once the backend has accepted the enquiry.
  */
 export function QuoteForm({
@@ -44,6 +80,8 @@ export function QuoteForm({
   t,
   q,
   b,
+  categories,
+  response,
   products,
   samples,
 }: {
@@ -52,152 +90,298 @@ export function QuoteForm({
   t: FormText;
   q: QuoteText;
   b: SiteCopy["business"]["form"];
+  categories: Record<Interest, string>;
+  /** What the team commits to about answering (common.response). */
+  response: string;
   products: Choice[];
   samples: Choice[];
 }) {
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
   // The address and the page's own links choose for the buyer until they choose themselves.
-  const linked = new URLSearchParams(useSyncExternalStore(noSubscribe, () => window.location.search, () => ""));
-  const known = useQuotePrefill();
-  const prefill = { organicPreference: known?.organicPreference ?? linked.get("grade") ?? "", format: known?.format ?? linked.get("format") ?? "" };
-  const linkedType = TYPES.find((v) => v === linked.get("interest"));
+  const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
+  const linked = new URLSearchParams(search);
+  const { values, file } = useFormDraft(search);
   const topic = linked.get("topic")?.slice(0, 200);
-  const [picked, setType] = useState<Interest | null>(null);
-  const type = picked ?? linkedType ?? defaultType ?? null;
+  const type = TYPES.find((v) => v === linked.get("interest")) ?? defaultType ?? null;
+  const product = linked.get("product");
+  const prefill: FormValues = {
+    organicPreference: linked.get("grade") ?? "",
+    format: linked.get("format") ?? "",
+    artwork: ARTWORK.find(([, key]) => key === linked.get("artwork"))?.[0],
+    destination: linked.get("destination")?.slice(0, 120),
+    products: product ? [product] : undefined,
+    unit: "MT",
+    subject: topic,
+    message: topic && type !== "general" ? `${topic}\n\n` : undefined,
+  };
+
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [status, setStatus] = useState<Status>({ kind: "edit" });
+  const [failure, setFailure] = useState("");
   const openedAt = useRef(0);
-  const successRef = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+  const requestId = useRef<string | undefined>(undefined);
+  const uploaded = useRef<{ file: File; token: string } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     openedAt.current = msSince(0);
   }, []);
+  // The summary and the confirmation replace the form: bring them into view and read them out.
   useEffect(() => {
-    if (status.kind !== "sent" || !successRef.current) return;
-    successRef.current.scrollIntoView({ block: "center", behavior: "smooth" });
-    successRef.current.focus({ preventScroll: true });
+    if ((status.kind !== "sent" && status.kind !== "review") || !panelRef.current) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panelRef.current.scrollIntoView({ block: status.kind === "sent" ? "center" : "start", behavior: still ? "auto" : "smooth" });
+    panelRef.current.focus({ preventScroll: true });
   }, [status.kind]);
 
-  const typeLabel: Record<Interest, string> = {
-    bulk: t.interests.bulk,
-    privateLabel: t.interests.privateLabel,
-    packaged: t.interests.packagedOrzeta,
-    distributor: t.interests.distributor,
-    sample: b.sample,
-    general: b.general,
+  const read = (name: string): string => String(values[name] ?? prefill[name] ?? "");
+  const readList = (name: string): string[] => (values[name] ?? prefill[name] ?? []) as string[];
+  const write = (name: string, value: string | string[]) => {
+    writeDraft({ [name]: value });
+    if (errors[name as keyof FieldErrors]) setErrors((e) => ({ ...e, [name]: undefined }));
   };
+
+  const pickType = (next: Interest) => {
+    // The choice lives in the address, so it survives a reload and a change of language.
+    const params = new URLSearchParams(window.location.search);
+    params.set("interest", next);
+    window.history.replaceState(null, "", `${window.location.pathname}?${params}${window.location.hash}`);
+    // Also draws the form again, which reads the new address.
+    setErrors({});
+  };
+
+  // ----- The questions of each category -----
+  const opt = (v: string) => t.options[v as keyof FormText["options"]] ?? v;
+  const plain = (list: readonly string[]): Choice[] => list.map((v) => ({ value: v, label: opt(v) }));
+  const notSure: Choice = { value: "Not sure yet", label: opt("Not sure yet") };
+  const materials: Choice[] = MATERIALS.map(([value, key]) => ({ value, label: q[key] }));
+
+  const oilCategory: FieldDef = {
+    kind: "select",
+    name: "organicPreference",
+    label: t.organicPreference,
+    choices: CATEGORIES.map((v) => ({ value: v, label: `${opt("Extra Virgin Olive Oil")} · ${opt(v)}` })),
+  };
+  const destination: FieldDef = { kind: "text", name: "destination", label: t.destinationCountry, placeholder: t.countryPlaceholder, max: 120 };
+  const requiredBy: FieldDef = { kind: "month", name: "requiredBy", label: q.requiredBy };
+  const additional: FieldDef = { kind: "textarea", name: "message", label: t.additional, placeholder: t.messagePlaceholder, full: true, max: 4000 };
+
+  const questions: Record<Interest, FieldDef[]> = {
+    bulk: [
+      oilCategory,
+      { kind: "quantity", name: "quantity", label: q.quantity, placeholder: q.quantityPlaceholder, max: 30, choices: UNITS.map((u) => ({ value: u, label: q.unitNames[u] })) },
+      { kind: "select", name: "format", label: t.preferredFormat, empty: t.selectFormat, choices: plain(FORMATS) },
+      destination,
+      { kind: "text", name: "port", label: q.destinationPort, placeholder: q.portPlaceholder, max: 80 },
+      { kind: "select", name: "incoterm", label: q.deliveryTerms, choices: [...plain(INCOTERMS), notSure] },
+      requiredBy,
+      { kind: "text", name: "targetSpec", label: t.targetSpec, placeholder: t.targetSpecPlaceholder, max: 300 },
+      additional,
+    ],
+    packaged: [
+      { kind: "checks", name: "products", label: q.products, choices: products, full: true },
+      { kind: "checks", name: "formats", label: q.formats, choices: materials, full: true },
+      { kind: "text", name: "orderSize", label: q.orderSize, placeholder: q.orderSizePlaceholder, max: 80 },
+      destination,
+      { kind: "select", name: "businessType", label: q.businessType, full: true, choices: BUSINESS_TYPES.map((v) => ({ value: v, label: q.businessTypes[v] })) },
+      additional,
+    ],
+    distributor: [
+      { kind: "text", name: "territory", label: q.territory, placeholder: q.territoryPlaceholder, max: 200 },
+      { kind: "text", name: "channels", label: q.channels, placeholder: q.channelsPlaceholder, max: 200 },
+      { kind: "text", name: "experience", label: q.experience, placeholder: q.experiencePlaceholder, max: DETAIL_MAX },
+      { kind: "text", name: "annualVolume", label: q.annualVolume, placeholder: q.annualPlaceholder, max: 80 },
+      { kind: "checks", name: "products", label: q.products, choices: products, full: true },
+      { kind: "text", name: "companySite", label: q.companySite, input: "url", autoComplete: "url", full: true, max: 200 },
+      additional,
+    ],
+    privateLabel: [
+      oilCategory,
+      { kind: "select", name: "material", label: q.bottleMaterial, choices: [...materials, notSure] },
+      { kind: "text", name: "capacity", label: q.capacity, placeholder: q.capacityPlaceholder, max: 40 },
+      { kind: "text", name: "units", label: q.units, placeholder: q.unitsPlaceholder, numeric: true, max: 30 },
+      destination,
+      requiredBy,
+      { kind: "select", name: "artwork", label: q.artwork, full: true, choices: ARTWORK.map(([value, key]) => ({ value, label: q.artworkOptions[key] })) },
+      ...(read("artwork") === HAVE_ARTWORK ? [{ kind: "file", name: "artworkFile", label: q.artworkFile, full: true } satisfies FieldDef] : []),
+      additional,
+    ],
+    sample: [
+      { kind: "checks", name: "products", label: b.sampleProducts, choices: samples, full: true },
+      { kind: "text", name: "purpose", label: q.purpose, placeholder: q.purposePlaceholder, full: true, max: DETAIL_MAX },
+      destination,
+      { kind: "text", name: "futureVolume", label: q.futureVolume, placeholder: q.annualPlaceholder, max: 80 },
+      additional,
+    ],
+    general: [
+      { kind: "text", name: "subject", label: q.subject, full: true, max: 200 },
+      // A link that asks for a document has written the subject already: nothing more is needed.
+      { ...additional, label: t.message, required: !topic },
+    ],
+  };
+  const details: FieldDef[] = [
+    { kind: "text", name: "fullName", label: t.fullName, placeholder: t.fullNamePlaceholder, autoComplete: "name", required: true },
+    { kind: "text", name: "company", label: t.company, placeholder: t.companyPlaceholder, autoComplete: "organization", required: true },
+    { kind: "text", name: "email", label: t.email, placeholder: t.emailPlaceholder, autoComplete: "email", input: "email", required: true },
+    { kind: "text", name: "country", label: t.country, placeholder: t.countryPlaceholder, autoComplete: "country-name", required: true },
+    { kind: "text", name: "phone", label: t.phone, placeholder: t.phonePlaceholder, autoComplete: "tel", input: "tel", full: true, max: 40 },
+  ];
   const typeText: Record<Interest, string> = {
     bulk: q.bulkText,
-    privateLabel: q.privateLabelText,
     packaged: q.packagedText,
     distributor: q.distributorText,
+    privateLabel: q.privateLabelText,
     sample: b.sampleText,
     general: b.generalText,
   };
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    const str = (k: string) => String(data.get(k) ?? "").trim();
-    const all = (k: string) => data.getAll(k).map(String).join(", ");
-
-    if (!type) {
-      setErrors({ interests: t.errors.interests });
-      form.querySelector<HTMLInputElement>('[name="buyerType"]')?.focus();
-      return;
+  /** An answer as the sales team reads it: only what the category asks, so nothing hidden is sent. */
+  const answer = (f: FieldDef): string => {
+    if (f.kind === "checks") return f.choices.filter((c) => readList(f.name).includes(c.value)).map((c) => c.value).join(", ");
+    if (f.kind === "file") return file?.name ?? "";
+    const value = read(f.name).trim();
+    if (f.kind === "quantity") return value && `${value} ${read("unit")}`;
+    if (f.kind === "select" && !f.choices.some((c) => c.value === value)) return "";
+    return value;
+  };
+  /** The same answer as the buyer reads it in the summary. */
+  const shown = (f: FieldDef): string => {
+    if (f.kind === "checks") return f.choices.filter((c) => readList(f.name).includes(c.value)).map((c) => c.label).join(", ");
+    if (f.kind === "select") return f.choices.find((c) => c.value === read(f.name))?.label ?? "";
+    if (f.kind === "quantity") return answer(f) && `${read(f.name).trim()} · ${f.choices.find((c) => c.value === read("unit"))?.label}`;
+    if (f.kind === "month" && /^\d{4}-\d{2}$/.test(read(f.name))) {
+      const [year, month] = read(f.name).split("-").map(Number) as [number, number];
+      return new Intl.DateTimeFormat(document.documentElement.lang in localeLabel ? document.documentElement.lang : "en", { month: "long", year: "numeric" }).format(new Date(year, month - 1));
     }
+    return answer(f);
+  };
 
-    // Lines for the sales team, in English; empty answers are left out.
-    const lines: [string, string][] = [];
+  function buildPayload(interest: Interest, website: string): EnquiryPayload {
+    const a = Object.fromEntries(questions[interest].map((f) => [f.name, answer(f)])) as Record<string, string | undefined>;
+    const keep = (...keys: DetailKey[]) => Object.fromEntries(keys.filter((k) => a[k]).map((k) => [k, a[k]!]));
     const payload: EnquiryPayload = {
       source,
-      interests: [type],
-      fullName: str("fullName"),
-      company: str("company"),
-      email: str("email"),
-      phone: str("phone"),
-      country: str("country"),
-      website: str("hp_ref_x7"),
+      interests: [interest],
+      fullName: read("fullName").trim(),
+      company: read("company").trim(),
+      email: read("email").trim(),
+      phone: read("phone").trim(),
+      country: read("country").trim(),
+      message: a.message,
+      requestId: requestId.current,
+      website,
       fillMs: openedAt.current ? msSince(openedAt.current) : undefined,
     };
-    if (type === "bulk") {
-      payload.oilCategory = "Extra Virgin Olive Oil";
-      payload.organicPreference = str("organicPreference");
-      payload.volume = str("volume");
-      payload.format = str("format");
-      payload.targetSpec = str("targetSpec");
-      lines.push(["Destination port", str("port")], ["Delivery terms", str("incoterm")], ["Required by", str("requiredBy")]);
-    } else if (type === "privateLabel") {
-      payload.organicPreference = str("organicPreference");
-      payload.format = str("material");
-      const capacity = str("capacity");
-      payload.targetSpec = capacity ? `Capacity: ${capacity}` : "";
-      const units = str("units");
-      payload.volume = units ? `${units} bottles` : "";
-      lines.push(["Label requirements", str("labelNeeds")], ["Project deadline", str("deadline")]);
-    } else if (type === "packaged") {
-      payload.volume = str("orderSize");
-      lines.push(["Products", all("products")]);
-    } else if (type === "sample") {
-      lines.push(["Samples", all("products")]);
-    } else if (type === "distributor") {
-      payload.volume = str("annualVolume");
-      lines.push(["Distribution channels", str("channels")], ["Products", all("products")], ["Territory", str("territory")], ["Experience", str("experience")]);
-    }
-    const head = lines.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-    const message = str("message");
-    payload.message = [head.join("\n"), message].filter(Boolean).join("\n\n");
-
-    const clientErrors = validateEnquiry(payload, t.errors);
-    if (Object.keys(clientErrors).length > 0) {
-      setErrors(clientErrors);
-      form.querySelector<HTMLElement>(`[name="${Object.keys(clientErrors)[0]}"]`)?.focus();
-      return;
-    }
-    setErrors({});
-    setStatus({ kind: "sending" });
-    const result = await submitEnquiry(payload);
-    if (result.ok) {
-      setStatus({ kind: "sent", reference: result.reference, confirmed: Boolean(result.confirmed), email: payload.email, mailed: result.mailed });
-      setType(null);
-      form.reset();
-    } else {
-      const translated: FieldErrors = {};
-      for (const key of Object.keys(result.fields) as (keyof FieldErrors)[]) {
-        translated[key] = key in t.errors ? t.errors[key as keyof FormText["errors"]] : result.fields[key];
-      }
-      setErrors(translated);
-      setStatus({
-        kind: "error",
-        message: Object.keys(translated).length > 0 ? t.errors.server : result.rateLimited ? t.errors.rateLimit : t.errors.network,
-      });
+    switch (interest) {
+      case "bulk":
+        return {
+          ...payload,
+          oilCategory: "Extra Virgin Olive Oil",
+          organicPreference: a.organicPreference,
+          volume: a.quantity,
+          format: a.format,
+          targetSpec: a.targetSpec,
+          details: keep("destination", "port", "incoterm", "requiredBy"),
+        };
+      case "packaged":
+        return { ...payload, volume: a.orderSize, details: keep("products", "formats", "destination", "businessType") };
+      case "distributor":
+        return { ...payload, volume: a.annualVolume, details: keep("territory", "channels", "experience", "products", "companySite") };
+      case "privateLabel":
+        return {
+          ...payload,
+          oilCategory: "Extra Virgin Olive Oil",
+          organicPreference: a.organicPreference,
+          format: a.material,
+          volume: a.units ? `${a.units} bottles` : "",
+          details: keep("capacity", "destination", "artwork", "requiredBy"),
+        };
+      case "sample":
+        return { ...payload, details: keep("products", "purpose", "destination", "futureVolume") };
+      case "general":
+        return { ...payload, message: a.message || (topic && a.subject === topic ? topic : ""), details: keep("subject") };
     }
   }
 
-  const err = (name: keyof FieldErrors) =>
-    errors[name] ? (
-      <p id={id(`${name}-error`)} className="mt-1.5 text-small text-[#f0a493]">
-        {errors[name]}
-      </p>
-    ) : null;
-  const props = (name: keyof EnquiryPayload) => ({
-    id: id(name),
-    name,
-    "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? id(`${name}-error`) : undefined,
-  });
-  const options = (values: readonly string[], label?: (v: string) => string) =>
-    values.map((v) => (
-      <option key={v} value={v}>
-        {label ? label(v) : v}
-      </option>
-    ));
-  const opt = (v: string) => t.options[v as OptionValue] ?? v;
+  const trap = () => String(formRef.current ? (new FormData(formRef.current).get("hp_ref_x7") ?? "") : "");
+
+  /** Back to the questions, on the first one to correct. */
+  function showErrors(found: FieldErrors) {
+    // Drawn at once: the questions are hidden behind the summary, and a hidden field takes no focus.
+    flushSync(() => {
+      setErrors(found);
+      setStatus({ kind: "edit" });
+    });
+    const first = Object.keys(found)[0];
+    const name = first === "interests" ? "buyerType" : first === "artwork" ? "artworkFile" : first === "volume" ? "quantity" : first;
+    formRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
+  }
+
+  function review(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const found: FieldErrors = type ? validateEnquiry(buildPayload(type, ""), t.errors) : { interests: t.errors.interests };
+    setFailure("");
+    if (errors.artwork) found.artwork = errors.artwork;
+    if (Object.keys(found).length > 0) return showErrors(found);
+    setErrors({});
+    requestId.current = newRequestId();
+    setStatus({ kind: "review" });
+  }
+
+  async function send() {
+    if (!type || busy.current) return;
+    busy.current = true;
+    setFailure("");
+    setStatus({ kind: "sending" });
+    const payload = buildPayload(type, trap());
+
+    if (type === "privateLabel" && file && payload.details?.artwork === HAVE_ARTWORK) {
+      if (uploaded.current?.file !== file) {
+        const sent = await uploadArtwork(file);
+        if (!sent.ok) {
+          busy.current = false;
+          if (sent.reason === "file") {
+            writeDraft({}, null);
+            return showErrors({ artwork: t.errors.artwork });
+          }
+          setFailure(sent.reason === "rateLimit" ? t.errors.rateLimit : t.errors.network);
+          setStatus({ kind: "review" });
+          return;
+        }
+        uploaded.current = { file, token: sent.token };
+      }
+      payload.artworkToken = uploaded.current.token;
+    }
+
+    const result = await submitEnquiry(payload);
+    busy.current = false;
+    if (result.ok) {
+      setStatus({ kind: "sent", reference: result.reference, confirmed: Boolean(result.confirmed), email: payload.email, mailed: result.mailed });
+      clearDraft();
+      uploaded.current = null;
+      return;
+    }
+    const translated: FieldErrors = {};
+    for (const key of Object.keys(result.fields) as (keyof FieldErrors)[]) {
+      const name = key === "artworkToken" ? "artwork" : key;
+      if (name in t.errors) translated[name] = t.errors[name as keyof FormText["errors"]];
+    }
+    // The file is no longer held for this enquiry: it is sent again with the next try.
+    if (translated.artwork) uploaded.current = null;
+    if (Object.keys(translated).length > 0) {
+      setFailure(t.errors.server);
+      return showErrors(translated);
+    }
+    setFailure(result.rateLimited ? t.errors.rateLimit : t.errors.network);
+    setStatus({ kind: "review" });
+  }
 
   if (status.kind === "sent") {
     return (
-      <div ref={successRef} tabIndex={-1} role="status" className="quote-done scroll-mt-[120px] outline-none">
+      <div ref={panelRef} tabIndex={-1} role="status" className="quote-done scroll-mt-[120px] outline-none">
         <p className="font-serif text-h4">{t.thanks}</p>
         {status.reference && (
           <p className="quote-ref">
@@ -205,225 +389,249 @@ export function QuoteForm({
             <strong dir="ltr">{status.reference}</strong>
           </p>
         )}
-        <p className="quote-done-text">
-          {status.confirmed ? q.confirmation.replace("{email}", status.email) : status.mailed ? t.thanksText : t.thanksTextPending}
-        </p>
+        <p className="quote-done-text">{status.confirmed ? q.confirmation.replace("{email}", status.email) : status.mailed ? response : t.thanksTextPending}</p>
         <p className="quote-next-title">{q.nextTitle}</p>
         <ol className="quote-next">
-          {[q.next1, q.next2, q.next3].map((s) => (
+          {[response, q.next2, q.next3].map((s) => (
             <li key={s}>{s}</li>
           ))}
         </ol>
-        <button type="button" className="btn btn-outline-light mt-8" onClick={() => setStatus({ kind: "idle" })}>
+        <button type="button" className="btn btn-outline-light mt-8" onClick={() => setStatus({ kind: "edit" })}>
           {t.another}
         </button>
       </div>
     );
   }
 
-  const sending = status.kind === "sending";
-  const productChecks = (choices: Choice[], legend: string) => (
-    <fieldset className="form-group form-full">
-      <legend className="form-label mb-1.5">{legend}</legend>
-      <div className="form-checkbox-group">
-        {choices.map((p) => (
-          <label key={p.value} className="form-checkbox">
-            <input type="checkbox" name="products" value={p.value} />
-            <span>{p.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
+  // ----- One question -----
+  const errorKey = (f: FieldDef): keyof FieldErrors => (f.name === "artworkFile" ? "artwork" : f.name === "quantity" ? "volume" : (f.name as keyof FieldErrors));
+  const errorText = (key: keyof FieldErrors) =>
+    errors[key] ? (
+      <p id={id(`${key}-error`)} className="mt-1.5 text-small text-[#f0a493]">
+        {errors[key]}
+      </p>
+    ) : null;
 
-  return (
-    <form onSubmit={onSubmit} noValidate aria-busy={sending} className="quote-form">
-      <input
-        type="text"
-        name="hp_ref_x7"
-        tabIndex={-1}
-        autoComplete="off"
-        data-1p-ignore
-        data-lpignore="true"
-        aria-hidden="true"
-        className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0 [clip-path:inset(50%)]"
-      />
+  function question(f: FieldDef) {
+    const key = errorKey(f);
+    const common = {
+      id: id(f.name),
+      name: f.name,
+      className: "form-control",
+      "aria-required": f.required || undefined,
+      "aria-invalid": errors[key] ? true : undefined,
+      "aria-describedby": errors[key] ? id(`${key}-error`) : undefined,
+    };
+    const onChange = (e: { target: { value: string } }) => write(f.name, e.target.value);
 
-      <fieldset className="quote-step" aria-describedby={errors.interests ? id("interests-error") : undefined}>
-        <legend className="quote-step-title">
-          <span>1</span> {q.stepNeed}
-        </legend>
-        <div className="quote-types">
-          {TYPES.map((v) => (
-            <label key={v} className={type === v ? "quote-type is-on" : "quote-type"}>
-              <input type="radio" name="buyerType" value={v} checked={type === v} onChange={() => setType(v)} />
-              <strong>{typeLabel[v]}</strong>
-              <span>{typeText[v]}</span>
-            </label>
-          ))}
-        </div>
-        {err("interests")}
-      </fieldset>
-
-      {type && type !== "general" && (
-        <fieldset className="quote-step" key={type}>
-          <legend className="quote-step-title">
-            <span>2</span> {q.stepProject}
-          </legend>
-          <div className="form-grid">
-            {type === "bulk" && (
-              <>
-                <Field label={t.organicPreference} htmlFor={id("organicPreference")}>
-                  <select key={prefill.organicPreference} className="form-control" defaultValue={prefill.organicPreference} {...props("organicPreference")}>
-                    <option value="">{t.selectOption}</option>
-                    {options(ORGANIC_PREFERENCES, opt)}
-                  </select>
-                </Field>
-                <Field label={t.volume} htmlFor={id("volume")}>
-                  <select className="form-control" defaultValue="" {...props("volume")}>
-                    <option value="">{t.selectRange}</option>
-                    {options(VOLUME_RANGES, opt)}
-                  </select>
-                </Field>
-                <Field label={t.preferredFormat} htmlFor={id("format")}>
-                  <select key={prefill.format} className="form-control" defaultValue={prefill.format} {...props("format")}>
-                    <option value="">{t.selectFormat}</option>
-                    {options(FORMATS, opt)}
-                  </select>
-                </Field>
-                <Field label={q.deliveryTerms} htmlFor={id("incoterm")}>
-                  <select className="form-control" defaultValue="" id={id("incoterm")} name="incoterm">
-                    <option value="">{t.selectOption}</option>
-                    {options(INCOTERMS)}
-                    <option value="Not sure yet">{opt("Not sure yet")}</option>
-                  </select>
-                </Field>
-                <Field label={q.destinationPort} htmlFor={id("port")}>
-                  <input className="form-control" type="text" maxLength={80} placeholder={q.portPlaceholder} id={id("port")} name="port" />
-                </Field>
-                <Field label={q.requiredBy} htmlFor={id("requiredBy")}>
-                  <input className="form-control" type="month" id={id("requiredBy")} name="requiredBy" />
-                </Field>
-                <Field label={t.targetSpec} htmlFor={id("targetSpec")} full>
-                  <input className="form-control" type="text" maxLength={300} placeholder={t.targetSpecPlaceholder} {...props("targetSpec")} />
-                  {err("targetSpec")}
-                </Field>
-              </>
-            )}
-
-            {type === "privateLabel" && (
-              <>
-                <Field label={t.organicPreference} htmlFor={id("organicPreference")}>
-                  <select key={prefill.organicPreference} className="form-control" defaultValue={prefill.organicPreference} {...props("organicPreference")}>
-                    <option value="">{t.selectOption}</option>
-                    {options(ORGANIC_PREFERENCES, opt)}
-                  </select>
-                </Field>
-                <Field label={q.bottleMaterial} htmlFor={id("material")}>
-                  <select className="form-control" defaultValue="" id={id("material")} name="material">
-                    <option value="">{t.selectOption}</option>
-                    {MATERIALS.map(([value, key]) => (
-                      <option key={value} value={value}>
-                        {q[key]}
-                      </option>
-                    ))}
-                    <option value="Not sure yet">{opt("Not sure yet")}</option>
-                  </select>
-                </Field>
-                <Field label={q.capacity} htmlFor={id("capacity")}>
-                  <input className="form-control" type="text" maxLength={40} placeholder={q.capacityPlaceholder} id={id("capacity")} name="capacity" />
-                </Field>
-                <Field label={q.units} htmlFor={id("units")}>
-                  <input className="form-control" type="text" inputMode="numeric" maxLength={30} placeholder={q.unitsPlaceholder} id={id("units")} name="units" />
-                </Field>
-                <Field label={q.labelNeeds} htmlFor={id("labelNeeds")}>
-                  <input className="form-control" type="text" maxLength={300} placeholder={q.labelPlaceholder} id={id("labelNeeds")} name="labelNeeds" />
-                </Field>
-                <Field label={q.deadline} htmlFor={id("deadline")}>
-                  <input className="form-control" type="month" id={id("deadline")} name="deadline" />
-                </Field>
-              </>
-            )}
-
-            {type === "packaged" && (
-              <>
-                {productChecks(products, q.products)}
-                <Field label={q.orderSize} htmlFor={id("orderSize")} full>
-                  <input className="form-control" type="text" maxLength={80} placeholder={q.orderSizePlaceholder} id={id("orderSize")} name="orderSize" />
-                </Field>
-              </>
-            )}
-
-            {type === "sample" && productChecks(samples, b.sampleProducts)}
-
-            {type === "distributor" && (
-              <>
-                <Field label={q.channels} htmlFor={id("channels")}>
-                  <input className="form-control" type="text" maxLength={200} placeholder={q.channelsPlaceholder} id={id("channels")} name="channels" />
-                </Field>
-                <Field label={q.annualVolume} htmlFor={id("annualVolume")}>
-                  <input className="form-control" type="text" maxLength={80} placeholder={q.annualPlaceholder} id={id("annualVolume")} name="annualVolume" />
-                </Field>
-                <Field label={q.territory} htmlFor={id("territory")}>
-                  <input className="form-control" type="text" maxLength={200} placeholder={q.territoryPlaceholder} id={id("territory")} name="territory" />
-                </Field>
-                <Field label={q.experience} htmlFor={id("experience")}>
-                  <input className="form-control" type="text" maxLength={300} placeholder={q.experiencePlaceholder} id={id("experience")} name="experience" />
-                </Field>
-                {productChecks(products, q.products)}
-              </>
-            )}
+    if (f.kind === "checks") {
+      return (
+        <fieldset key={f.name} className="form-group form-full">
+          <legend className="form-label mb-1.5">{f.label}</legend>
+          <div className="form-checkbox-group">
+            {f.choices.map((c) => {
+              const on = readList(f.name);
+              return (
+                <label key={c.value} className="form-checkbox">
+                  <input
+                    type="checkbox"
+                    name={f.name}
+                    value={c.value}
+                    checked={on.includes(c.value)}
+                    onChange={(e) => write(f.name, e.target.checked ? [...on, c.value] : on.filter((v) => v !== c.value))}
+                  />
+                  <span>{c.label}</span>
+                </label>
+              );
+            })}
           </div>
         </fieldset>
-      )}
+      );
+    }
+    if (f.kind === "file") {
+      return (
+        <div key={f.name} className="form-group form-full">
+          {/* The browser's own file button speaks the browser's language, not the page's. */}
+          <label className="form-control quote-file">
+            <input
+              {...common}
+              type="file"
+              className="sr-only"
+              accept={ARTWORK_TYPES.join(",")}
+              aria-describedby={`${id("artwork-hint")}${errors.artwork ? ` ${id("artwork-error")}` : ""}`}
+              onChange={(e) => {
+                const chosen = e.target.files?.[0] ?? null;
+                const good = !chosen || isArtwork(chosen);
+                writeDraft({}, good ? chosen : null);
+                setErrors((all) => ({ ...all, artwork: good ? undefined : t.errors.artwork }));
+                if (!good) e.target.value = "";
+              }}
+            />
+            <span aria-hidden="true">↑</span>
+            <span>{f.label}</span>
+          </label>
+          <p id={id("artwork-hint")} className="quote-hint">
+            {file && <strong dir="auto">{file.name}</strong>}
+            {q.artworkHint}
+          </p>
+          {errorText("artwork")}
+        </div>
+      );
+    }
+    return (
+      <Group key={f.name} label={f.label} htmlFor={id(f.name)} required={f.required} full={f.full}>
+        {f.kind === "select" ? (
+          <select {...common} value={read(f.name)} onChange={onChange}>
+            <option value="">{f.empty ?? t.selectOption}</option>
+            {f.choices.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        ) : f.kind === "textarea" ? (
+          <textarea {...common} value={read(f.name)} maxLength={f.max} placeholder={f.placeholder} onChange={onChange} />
+        ) : f.kind === "quantity" ? (
+          <div className="quote-quantity">
+            <input {...common} type="text" inputMode="decimal" value={read(f.name)} maxLength={f.max} placeholder={f.placeholder} onChange={onChange} />
+            <select name="unit" aria-label={q.unit} className="form-control" value={read("unit")} onChange={(e) => write("unit", e.target.value)}>
+              {f.choices.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : f.kind === "month" ? (
+          <input {...common} type="month" value={read(f.name)} onChange={onChange} />
+        ) : f.kind === "text" ? (
+          <input
+            {...common}
+            type={f.input === "url" ? "text" : (f.input ?? "text")}
+            inputMode={f.numeric ? "numeric" : f.input}
+            dir={f.input ? "ltr" : undefined}
+            value={read(f.name)}
+            maxLength={f.max}
+            placeholder={f.placeholder}
+            autoComplete={f.autoComplete}
+            onChange={onChange}
+          />
+        ) : null}
+        {errorText(key)}
+      </Group>
+    );
+  }
 
-      <fieldset className="quote-step">
-        <legend className="quote-step-title">
-          <span>{type && type !== "general" ? 3 : 2}</span> {q.stepDetails}
-        </legend>
-        <div className="form-grid">
-          <Field label={t.fullName} htmlFor={id("fullName")} required>
-            <input className="form-control" type="text" placeholder={t.fullNamePlaceholder} autoComplete="name" {...props("fullName")} />
-            {err("fullName")}
-          </Field>
-          <Field label={t.company} htmlFor={id("company")} required>
-            <input className="form-control" type="text" placeholder={t.companyPlaceholder} autoComplete="organization" {...props("company")} />
-            {err("company")}
-          </Field>
-          <Field label={t.email} htmlFor={id("email")} required>
-            <input className="form-control" type="email" dir="ltr" placeholder={t.emailPlaceholder} autoComplete="email" {...props("email")} />
-            {err("email")}
-          </Field>
-          <Field label={type === "privateLabel" || type === "distributor" ? t.destinationCountry : t.country} htmlFor={id("country")} required>
-            <input className="form-control" type="text" placeholder={t.countryPlaceholder} autoComplete="country-name" {...props("country")} />
-            {err("country")}
-          </Field>
-          <Field label={t.phone} htmlFor={id("phone")} full>
-            <input className="form-control" type="tel" dir="ltr" maxLength={40} placeholder={t.phonePlaceholder} autoComplete="tel" {...props("phone")} />
-          </Field>
-          <Field label={t.message} htmlFor={id("message")} full>
-            <textarea key={topic} className="form-control" defaultValue={topic ? `${topic}\n\n` : undefined} placeholder={t.messagePlaceholder} {...props("message")} />
-            {err("message")}
-          </Field>
-          <div className="form-full">
-            {status.kind === "error" && (
-              <p role="alert" className="mb-4 text-center text-small text-[#f0a493]">
-                {status.message}
-              </p>
-            )}
-            <button type="submit" className="btn btn-gold w-full justify-center disabled:opacity-60" disabled={sending}>
+  const sending = status.kind === "sending";
+  const editing = status.kind === "edit";
+  const alert = failure && (
+    <p role="alert" className="mb-4 text-center text-small text-[#f0a493]">
+      {failure}
+    </p>
+  );
+  const summary = type ? [...questions[type], ...details].map((f) => ({ name: f.name, label: f.label, value: editing ? "" : shown(f) })).filter((r) => r.value) : [];
+
+  return (
+    <>
+      {/* Kept in the page behind the summary, so going back finds every answer, the file included. */}
+      <form ref={formRef} onSubmit={review} noValidate className="quote-form" hidden={!editing}>
+        <input
+          type="text"
+          name="hp_ref_x7"
+          tabIndex={-1}
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          aria-hidden="true"
+          className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0 [clip-path:inset(50%)]"
+        />
+
+        <fieldset className="quote-step" aria-describedby={errors.interests ? id("interests-error") : undefined}>
+          <legend className="quote-step-title">
+            <span>1</span> {q.stepNeed}
+          </legend>
+          <div className="quote-types">
+            {TYPES.map((v) => (
+              <label key={v} className={type === v ? "quote-type is-on" : "quote-type"}>
+                <input type="radio" name="buyerType" value={v} checked={type === v} onChange={() => pickType(v)} />
+                <strong>{categories[v]}</strong>
+                <span>{typeText[v]}</span>
+              </label>
+            ))}
+          </div>
+          {errorText("interests")}
+        </fieldset>
+
+        {type && (
+          <fieldset className="quote-step">
+            <legend className="quote-step-title">
+              <span>2</span> {q.stepProject}
+            </legend>
+            <div className="form-grid">{questions[type].map(question)}</div>
+          </fieldset>
+        )}
+
+        <fieldset className="quote-step">
+          <legend className="quote-step-title">
+            <span>{type ? 3 : 2}</span> {q.stepDetails}
+          </legend>
+          <div className="form-grid">
+            {details.map(question)}
+            <div className="form-full">
+              {editing && alert}
+              <button type="submit" className="btn btn-gold w-full justify-center">
+                {q.review}
+                <ArrowRight />
+              </button>
+              <p className="mt-3.5 text-center text-micro tracking-[0.04em] text-sand-pale/60">{t.variants.contact.note}</p>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      {!editing && type && (
+        <div ref={panelRef} tabIndex={-1} role="group" aria-labelledby={id("review")} aria-busy={sending} className="quote-review scroll-mt-[120px] outline-none">
+          <p id={id("review")} className="font-serif text-h4">
+            {categories[type]}
+          </p>
+          <p className="quote-done-text">{q.reviewLead}</p>
+          <dl>
+            {summary.map((r) => (
+              <div key={r.name}>
+                <dt>{r.label}</dt>
+                <dd dir="auto">{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {alert}
+          <div className="quote-review-actions">
+            <button type="button" className="btn btn-gold justify-center disabled:opacity-60" disabled={sending} onClick={send}>
               {sending ? t.sending : t.variants.contact.submit}
               {!sending && <ArrowRight />}
             </button>
-            <p className="mt-3.5 text-center text-micro tracking-[0.04em] text-sand-pale/60">{t.variants.contact.note}</p>
+            <button
+              type="button"
+              className="btn btn-outline-light justify-center disabled:opacity-60"
+              disabled={sending}
+              onClick={() => {
+                flushSync(() => {
+                  setFailure("");
+                  setStatus({ kind: "edit" });
+                });
+                formRef.current?.querySelector<HTMLElement>("[name='buyerType']:checked")?.focus({ preventScroll: true });
+                formRef.current?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {q.change}
+            </button>
           </div>
         </div>
-      </fieldset>
-    </form>
+      )}
+    </>
   );
 }
 
-function Field({ label, htmlFor, required, full, children }: { label: string; htmlFor: string; required?: boolean; full?: boolean; children: ReactNode }) {
+function Group({ label, htmlFor, required, full, children }: { label: string; htmlFor: string; required?: boolean; full?: boolean; children: ReactNode }) {
   return (
     <div className={full ? "form-group form-full" : "form-group"}>
       <label className="form-label" htmlFor={htmlFor}>

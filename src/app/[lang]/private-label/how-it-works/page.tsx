@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cards, Section, Steps } from "@/components/site/blocks";
+import { StartPaths } from "@/components/site/StartPaths";
 import { SubPage } from "@/components/site/SubPage";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
 
@@ -14,7 +15,7 @@ export default async function PrivateLabelHowPage() {
   const ctx = await getPageContext();
   const { t, copy, href } = ctx;
   const p = t.privateLabel;
-  const quote = contactHref(href, { interest: "privateLabel", topic: p.hero.eyebrow });
+  const quote = contactHref(href, { interest: "privateLabel" });
 
   return (
     <SubPage
@@ -23,11 +24,15 @@ export default async function PrivateLabelHowPage() {
       eyebrow={copy.privateLabelHow.eyebrow}
       title={p.steps.title}
       lead={p.hero.lead}
-      actions={{ primary: { href: STUDIO, label: p.hero.studio }, secondary: { href: quote, label: p.hero.quote } }}
-      cta={{ title: p.cta.title, text: p.cta.text, primary: { href: STUDIO, label: p.cta.studio }, secondary: { href: quote, label: p.cta.quote } }}
+      actions={{ primary: { href: quote, label: p.hero.quote }, secondary: { href: STUDIO, label: p.hero.studio } }}
+      cta={{ title: p.cta.title, text: p.cta.text, primary: { href: quote, label: p.cta.quote }, secondary: { href: STUDIO, label: p.cta.studio } }}
     >
       <Section id="steps">
         <Steps items={p.steps.items} />
+      </Section>
+
+      <Section id="start" eyebrow={copy.business.start.label} title={copy.business.start.title}>
+        <StartPaths />
       </Section>
 
       <Section id="why" tone="cream" eyebrow={p.why.eyebrow} title={p.why.title}>

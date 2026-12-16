@@ -133,7 +133,7 @@ export default async function MaisonPage() {
         text={m.final.sub}
         actions={[
           { href: href("/contact"), label: t.common.requestQuote },
-          { href: href("/contact#become-distributor"), label: t.common.becomeDistributor },
+          { href: href("/contact#become-distributor"), label: t.common.categories.distributor },
         ]}
       />
     </UxPage>

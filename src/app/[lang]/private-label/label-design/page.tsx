@@ -21,6 +21,7 @@ export default async function LabelDesignPage() {
   const ctx = await getPageContext();
   const { t, copy, href } = ctx;
   const s = t.privateLabel.studio;
+  const quote = contactHref(href, { interest: "privateLabel" });
 
   return (
     <SubPage
@@ -34,12 +35,12 @@ export default async function LabelDesignPage() {
           <Image src={shotFront} alt={s.shots[1]!.alt} sizes="(max-width: 900px) 92vw, 46vw" loading="eager" fetchPriority="high" placeholder="blur" />
         </div>
       }
-      actions={{ primary: { href: STUDIO, label: s.button }, secondary: { href: href("/private-label/markets"), label: copy.routes.privateLabelMarkets.name } }}
+      actions={{ primary: { href: STUDIO, label: s.button }, secondary: { href: quote, label: t.privateLabel.cta.quote } }}
       cta={{
         title: t.privateLabel.cta.title,
         text: s.account,
-        primary: { href: STUDIO, label: t.privateLabel.cta.studio },
-        secondary: { href: contactHref(href, { interest: "privateLabel", topic: t.privateLabel.hero.eyebrow }), label: t.privateLabel.cta.quote },
+        primary: { href: quote, label: t.privateLabel.cta.quote },
+        secondary: { href: STUDIO, label: t.privateLabel.cta.studio },
       }}
     >
       <Section id="features">

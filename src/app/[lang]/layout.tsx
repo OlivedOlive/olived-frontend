@@ -86,6 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             locale={locale}
             t={t.common}
             menus={await buildMenus(locale, t)}
+            toolsLabel={copy.ui.menuTools}
             search={{
               items: await buildSearchIndex(locale, t),
               labels: copy.ui.search,
@@ -104,7 +105,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           homeHref={localizeHref(locale, "/")}
           contactHref={localizeHref(locale, "/contact")}
           quoteLabel={t.common.requestQuote}
-          sampleLabel={copy.ui.requestSample}
+          sampleLabel={t.common.categories.sample}
         />
       </body>
     </html>

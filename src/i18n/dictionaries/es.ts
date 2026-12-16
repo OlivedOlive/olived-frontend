@@ -28,17 +28,17 @@ const es: Dictionary = {
         "Aceite de oliva virgen extra tunecino a granel para compradores profesionales: elija la especificación y el formato de envío que se adapten a su negocio, en flexitank, IBC o bidones.",
     },
     packaged: {
-      title: "Aceite de oliva ORZETA — Firmas Sun, Grove y Organic | OLIVED Túnez",
-      description: "ORZETA de OLIVED: tres firmas de aceite de oliva virgen extra 100 % tunecino, extraído en frío. Sun para cocinar, Grove para aliñar, Organic para la cocina cotidiana cuidada. En vidrio, PET y lata.",
+      title: "Aceite de oliva ORZETA: venta al por mayor y distribución | OLIVED Túnez",
+      description: "ORZETA es la gama de marca de OLIVED: aceites de oliva virgen extra tunecinos para la venta al por mayor y la distribución internacional, en vidrio, PET y lata.",
     },
     privateLabel: {
       title: "Aceite de oliva de marca propia desde Túnez — Su marca, nuestro aceite | OLIVED",
-      description: "Aceite de oliva virgen extra tunecino envasado con su propia marca, en vidrio, PET o lata. Diseñe la etiqueta para su mercado en OLIVED Studio, con controles automáticos de la etiqueta y vista previa en 3D.",
+      description: "Aceite de oliva virgen extra tunecino envasado con su propia marca, en vidrio, PET o lata. Pida primero un presupuesto, envíe su diseño o cree su etiqueta en OLIVED Studio.",
     },
     contact: {
       title: "Contacto y solicitud de presupuesto | OLIVED — Aceite de oliva tunecino premium",
       description:
-        "Contacte con OLIVED para pedir un presupuesto a granel o informarse sobre la colección envasada ORZETA. Respondemos en 24 horas laborables.",
+        "Contacte con OLIVED para aceite de oliva a granel, ORZETA al por mayor, fabricación de marca propia, un acuerdo de distribución o una muestra.",
     },
   },
 
@@ -56,7 +56,7 @@ const es: Dictionary = {
       quality: "Calidad",
       bulk: "Aceite de oliva a granel",
       packaged: "Distribución ORZETA",
-      privateLabel: "Marca propia",
+      privateLabel: "Fabricación de marca propia",
       orzeta: "ORZETA",
       contact: "Contacto",
     },
@@ -72,7 +72,13 @@ const es: Dictionary = {
     themeSystem: "Sistema",
     whatsapp: "Hablar con OLIVED por WhatsApp",
     address: "Rue Saltianya, Sfax, Túnez",
-    becomeDistributor: "Hágase distribuidor",
+    categories: {
+      packaged: "ORZETA al por mayor",
+      distributor: "Acuerdo de distribución",
+      sample: "Solicitar una muestra",
+      general: "Consulta general",
+    },
+    response: "Nuestro equipo de exportación responderá a su consulta lo antes posible.",
   },
 
   footer: {
@@ -179,11 +185,6 @@ const es: Dictionary = {
         ],
       },
       offer: {
-        cards: [
-          { title: "Aceite a granel", text: "Virgen extra, convencional y ecológico. Del bidón y el contenedor IBC al flexitank." },
-          { title: "ORZETA, nuestra marca", text: "Un origen, tres expresiones: Sun para cocinar, Grove para aliñar, Organic." },
-          { title: "Marca propia", text: "El mismo aceite en vidrio, PET o lata, envasado con su propia etiqueta." },
-        ],
         photoAlts: [
           "Contenedores marítimos para la exportación de aceite a granel",
           "Las tres botellas ORZETA: Sun, Grove y Organic",
@@ -240,7 +241,7 @@ const es: Dictionary = {
     },
     cta: {
       title: "Díganos qué necesita",
-      text: "Indíquenos su producto, el volumen estimado y el destino. Nuestro equipo de exportación le responderá en 24 horas laborables.",
+      text: "Indíquenos su producto, la cantidad estimada y el destino. Nuestro equipo de exportación le prepara la respuesta.",
     },
   },
 
@@ -326,7 +327,7 @@ const es: Dictionary = {
     certsLabel: "Certificaciones y conformidad internacional",
     cta: {
       title: "Solicite nuestro dossier de certificaciones",
-      text: "Documentación del COI, la ONH y la FDA e informes de laboratorio, enviados en 24 horas laborables.",
+      text: "Documentación del COI y la ONH e informes de laboratorio, enviados a petición.",
       secondary: "Ver las calidades",
     },
   },
@@ -480,8 +481,6 @@ const es: Dictionary = {
       kicker: "La gama ORZETA",
       titleSoft: "Un origen.",
       titleStrong: "Tres expresiones.",
-      primary: "Descubrir la gama",
-      secondary: "Pedir la tarifa",
       meta: [
         { label: "Firmas", value: "Sun · Grove · Organic" },
         { label: "Formatos", value: "De 250 ml a 5 L" },
@@ -491,12 +490,12 @@ const es: Dictionary = {
     collection: {
       eyebrow: "Nuestros productos",
       title: "Tres firmas, un sistema de etiquetas",
-      lead: "El color de la etiqueta indica cómo usarlo.",
+      lead: "Tres productos, cada uno con su lugar en el lineal, que se distinguen por el color de la etiqueta.",
       sun: {
         imageAlt: "Aceite de oliva virgen extra ORZETA Sun Signature, botella de 750 ml con etiqueta naranja",
         kicker: "Imprescindible diario",
         title: "ORZETA Sun Signature",
-        text: "Para cocinar: salteados, asados, verduras al horno y la cocina de cada día.",
+        text: "El aceite de cocina diario de la gama, para supermercados, tiendas de alimentación y cocinas profesionales.",
         chips: ["Solar", "Generoso", "Diario", "Mediterráneo"],
         note: "Cocine con el sol",
       },
@@ -504,7 +503,7 @@ const es: Dictionary = {
         imageAlt: "Aceite de oliva virgen extra ORZETA Grove Signature, botella de 1 L con etiqueta verde intenso",
         kicker: "Imprescindible para aliñar",
         title: "ORZETA Grove Signature",
-        text: "Para aliñar en crudo: ensaladas, burrata, hummus, pan, o un chorrito sobre cualquier plato.",
+        text: "El aceite de la gama para terminar los platos, para tiendas gourmet, delicatessen y la mesa del restaurante.",
         chips: ["Elegante", "Fresco", "Aromático", "Aliño"],
         note: "Termine con el olivar",
       },
@@ -512,19 +511,19 @@ const es: Dictionary = {
         imageAlt: "Aceite de oliva virgen extra ORZETA Organic Signature, botella de 1 L con etiqueta crema",
         kicker: "Imprescindible ecológico",
         title: "ORZETA Organic Signature",
-        text: "Ecológico certificado (UE y USDA), para tiendas ecológicas, lineales de salud y la cocina diaria.",
+        text: "El aceite con certificación ecológica de la gama (UE y USDA), para tiendas ecológicas y de alimentación saludable.",
         chips: ["Ecológico", "Auténtico", "Cuidadoso", "Diario"],
         note: "Ecológico certificado",
       },
     },
     editorial: {
       eyebrow: "La firma ORZETA",
-      title: "El oro y el olivo, en un solo nombre",
-      text: "El nombre Orzeta une or, el oro, y el olivo. Cada botella lleva la luz de los olivares tunecinos y el cuidado de las manos que los cosechan.",
+      title: "Una marca fácil de reconocer en el lineal",
+      text: "El nombre Orzeta une el oro y el olivo. Un mismo sistema de etiquetas recorre todas las botellas y latas: la gama es fácil de referenciar, exponer y reponer.",
       notes: [
         { title: "Un origen", text: "Aceite de oliva virgen extra 100 % tunecino, de una tierra donde se elabora aceite desde la época fenicia." },
         { title: "Extraído en frío", text: "Molturado en frío, a 27 °C o menos, pocas horas después de la cosecha para conservar sus aromas." },
-        { title: "Origen único", text: "Cosechado, molturado, envasado y entregado por nosotros, con trazabilidad total del olivar a la botella." },
+        { title: "Trazable por lote", text: "Cada lote se sigue de la cosecha a la botella, con su análisis y sus documentos de exportación." },
         { title: "Un sistema de etiquetas", text: "De la botella más pequeña a la lata más grande, la gama sigue siendo reconocible." },
       ],
     },
@@ -579,11 +578,11 @@ const es: Dictionary = {
     },
     website: {
       eyebrow: "La web de ORZETA",
-      title: "Conozca ORZETA en su casa, en orzeta.com",
-      text: "orzeta.com es la web propia de la marca. Presenta en detalle las tres Signatures, comparte recetas mediterráneas para cada aceite y cuenta la historia de la marca. Está en francés, inglés y árabe.",
+      title: "El sitio de la marca, orzeta.com",
+      text: "orzeta.com presenta las tres Signatures a los consumidores y tiene una página para socios comerciales: la marca ya está explicada cuando el producto llega a su mercado. En francés, inglés y árabe.",
       points: [
         "Sun, Grove y Organic, en botellas Marasca y Dorica de 250 ml a 1 L",
-        "Nueve recetas mediterráneas, cada una con el aceite adecuado",
+        "Recetas que indican al consumidor qué aceite usar",
         "La historia de ORZETA: nacida en Túnez, hecha para el mundo",
         "Una página para socios: distribuidores, restaurantes, tiendas gourmet y regalos de empresa",
       ],
@@ -594,17 +593,29 @@ const es: Dictionary = {
     cta: {
       title: "Combine su pedido, listo para enviar",
       text: "Los formatos y las firmas pueden combinarse en un mismo pedido, embalado en cajas de exportación sobre palés estándar. Pídanos la tarifa o un presupuesto por volumen.",
-      primary: "Pedir la tarifa",
-      secondary: "Pedir un presupuesto",
+      primary: "Pedir presupuesto mayorista",
+      secondary: "Ver oportunidades de distribución",
+      catalogue: "Descargar el catálogo comercial",
+      samples: "Solicitar muestras de producto",
+    },
+    data: {
+      title: "Información comercial",
+      sizes: "Materiales y tamaños",
+      cartons: "Unidades por caja",
+      codes: "Códigos SKU y EAN",
+      dimensions: "Dimensiones y pesos de botellas y cajas",
+      pallets: "Configuración de palés",
+      shelfLife: "Vida útil y condiciones de almacenamiento",
+      markets: "Mercados disponibles",
     },
   },
 
   privateLabel: {
     hero: {
-      eyebrow: "Marca propia",
+      eyebrow: "Fabricación de marca propia",
       title: "Su marca.",
       titleStrong: "Nuestro aceite de oliva tunecino.",
-      lead: "Envasamos nuestro aceite de oliva virgen extra con su propia etiqueta, en vidrio, PET o lata, listo para los lineales de su mercado. Usted diseña la etiqueta en OLIVED Studio; nosotros la revisamos, la producimos y la enviamos.",
+      lead: "Envasamos nuestro aceite de oliva virgen extra con su propia marca, en vidrio, PET o lata. Pida primero un presupuesto, envíe su diseño existente o cree una etiqueta en OLIVED Studio. Nuestro equipo revisa los requisitos técnicos antes de la producción.",
       studio: "Diseñe su etiqueta en OLIVED Studio",
       quote: "Pedir presupuesto",
       imageAlt: "Botellas de aceite con etiquetas en blanco, listas para su marca",
@@ -615,7 +626,7 @@ const es: Dictionary = {
       items: [
         { title: "Un aceite trazable", text: "Aceite de todo Túnez, almacenado y envasado por nosotros en la región de Sfax. Cada lote se sigue del olivar a su botella." },
         { title: "Controlado antes de salir", text: "Cada lote se analiza antes de la exportación, con los documentos que piden su importador y su mercado." },
-        { title: "Etiquetas pensadas para su mercado", text: "Plantillas con las menciones obligatorias para 25 países, y controles de cada mención obligatoria, tamaño de texto y código de barras." },
+        { title: "Etiquetas pensadas para su mercado", text: "Las plantillas para 25 países y los controles automáticos le ayudan a preparar la etiqueta. No son una aprobación legal: su importador confirma el texto final." },
         { title: "Un solo socio para toda la producción", text: "Botella, etiqueta, caja y envío de un solo proveedor, combinados en el mismo pedido y embalados en palés estándar." },
       ],
     },
@@ -631,17 +642,17 @@ const es: Dictionary = {
     steps: {
       title: "De su idea a su lineal, en cinco pasos",
       items: [
-        { title: "Elija la botella", text: "Vidrio, PET o lata, el tamaño y el aceite: virgen extra convencional o ecológico." },
-        { title: "Diseñe la etiqueta", text: "En OLIVED Studio: su logotipo, sus colores y sus textos, en el frontal y en ambos laterales." },
-        { title: "Supere los controles del mercado", text: "El Studio comprueba cada mención obligatoria de su mercado mientras escribe." },
-        { title: "Revisión de OLIVED", text: "Nuestro equipo revisa el diseño con usted antes de imprimir nada." },
+        { title: "Elija el aceite y el envase", text: "Virgen extra convencional o ecológico, en vidrio, PET o lata, con la cantidad y el mercado. Con esto basta para un presupuesto." },
+        { title: "Prepare la etiqueta", text: "Envíe su diseño existente o cree uno nuevo en OLIVED Studio. El Studio es opcional." },
+        { title: "Revisión técnica", text: "Nuestro equipo comprueba que la etiqueta encaja en la botella y se puede imprimir, y le indica lo que falta." },
+        { title: "Su aprobación", text: "No se imprime nada antes de que apruebe la etiqueta final." },
         { title: "Producción y envío", text: "Envasamos, embalamos y enviamos con los documentos de exportación de su destino." },
       ],
     },
     studio: {
       eyebrow: "OLIVED Studio",
       title: "Diseñe su etiqueta en línea y véala en la botella",
-      text: "OLIVED Studio es nuestra herramienta de diseño en línea para importadores y distribuidores. Parta de la plantilla de su mercado, hágala suya y envíenosla para su revisión.",
+      text: "OLIVED Studio es nuestra herramienta de diseño en línea, opcional, para importadores y distribuidores. Parta de la plantilla de su mercado, adáptela y envíenosla para su revisión técnica.",
       points: [
         "Las menciones obligatorias de su mercado, listas para completar",
         "Mueva, cambie de tamaño y de estilo cada bloque; añada sus logotipos",
@@ -650,7 +661,7 @@ const es: Dictionary = {
         "Mensajes con el equipo de OLIVED en cada diseño",
       ],
       button: "Abrir OLIVED Studio",
-      account: "Cree una cuenta para su empresa en un minuto.",
+      account: "El Studio requiere una cuenta de empresa. Puede pedir un presupuesto sin ella.",
       shots: [
         { alt: "OLIVED Studio: elección de la marca, el producto y la botella, con la vista previa en 3D", caption: "1 · Elija la marca, el producto y la botella" },
         { alt: "OLIVED Studio: diseño del frontal de la etiqueta junto a su botella en 3D", caption: "2 · Diseñe el frontal y véalo en la botella" },
@@ -660,7 +671,7 @@ const es: Dictionary = {
     },
     cta: {
       title: "¿Listo para poner su nombre en un aceite de oliva tunecino?",
-      text: "Diseñe su etiqueta en el Studio, o cuéntenos su proyecto y le preparamos un presupuesto.",
+      text: "Pida un presupuesto antes de preparar su etiqueta, envíe su diseño existente o créela en OLIVED Studio.",
       studio: "Empezar en OLIVED Studio",
       quote: "Pedir presupuesto",
     },
@@ -673,13 +684,12 @@ const es: Dictionary = {
       email: "Correo electrónico",
       phone: "Teléfono",
       location: "Ubicación",
-      responseTime: "Plazo de respuesta",
-      responseValue: "En 24 horas laborables",
+      responseTime: "Respuesta",
     },
     distributor: {
       eyebrow: "Red de distribución",
-      title: "Hágase distribuidor de OLIVED",
-      text: "Estamos cerrando acuerdos de distribución exclusiva en mercados clave. Si es un importador o distribuidor consolidado y busca un proveedor fiable de aceite de oliva tunecino premium, queremos conocerle.",
+      title: "Represente ORZETA en su territorio",
+      text: "Para empresas que quieren representar y distribuir ORZETA en un territorio. Indíquenos el territorio, sus canales de venta y sus actividades actuales. Para comprar productos ORZETA para revender, elija ORZETA al por mayor.",
       benefits: [
         { title: "Opciones de territorio exclusivo", text: "Acuerdos de exclusividad de mercado para socios cualificados" },
         { title: "Apoyo de marketing", text: "Material de venta, muestras y un gestor de cuenta dedicado" },
@@ -700,7 +710,7 @@ const es: Dictionary = {
     variants: {
       contact: {
         submit: "Enviar la solicitud",
-        note: "Respondemos en 24 horas laborables · Todas las consultas se tratan con estricta confidencialidad",
+        note: "Todas las consultas se tratan con estricta confidencialidad.",
       },
     },
     fullName: "Nombre y apellidos",
@@ -711,16 +721,13 @@ const es: Dictionary = {
     emailPlaceholder: "usted@empresa.com",
     phone: "Teléfono",
     phonePlaceholder: "+34 600 000 000",
-    country: "País / Destino",
+    country: "Su país",
     destinationCountry: "País de destino",
     countryPlaceholder: "p. ej., España, EAU, EE. UU.…",
-    interests: { bulk: "Aceite de oliva a granel", packagedOrzeta: "Envasado / ORZETA", privateLabel: "Marca blanca", distributor: "Hacerse distribuidor" },
-    organicPreference: "Convencional o ecológico",
+    organicPreference: "Categoría de aceite de oliva",
     selectOption: "Elija una opción",
     preferredFormat: "Formato preferido",
     selectFormat: "Elija un formato",
-    volume: "Volumen estimado",
-    selectRange: "Elija un rango",
     targetSpec: "Especificación objetivo o uso",
     targetSpecPlaceholder: "p. ej., uso previsto o especificación objetivo",
     message: "Mensaje",
@@ -737,16 +744,10 @@ const es: Dictionary = {
       "Carton Totes": "Contenedores de cartón",
       "Road Tanker": "Camión cisterna",
       "Bulk Shipment": "Envío a granel",
-      "Under 5 MT": "Menos de 5 t",
-      "5 – 20 MT": "5 – 20 t",
-      "20 – 100 MT": "20 – 100 t",
-      "100 – 500 MT": "100 – 500 t",
-      "500 MT +": "500 t +",
     },
     sending: "Enviando…",
     thanks: "Gracias: hemos recibido su consulta.",
-    thanksText: "Nuestro equipo de exportación le responderá en 24 horas laborables.",
-    thanksTextPending: "Hemos guardado su solicitud. Si no recibe noticias nuestras en 24 horas laborables, escriba a Contact@olived.tn.",
+    thanksTextPending: "Hemos guardado su solicitud. Si no recibe noticias nuestras, escriba a Contact@olived.tn.",
     another: "Enviar otra consulta",
     errors: {
       fullName: "El nombre es obligatorio",
@@ -764,7 +765,9 @@ const es: Dictionary = {
       server: "Revise los campos señalados.",
       rateLimit: "Demasiadas consultas desde esta conexión. Inténtelo más tarde o escriba a Contact@olived.tn.",
       tooLong: "Este texto es demasiado largo. Acórtelo, por favor.",
+      artwork: "Adjunte un archivo PDF, PNG o JPEG de 10 MB como máximo.",
     },
+    additional: "Requisitos adicionales",
   },
 };
 

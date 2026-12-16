@@ -28,17 +28,17 @@ const nl: Dictionary = {
         "Tunesische extra vierge olijfolie in bulk voor professionele inkopers: kies de specificatie en het verzendformaat die bij uw bedrijf passen, in flexitank, IBC of vaten.",
     },
     packaged: {
-      title: "ORZETA olijfolie — Sun, Grove en Organic Signatures | OLIVED Tunesië",
-      description: "ORZETA van OLIVED: drie signatures van 100% Tunesische extra vierge olijfolie, koud geëxtraheerd. Sun om mee te koken, Grove om rauw af te werken, Organic voor bewust dagelijks koken. In glas, PET en blik.",
+      title: "ORZETA-olijfolie voor groothandel en distributie | OLIVED Tunesië",
+      description: "ORZETA is het merkassortiment van OLIVED: Tunesische extra vierge olijfolie voor internationale groothandel en distributie, in glas, PET en blik.",
     },
     privateLabel: {
       title: "Private label olijfolie uit Tunesië — Uw merk, onze olie | OLIVED",
-      description: "Tunesische extra vierge olijfolie gebotteld onder uw eigen merk, in glas, PET of blik. Ontwerp uw etiket voor uw markt in OLIVED Studio, met automatische etiketcontroles en een 3D-voorbeeld.",
+      description: "Tunesische extra vierge olijfolie gebotteld onder uw eigen merk, in glas, PET of blik. Vraag eerst een offerte aan, stuur uw ontwerp of maak uw etiket in OLIVED Studio.",
     },
     contact: {
       title: "Contact en offerteaanvraag | OLIVED — Premium Tunesische olijfolie",
       description:
-        "Neem contact op met OLIVED voor een bulkofferte of meer informatie over de verpakte ORZETA-collectie. Wij antwoorden binnen 24 werkuren.",
+        "Neem contact op met OLIVED over olijfolie in bulk, ORZETA-groothandel, private label-productie, een distributiepartnerschap of een monster.",
     },
   },
 
@@ -56,7 +56,7 @@ const nl: Dictionary = {
       quality: "Kwaliteit",
       bulk: "Olijfolie in bulk",
       packaged: "ORZETA-distributie",
-      privateLabel: "Private label",
+      privateLabel: "Private label-productie",
       orzeta: "ORZETA",
       contact: "Contact",
     },
@@ -72,7 +72,13 @@ const nl: Dictionary = {
     themeSystem: "Systeem",
     whatsapp: "Chat met OLIVED via WhatsApp",
     address: "Rue Saltianya, Sfax, Tunesië",
-    becomeDistributor: "Word distributeur",
+    categories: {
+      packaged: "ORZETA-groothandel",
+      distributor: "Distributiepartnerschap",
+      sample: "Monster aanvragen",
+      general: "Algemene vraag",
+    },
+    response: "Ons exportteam beantwoordt uw aanvraag zo snel mogelijk.",
   },
 
   footer: {
@@ -179,11 +185,6 @@ const nl: Dictionary = {
         ],
       },
       offer: {
-        cards: [
-          { title: "Olijfolie in bulk", text: "Extra vierge, gangbaar en biologisch. Van vaten en IBC-containers tot flexitanks." },
-          { title: "ORZETA, ons merk", text: "Eén herkomst, drie expressies: Sun om mee te koken, Grove om af te werken, Organic." },
-          { title: "Private label", text: "Dezelfde olie in glas, PET of blik, gebotteld onder uw eigen etiket." },
-        ],
         photoAlts: [
           "Zeecontainers voor de export van olijfolie in bulk",
           "De drie ORZETA-flessen: Sun, Grove en Organic",
@@ -240,7 +241,7 @@ const nl: Dictionary = {
     },
     cta: {
       title: "Vertel ons wat u nodig hebt",
-      text: "Deel uw product, geschatte volume en bestemming. Ons exportteam antwoordt binnen 24 werkuren.",
+      text: "Deel uw product, geschatte hoeveelheid en bestemming. Ons exportteam bereidt het antwoord voor.",
     },
   },
 
@@ -326,7 +327,7 @@ const nl: Dictionary = {
     certsLabel: "Certificaten en internationale naleving",
     cta: {
       title: "Vraag ons certificatendossier aan",
-      text: "Documenten van IOC, ONH en FDA en laboratoriumrapporten, binnen 24 werkuren verstuurd.",
+      text: "Documenten van IOC en ONH en laboratoriumrapporten, op aanvraag.",
       secondary: "Bekijk de kwaliteiten",
     },
   },
@@ -480,8 +481,6 @@ const nl: Dictionary = {
       kicker: "Het ORZETA-assortiment",
       titleSoft: "Eén herkomst.",
       titleStrong: "Drie expressies.",
-      primary: "Ontdek het assortiment",
-      secondary: "Vraag de prijslijst aan",
       meta: [
         { label: "Signatures", value: "Sun · Grove · Organic" },
         { label: "Formaten", value: "250 ml tot 5 L" },
@@ -491,12 +490,12 @@ const nl: Dictionary = {
     collection: {
       eyebrow: "Onze producten",
       title: "Drie signatures, één etiketsysteem",
-      lead: "De kleur van het etiket vertelt hoe u de olie gebruikt.",
+      lead: "Drie producten, elk met een duidelijke plaats in het schap, herkenbaar aan de kleur van het etiket.",
       sun: {
         imageAlt: "ORZETA Sun Signature extra vierge olijfolie, fles van 750 ml met oranje etiket",
         kicker: "Voor elke dag",
         title: "ORZETA Sun Signature",
-        text: "Om mee te koken: bakken, braden, groenten uit de oven en de dagelijkse keuken.",
+        text: "De olie uit het assortiment voor dagelijks koken, voor supermarkten, levensmiddelenwinkels en professionele keukens.",
         chips: ["Zonnig", "Royaal", "Dagelijks", "Mediterraan"],
         note: "Kook met de zon",
       },
@@ -504,7 +503,7 @@ const nl: Dictionary = {
         imageAlt: "ORZETA Grove Signature extra vierge olijfolie, fles van 1 L met donkergroen etiket",
         kicker: "Om af te werken",
         title: "ORZETA Grove Signature",
-        text: "Om rauw af te werken: salades, burrata, hummus, brood, of een scheutje over elk gerecht.",
+        text: "De afwerkingsolie van het assortiment, voor delicatessenzaken, speciaalzaken en de restauranttafel.",
         chips: ["Elegant", "Fris", "Aromatisch", "Afwerking"],
         note: "Werk af met de gaard",
       },
@@ -512,19 +511,19 @@ const nl: Dictionary = {
         imageAlt: "ORZETA Organic Signature extra vierge olijfolie, fles van 1 L met crèmekleurig etiket",
         kicker: "Biologisch",
         title: "ORZETA Organic Signature",
-        text: "Gecertificeerd biologisch (EU en USDA), voor de biologische handel, het gezondheidsschap en de dagelijkse keuken.",
+        text: "De gecertificeerd biologische olie van het assortiment (EU en USDA), voor biologische winkels en natuurvoedingszaken.",
         chips: ["Biologisch", "Authentiek", "Zorgvuldig", "Dagelijks"],
         note: "Gecertificeerd biologisch",
       },
     },
     editorial: {
       eyebrow: "De ORZETA Signature",
-      title: "Goud en de olijfboom, in één naam",
-      text: "De naam Orzeta verbindt or, goud, met de olijfboom. Elke fles draagt het licht van de Tunesische gaarden en de zorg van de handen die ze oogsten.",
+      title: "Eén merk, makkelijk te herkennen in het schap",
+      text: "De naam Orzeta verbindt goud (‘or’) en de olijfboom. Eén etiketsysteem loopt door alle flessen en blikken: het assortiment is eenvoudig op te nemen, te presenteren en bij te bestellen.",
       notes: [
         { title: "Eén herkomst", text: "100% Tunesische extra vierge olijfolie, uit een land waar al sinds de Feniciërs olie wordt gemaakt." },
         { title: "Koud geëxtraheerd", text: "Koud gemalen, op 27 °C of lager, binnen enkele uren na de oogst om de aroma's te bewaren." },
-        { title: "Eén bron", text: "Door ons geoogst, geperst, verpakt en geleverd, volledig traceerbaar van gaard tot fles." },
+        { title: "Traceerbaar per partij", text: "Elke partij wordt gevolgd van oogst tot fles, met haar analyse en exportdocumenten." },
         { title: "Eén etiketsysteem", text: "Van de kleinste fles tot het grootste blik blijft het assortiment herkenbaar." },
       ],
     },
@@ -579,11 +578,11 @@ const nl: Dictionary = {
     },
     website: {
       eyebrow: "De ORZETA-website",
-      title: "Ontmoet ORZETA thuis, op orzeta.com",
-      text: "orzeta.com is de eigen website van het merk. Hij stelt de drie Signatures uitgebreid voor, deelt mediterrane recepten voor elke olie en vertelt het verhaal achter het merk. Hij is in het Frans, Engels en Arabisch.",
+      title: "De website van het merk, orzeta.com",
+      text: "orzeta.com stelt de drie Signatures voor aan consumenten en heeft een pagina voor handelspartners: het merk is al uitgelegd wanneer een product uw markt bereikt. In het Frans, Engels en Arabisch.",
       points: [
         "Sun, Grove en Organic, in Marasca- en Dorica-flessen van 250 ml tot 1 L",
-        "Negen mediterrane recepten, elk met de juiste olie",
+        "Recepten die consumenten laten zien welke olie past",
         "Het verhaal van ORZETA: geboren in Tunesië, gemaakt voor de wereld",
         "Een partnerpagina voor distributeurs, restaurants, delicatessenzaken en relatiegeschenken",
       ],
@@ -594,17 +593,29 @@ const nl: Dictionary = {
     cta: {
       title: "Stel uw bestelling samen, klaar voor verzending",
       text: "Formaten en signatures kunnen in één bestelling worden gecombineerd, verpakt in exportdozen op standaardpallets. Vraag ons de prijslijst of een offerte per volume.",
-      primary: "Vraag de prijslijst aan",
-      secondary: "Vraag een offerte",
+      primary: "Groothandelsofferte aanvragen",
+      secondary: "Bekijk distributiemogelijkheden",
+      catalogue: "Commerciële catalogus downloaden",
+      samples: "Productmonsters aanvragen",
+    },
+    data: {
+      title: "Handelsinformatie",
+      sizes: "Materialen en maten",
+      cartons: "Stuks per doos",
+      codes: "SKU- en EAN-codes",
+      dimensions: "Afmetingen en gewichten van flessen en dozen",
+      pallets: "Palletindeling",
+      shelfLife: "Houdbaarheid en bewaaromstandigheden",
+      markets: "Beschikbare markten",
     },
   },
 
   privateLabel: {
     hero: {
-      eyebrow: "Private label",
+      eyebrow: "Private label-productie",
       title: "Uw merk.",
       titleStrong: "Onze Tunesische olijfolie.",
-      lead: "Wij bottelen onze extra vierge olijfolie onder uw eigen etiket, in glas, PET of blik, klaar voor de schappen van uw markt. U ontwerpt het etiket in OLIVED Studio; wij controleren het, produceren het en verzenden het.",
+      lead: "Wij bottelen onze extra vierge olijfolie onder uw eigen merk, in glas, PET of blik. Vraag eerst een offerte aan, stuur uw bestaande ontwerp of maak een etiket in OLIVED Studio. Ons team controleert de technische vereisten vóór de productie.",
       studio: "Ontwerp uw etiket in OLIVED Studio",
       quote: "Offerte aanvragen",
       imageAlt: "Olijfolieflessen met blanco etiketten, klaar voor uw merk",
@@ -615,7 +626,7 @@ const nl: Dictionary = {
       items: [
         { title: "Olie die u kunt traceren", text: "Olie uit heel Tunesië, door ons opgeslagen en gebotteld in de regio Sfax. Elke partij wordt gevolgd van gaard tot uw fles." },
         { title: "Gecontroleerd vóór verzending", text: "Elke partij wordt vóór export geanalyseerd, met de documenten die uw importeur en uw markt vragen." },
-        { title: "Etiketten voor uw markt", text: "Sjablonen met de verplichte vermeldingen voor 25 landen, en controles op elke verplichte vermelding, tekstgrootte en barcode." },
+        { title: "Etiketten voor uw markt", text: "Sjablonen voor 25 landen en automatische controles helpen u het etiket voor te bereiden. Ze zijn geen juridische goedkeuring: uw importeur bevestigt de definitieve tekst." },
         { title: "Eén partner voor de hele productie", text: "Fles, etiket, doos en zending van één leverancier, in dezelfde bestelling en verpakt op standaardpallets." },
       ],
     },
@@ -631,17 +642,17 @@ const nl: Dictionary = {
     steps: {
       title: "Van uw idee tot uw schap, in vijf stappen",
       items: [
-        { title: "Kies de fles", text: "Glas, PET of blik, het formaat en de olie: gangbare of biologische extra vierge." },
-        { title: "Ontwerp het etiket", text: "In OLIVED Studio: uw logo, kleuren en teksten, op de voorkant en beide zijkanten." },
-        { title: "Doorsta de marktcontroles", text: "De Studio controleert elke verplichte vermelding voor uw markt terwijl u typt." },
-        { title: "Controle door OLIVED", text: "Ons team bekijkt het ontwerp met u voordat er iets wordt gedrukt." },
+        { title: "Kies de olie en de verpakking", text: "Extra vierge, gangbaar of biologisch, in glas, PET of blik, met de hoeveelheid en de markt. Dat is genoeg voor een offerte." },
+        { title: "Bereid het etiket voor", text: "Stuur uw bestaande ontwerp of maak een nieuw ontwerp in OLIVED Studio. De Studio is optioneel." },
+        { title: "Technische controle", text: "Ons team controleert of het etiket op de fles past en gedrukt kan worden, en meldt wat er ontbreekt." },
+        { title: "Uw goedkeuring", text: "Er wordt niets gedrukt voordat u het definitieve etiket goedkeurt." },
         { title: "Productie en verzending", text: "Wij bottelen, verpakken en verzenden met de exportdocumenten voor uw bestemming." },
       ],
     },
     studio: {
       eyebrow: "OLIVED Studio",
       title: "Ontwerp uw etiket online en zie het op de fles",
-      text: "OLIVED Studio is ons online ontwerpprogramma voor importeurs en distributeurs. Begin met het sjabloon van uw markt, maak het eigen en stuur het ons ter controle.",
+      text: "OLIVED Studio is onze optionele online ontwerptool voor importeurs en distributeurs. Begin met het sjabloon van uw markt, maak het eigen en stuur het ons voor technische controle.",
       points: [
         "De verplichte vermeldingen van uw markt, klaar om in te vullen",
         "Verplaats, verschaal en restyle elk blok; voeg uw logo's toe",
@@ -650,7 +661,7 @@ const nl: Dictionary = {
         "Berichten met het OLIVED-team bij elk ontwerp",
       ],
       button: "OLIVED Studio openen",
-      account: "Maak in een minuut een account aan voor uw bedrijf.",
+      account: "Voor de Studio is een bedrijfsaccount nodig. Een offerte aanvragen kan zonder account.",
       shots: [
         { alt: "OLIVED Studio: het merk, het product en de fles kiezen, met het 3D-voorbeeld", caption: "1 · Kies het merk, het product en de fles" },
         { alt: "OLIVED Studio: de voorkant van het etiket ontwerpen naast de 3D-fles", caption: "2 · Ontwerp de voorkant en zie die op de fles" },
@@ -660,7 +671,7 @@ const nl: Dictionary = {
     },
     cta: {
       title: "Klaar om uw naam op Tunesische olijfolie te zetten?",
-      text: "Ontwerp uw etiket in de Studio, of vertel ons over uw project en wij maken een offerte.",
+      text: "Vraag een offerte aan voordat u uw etiket voorbereidt, stuur uw bestaande ontwerp of maak het in OLIVED Studio.",
       studio: "Begin in OLIVED Studio",
       quote: "Offerte aanvragen",
     },
@@ -673,13 +684,12 @@ const nl: Dictionary = {
       email: "E-mail",
       phone: "Telefoon",
       location: "Locatie",
-      responseTime: "Reactietijd",
-      responseValue: "Binnen 24 werkuren",
+      responseTime: "Antwoord",
     },
     distributor: {
       eyebrow: "Distributienetwerk",
-      title: "Word distributeur van OLIVED",
-      text: "Wij sluiten exclusieve distributieovereenkomsten in belangrijke markten. Bent u een gevestigde importeur of distributeur op zoek naar een betrouwbare bron van premium Tunesische olijfolie? Dan horen wij graag van u.",
+      title: "Vertegenwoordig ORZETA in uw gebied",
+      text: "Voor bedrijven die ORZETA in een gebied willen vertegenwoordigen en distribueren. Vertel ons het gebied, uw verkoopkanalen en uw huidige activiteiten. Wilt u ORZETA-producten inkopen voor wederverkoop, kies dan ORZETA-groothandel.",
       benefits: [
         { title: "Exclusief gebied mogelijk", text: "Exclusiviteit per markt voor gekwalificeerde partners" },
         { title: "Marketingsteun", text: "Verkoopmateriaal, monsters en een eigen accountmanager" },
@@ -700,7 +710,7 @@ const nl: Dictionary = {
     variants: {
       contact: {
         submit: "Aanvraag versturen",
-        note: "Wij antwoorden binnen 24 werkuren · Alle aanvragen worden strikt vertrouwelijk behandeld",
+        note: "Alle aanvragen worden strikt vertrouwelijk behandeld.",
       },
     },
     fullName: "Volledige naam",
@@ -711,16 +721,13 @@ const nl: Dictionary = {
     emailPlaceholder: "u@bedrijf.nl",
     phone: "Telefoon",
     phonePlaceholder: "+31 6 0000 0000",
-    country: "Land / Bestemming",
+    country: "Uw land",
     destinationCountry: "Land van bestemming",
     countryPlaceholder: "bijv. Nederland, VAE, VS…",
-    interests: { bulk: "Olijfolie in bulk", packagedOrzeta: "Verpakt / ORZETA", privateLabel: "Private label", distributor: "Distributeur worden" },
-    organicPreference: "Gangbaar of biologisch",
+    organicPreference: "Categorie olijfolie",
     selectOption: "Kies een optie",
     preferredFormat: "Gewenst formaat",
     selectFormat: "Kies een formaat",
-    volume: "Geschat volume",
-    selectRange: "Kies een bereik",
     targetSpec: "Gewenste specificatie of toepassing",
     targetSpecPlaceholder: "bijv. beoogd gebruik of gewenste specificatie",
     message: "Bericht",
@@ -737,16 +744,10 @@ const nl: Dictionary = {
       "Carton Totes": "Kartonnen containers",
       "Road Tanker": "Tankwagen",
       "Bulk Shipment": "Bulkverscheping",
-      "Under 5 MT": "Minder dan 5 t",
-      "5 – 20 MT": "5 – 20 t",
-      "20 – 100 MT": "20 – 100 t",
-      "100 – 500 MT": "100 – 500 t",
-      "500 MT +": "500 t +",
     },
     sending: "Wordt verstuurd…",
     thanks: "Dank u: wij hebben uw aanvraag ontvangen.",
-    thanksText: "Ons exportteam antwoordt binnen 24 werkuren.",
-    thanksTextPending: "Wij hebben uw aanvraag bewaard. Hebt u binnen 24 werkuren niets van ons gehoord, mail dan naar Contact@olived.tn.",
+    thanksTextPending: "Wij hebben uw aanvraag bewaard. Hoort u niets van ons, mail dan naar Contact@olived.tn.",
     another: "Nog een aanvraag versturen",
     errors: {
       fullName: "Naam is verplicht",
@@ -764,7 +765,9 @@ const nl: Dictionary = {
       server: "Controleer de gemarkeerde velden.",
       rateLimit: "Te veel aanvragen vanaf deze verbinding. Probeer het later opnieuw, of mail naar Contact@olived.tn.",
       tooLong: "Deze tekst is te lang. Maak hem korter.",
+      artwork: "Voeg een PDF-, PNG- of JPEG-bestand van maximaal 10 MB toe.",
     },
+    additional: "Aanvullende wensen",
   },
 };
 

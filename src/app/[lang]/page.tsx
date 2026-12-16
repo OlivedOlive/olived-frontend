@@ -11,9 +11,9 @@ import { Faq, Steps } from "@/components/site/blocks";
 import { ExportFacts } from "@/components/site/ExportFacts";
 import { ProofTable } from "@/components/site/ProofTable";
 import { StartPaths } from "@/components/site/StartPaths";
-import { Statements } from "@/components/site/Statements";
 import { Band, Button, Hero, Tiles, UxPage } from "@/components/site/ui";
 import { commercial } from "@/content/commercial";
+import { fill } from "@/content/copy";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { contactHref, getPageContext } from "@/lib/page-context";
@@ -60,11 +60,11 @@ export default async function HomePage() {
         // One phrase of the motto per line.
         title={(motto.charAt(0).toLocaleUpperCase(locale) + motto.slice(1)).replace(/([.,،、，])\s*(?=\S)/g, "$1\n")}
         lead={b.hero.lead}
-        statement={<Statements items={b.hero.statements} labels={{ pause: b.hero.statementsPause, play: b.hero.statementsPlay, previous: b.hero.statementsPrevious, next: b.hero.statementsNext }} />}
+        scene
         actions={[
-          { href: "#quote", label: copy.ui.requestQuote },
+          { href: "#quote", label: t.common.requestQuote },
           { href: "#solutions", label: copy.homeExtra.hero.solutions },
-          { href: contactHref(href, { interest: "sample" }), label: copy.ui.requestSample },
+          { href: contactHref(href, { interest: "sample" }), label: t.common.categories.sample },
         ]}
         // The labels carry the units ("MT/Day — Extraction Capacity").
         stats={[
@@ -85,12 +85,12 @@ export default async function HomePage() {
         <Tiles
           columns={3}
           items={[
-            { d: s.bulk, path: "/bulk-olive-oil", image: containerShip },
-            { d: s.orzeta, path: "/packaged-products", image: orzetaTrio },
-            { d: s.label, path: "/private-label", image: privateLabelLogo },
-          ].map(({ d, path, image }, i) => ({
+            { d: s.bulk, title: t.common.nav.bulk, path: "/bulk-olive-oil", image: containerShip },
+            { d: s.orzeta, title: t.common.nav.packaged, path: "/packaged-products", image: orzetaTrio },
+            { d: s.label, title: t.common.nav.privateLabel, path: "/private-label", image: privateLabelLogo },
+          ].map(({ d, title, path, image }, i) => ({
             href: href(path),
-            title: l.offer.cards[i]!.title,
+            title,
             text: d.who,
             items: d.points,
             cta: d.cta,
@@ -155,7 +155,7 @@ export default async function HomePage() {
 
       <Band id="questions" tone="card" tag={t.bulk.faq.eyebrow} title={t.bulk.process.title}>
         <Steps items={t.bulk.process.steps} />
-        <Faq items={[t.bulk.faq.items[0]!, questions.q2, questions.q5, questions.q6]} />
+        <Faq items={[t.bulk.faq.items[0]!, questions.q2, questions.q5, { ...questions.q6, a: fill(questions.q6.a, { response: t.common.response }) }]} />
       </Band>
 
       <QuoteSection source="home" id="quote" tag={b.quote.label} />

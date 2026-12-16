@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { libraryHref } from "@/content/evidence";
 import { getPageContext } from "@/lib/page-context";
 
 /**
@@ -12,7 +13,7 @@ export async function ExportFacts() {
     { title: e.regions, text: e.regionsText },
     { title: e.formats, text: e.formatsText, link: { href: "/bulk-olive-oil/formats", label: copy.routes.bulkFormats.name } },
     { title: e.terms, text: e.termsText },
-    { title: e.documents, text: copy.qualityDocuments.items.originCert.text, link: { href: "/quality/documents", label: copy.routes.qualityDocuments.name } },
+    { title: e.documents, text: copy.qualityDocuments.categories.export.text, link: { href: libraryHref("export"), label: copy.qualityDocuments.categories.export.name } },
     { title: e.labels, text: e.labelsText, link: { href: "/private-label/markets", label: copy.routes.privateLabelMarkets.name } },
   ];
   return (

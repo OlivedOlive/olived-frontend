@@ -39,6 +39,7 @@ export default async function BulkGradePage({ params }: PageProps<"/[lang]/bulk-
   const c = copy.bulkGrade;
   const limits = copy.qualityLaboratory.limits;
   const path = `/bulk-olive-oil/${grade.slug}`;
+  const quote = contactHref(href, { interest: "bulk", grade: grade.organic ? "Organic" : "Conventional" });
   const other = grades.find((x) => x.slug !== grade.slug)!;
   const certs = certifications.filter((x) => (grade.certifications as readonly string[]).includes(x.id));
 
@@ -50,13 +51,13 @@ export default async function BulkGradePage({ params }: PageProps<"/[lang]/bulk-
       title={g.title}
       lead={g.text}
       actions={{
-        primary: { href: contactHref(href, { interest: "bulk", topic: fill(copy.contactTopics.sample, { product: g.title }) }), label: copy.ui.requestSample },
-        secondary: { href: contactHref(href, { interest: "bulk", topic: fill(copy.contactTopics.quote, { product: g.title }) }), label: copy.ui.requestQuote },
+        primary: { href: contactHref(href, { interest: "sample", product: grade.enquiry }), label: t.common.categories.sample },
+        secondary: { href: quote, label: t.common.requestQuote },
       }}
       cta={{
         title: t.bulk.cta.title,
         text: t.bulk.cta.text,
-        primary: { href: contactHref(href, { interest: "bulk", topic: fill(copy.contactTopics.quote, { product: g.title }) }), label: copy.ui.requestQuote },
+        primary: { href: quote, label: t.common.requestQuote },
         secondary: { href: href("/bulk-olive-oil/how-to-buy"), label: copy.routes.bulkBuying.name },
       }}
       structuredData={[
@@ -105,10 +106,10 @@ export default async function BulkGradePage({ params }: PageProps<"/[lang]/bulk-
       <Section id="sample" title={fill(copy.commercial.sampleTitle, { product: g.title })} lead={copy.commercial.sampleLead}>
         <div className="ux-sample-grid">
           <SampleRequest
-            product={fill(copy.contactTopics.sample, { product: g.title })}
-            interest="bulk"
+            product={grade.enquiry}
+            response={t.common.response}
             t={t.form}
-            labels={{ quantity: copy.commercial.quantity, quantityPlaceholder: copy.commercial.quantityPlaceholder, submit: copy.commercial.sampleSubmit }}
+            labels={{ quantity: copy.quote.futureVolume, quantityPlaceholder: copy.commercial.quantityPlaceholder, submit: copy.commercial.sampleSubmit }}
           />
           <Downloads
             items={[

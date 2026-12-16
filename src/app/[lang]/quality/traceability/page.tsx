@@ -22,7 +22,7 @@ export default async function TraceabilityPage() {
       eyebrow={c.eyebrow}
       title={c.title}
       lead={c.lead}
-      cta={{ title: t.home.cta.title, text: t.home.cta.text, primary: { href: contactHref(href, {}), label: copy.ui.requestQuote } }}
+      cta={{ title: t.home.cta.title, text: t.home.cta.text, primary: { href: contactHref(href, {}), label: t.common.requestQuote } }}
     >
       <Section id="chain" title={c.chainTitle} lead={t.home.fullbleed.title}>
         <Steps items={journey.steps.map((s) => ({ title: s.step, fact: s.fact, text: s.text }))} />

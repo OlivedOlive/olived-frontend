@@ -3,7 +3,7 @@ import Link from "next/link";
 import logoWhite from "@/assets/images/logo-olived-white.png";
 import { MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { getPageContext } from "@/lib/page-context";
-import { routeName } from "@/lib/route-names";
+import { linkName, routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
 import { navItems, orzetaSite, site } from "@/lib/site";
 import { CopyrightYear } from "./CopyrightYear";
@@ -29,14 +29,15 @@ export async function Footer() {
 
           {FOOTER_SECTIONS.map((path) => {
             const section = routeAt(path)!;
+            const item = navItems.find((i) => i.href === path)!;
             return (
               <nav key={path} aria-label={routeName(section, names).name}>
                 <h2 className="footer-col-title">
                   <Link href={href(path)}>{routeName(section, names).name}</Link>
                 </h2>
                 <div className="footer-links">
-                  {navItems.find((i) => i.href === path)!.links.map((p) => routeAt(p)!).map((r) => (
-                    <Link key={r.path} href={href(r.path)}>{routeName(r, names).name}</Link>
+                  {[...item.links, ...item.tools].map((p) => (
+                    <Link key={p} href={href(p)}>{linkName(p, names).name}</Link>
                   ))}
                   {path === "/solutions" && (
                     <a href={orzetaSite.href} target="_blank" rel="noopener">

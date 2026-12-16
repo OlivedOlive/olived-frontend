@@ -9,6 +9,7 @@ The OLIVED website: Next.js 16 (App Router), TypeScript and Tailwind CSS 4. All 
 | `npm run dev` | Dev server on http://localhost:3000 |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` | ESLint |
+| `npm run check:i18n` | Checks that the 13 languages hold the same texts |
 | `npm run typecheck` | TypeScript check |
 
 Set `NEXT_PUBLIC_API_URL` in `.env.local` (see [`.env.example`](.env.example)) to the olived-backend URL.

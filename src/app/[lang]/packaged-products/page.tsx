@@ -3,6 +3,7 @@ import Image from "next/image";
 import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
 import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
+import { OrzetaData } from "@/components/site/OrzetaData";
 import { SectionIndex } from "@/components/site/SectionIndex";
 import { Band, Button, Closing, Hero, Tiles, UxPage } from "@/components/site/ui";
 import { OrzetaViewer3D } from "@/components/widgets/OrzetaViewer3D";
@@ -23,14 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Packaged: OLIVED's own brand, ORZETA. The three Signatures, the 3D bottles (unchanged widget),
- * the brand's story, the formats, the brand's own website, then the section's detail pages and
- * the call to action.
+ * the brand, the formats, the commercial information, the brand's own website, then the section's
+ * detail pages and the call to action. Buying the range (wholesale) and representing it in a
+ * territory (distribution partnership) are two different requests.
  */
 export default async function PackagedProductsPage() {
   const ctx = await getPageContext();
   const { t, copy, href } = ctx;
   const p = t.packaged;
-  const priceList = contactHref(href, { interest: "packaged", topic: p.cta.primary });
   const quote = contactHref(href, { interest: "packaged" });
   const alts = { sun: p.collection.sun.imageAlt, grove: p.collection.grove.imageAlt, organic: p.collection.organic.imageAlt };
 
@@ -42,9 +43,9 @@ export default async function PackagedProductsPage() {
         title={`${p.hero.titleSoft}\n${p.hero.titleStrong}`}
         lead={copy.business.orzeta.lead}
         actions={[
-          { href: contactHref(href, { interest: "distributor" }), label: t.common.becomeDistributor },
-          { href: priceList, label: p.hero.secondary },
-          { href: "#retail", label: p.hero.primary },
+          { href: quote, label: p.cta.primary },
+          { href: href("/packaged-products/distributors"), label: p.cta.secondary },
+          { href: contactHref(href, { interest: "sample" }), label: p.cta.samples },
         ]}
         stats={p.hero.meta.map((m) => ({ value: m.value, label: m.label }))}
         visual={
@@ -104,11 +105,15 @@ export default async function PackagedProductsPage() {
         side={<Button href={href("/packaged-products/distributors")} label={copy.routes.packagedDistributors.name} variant="ghost" />}
       >
         <Tiles columns={3} items={p.formats.cards.map((c) => ({ kicker: c.kicker, title: c.title, text: c.text, items: c.items }))} />
-        <p className="s-note">{copy.business.orzeta.note}</p>
       </Band>
 
-      {/* 05 — the brand's own website */}
-      <Band id="orzeta-website" n={5} tone="card" tag={p.website.eyebrow} title={p.website.title}>
+      {/* 05 — what a wholesale buyer needs to list the range */}
+      <Band id="commercial" n={5} title={p.data.title}>
+        <OrzetaData />
+      </Band>
+
+      {/* 06 — the brand's own website */}
+      <Band id="orzeta-website" n={6} tone="card" tag={p.website.eyebrow} title={p.website.title}>
         <div className="ux-feature" data-rv>
           <div className="ux-feature-media">
             <Image src={orzetaTrio} alt={`${alts.sun}, ${alts.grove}, ${alts.organic}`} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
@@ -132,15 +137,15 @@ export default async function PackagedProductsPage() {
         </div>
       </Band>
 
-      <SectionIndex path="/packaged-products" n={6} />
+      <SectionIndex path="/packaged-products" n={7} />
 
       <Closing
         image={oliveTreeSunset}
         title={p.cta.title}
         text={p.cta.text}
         actions={[
-          { href: priceList, label: p.cta.primary },
-          { href: quote, label: p.cta.secondary },
+          { href: quote, label: p.cta.primary },
+          { href: href("/packaged-products/distributors"), label: p.cta.secondary },
         ]}
       />
     </UxPage>

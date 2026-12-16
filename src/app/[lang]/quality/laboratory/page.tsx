@@ -15,7 +15,7 @@ export default async function LaboratoryPage() {
   const ctx = await getPageContext();
   const { t, copy, href } = ctx;
   const c = copy.qualityLaboratory;
-  const coa = contactHref(href, { topic: fill(copy.contactTopics.document, { document: copy.qualityDocuments.items.coa.name }) });
+  const coa = contactHref(href, { interest: "general", topic: fill(copy.contactTopics.document, { document: copy.qualityDocuments.items.coa.name }) });
   // The last four steps, from filtration to traceability: the controls after milling.
   const controls = t.quality.process.steps.slice(4);
 

@@ -2892,7 +2892,7 @@ textarea.form-control { resize: vertical; min-height: 140px; }
 .o3d-dot { flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 4px var(--paper); transition: scale 0.4s var(--ease-spring); }
 .o3d-tab.is-on .o3d-dot { scale: 1.2; }
 .o3d-tab-copy { display: grid; gap: 4px; }
-.o3d-kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.o3d-kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ux-gold-text, var(--gold)); }
 .o3d-title { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; color: var(--ink); }
 .o3d-text { font-size: var(--t-sm); line-height: 1.55; color: var(--mid); }
 .o3d-tab:not(.is-on) .o3d-text { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }

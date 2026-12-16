@@ -2,26 +2,27 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { submitEnquiry, validateEnquiry, type EnquiryPayload, type FieldErrors, type Interest } from "@/lib/enquiry";
+import { newRequestId, submitEnquiry, validateEnquiry, type EnquiryPayload, type FieldErrors } from "@/lib/enquiry";
 
 type FormText = Dictionary["form"];
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; mailed: boolean } | { kind: "error"; message: string };
 
 /**
  * The short sample form of a product page: the product is known, so the buyer gives only the
- * quantity, the destination and who they are. It reaches the sales team as a contact enquiry
- * whose message names the product (in English, like the other enquiries).
+ * country, the quantity they expect to buy later and who they are. It reaches the sales team as a
+ * "Request a Sample" enquiry naming the product (in English, like the other enquiries).
  */
 export function SampleRequest({
   product,
-  interest,
   t,
+  response,
   labels,
 }: {
-  /** The product as the sales team should read it, e.g. "Sample request: Organic Extra Virgin Olive Oil". */
+  /** The product as the sales team should read it, e.g. "ORZETA Sun". */
   product: string;
-  interest: Interest;
   t: FormText;
+  /** What the team commits to about answering (common.response). */
+  response: string;
   labels: { quantity: string; quantityPlaceholder: string; submit: string };
 }) {
   const uid = useId();
@@ -29,6 +30,7 @@ export function SampleRequest({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const openedAt = useRef(0);
+  const requestId = useRef<string | undefined>(undefined);
   useEffect(() => {
     openedAt.current = Date.now();
   }, []);
@@ -38,15 +40,18 @@ export function SampleRequest({
     const form = e.currentTarget;
     const data = new FormData(form);
     const str = (k: string) => String(data.get(k) ?? "").trim();
+    const futureVolume = str("futureVolume");
+    // The same id until the enquiry is accepted: a retry is not saved twice.
+    requestId.current ??= newRequestId();
     const payload: EnquiryPayload = {
       source: "contact",
-      interests: [interest, "sample"],
+      interests: ["sample"],
       fullName: str("fullName"),
       company: str("company"),
       email: str("email"),
       country: str("country"),
-      volume: str("volume"),
-      message: product,
+      details: { products: product, ...(futureVolume && { futureVolume }) },
+      requestId: requestId.current,
       website: str("hp_ref_x7"),
       fillMs: openedAt.current ? Date.now() - openedAt.current : undefined,
     };
@@ -61,6 +66,7 @@ export function SampleRequest({
     const result = await submitEnquiry(payload);
     if (result.ok) {
       form.reset();
+      requestId.current = undefined;
       setStatus({ kind: "sent", mailed: result.mailed });
       return;
     }
@@ -79,7 +85,7 @@ export function SampleRequest({
     return (
       <div className="ux-sample-done" role="status">
         <p className="ux-sample-done-title">{t.thanks}</p>
-        <p>{status.mailed ? t.thanksText : t.thanksTextPending}</p>
+        <p>{status.mailed ? response : t.thanksTextPending}</p>
         <button type="button" className="ux-button ux-button-secondary" onClick={() => setStatus({ kind: "idle" })}>
           {t.another}
         </button>
@@ -87,19 +93,19 @@ export function SampleRequest({
     );
   }
 
-  const field = (name: keyof EnquiryPayload, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+  const field = (name: keyof EnquiryPayload | "futureVolume", label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className="ux-sample-field">
       <label htmlFor={id(name)}>{label}</label>
       <input
         id={id(name)}
         name={name}
-        aria-invalid={errors[name] ? true : undefined}
-        aria-describedby={errors[name] ? id(`${name}-error`) : undefined}
+        aria-invalid={errors[name as keyof FieldErrors] ? true : undefined}
+        aria-describedby={errors[name as keyof FieldErrors] ? id(`${name}-error`) : undefined}
         {...props}
       />
-      {errors[name] && (
+      {errors[name as keyof FieldErrors] && (
         <p id={id(`${name}-error`)} className="ux-sample-error">
-          {errors[name]}
+          {errors[name as keyof FieldErrors]}
         </p>
       )}
     </div>
@@ -107,8 +113,8 @@ export function SampleRequest({
 
   return (
     <form className="ux-sample" onSubmit={onSubmit} noValidate>
-      {field("volume", labels.quantity, { placeholder: labels.quantityPlaceholder })}
-      {field("country", t.destinationCountry, { placeholder: t.countryPlaceholder, autoComplete: "country-name" })}
+      {field("futureVolume", labels.quantity, { placeholder: labels.quantityPlaceholder, maxLength: 80 })}
+      {field("country", t.country, { placeholder: t.countryPlaceholder, autoComplete: "country-name" })}
       {field("fullName", t.fullName, { placeholder: t.fullNamePlaceholder, autoComplete: "name" })}
       {field("company", t.company, { placeholder: t.companyPlaceholder, autoComplete: "organization" })}
       {field("email", t.email, { type: "email", placeholder: t.emailPlaceholder, autoComplete: "email" })}

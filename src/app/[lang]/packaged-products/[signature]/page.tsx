@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Cards, Facts, Section, Table } from "@/components/site/blocks";
 import { SampleRequest } from "@/components/forms/SampleRequest";
 import { Downloads } from "@/components/site/commercial";
+import { OrzetaData } from "@/components/site/OrzetaData";
 import { SubPage } from "@/components/site/SubPage";
 import { commercial } from "@/content/commercial";
 import { formatSize, packaging, signatures } from "@/content/catalog";
@@ -41,7 +42,7 @@ export default async function SignaturePage({ params }: PageProps<"/[lang]/packa
   const col = t.packaged.collection[signature.key];
   const c = copy.signature;
   const path = `/packaged-products/${signature.slug}`;
-  const quote = contactHref(href, { interest: "packaged", topic: fill(copy.contactTopics.quote, { product: col.title }) });
+  const quote = contactHref(href, { interest: "packaged", product: signature.enquiry });
   const cards = t.packaged.formats.cards;
   const sizes = (list: readonly number[]) => list.map(formatSize).join(" · ");
 
@@ -65,8 +66,8 @@ export default async function SignaturePage({ params }: PageProps<"/[lang]/packa
       cta={{
         title: t.packaged.cta.title,
         text: t.packaged.cta.text,
-        primary: { href: quote, label: t.packaged.cta.secondary },
-        secondary: { href: href("/private-label"), label: c.privateLabelLink },
+        primary: { href: quote, label: t.packaged.cta.primary },
+        secondary: { href: href("/packaged-products/distributors"), label: t.packaged.cta.secondary },
       }}
       structuredData={[
         {
@@ -113,13 +114,17 @@ export default async function SignaturePage({ params }: PageProps<"/[lang]/packa
         />
       </Section>
 
+      <Section id="commercial" tone="cream" title={t.packaged.data.title}>
+        <OrzetaData packs={false} />
+      </Section>
+
       <Section id="sample" title={fill(copy.commercial.sampleTitle, { product: col.title })} lead={copy.commercial.sampleLead}>
         <div className="ux-sample-grid">
           <SampleRequest
-            product={fill(copy.contactTopics.sample, { product: col.title })}
-            interest="packaged"
+            product={signature.enquiry}
+            response={t.common.response}
             t={t.form}
-            labels={{ quantity: copy.commercial.quantity, quantityPlaceholder: copy.commercial.quantityPlaceholder, submit: copy.commercial.sampleSubmit }}
+            labels={{ quantity: copy.quote.futureVolume, quantityPlaceholder: copy.commercial.quantityPlaceholder, submit: copy.commercial.sampleSubmit }}
           />
           <Downloads
             items={[

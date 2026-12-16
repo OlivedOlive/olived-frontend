@@ -22,8 +22,8 @@ export default async function BulkBuyingPage() {
       eyebrow={c.eyebrow}
       title={c.title}
       lead={c.lead}
-      actions={{ primary: { href: quote, label: copy.ui.requestQuote } }}
-      cta={{ title: t.bulk.cta.title, text: t.bulk.cta.text, primary: { href: quote, label: copy.ui.requestQuote } }}
+      actions={{ primary: { href: quote, label: t.common.requestQuote } }}
+      cta={{ title: t.bulk.cta.title, text: t.bulk.cta.text, primary: { href: quote, label: t.common.requestQuote } }}
     >
       <Section id="process" eyebrow={t.bulk.process.eyebrow} title={t.bulk.process.title}>
         <Steps items={t.bulk.process.steps} />
