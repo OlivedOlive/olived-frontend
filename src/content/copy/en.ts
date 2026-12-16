@@ -93,6 +93,44 @@ const en = {
     },
   },
 
+  /** The company page and its sections, which are also the menu's links. */
+  company: {
+    vision: "At OLIVED, our vision is to elevate Tunisian olive oil to a *leading global brand*, proudly representing the rich heritage of our land.",
+    commitment: "We are committed to delivering exceptional quality, from our groves to your table, through sustainable practices, time-honored traditions, and modern innovation.",
+    figures: {
+      name: "Key figures",
+      text: "From the grove to your market: our capacity, step by step.",
+      title: "The Strength Behind\nEvery Order.",
+      items: {
+        hectares: { verb: "We grow", label: "Hectares", text: "Plantations in one of the largest olive forests in the world." },
+        extraction: { verb: "We mill", label: "Tonnes a day", text: "Extraction capacity, so olives are milled within hours." },
+        storage: { verb: "We store", label: "Tonnes of storage", text: "Stainless-steel tanks at a controlled temperature." },
+        tonnes: { verb: "We produce", label: "Tonnes a year", text: "Olive oil for importers, distributors and brands." },
+        countries: { verb: "We export", label: "Countries", text: "North America, Europe, the Gulf, Asia and Oceania." },
+      },
+    },
+    story: {
+      name: "Our story",
+      text: "From a family of olive growers to an international exporter.",
+      title: "Deep Roots.\nGlobal Reach.",
+      items: {
+        family: { label: "Family roots", text: "Our family starts growing olives in the Sfax region." },
+        founded: { label: "OLIVED is founded", text: "Our olive oil starts to travel the world." },
+        generations: { label: "Generations", text: "The same know-how, passed on at every harvest." },
+      },
+    },
+    groves: {
+      name: "Groves & mill",
+      text: "Where the olives grow, how they are milled and where the oil is kept.",
+      title: "Strong Land.\nFresh Oil.",
+      items: {
+        groves: { label: "Olive varieties", text: "Olives are picked by hand at optimal ripeness and carried in ventilated crates, to keep the fruit fresh." },
+        mill: { label: "Maximum milling temperature", text: "Cold milling within hours of harvest, in our own mill and with trusted partner mills." },
+        storage: { value: "All year", label: "Stable supply", text: "Stainless-steel tanks at a controlled temperature and gentle filtration protect the taste of the oil." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Our history",
     title: "Three thousand years of Tunisian olive oil, four generations of our family",
@@ -103,15 +141,12 @@ const en = {
 
   maisonGroves: {
     eyebrow: "Groves & mill",
-    title: "Our groves, our mill, our tanks: one source",
+    title: "Our groves, our mill, our tanks",
     lead: "Beside our own groves and mill in the Sfax region, we work with olive oil from all over Tunisia. Each lot keeps the record of its origin.",
     grovesTitle: "The groves",
-    grovesText: "1,500 hectares of plantations in the Sfax region, one of the largest olive forests in the world. Olives are picked by hand at optimal ripeness and carried in ventilated crates.",
     varietiesTitle: "Our varieties",
     millTitle: "The mill",
-    millText: "Olives are cold milled, at 27 °C or below, within hours of harvest. Our extraction capacity is 180 tonnes a day, complemented by trusted partner mills.",
     storageTitle: "Storage",
-    storageText: "900 tonnes of stainless-steel tanks in a temperature-controlled atmosphere, with gentle filtration, for stable supply all year.",
   },
 
   qualityCertifications: {

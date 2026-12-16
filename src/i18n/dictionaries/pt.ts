@@ -15,7 +15,7 @@ const pt: Dictionary = {
     maison: {
       title: "Notre Maison — Herança e visão | OLIVED Azeite tunisino",
       description:
-        "Descubra a Maison OLIVED: uma casa tunisina construída sobre uma herança milenar, uma filosofia de origem única e a excelência internacional.",
+        "A OLIVED produz e exporta azeite virgem extra tunisino: a granel, com a nossa marca ORZETA ou com a sua própria marca.",
     },
     quality: {
       title: "Certificações e normas de qualidade",
@@ -246,41 +246,12 @@ const pt: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Uma casa tunisina.\n*Para as melhores mesas do mundo.*",
-      scroll: "Descobrir a Maison",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Uma casa construída\n*ao longo de gerações*",
-      body: "Fundada em 2006 na região de Sfax, a OLIVED construiu em quatro gerações um modelo integrado de origem única: dos nossos olivais à extração, ao armazenamento controlado e à distribuição mundial.",
-    },
     figures: ["Fundação", "Gerações", "Hectares", "Países"],
     heritage: {
       imageAlt: "Oliveiras milenares — Região de Sfax, Tunísia",
-      caption: "Região de Sfax · Tunísia · Desde a Antiguidade",
-      label: "Patrimoine Tunisien",
-      title: "Uma terra de\n*civilização*",
-      poem: "Há milénios,\na oliveira dá forma a esta terra.\n\nNão como agricultura,\nmas como cultura.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine tunisina",
-      facts: [
-        "A Tunísia está entre os principais exportadores de azeite do mundo.",
-        "Mais de **80 milhões de oliveiras** em todo o país.",
-        "Cerca de **30%** das terras cultiváveis dedicadas ao olival.",
-        "**Chemlali**: suavidade e riqueza aromática, com um elevado teor de polifenóis.",
-        "**Chetoui**: um amargor elegante, também rico em polifenóis.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Filosofia de origem única",
-      title: "Quando a origem é conhecida,\n*tudo o resto segue.*",
-      sub: "Acompanhamos cada lote da colheita à expedição: cada litro é rastreável do olival à garrafa.",
-      primary: "Pedir uma apresentação",
-      secondary: "Descobrir as nossas qualidades",
     },
     final: {
-      stats: ["ha de plantações", "t de produção anual", "t/dia de extração"],
       title: "Trabalhe com\n*a OLIVED*",
       sub: "Para compradores a granel, distribuidores e marcas parceiras.",
     },

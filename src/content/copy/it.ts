@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Design di etichette online, facoltativo: modelli per mercato, primi controlli automatici e anteprima 3D. Non serve per richiedere un preventivo." },
     privateLabelMarkets: { name: "Regole di etichettatura per paese", description: "Cosa deve riportare un'etichetta di olio d'oliva in 25 paesi, e i modelli che OLIVED Studio prepara per ciascuno." },
   },
+  company: {
+    vision: "In OLIVED, la nostra visione è portare l'olio d'oliva tunisino a essere un *marchio leader nel mondo*, rappresentando con orgoglio il ricco patrimonio della nostra terra.",
+    commitment: "Ci impegniamo a offrire una qualità eccezionale, dai nostri uliveti alla vostra tavola, con pratiche sostenibili, antiche tradizioni e innovazione moderna.",
+    figures: {
+      name: "Numeri chiave",
+      text: "Dall'uliveto al vostro mercato: la nostra capacità, passo dopo passo.",
+      title: "La forza dietro\nogni ordine.",
+      items: {
+        hectares: { verb: "Coltiviamo", label: "Ettari", text: "Piantagioni in una delle più grandi foreste di olivi al mondo." },
+        extraction: { verb: "Moliamo", label: "Tonnellate al giorno", text: "Capacità di estrazione per molire in poche ore." },
+        storage: { verb: "Conserviamo", label: "Tonnellate di stoccaggio", text: "Serbatoi in acciaio inox a temperatura controllata." },
+        tonnes: { verb: "Produciamo", label: "Tonnellate l'anno", text: "Olio d'oliva per importatori, distributori e marchi." },
+        countries: { verb: "Esportiamo", label: "Paesi", text: "Nord America, Europa, Golfo, Asia e Oceania." },
+      },
+    },
+    story: {
+      name: "La nostra storia",
+      text: "Da una famiglia di olivicoltori a un esportatore internazionale.",
+      title: "Radici profonde.\nPortata mondiale.",
+      items: {
+        family: { label: "Radici familiari", text: "La nostra famiglia inizia a coltivare olivi nella regione di Sfax." },
+        founded: { label: "Nasce OLIVED", text: "Il nostro olio d'oliva inizia a viaggiare nel mondo." },
+        generations: { label: "Generazioni", text: "Lo stesso sapere, tramandato a ogni raccolto." },
+      },
+    },
+    groves: {
+      name: "Uliveti e frantoio",
+      text: "Dove crescono le olive, come vengono molite e dove si conserva l'olio.",
+      title: "Terra forte.\nOlio fresco.",
+      items: {
+        groves: { label: "Varietà di olive", text: "Le olive sono raccolte a mano alla giusta maturazione e trasportate in cassette aerate, per mantenere il frutto fresco." },
+        mill: { label: "Temperatura massima di molitura", text: "Molitura a freddo poche ore dopo la raccolta, nel nostro frantoio e con frantoi partner di fiducia." },
+        storage: { value: "Tutto l'anno", label: "Fornitura stabile", text: "Serbatoi in acciaio inox a temperatura controllata e una filtrazione delicata proteggono il gusto dell'olio." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "La nostra storia",
     title: "Tremila anni di olio d'oliva tunisino, quattro generazioni della nostra famiglia",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Uliveti e frantoio",
-    title: "I nostri uliveti, il nostro frantoio, i nostri serbatoi: un'unica origine",
+    title: "I nostri uliveti, il nostro frantoio, i nostri serbatoi",
     lead: "Oltre ai nostri uliveti e al nostro frantoio nella regione di Sfax, lavoriamo con olio d'oliva di tutta la Tunisia. Ogni lotto conserva la traccia della sua origine.",
     grovesTitle: "Gli uliveti",
-    grovesText: "1.500 ettari di piantagioni nella regione di Sfax, una delle più grandi foreste di olivi al mondo. Le olive sono raccolte a mano alla giusta maturazione e trasportate in cassette aerate.",
     varietiesTitle: "Le nostre varietà",
     millTitle: "Il frantoio",
-    millText: "Le olive sono molite a freddo, a 27 °C o meno, poche ore dopo la raccolta. La nostra capacità di estrazione è di 180 tonnellate al giorno, integrata da frantoi partner di fiducia.",
     storageTitle: "Stoccaggio",
-    storageText: "900 tonnellate di serbatoi in acciaio inox in atmosfera a temperatura controllata, con filtrazione delicata, per una fornitura stabile tutto l'anno.",
   },
   qualityCertifications: {
     eyebrow: "Certificazioni",

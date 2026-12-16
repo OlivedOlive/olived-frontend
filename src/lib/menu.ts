@@ -32,7 +32,7 @@ export async function buildMenus(locale: Locale, t: Dictionary): Promise<Menus> 
   };
   const link = (path: string): MenuLink => {
     const { name, description } = linkName(path, names);
-    return { href: href(path), name, text: short[path] ?? description, image: coverOf(path.split("#")[0]!) };
+    return { href: href(path), name, text: short[path] ?? description, image: coverOf(path) };
   };
 
   for (const item of navItems) {

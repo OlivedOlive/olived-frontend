@@ -385,6 +385,24 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
   }
 });
 
+test("company: each section of the menu opens its part of the page", async ({ page }, info) => {
+  await page.goto("/en/contact");
+  for (const id of ["figures", "groves", "story", "request"]) {
+    if (info.project.name === "phone") {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      const section = page.locator("#mobile-nav-overlay").getByRole("button", { name: "Company" });
+      if ((await section.getAttribute("aria-expanded")) === "false") await section.click();
+      await page.locator(`#mobile-nav-maison a[href="/en/maison#${id}"]`).click();
+    } else {
+      await page.locator('.main-nav a.nav-item[href="/en/maison"]').hover();
+      await page.locator(`#nav-panel-maison a[href="/en/maison#${id}"]`).click();
+    }
+    await expect(page).toHaveURL(new RegExp(`/en/maison#${id}$`));
+    await expect.poll(async () => Math.abs((await page.locator(`#${id}:visible`).boundingBox())!.y - 100)).toBeLessThan(4);
+    await page.mouse.move(700, 700);
+  }
+});
+
 test("Arabic reads from right to left without sideways scrolling", async ({ page }) => {
   for (const path of ["/ar", "/ar/solutions", "/ar/bulk-olive-oil", "/ar/packaged-products", "/ar/private-label", "/ar/quality/certifications", "/ar/quality/documents", "/ar/contact?interest=privateLabel&artwork=have"]) {
     await page.goto(path);

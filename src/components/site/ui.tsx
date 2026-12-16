@@ -200,6 +200,7 @@ export function Hero({
         <div className="ux-hero-scene">
           <Image src={image} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
           <div className="ux-hero-words">
+            {crumbs}
             <Tag>{tag}</Tag>
             <h1 className="ux-heading">
               {title.split("\n").map((line) => (

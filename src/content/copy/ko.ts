@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "선택형 온라인 라벨 디자인: 시장별 템플릿, 자동 1차 검사, 3D 미리보기. 견적 요청에는 필요하지 않습니다." },
     privateLabelMarkets: { name: "국가별 라벨 규정", description: "25개국에서 올리브오일 라벨에 표시해야 할 내용과 OLIVED Studio가 국가별로 준비한 템플릿." },
   },
+  company: {
+    vision: "OLIVED의 비전은 튀니지 올리브오일을 *세계를 선도하는 브랜드*로 끌어올리고, 우리 땅의 풍부한 유산을 자랑스럽게 알리는 것입니다.",
+    commitment: "지속 가능한 방식과 오랜 전통, 현대적 혁신으로 우리 농장에서 고객님의 식탁까지 탁월한 품질을 전하겠습니다.",
+    figures: {
+      name: "주요 수치",
+      text: "농장에서 고객님의 시장까지, 단계별로 보는 우리의 역량.",
+      title: "모든 주문을\n뒷받침하는 힘.",
+      items: {
+        hectares: { verb: "재배합니다", label: "헥타르", text: "세계 최대 올리브 숲 중 하나에 자리한 농장." },
+        extraction: { verb: "착유합니다", label: "톤 / 하루", text: "몇 시간 안에 착유할 수 있는 추출 능력." },
+        storage: { verb: "저장합니다", label: "톤 저장", text: "온도가 관리되는 스테인리스 탱크." },
+        tonnes: { verb: "생산합니다", label: "톤 / 연간", text: "수입업체, 유통업체, 브랜드를 위한 올리브오일." },
+        countries: { verb: "수출합니다", label: "개국", text: "북미, 유럽, 걸프, 아시아, 오세아니아." },
+      },
+    },
+    story: {
+      name: "우리 이야기",
+      text: "올리브 농가에서 국제 수출 기업으로.",
+      title: "깊은 뿌리.\n세계로 뻗은 길.",
+      items: {
+        family: { label: "가족의 뿌리", text: "우리 가족이 스팍스 지역에서 올리브 재배를 시작합니다." },
+        founded: { label: "OLIVED 설립", text: "우리 올리브오일이 세계로 나아가기 시작합니다." },
+        generations: { label: "세대", text: "수확할 때마다 이어지는 같은 기술." },
+      },
+    },
+    groves: {
+      name: "농장과 착유소",
+      text: "올리브가 자라고, 착유되고, 오일이 보관되는 곳.",
+      title: "강한 땅.\n신선한 오일.",
+      items: {
+        groves: { label: "올리브 품종", text: "올리브는 최적의 숙성 시점에 손으로 따고, 신선함을 지키기 위해 통풍 상자로 운반합니다." },
+        mill: { label: "최고 착유 온도", text: "수확 후 몇 시간 안에 자체 착유소와 신뢰할 수 있는 협력 착유소에서 냉압착합니다." },
+        storage: { value: "연중", label: "안정적인 공급", text: "온도가 관리되는 스테인리스 탱크와 부드러운 여과가 오일의 맛을 지킵니다." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "우리의 역사",
     title: "3천 년의 튀니지 올리브오일, 저희 가문의 4대",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "올리브 농장과 착유소",
-    title: "자체 농장, 착유소, 탱크: 하나의 원산지",
+    title: "자체 농장, 착유소, 탱크",
     lead: "스팍스 지역의 자체 농원과 착유소와 함께, 튀니지 전역의 올리브오일을 다룹니다. 모든 로트는 원산지 기록을 보관합니다.",
     grovesTitle: "올리브 농장",
-    grovesText: "세계 최대 올리브 숲 중 하나인 스팍스 지역의 1,500헥타르 농장. 올리브는 최적의 숙성 시점에 손으로 따서 통풍 상자로 운반합니다.",
     varietiesTitle: "품종",
     millTitle: "착유소",
-    millText: "수확 후 몇 시간 안에 27 °C 이하에서 냉압착합니다. 하루 180톤의 추출 능력을 신뢰할 수 있는 협력 착유소가 보완합니다.",
     storageTitle: "저장",
-    storageText: "온도가 관리되는 환경의 900톤 스테인리스 탱크와 부드러운 여과로 연중 안정적으로 공급합니다.",
   },
   qualityCertifications: {
     eyebrow: "인증",

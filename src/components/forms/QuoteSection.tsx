@@ -15,6 +15,7 @@ export async function QuoteSection({
   source,
   type,
   id,
+  n,
   tag,
   title,
   text,
@@ -25,6 +26,8 @@ export async function QuoteSection({
   /** The enquiry type chosen when the form opens, where the page makes it obvious. */
   type?: Interest;
   id: string;
+  /** The number of the section, before its label. */
+  n?: number;
   tag?: string;
   title?: string;
   text?: string;
@@ -39,7 +42,7 @@ export async function QuoteSection({
   const bulk = grades.map((g) => ({ value: g.enquiry, label: `${categories.bulk} · ${t.form.options[g.organic ? "Organic" : "Conventional"]}` }));
 
   return (
-    <Closing id={id} tag={tag} title={title ?? b.quote.title} text={text ?? b.quote.text} aside={aside} as={as}>
+    <Closing id={id} n={n} tag={tag} title={title ?? b.quote.title} text={text ?? b.quote.text} aside={aside} as={as}>
       <QuoteForm source={source} defaultType={type} t={t.form} q={copy.quote} b={b.form} categories={categories} response={t.common.response} products={orzeta} samples={[...bulk, ...orzeta]} />
     </Closing>
   );

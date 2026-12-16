@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Optionale Online-Etikettengestaltung mit Marktvorlagen, automatischen Erstprüfungen und 3D-Vorschau. Für ein Angebot nicht nötig." },
     privateLabelMarkets: { name: "Kennzeichnung nach Land", description: "Was ein Olivenöletikett in 25 Ländern zeigen muss, und die Vorlagen, die OLIVED Studio für jedes Land bereithält." },
   },
+  company: {
+    vision: "Bei OLIVED ist es unsere Vision, tunesisches Olivenöl zu einer *weltweit führenden Marke* zu machen und das reiche Erbe unseres Landes mit Stolz zu vertreten.",
+    commitment: "Wir stehen für außergewöhnliche Qualität, von unseren Hainen bis auf Ihren Tisch, mit nachhaltigen Methoden, bewährten Traditionen und moderner Innovation.",
+    figures: {
+      name: "Zahlen und Fakten",
+      text: "Vom Hain bis zu Ihrem Markt: unsere Kapazität, Schritt für Schritt.",
+      title: "Die Stärke hinter\njedem Auftrag.",
+      items: {
+        hectares: { verb: "Wir bauen an", label: "Hektar", text: "Plantagen in einem der größten Olivenwälder der Welt." },
+        extraction: { verb: "Wir pressen", label: "Tonnen pro Tag", text: "Extraktionskapazität, damit Oliven in wenigen Stunden verarbeitet sind." },
+        storage: { verb: "Wir lagern", label: "Tonnen Lagerung", text: "Edelstahltanks bei geregelter Temperatur." },
+        tonnes: { verb: "Wir produzieren", label: "Tonnen pro Jahr", text: "Olivenöl für Importeure, Distributoren und Marken." },
+        countries: { verb: "Wir exportieren", label: "Länder", text: "Nordamerika, Europa, Golfregion, Asien und Ozeanien." },
+      },
+    },
+    story: {
+      name: "Unsere Geschichte",
+      text: "Von einer Olivenbauernfamilie zum internationalen Exporteur.",
+      title: "Tiefe Wurzeln.\nWeltweit präsent.",
+      items: {
+        family: { label: "Wurzeln der Familie", text: "Unsere Familie beginnt mit dem Olivenanbau in der Region Sfax." },
+        founded: { label: "Gründung von OLIVED", text: "Unser Olivenöl geht in die Welt." },
+        generations: { label: "Generationen", text: "Dasselbe Können, weitergegeben bei jeder Ernte." },
+      },
+    },
+    groves: {
+      name: "Haine und Mühle",
+      text: "Wo die Oliven wachsen, wie sie gepresst werden und wo das Öl lagert.",
+      title: "Starkes Land.\nFrisches Öl.",
+      items: {
+        groves: { label: "Olivensorten", text: "Die Oliven werden bei optimaler Reife von Hand gepflückt und in belüfteten Kisten transportiert, damit sie frisch bleiben." },
+        mill: { label: "Höchste Temperatur beim Pressen", text: "Kaltpressung wenige Stunden nach der Ernte, in unserer Mühle und bei bewährten Partnermühlen." },
+        storage: { value: "Ganzjährig", label: "Stabile Versorgung", text: "Edelstahltanks bei geregelter Temperatur und schonende Filtration schützen den Geschmack des Öls." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Unsere Geschichte",
     title: "Dreitausend Jahre tunesisches Olivenöl, vier Generationen unserer Familie",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Haine & Mühle",
-    title: "Unsere Haine, unsere Mühle, unsere Tanks: eine Quelle",
+    title: "Unsere Haine, unsere Mühle, unsere Tanks",
     lead: "Neben unseren eigenen Hainen und unserer Mühle in der Region Sfax arbeiten wir mit Olivenöl aus ganz Tunesien. Jede Charge behält den Nachweis ihrer Herkunft.",
     grovesTitle: "Die Haine",
-    grovesText: "1.500 Hektar Plantagen in der Region Sfax, einem der größten Olivenwälder der Welt. Die Oliven werden bei optimaler Reife von Hand gepflückt und in belüfteten Kisten transportiert.",
     varietiesTitle: "Unsere Sorten",
     millTitle: "Die Mühle",
-    millText: "Die Oliven werden innerhalb weniger Stunden nach der Ernte bei höchstens 27 °C kalt gepresst. Unsere Extraktionskapazität beträgt 180 Tonnen pro Tag, ergänzt durch bewährte Partnermühlen.",
     storageTitle: "Lagerung",
-    storageText: "900 Tonnen Edelstahltanks in temperaturgeregelter Atmosphäre, mit schonender Filtration, für eine stabile Versorgung das ganze Jahr.",
   },
   qualityCertifications: {
     eyebrow: "Zertifizierungen",

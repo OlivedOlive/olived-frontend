@@ -15,7 +15,7 @@ const ko: Dictionary = {
     maison: {
       title: "Notre Maison — 유산과 비전 | OLIVED 튀니지 올리브오일",
       description:
-        "OLIVED 메종을 만나보세요. 천 년의 유산, 단일 원산지 철학, 국제적 수준 위에 세워진 튀니지의 메종입니다.",
+        "OLIVED는 튀니지산 엑스트라 버진 올리브오일을 생산하고 수출합니다. 벌크, 자사 브랜드 ORZETA, 또는 고객님의 브랜드로 공급합니다.",
     },
     quality: {
       title: "품질 인증 및 기준",
@@ -246,41 +246,12 @@ const ko: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "튀니지의 메종.\n*세계 최고의 식탁을 위해.*",
-      scroll: "메종 알아보기",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "여러 세대에 걸쳐\n*세운 메종*",
-      body: "2006년 스팍스 지역에서 설립된 OLIVED는 네 세대에 걸쳐 자체 농원부터 착유, 관리된 저장, 세계 유통까지 완전히 통합된 단일 원산지 모델을 구축했습니다.",
-    },
     figures: ["설립", "세대", "헥타르", "국가"],
     heritage: {
       imageAlt: "천 년 된 올리브나무 — 튀니지 스팍스 지역",
-      caption: "스팍스 지역 · 튀니지 · 고대부터",
-      label: "튀니지의 유산",
-      title: "문명의\n*땅*",
-      poem: "수천 년 동안\n올리브나무는 이 땅을 빚어왔습니다.\n\n농업이 아닌 —\n문화로서.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine Tunisienne",
-      facts: [
-        "튀니지는 세계 주요 올리브오일 수출국 중 하나입니다.",
-        "전국에 **8천만 그루 이상의 올리브나무**가 있습니다.",
-        "경작 가능한 땅의 약 **30%**가 올리브 농원입니다.",
-        "**셈랄리** — 부드러움과 풍부한 향, 높은 폴리페놀 함량.",
-        "**셰투이** — 우아한 쓴맛, 역시 폴리페놀이 풍부합니다.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "단일 원산지 철학",
-      title: "원산지를 알면,\n*나머지는 따라옵니다.*",
-      sub: "수확부터 선적까지 모든 로트를 관리하므로 모든 리터를 농원에서 병까지 추적할 수 있습니다.",
-      primary: "소개 자료 요청",
-      secondary: "등급 알아보기",
     },
     final: {
-      stats: ["ha 농원", "톤 연간 생산량", "톤/일 착유"],
       title: "OLIVED와\n*함께하세요*",
       sub: "벌크 바이어, 유통업체, 브랜드 파트너를 위해.",
     },

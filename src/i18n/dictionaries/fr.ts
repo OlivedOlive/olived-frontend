@@ -16,7 +16,7 @@ const fr: Dictionary = {
     maison: {
       title: "Notre Maison — Héritage et vision | OLIVED, huile d'olive tunisienne",
       description:
-        "Découvrez la Maison OLIVED — une maison tunisienne fondée sur un héritage millénaire, une philosophie mono-origine et l'excellence internationale.",
+        "OLIVED produit et exporte de l'huile d'olive extra vierge tunisienne : en vrac, sous notre marque ORZETA ou sous votre propre marque.",
     },
     quality: {
       title: "Certifications et normes de qualité",
@@ -255,41 +255,12 @@ const fr: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Une maison tunisienne.\n*Pour les plus belles tables du monde.*",
-      scroll: "Découvrir la Maison",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Une maison bâtie\n*au fil des générations*",
-      body: "Fondée en 2006 dans la région de Sfax, OLIVED a bâti un modèle intégré et mono-origine sur quatre générations — de nos propres oliveraies à l'extraction, au stockage maîtrisé et à la distribution mondiale.",
-    },
     figures: ["Fondation", "Générations", "Hectares", "Pays"],
     heritage: {
       imageAlt: "Oliviers millénaires — région de Sfax, Tunisie",
-      caption: "Région de Sfax · Tunisie · Depuis l'Antiquité",
-      label: "Patrimoine tunisien",
-      title: "Une terre de\n*civilisation*",
-      poem: "Depuis des millénaires,\nl'olivier façonne cette terre.\n\nNon comme une agriculture —\nmais comme une culture.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine tunisienne",
-      facts: [
-        "La Tunisie compte parmi les premiers exportateurs mondiaux d'huile d'olive.",
-        "Plus de **80 millions d'oliviers** dans tout le pays.",
-        "Près de **30 %** des terres cultivables consacrées aux oliveraies.",
-        "**Chemlali** — douceur et richesse aromatique, haute teneur en polyphénols.",
-        "**Chetoui** — amertume élégante, haute teneur en polyphénols.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Philosophie mono-origine",
-      title: "Quand l'origine est connue,\n*tout le reste suit.*",
-      sub: "Nous suivons chaque lot de la récolte à l'expédition : chaque litre est traçable de l'oliveraie à la bouteille.",
-      primary: "Demander une présentation",
-      secondary: "Découvrir nos qualités",
     },
     final: {
-      stats: ["ha de plantations", "t de production annuelle", "t/jour d'extraction"],
       title: "Travailler avec\n*OLIVED*",
       sub: "Pour les acheteurs en vrac, les distributeurs et les partenaires de marque.",
     },

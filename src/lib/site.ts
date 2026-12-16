@@ -28,7 +28,7 @@ export const addressLine = `${site.address.street}, ${site.address.city}, ${site
  * The menu: five subjects and the quote button. Each drop-down lists its pages here, in order, so a
  * page can be offered where a buyer looks for it, whatever its place in the route tree
  * (lib/routes.ts). `tools` is a second, quieter group under the first. An address with a #category
- * opens that part of the document library (content/evidence.ts). Labels come from the dictionary
+ * opens that part of the document library (content/evidence.ts), or that section of the company page. Labels come from the dictionary
  * (common.nav[key]); hrefs get the language prefix.
  */
 export const navItems = [
@@ -50,7 +50,7 @@ export const navItems = [
     links: ["/quality/certifications", "/quality/laboratory", "/quality/traceability", "/quality/documents#technical"],
     tools: [],
   },
-  { href: "/maison", key: "maison", links: ["/maison/history", "/maison/groves-and-mill"], tools: [] },
+  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: [] },
   { href: "/contact", key: "contact", links: [], tools: [] },
 ] as const;
 

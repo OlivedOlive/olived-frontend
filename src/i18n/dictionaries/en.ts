@@ -17,7 +17,7 @@ const en = {
     maison: {
       title: "Notre Maison — Heritage & Vision | OLIVED Tunisian Olive Oil",
       description:
-        "Discover the OLIVED Maison — a Tunisian house built on thousand-year-old heritage, single-source philosophy and international excellence.",
+        "OLIVED produces and exports Tunisian extra virgin olive oil: in bulk, under our ORZETA brand, or under your own label.",
     },
     quality: {
       title: "Quality Certifications & Standards",
@@ -248,41 +248,12 @@ const en = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "A Tunisian House.\n*For the World's Finest Tables.*",
-      scroll: "Discover the Maison",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "A House Built\n*Over Generations*",
-      body: "Founded in 2006 in the Sfax region, OLIVED has built a fully integrated, single-source model over four generations — from our own groves to extraction, controlled storage and global distribution.",
-    },
     figures: ["Founded", "Generations", "Hectares", "Countries"],
     heritage: {
       imageAlt: "Millennial olive trees — Sfax Region, Tunisia",
-      caption: "Sfax Region · Tunisia · Since Antiquity",
-      label: "Patrimoine Tunisien",
-      title: "A Land of\n*Civilisation*",
-      poem: "For over millennia,\nthe olive tree has shaped this land.\n\nNot as agriculture —\nbut as culture.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine Tunisienne",
-      facts: [
-        "Tunisia is among the world's leading olive oil exporters.",
-        "Over **80 million olive trees** across the country.",
-        "Nearly **30%** of cultivable land dedicated to olive groves.",
-        "**Chemlali** — mildness and aromatic richness, with a high polyphenol content.",
-        "**Chetoui** — elegant bitterness, also high in polyphenols.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Single-Source Philosophy",
-      title: "When Origin Is Known,\n*Everything Else Follows.*",
-      sub: "We follow each lot from harvest to shipment, so every litre is traceable from grove to bottle.",
-      primary: "Request a Presentation",
-      secondary: "Discover Our Grades",
     },
     final: {
-      stats: ["ha of Plantations", "MT Annual Production", "MT/Day Extraction"],
       title: "Work With\n*OLIVED*",
       sub: "For bulk buyers, distributors and brand partners.",
     },

@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "選用的線上標籤設計：市場範本、自動初步檢查與 3D 預覽。索取報價時不需使用。" },
     privateLabelMarkets: { name: "各國標籤規定", description: "橄欖油標籤在 25 個國家必須標示的內容，以及 OLIVED Studio 為各國準備的範本。" },
   },
+  company: {
+    vision: "在 OLIVED，我們的願景是將突尼西亞橄欖油提升為*全球領先品牌*，自豪地呈現這片土地的豐富傳承。",
+    commitment: "我們致力於透過永續的做法、悠久的傳統與現代創新，從我們的橄欖園到您的餐桌，提供卓越的品質。",
+    figures: {
+      name: "關鍵數字",
+      text: "從橄欖園到您的市場，逐步呈現我們的產能。",
+      title: "每筆訂單背後的\n實力。",
+      items: {
+        hectares: { verb: "種植", label: "公頃", text: "位於世界最大橄欖林之一的種植園。" },
+        extraction: { verb: "榨油", label: "公噸／日", text: "可在數小時內完成榨油的萃取能力。" },
+        storage: { verb: "儲存", label: "公噸儲量", text: "溫控不鏽鋼儲槽。" },
+        tonnes: { verb: "生產", label: "公噸／年", text: "為進口商、經銷商與品牌供應橄欖油。" },
+        countries: { verb: "出口", label: "個國家", text: "北美、歐洲、海灣地區、亞洲與大洋洲。" },
+      },
+    },
+    story: {
+      name: "我們的故事",
+      text: "從橄欖農家到國際出口商。",
+      title: "深厚根基。\n放眼全球。",
+      items: {
+        family: { label: "家族根源", text: "我們的家族開始在斯法克斯地區種植橄欖。" },
+        founded: { label: "OLIVED 成立", text: "我們的橄欖油開始走向世界。" },
+        generations: { label: "世代", text: "每次採收都傳承同樣的技藝。" },
+      },
+    },
+    groves: {
+      name: "橄欖園與油坊",
+      text: "橄欖在哪裡生長、如何榨油、油品如何儲存。",
+      title: "堅實的土地。\n新鮮的橄欖油。",
+      items: {
+        groves: { label: "橄欖品種", text: "橄欖在最佳成熟度以人工採摘，並以通風條箱運送，保持果實新鮮。" },
+        mill: { label: "最高榨油溫度", text: "採收後數小時內冷壓，在自有油坊與值得信賴的合作油坊進行。" },
+        storage: { value: "全年", label: "穩定供貨", text: "溫控不鏽鋼儲槽與輕柔過濾，守護橄欖油的風味。" },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "我們的歷史",
     title: "三千年的突尼西亞橄欖油，我們家族的四代傳承",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "橄欖園與油坊",
-    title: "自有橄欖園、油坊與儲槽：單一來源",
+    title: "自有橄欖園、油坊與儲槽",
     lead: "除了斯法克斯地區的自有橄欖園與榨油廠，我們也採用突尼西亞各地的橄欖油。每批都保存其產地紀錄。",
     grovesTitle: "橄欖園",
-    grovesText: "斯法克斯地區 1,500 公頃的種植園，位於世界最大的橄欖林之一。橄欖在最佳成熟度以人工採摘，並以通風條箱運送。",
     varietiesTitle: "我們的品種",
     millTitle: "油坊",
-    millText: "橄欖於採收後數小時內，在 27 °C 以下冷壓。我們每日萃取量為 180 公噸，並由值得信賴的合作油坊補充。",
     storageTitle: "儲存",
-    storageText: "900 公噸不鏽鋼儲槽，溫控環境並輕柔過濾，全年穩定供貨。",
   },
   qualityCertifications: {
     eyebrow: "認證",

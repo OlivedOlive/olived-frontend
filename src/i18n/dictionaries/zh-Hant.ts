@@ -15,7 +15,7 @@ const zhHant: Dictionary = {
     maison: {
       title: "Notre Maison — 傳承與願景｜OLIVED 突尼西亞橄欖油",
       description:
-        "認識OLIVED之家 — 一個建立在千年傳承、單一來源理念與國際卓越之上的突尼西亞品牌。",
+        "OLIVED 生產並出口突尼西亞特級初榨橄欖油：散裝、自有品牌 ORZETA，或您的自有品牌。",
     },
     quality: {
       title: "品質認證與標準",
@@ -246,41 +246,12 @@ const zhHant: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "一個突尼西亞品牌之家。\n*為全球最好的餐桌。*",
-      scroll: "認識品牌之家",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "歷經數代\n*建立的品牌之家*",
-      body: "OLIVED於2006年在斯法克斯地區成立，歷經四代建立了完全整合的單一來源模式 — 從自有橄欖園到壓榨、控溫儲存與全球配銷。",
-    },
     figures: ["成立", "世代", "公頃", "國家"],
     heritage: {
       imageAlt: "千年橄欖樹 — 突尼西亞斯法克斯地區",
-      caption: "斯法克斯地區 · 突尼西亞 · 自古以來",
-      label: "突尼西亞傳承",
-      title: "一片\n*文明之地*",
-      poem: "數千年來，\n橄欖樹塑造了這片土地。\n\n不是作為農業 —\n而是作為文化。",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine Tunisienne",
-      facts: [
-        "突尼西亞是全球主要的橄欖油出口國之一。",
-        "全國有超過**8,000萬棵橄欖樹**。",
-        "近**30%**的可耕地種植橄欖。",
-        "**Chemlali** — 溫和且香氣豐富，多酚含量高。",
-        "**Chetoui** — 優雅的苦味，同樣富含多酚。",
-      ],
-    },
-    philosophy: {
-      eyebrow: "單一來源理念",
-      title: "知道產地，\n*其他一切自然隨之而來。*",
-      sub: "我們從採收到出貨追蹤每一批次，每一公升都能從橄欖園追溯到瓶中。",
-      primary: "索取簡報",
-      secondary: "了解我們的等級",
     },
     final: {
-      stats: ["公頃種植園", "公噸年產量", "公噸/日壓榨"],
       title: "與\n*OLIVED*合作",
       sub: "為散裝採購商、經銷商與品牌夥伴而設。",
     },

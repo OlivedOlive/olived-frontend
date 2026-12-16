@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "İsteğe bağlı çevrim içi etiket tasarımı: pazar şablonları, otomatik ilk kontroller ve 3D önizleme. Teklif istemek için gerekli değildir." },
     privateLabelMarkets: { name: "Ülkelere göre etiket kuralları", description: "Bir zeytinyağı etiketinin 25 ülkede göstermesi gerekenler ve OLIVED Studio'nun her biri için hazırladığı şablonlar." },
   },
+  company: {
+    vision: "OLIVED olarak vizyonumuz, Tunus zeytinyağını *dünyanın önde gelen markalarından biri* haline getirmek ve topraklarımızın zengin mirasını gururla temsil etmektir.",
+    commitment: "Sürdürülebilir uygulamalar, köklü gelenekler ve modern yeniliklerle, zeytinliklerimizden sofranıza üstün kalite sunmaya kararlıyız.",
+    figures: {
+      name: "Temel rakamlar",
+      text: "Zeytinlikten pazarınıza: adım adım kapasitemiz.",
+      title: "Her siparişin\narkasındaki güç.",
+      items: {
+        hectares: { verb: "Yetiştiriyoruz", label: "Hektar", text: "Dünyanın en büyük zeytin ormanlarından birinde plantasyonlar." },
+        extraction: { verb: "Sıkıyoruz", label: "Günde ton", text: "Zeytinleri birkaç saat içinde sıkan kapasite." },
+        storage: { verb: "Depoluyoruz", label: "Ton depolama", text: "Sıcaklığı kontrol edilen paslanmaz çelik tanklar." },
+        tonnes: { verb: "Üretiyoruz", label: "Yılda ton", text: "İthalatçılar, distribütörler ve markalar için zeytinyağı." },
+        countries: { verb: "İhraç ediyoruz", label: "Ülke", text: "Kuzey Amerika, Avrupa, Körfez, Asya ve Okyanusya." },
+      },
+    },
+    story: {
+      name: "Hikâyemiz",
+      text: "Zeytin yetiştiren bir aileden uluslararası bir ihracatçıya.",
+      title: "Derin kökler.\nKüresel erişim.",
+      items: {
+        family: { label: "Aile kökleri", text: "Ailemiz Sfax bölgesinde zeytin yetiştirmeye başlar." },
+        founded: { label: "OLIVED kuruldu", text: "Zeytinyağımız dünyaya açılmaya başlar." },
+        generations: { label: "Kuşak", text: "Her hasatta aktarılan aynı ustalık." },
+      },
+    },
+    groves: {
+      name: "Zeytinlikler ve fabrika",
+      text: "Zeytinlerin yetiştiği, sıkıldığı ve yağın saklandığı yerler.",
+      title: "Güçlü toprak.\nTaze yağ.",
+      items: {
+        groves: { label: "Zeytin çeşidi", text: "Zeytinler en uygun olgunlukta elle toplanır ve taze kalması için havalandırmalı kasalarda taşınır." },
+        mill: { label: "En yüksek sıkım sıcaklığı", text: "Hasattan birkaç saat sonra, kendi fabrikamızda ve güvenilir ortak fabrikalarda soğuk sıkım." },
+        storage: { value: "Yıl boyu", label: "İstikrarlı tedarik", text: "Sıcaklığı kontrol edilen paslanmaz çelik tanklar ve hafif filtrasyon yağın tadını korur." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Tarihçemiz",
     title: "Üç bin yıllık Tunus zeytinyağı, ailemizin dört kuşağı",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Zeytinlikler ve fabrika",
-    title: "Zeytinliklerimiz, fabrikamız, tanklarımız: tek kaynak",
+    title: "Zeytinliklerimiz, fabrikamız, tanklarımız",
     lead: "Sfaks bölgesindeki kendi zeytinliklerimizin ve değirmenimizin yanı sıra Tunus'un her yerinden gelen zeytinyağıyla çalışıyoruz. Her parti kendi menşe kaydını korur.",
     grovesTitle: "Zeytinlikler",
-    grovesText: "Sfax bölgesinde, dünyanın en büyük zeytin ormanlarından birinde 1.500 hektar plantasyon. Zeytinler en uygun olgunlukta elle toplanır ve havalandırmalı kasalarda taşınır.",
     varietiesTitle: "Çeşitlerimiz",
     millTitle: "Fabrika",
-    millText: "Zeytinler hasattan birkaç saat sonra 27 °C veya altında soğuk sıkılır. Günlük 180 ton olan sıkım kapasitemizi güvenilir ortak fabrikalar tamamlar.",
     storageTitle: "Depolama",
-    storageText: "Sıcaklığı kontrol edilen ortamda 900 ton paslanmaz çelik tank ve hafif filtrasyon; yıl boyu istikrarlı tedarik için.",
   },
   qualityCertifications: {
     eyebrow: "Sertifikalar",

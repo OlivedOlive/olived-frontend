@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "任意のオンラインラベルデザイン。市場別テンプレート、自動一次チェック、3Dプレビュー付き。見積もり依頼には不要です。" },
     privateLabelMarkets: { name: "国別のラベル規則", description: "25 か国でオリーブオイルのラベルに必要な表示と、OLIVED Studio が各国向けに用意するテンプレート。" },
   },
+  company: {
+    vision: "OLIVED のビジョンは、チュニジア産オリーブオイルを*世界を代表するブランド*へと高め、この大地の豊かな遺産を誇りをもって伝えることです。",
+    commitment: "持続可能な取り組み、受け継がれてきた伝統、そして現代の革新により、オリーブ園から食卓まで、卓越した品質をお届けします。",
+    figures: {
+      name: "主な数字",
+      text: "オリーブ園からお客様の市場まで、私たちの能力を順にご紹介します。",
+      title: "すべてのご注文を\n支える力。",
+      items: {
+        hectares: { verb: "育てる", label: "ヘクタール", text: "世界有数のオリーブの森に広がる農園。" },
+        extraction: { verb: "搾る", label: "トン／日", text: "数時間以内に搾油できる抽出能力。" },
+        storage: { verb: "貯蔵する", label: "トンの貯蔵", text: "温度管理されたステンレスタンク。" },
+        tonnes: { verb: "生産する", label: "トン／年", text: "輸入業者、販売代理店、ブランドのためのオリーブオイル。" },
+        countries: { verb: "輸出する", label: "か国", text: "北米、ヨーロッパ、湾岸諸国、アジア、オセアニア。" },
+      },
+    },
+    story: {
+      name: "私たちの物語",
+      text: "オリーブ農家の一族から、国際的な輸出企業へ。",
+      title: "深い根。\n世界への広がり。",
+      items: {
+        family: { label: "一族の原点", text: "スファックス地方で一族がオリーブ栽培を始めました。" },
+        founded: { label: "OLIVED 創業", text: "私たちのオリーブオイルが世界へ旅立ちました。" },
+        generations: { label: "世代", text: "収穫のたびに受け継がれる同じ技。" },
+      },
+    },
+    groves: {
+      name: "オリーブ園と搾油所",
+      text: "オリーブが育つ場所、搾り方、オイルの貯蔵。",
+      title: "力強い大地。\n新鮮なオイル。",
+      items: {
+        groves: { label: "オリーブの品種", text: "最適な熟度で手摘みし、鮮度を保つため通気性のあるクレートで運びます。" },
+        mill: { label: "搾油時の最高温度", text: "収穫後数時間以内に、自社の搾油所と信頼できる提携搾油所でコールド搾油します。" },
+        storage: { value: "一年中", label: "安定供給", text: "温度管理されたステンレスタンクと穏やかなろ過が、オイルの風味を守ります。" },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "私たちの歴史",
     title: "三千年のチュニジア産オリーブオイル、私たち一族の四世代",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "オリーブ園と搾油所",
-    title: "自社のオリーブ園、搾油所、タンク。ひとつの産地",
+    title: "自社のオリーブ園、搾油所、タンク",
     lead: "スファックス地方の自社農園と搾油所に加え、チュニジア全土のオリーブオイルを扱っています。各ロットは原産地の記録を保持します。",
     grovesTitle: "オリーブ園",
-    grovesText: "世界有数のオリーブの森、スファックス地方に広がる 1,500 ヘクタールの農園。実は最適な熟度で手摘みし、通気性のあるクレートで運びます。",
     varietiesTitle: "品種",
     millTitle: "搾油所",
-    millText: "収穫後数時間以内に 27 °C 以下でコールド搾油します。抽出能力は 1 日 180 トンで、信頼できる提携搾油所が補完します。",
     storageTitle: "貯蔵",
-    storageText: "温度管理された環境に 900 トンのステンレスタンク。穏やかなろ過を経て、一年を通して安定供給します。",
   },
   qualityCertifications: {
     eyebrow: "認証",

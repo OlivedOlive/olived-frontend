@@ -15,7 +15,7 @@ const nl: Dictionary = {
     maison: {
       title: "Notre Maison — Erfgoed en visie | OLIVED Tunesische olijfolie",
       description:
-        "Ontdek de Maison OLIVED: een Tunesisch huis, gebouwd op duizenden jaren erfgoed, een filosofie van één bron en internationale kwaliteit.",
+        "OLIVED produceert en exporteert Tunesische extra vierge olijfolie: in bulk, onder ons merk ORZETA of onder uw eigen merk.",
     },
     quality: {
       title: "Kwaliteitscertificaten en normen",
@@ -246,41 +246,12 @@ const nl: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Een Tunesisch huis.\n*Voor 's werelds mooiste tafels.*",
-      scroll: "Ontdek de Maison",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Een huis, gebouwd\n*over generaties*",
-      body: "OLIVED, opgericht in 2006 in de regio Sfax, heeft over vier generaties een volledig geïntegreerd model vanuit één bron opgebouwd: van onze eigen gaarden tot extractie, gecontroleerde opslag en wereldwijde distributie.",
-    },
     figures: ["Opgericht", "Generaties", "Hectare", "Landen"],
     heritage: {
       imageAlt: "Eeuwenoude olijfbomen — Regio Sfax, Tunesië",
-      caption: "Regio Sfax · Tunesië · Sinds de oudheid",
-      label: "Patrimoine Tunisien",
-      title: "Een land van\n*beschaving*",
-      poem: "Al duizenden jaren\nvormt de olijfboom dit land.\n\nNiet als landbouw,\nmaar als cultuur.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Tunesische Picholine",
-      facts: [
-        "Tunesië behoort tot de grootste olijfolie-exporteurs ter wereld.",
-        "Meer dan **80 miljoen olijfbomen** in het hele land.",
-        "Bijna **30%** van de bebouwbare grond gewijd aan olijfgaarden.",
-        "**Chemlali**: zachtheid en aromatische rijkdom, met een hoog gehalte aan polyfenolen.",
-        "**Chetoui**: een elegante bitterheid, ook rijk aan polyfenolen.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Filosofie van één bron",
-      title: "Wie de herkomst kent,\n*weet de rest.*",
-      sub: "Wij volgen elke partij van oogst tot verzending: elke liter is traceerbaar van gaard tot fles.",
-      primary: "Vraag een presentatie aan",
-      secondary: "Ontdek onze kwaliteiten",
     },
     final: {
-      stats: ["ha plantages", "t jaarproductie", "t/dag extractie"],
       title: "Werk samen met\n*OLIVED*",
       sub: "Voor bulkinkopers, distributeurs en merkpartners.",
     },

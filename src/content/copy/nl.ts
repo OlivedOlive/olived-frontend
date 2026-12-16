@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Optioneel online etiketontwerp met marktsjablonen, automatische eerste controles en 3D-voorbeeld. Niet nodig voor een offerte." },
     privateLabelMarkets: { name: "Etiketregels per land", description: "Wat een olijfolie-etiket in 25 landen moet vermelden, en de sjablonen die OLIVED Studio voor elk land klaarzet." },
   },
+  company: {
+    vision: "Bij OLIVED is het onze visie om Tunesische olijfolie te verheffen tot een *toonaangevend wereldmerk* en met trots het rijke erfgoed van ons land te vertegenwoordigen.",
+    commitment: "Wij zetten ons in voor uitzonderlijke kwaliteit, van onze gaarden tot uw tafel, met duurzame werkwijzen, aloude tradities en moderne innovatie.",
+    figures: {
+      name: "Kerncijfers",
+      text: "Van de gaard tot uw markt: onze capaciteit, stap voor stap.",
+      title: "De kracht achter\nelke order.",
+      items: {
+        hectares: { verb: "Wij telen", label: "Hectare", text: "Plantages in een van de grootste olijfwouden ter wereld." },
+        extraction: { verb: "Wij persen", label: "Ton per dag", text: "Extractiecapaciteit om olijven binnen enkele uren te persen." },
+        storage: { verb: "Wij bewaren", label: "Ton opslag", text: "Roestvrijstalen tanks op gecontroleerde temperatuur." },
+        tonnes: { verb: "Wij produceren", label: "Ton per jaar", text: "Olijfolie voor importeurs, distributeurs en merken." },
+        countries: { verb: "Wij exporteren", label: "Landen", text: "Noord-Amerika, Europa, de Golf, Azië en Oceanië." },
+      },
+    },
+    story: {
+      name: "Ons verhaal",
+      text: "Van een familie van olijftelers tot internationale exporteur.",
+      title: "Diepe wortels.\nWereldwijd bereik.",
+      items: {
+        family: { label: "Wortels van de familie", text: "Onze familie begint olijven te telen in de regio Sfax." },
+        founded: { label: "Oprichting van OLIVED", text: "Onze olijfolie begint aan haar reis over de wereld." },
+        generations: { label: "Generaties", text: "Hetzelfde vakmanschap, doorgegeven bij elke oogst." },
+      },
+    },
+    groves: {
+      name: "Gaarden en molen",
+      text: "Waar de olijven groeien, hoe ze worden geperst en waar de olie wordt bewaard.",
+      title: "Sterk land.\nVerse olie.",
+      items: {
+        groves: { label: "Olijfrassen", text: "De olijven worden op het juiste moment met de hand geplukt en in geventileerde kratten vervoerd, zodat ze vers blijven." },
+        mill: { label: "Maximale perstemperatuur", text: "Koude persing binnen enkele uren na de oogst, in onze eigen molen en bij vertrouwde partnermolens." },
+        storage: { value: "Het hele jaar", label: "Stabiele levering", text: "Roestvrijstalen tanks op gecontroleerde temperatuur en zachte filtratie beschermen de smaak van de olie." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Onze geschiedenis",
     title: "Drieduizend jaar Tunesische olijfolie, vier generaties van onze familie",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Boomgaarden & molen",
-    title: "Onze boomgaarden, onze molen, onze tanks: één bron",
+    title: "Onze boomgaarden, onze molen, onze tanks",
     lead: "Naast onze eigen gaarden en molen in de regio Sfax werken we met olijfolie uit heel Tunesië. Elke partij bewaart de gegevens van haar herkomst.",
     grovesTitle: "De boomgaarden",
-    grovesText: "1.500 hectare plantages in de regio Sfax, een van de grootste olijfwouden ter wereld. De olijven worden met de hand geplukt op het juiste moment van rijpheid en in geventileerde kratten vervoerd.",
     varietiesTitle: "Onze rassen",
     millTitle: "De molen",
-    millText: "De olijven worden binnen enkele uren na de oogst koud geperst, bij 27 °C of minder. Onze extractiecapaciteit is 180 ton per dag, aangevuld door vertrouwde partnermolens.",
     storageTitle: "Opslag",
-    storageText: "900 ton roestvrijstalen tanks in een temperatuurgeregelde omgeving, met zachte filtratie, voor een stabiele levering het hele jaar door.",
   },
   qualityCertifications: {
     eyebrow: "Certificeringen",

@@ -3,6 +3,9 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { routeAt, type Route } from "./routes";
 
+/** The sections of the company page, which are also their ids there; the fourth is the request form. */
+type CompanySection = "figures" | "groves" | "story";
+
 export type NameContext = { t: Dictionary; copy: SiteCopy; locale: Locale };
 
 /** A country's name in the page's language ("JP" -> "Japan", "Japon", "日本"). */
@@ -24,11 +27,16 @@ export function languageName(code: string, locale: Locale): string {
   }
 }
 
-/** The name and summary of a menu address: a page, or a part of the document library ("/quality/documents#export"). */
+/** The name and summary of a menu address: a page, or a part of the document library ("/quality/documents#export") or of the company page ("/maison#story"). */
 export function linkName(address: string, names: NameContext): { name: string; description: string } {
   const [path, category] = address.split("#") as [string, string | undefined];
   if (category === "technical" || category === "export") {
     const { name, text } = names.copy.qualityDocuments.categories[category];
+    return { name, description: text };
+  }
+  if (path === "/maison" && category) {
+    if (category === "request") return { name: names.t.common.requestQuote, description: names.copy.business.quote.text };
+    const { name, text } = names.copy.company[category as CompanySection];
     return { name, description: text };
   }
   return routeName(routeAt(path)!, names);

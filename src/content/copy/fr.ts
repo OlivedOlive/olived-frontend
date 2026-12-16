@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Création d'étiquettes en ligne, facultative : modèles par marché, premiers contrôles automatiques et aperçu 3D. Inutile pour demander un devis." },
     privateLabelMarkets: { name: "Règles d'étiquetage par pays", description: "Ce qu'une étiquette d'huile d'olive doit indiquer dans 25 pays, et les modèles qu'OLIVED Studio prépare pour chacun." },
   },
+  company: {
+    vision: "Chez OLIVED, notre vision est d'élever l'huile d'olive tunisienne au rang de *grande marque mondiale*, en représentant avec fierté le riche patrimoine de notre terre.",
+    commitment: "Nous nous engageons à offrir une qualité exceptionnelle, de nos oliveraies à votre table, grâce à des pratiques durables, des traditions ancestrales et l'innovation moderne.",
+    figures: {
+      name: "Chiffres clés",
+      text: "De l'oliveraie à votre marché : notre capacité, étape par étape.",
+      title: "La force derrière\nchaque commande.",
+      items: {
+        hectares: { verb: "Nous cultivons", label: "Hectares", text: "Des plantations dans l'une des plus grandes forêts d'oliviers au monde." },
+        extraction: { verb: "Nous triturons", label: "Tonnes par jour", text: "Une capacité d'extraction qui permet de triturer en quelques heures." },
+        storage: { verb: "Nous stockons", label: "Tonnes de stockage", text: "Des cuves en inox à température contrôlée." },
+        tonnes: { verb: "Nous produisons", label: "Tonnes par an", text: "De l'huile d'olive pour importateurs, distributeurs et marques." },
+        countries: { verb: "Nous exportons", label: "Pays", text: "Amérique du Nord, Europe, Golfe, Asie et Océanie." },
+      },
+    },
+    story: {
+      name: "Notre histoire",
+      text: "D'une famille d'oléiculteurs à un exportateur international.",
+      title: "Des racines profondes.\nUne portée mondiale.",
+      items: {
+        family: { label: "Racines familiales", text: "Notre famille commence à cultiver l'olivier dans la région de Sfax." },
+        founded: { label: "Création d'OLIVED", text: "Notre huile d'olive part à la rencontre du monde." },
+        generations: { label: "Générations", text: "Le même savoir-faire, transmis à chaque récolte." },
+      },
+    },
+    groves: {
+      name: "Oliveraies et moulin",
+      text: "Où poussent les olives, comment elles sont triturées et où l'huile est conservée.",
+      title: "Une terre forte.\nUne huile fraîche.",
+      items: {
+        groves: { label: "Variétés d'olives", text: "Les olives sont cueillies à la main à maturité optimale et transportées en caisses ajourées, pour garder le fruit frais." },
+        mill: { label: "Température maximale de trituration", text: "Trituration à froid dans les heures qui suivent la récolte, dans notre moulin et chez des moulins partenaires de confiance." },
+        storage: { value: "Toute l'année", label: "Approvisionnement stable", text: "Des cuves en inox à température contrôlée et une filtration douce protègent le goût de l'huile." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Notre histoire",
     title: "Trois mille ans d'huile d'olive tunisienne, quatre générations de notre famille",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Oliveraies et moulin",
-    title: "Nos oliveraies, notre moulin, nos cuves : une seule source",
+    title: "Nos oliveraies, notre moulin, nos cuves",
     lead: "En plus de nos oliveraies et de notre moulin dans la région de Sfax, nous travaillons l'huile d'olive de toute la Tunisie. Chaque lot conserve la trace de son origine.",
     grovesTitle: "Les oliveraies",
-    grovesText: "1 500 hectares de plantations dans la région de Sfax, l'une des plus grandes forêts d'oliviers au monde. Les olives sont cueillies à la main à maturité optimale et transportées en caisses ajourées.",
     varietiesTitle: "Nos variétés",
     millTitle: "Le moulin",
-    millText: "Les olives sont triturées à froid, à 27 °C ou moins, dans les heures qui suivent la récolte. Notre capacité d'extraction est de 180 tonnes par jour, complétée par des moulins partenaires de confiance.",
     storageTitle: "Le stockage",
-    storageText: "900 tonnes de cuves en inox sous atmosphère à température contrôlée, avec une filtration douce, pour un approvisionnement stable toute l'année.",
   },
   qualityCertifications: {
     eyebrow: "Certifications",

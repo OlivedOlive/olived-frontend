@@ -15,7 +15,7 @@ const es: Dictionary = {
     maison: {
       title: "Notre Maison — Herencia y visión | OLIVED Aceite de oliva tunecino",
       description:
-        "Descubra la Maison OLIVED: una casa tunecina construida sobre una herencia milenaria, una filosofía de origen único y la excelencia internacional.",
+        "OLIVED produce y exporta aceite de oliva virgen extra tunecino: a granel, con nuestra marca ORZETA o con su propia marca.",
     },
     quality: {
       title: "Certificaciones y normas de calidad",
@@ -246,41 +246,12 @@ const es: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Una casa tunecina.\n*Para las mejores mesas del mundo.*",
-      scroll: "Descubrir la Maison",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Una casa construida\n*a lo largo de generaciones*",
-      body: "Fundada en 2006 en la región de Sfax, OLIVED ha construido en cuatro generaciones un modelo integrado de origen único: de nuestros propios olivares a la extracción, el almacenamiento controlado y la distribución mundial.",
-    },
     figures: ["Fundación", "Generaciones", "Hectáreas", "Países"],
     heritage: {
       imageAlt: "Olivos milenarios — Región de Sfax, Túnez",
-      caption: "Región de Sfax · Túnez · Desde la Antigüedad",
-      label: "Patrimoine Tunisien",
-      title: "Una tierra de\n*civilización*",
-      poem: "Durante milenios,\nel olivo ha dado forma a esta tierra.\n\nNo como agricultura,\nsino como cultura.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine tunecina",
-      facts: [
-        "Túnez figura entre los principales exportadores de aceite de oliva del mundo.",
-        "Más de **80 millones de olivos** en todo el país.",
-        "Cerca del **30 %** de la tierra cultivable dedicada al olivar.",
-        "**Chemlali**: suavidad y riqueza aromática, con un alto contenido en polifenoles.",
-        "**Chetoui**: un amargor elegante, también rico en polifenoles.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Filosofía de origen único",
-      title: "Cuando se conoce el origen,\n*todo lo demás viene después.*",
-      sub: "Seguimos cada lote de la cosecha al envío: cada litro es trazable del olivar a la botella.",
-      primary: "Solicitar una presentación",
-      secondary: "Descubrir nuestras calidades",
     },
     final: {
-      stats: ["ha de plantaciones", "t de producción anual", "t/día de extracción"],
       title: "Trabaje con\n*OLIVED*",
       sub: "Para compradores a granel, distribuidores y marcas asociadas.",
     },

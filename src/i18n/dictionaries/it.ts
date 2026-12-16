@@ -15,7 +15,7 @@ const it: Dictionary = {
     maison: {
       title: "Notre Maison — Eredità e visione | OLIVED Olio d’oliva tunisino",
       description:
-        "Scoprite la Maison OLIVED: una casa tunisina fondata su un’eredità millenaria, una filosofia di origine unica e l’eccellenza internazionale.",
+        "OLIVED produce ed esporta olio extravergine di oliva tunisino: sfuso, con il nostro marchio ORZETA o con il vostro marchio.",
     },
     quality: {
       title: "Certificazioni e standard di qualità",
@@ -246,41 +246,12 @@ const it: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Una casa tunisina.\n*Per le tavole più raffinate del mondo.*",
-      scroll: "Scopri la Maison",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Una casa costruita\n*nel corso delle generazioni*",
-      body: "Fondata nel 2006 nella regione di Sfax, OLIVED ha costruito in quattro generazioni un modello integrato di origine unica: dai nostri uliveti all’estrazione, allo stoccaggio controllato e alla distribuzione mondiale.",
-    },
     figures: ["Fondazione", "Generazioni", "Ettari", "Paesi"],
     heritage: {
       imageAlt: "Ulivi millenari — Regione di Sfax, Tunisia",
-      caption: "Regione di Sfax · Tunisia · Dall’Antichità",
-      label: "Patrimoine Tunisien",
-      title: "Una terra di\n*civiltà*",
-      poem: "Da millenni,\nl’olivo dà forma a questa terra.\n\nNon come agricoltura,\nma come cultura.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine tunisina",
-      facts: [
-        "La Tunisia è tra i principali esportatori di olio d’oliva al mondo.",
-        "Oltre **80 milioni di ulivi** in tutto il paese.",
-        "Quasi il **30%** dei terreni coltivabili dedicato all’olivo.",
-        "**Chemlali**: dolcezza e ricchezza aromatica, con un alto contenuto di polifenoli.",
-        "**Chetoui**: un amaro elegante, anch’esso ricco di polifenoli.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Filosofia di origine unica",
-      title: "Quando l’origine è nota,\n*tutto il resto segue.*",
-      sub: "Seguiamo ogni lotto dalla raccolta alla spedizione: ogni litro è tracciabile dall’uliveto alla bottiglia.",
-      primary: "Richiedi una presentazione",
-      secondary: "Scopri le nostre qualità",
     },
     final: {
-      stats: ["ha di piantagioni", "t di produzione annua", "t/giorno di estrazione"],
       title: "Lavorate con\n*OLIVED*",
       sub: "Per acquirenti di sfuso, distributori e marchi partner.",
     },

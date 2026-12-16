@@ -15,7 +15,7 @@ const tr: Dictionary = {
     maison: {
       title: "Notre Maison — Miras ve vizyon | OLIVED Tunus zeytinyağı",
       description:
-        "Maison OLIVED’i keşfedin: binlerce yıllık bir miras, tek kaynak felsefesi ve uluslararası mükemmellik üzerine kurulmuş bir Tunus evi.",
+        "OLIVED, Tunus natürel sızma zeytinyağı üretir ve ihraç eder: dökme, ORZETA markamızla veya kendi markanızla.",
     },
     quality: {
       title: "Kalite sertifikaları ve standartlar",
@@ -246,41 +246,12 @@ const tr: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Bir Tunus evi.\n*Dünyanın en seçkin sofraları için.*",
-      scroll: "Maison’u keşfedin",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Kuşaklar boyunca\n*kurulan bir ev*",
-      body: "2006’da Sfaks bölgesinde kurulan OLIVED, dört kuşak boyunca tamamen entegre, tek kaynaklı bir model oluşturdu: kendi zeytinliklerimizden sıkıma, kontrollü depolamaya ve dünya çapında dağıtıma.",
-    },
     figures: ["Kuruluş", "Kuşak", "Hektar", "Ülke"],
     heritage: {
       imageAlt: "Asırlık zeytin ağaçları — Sfaks bölgesi, Tunus",
-      caption: "Sfaks bölgesi · Tunus · Antik çağdan beri",
-      label: "Patrimoine Tunisien",
-      title: "Bir\n*medeniyet* toprağı",
-      poem: "Binlerce yıldır\nzeytin ağacı bu toprağa biçim veriyor.\n\nTarım olarak değil,\nkültür olarak.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Tunus Picholine’i",
-      facts: [
-        "Tunus, dünyanın önde gelen zeytinyağı ihracatçıları arasında.",
-        "Ülke genelinde **80 milyonu aşkın zeytin ağacı**.",
-        "Ekilebilir arazinin yaklaşık **%30**’u zeytinliğe ayrılmış.",
-        "**Chemlali**: yumuşaklık ve aromatik zenginlik, yüksek polifenol içeriğiyle.",
-        "**Chetoui**: zarif bir acılık, yine polifenol açısından zengin.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Tek kaynak felsefesi",
-      title: "Köken bilindiğinde,\n*gerisi kendiliğinden gelir.*",
-      sub: "Her partiyi hasattan sevkiyata kadar izliyoruz: her litre zeytinlikten şişeye izlenebilir.",
-      primary: "Sunum isteyin",
-      secondary: "Kalitelerimizi keşfedin",
     },
     final: {
-      stats: ["ha plantasyon", "ton yıllık üretim", "ton/gün sıkım"],
       title: "OLIVED ile\n*çalışın*",
       sub: "Dökme alıcılar, distribütörler ve marka ortakları için.",
     },

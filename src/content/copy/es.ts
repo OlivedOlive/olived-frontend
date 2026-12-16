@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Diseño de etiquetas en línea, opcional: plantillas por mercado, primeros controles automáticos y vista 3D. No es necesario para pedir presupuesto." },
     privateLabelMarkets: { name: "Normas de etiquetado por país", description: "Lo que debe indicar una etiqueta de aceite de oliva en 25 países, y las plantillas que OLIVED Studio prepara para cada uno." },
   },
+  company: {
+    vision: "En OLIVED, nuestra visión es elevar el aceite de oliva tunecino a *marca líder mundial* y representar con orgullo el rico patrimonio de nuestra tierra.",
+    commitment: "Nos comprometemos a ofrecer una calidad excepcional, de nuestros olivares a su mesa, con prácticas sostenibles, tradiciones centenarias e innovación moderna.",
+    figures: {
+      name: "Cifras clave",
+      text: "Del olivar a su mercado: nuestra capacidad, paso a paso.",
+      title: "La fuerza detrás\nde cada pedido.",
+      items: {
+        hectares: { verb: "Cultivamos", label: "Hectáreas", text: "Plantaciones en uno de los mayores bosques de olivos del mundo." },
+        extraction: { verb: "Molturamos", label: "Toneladas al día", text: "Capacidad de extracción para molturar en pocas horas." },
+        storage: { verb: "Almacenamos", label: "Toneladas de almacenamiento", text: "Depósitos de acero inoxidable a temperatura controlada." },
+        tonnes: { verb: "Producimos", label: "Toneladas al año", text: "Aceite de oliva para importadores, distribuidores y marcas." },
+        countries: { verb: "Exportamos", label: "Países", text: "Norteamérica, Europa, el Golfo, Asia y Oceanía." },
+      },
+    },
+    story: {
+      name: "Nuestra historia",
+      text: "De una familia de olivareros a un exportador internacional.",
+      title: "Raíces profundas.\nAlcance mundial.",
+      items: {
+        family: { label: "Raíces familiares", text: "Nuestra familia empieza a cultivar olivos en la región de Sfax." },
+        founded: { label: "Nace OLIVED", text: "Nuestro aceite de oliva empieza a viajar por el mundo." },
+        generations: { label: "Generaciones", text: "El mismo saber hacer, transmitido en cada cosecha." },
+      },
+    },
+    groves: {
+      name: "Olivares y almazara",
+      text: "Dónde crecen las aceitunas, cómo se molturan y dónde se guarda el aceite.",
+      title: "Tierra fuerte.\nAceite fresco.",
+      items: {
+        groves: { label: "Variedades de aceituna", text: "Las aceitunas se recogen a mano en su punto óptimo y se transportan en cajas ventiladas, para mantener el fruto fresco." },
+        mill: { label: "Temperatura máxima de molturación", text: "Molturación en frío a las pocas horas de la cosecha, en nuestra almazara y con almazaras asociadas de confianza." },
+        storage: { value: "Todo el año", label: "Suministro estable", text: "Depósitos de acero inoxidable a temperatura controlada y una filtración suave protegen el sabor del aceite." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Nuestra historia",
     title: "Tres mil años de aceite de oliva tunecino, cuatro generaciones de nuestra familia",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Olivares y almazara",
-    title: "Nuestros olivares, nuestra almazara, nuestros depósitos: un solo origen",
+    title: "Nuestros olivares, nuestra almazara, nuestros depósitos",
     lead: "Además de nuestros olivares y nuestra almazara en la región de Sfax, trabajamos con aceite de oliva de todo Túnez. Cada lote conserva el registro de su origen.",
     grovesTitle: "Los olivares",
-    grovesText: "1.500 hectáreas de plantaciones en la región de Sfax, uno de los mayores bosques de olivos del mundo. Las aceitunas se recogen a mano en su punto óptimo de maduración y se transportan en cajas ventiladas.",
     varietiesTitle: "Nuestras variedades",
     millTitle: "La almazara",
-    millText: "Las aceitunas se molturan en frío, a 27 °C o menos, a las pocas horas de la cosecha. Nuestra capacidad de extracción es de 180 toneladas al día, completada por almazaras asociadas de confianza.",
     storageTitle: "Almacenamiento",
-    storageText: "900 toneladas de depósitos de acero inoxidable en atmósfera a temperatura controlada, con filtración suave, para un suministro estable todo el año.",
   },
   qualityCertifications: {
     eyebrow: "Certificaciones",

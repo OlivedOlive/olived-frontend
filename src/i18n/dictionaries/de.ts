@@ -15,7 +15,7 @@ const de: Dictionary = {
     maison: {
       title: "Notre Maison — Herkunft & Vision | OLIVED Tunesisches Olivenöl",
       description:
-        "Entdecken Sie die Maison OLIVED — ein tunesisches Haus, gebaut auf jahrtausendealtem Erbe, einer Philosophie aus einer Hand und internationalem Anspruch.",
+        "OLIVED produziert und exportiert tunesisches natives Olivenöl extra: lose, unter unserer Marke ORZETA oder unter Ihrer eigenen Marke.",
     },
     quality: {
       title: "Qualitätszertifikate & Standards",
@@ -246,41 +246,12 @@ const de: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Ein tunesisches Haus.\n*Für die besten Tische der Welt.*",
-      scroll: "Die Maison entdecken",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Ein Haus, gebaut\n*über Generationen*",
-      body: "2006 in der Region Sfax gegründet, hat OLIVED über vier Generationen ein vollständig integriertes Modell aus einer Hand aufgebaut — von den eigenen Hainen über Extraktion und kontrollierte Lagerung bis zum weltweiten Vertrieb.",
-    },
     figures: ["Gegründet", "Generationen", "Hektar", "Länder"],
     heritage: {
       imageAlt: "Jahrtausendealte Olivenbäume — Region Sfax, Tunesien",
-      caption: "Region Sfax · Tunesien · Seit der Antike",
-      label: "Tunesisches Erbe",
-      title: "Ein Land der\n*Zivilisation*",
-      poem: "Seit Jahrtausenden\nprägt der Olivenbaum dieses Land.\n\nNicht als Landwirtschaft —\nsondern als Kultur.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine Tunisienne",
-      facts: [
-        "Tunesien gehört zu den führenden Olivenölexporteuren der Welt.",
-        "Über **80 Millionen Olivenbäume** im ganzen Land.",
-        "Fast **30 %** der Anbaufläche sind Olivenhaine.",
-        "**Chemlali** — Milde und aromatischer Reichtum, mit hohem Polyphenolgehalt.",
-        "**Chetoui** — elegante Bitterkeit, ebenfalls reich an Polyphenolen.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Philosophie aus einer Hand",
-      title: "Wenn die Herkunft bekannt ist,\n*folgt alles andere.*",
-      sub: "Wir begleiten jede Charge von der Ernte bis zum Versand: Jeder Liter ist vom Hain bis zur Flasche rückverfolgbar.",
-      primary: "Präsentation anfordern",
-      secondary: "Unsere Qualitäten entdecken",
     },
     final: {
-      stats: ["ha Plantagen", "t Jahresproduktion", "t/Tag Extraktion"],
       title: "Arbeiten Sie mit\n*OLIVED*",
       sub: "Für Einkäufer loser Ware, Händler und Markenpartner.",
     },

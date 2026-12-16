@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Design de rótulos online, opcional: modelos por mercado, primeiras verificações automáticas e vista 3D. Não é necessário para pedir orçamento." },
     privateLabelMarkets: { name: "Regras de rotulagem por país", description: "O que um rótulo de azeite deve indicar em 25 países, e os modelos que o OLIVED Studio prepara para cada um." },
   },
+  company: {
+    vision: "Na OLIVED, a nossa visão é elevar o azeite tunisino a uma *marca líder mundial*, representando com orgulho o rico património da nossa terra.",
+    commitment: "Estamos empenhados em oferecer uma qualidade excecional, dos nossos olivais à sua mesa, com práticas sustentáveis, tradições antigas e inovação moderna.",
+    figures: {
+      name: "Números-chave",
+      text: "Do olival ao seu mercado: a nossa capacidade, passo a passo.",
+      title: "A força por trás\nde cada encomenda.",
+      items: {
+        hectares: { verb: "Cultivamos", label: "Hectares", text: "Plantações numa das maiores florestas de oliveiras do mundo." },
+        extraction: { verb: "Moemos", label: "Toneladas por dia", text: "Capacidade de extração para moer em poucas horas." },
+        storage: { verb: "Armazenamos", label: "Toneladas de armazenamento", text: "Tanques de inox a temperatura controlada." },
+        tonnes: { verb: "Produzimos", label: "Toneladas por ano", text: "Azeite para importadores, distribuidores e marcas." },
+        countries: { verb: "Exportamos", label: "Países", text: "América do Norte, Europa, Golfo, Ásia e Oceânia." },
+      },
+    },
+    story: {
+      name: "A nossa história",
+      text: "De uma família de olivicultores a um exportador internacional.",
+      title: "Raízes profundas.\nAlcance mundial.",
+      items: {
+        family: { label: "Raízes familiares", text: "A nossa família começa a cultivar oliveiras na região de Sfax." },
+        founded: { label: "Nasce a OLIVED", text: "O nosso azeite começa a viajar pelo mundo." },
+        generations: { label: "Gerações", text: "O mesmo saber, transmitido em cada colheita." },
+      },
+    },
+    groves: {
+      name: "Olivais e lagar",
+      text: "Onde crescem as azeitonas, como são moídas e onde se guarda o azeite.",
+      title: "Terra forte.\nAzeite fresco.",
+      items: {
+        groves: { label: "Variedades de azeitona", text: "As azeitonas são colhidas à mão no ponto ideal e transportadas em caixas ventiladas, para manter o fruto fresco." },
+        mill: { label: "Temperatura máxima de moagem", text: "Moagem a frio poucas horas após a colheita, no nosso lagar e com lagares parceiros de confiança." },
+        storage: { value: "Todo o ano", label: "Fornecimento estável", text: "Tanques de inox a temperatura controlada e uma filtração suave protegem o sabor do azeite." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "A nossa história",
     title: "Três mil anos de azeite tunisino, quatro gerações da nossa família",
@@ -56,15 +93,12 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Olivais e lagar",
-    title: "Os nossos olivais, o nosso lagar, os nossos tanques: uma só origem",
+    title: "Os nossos olivais, o nosso lagar, os nossos tanques",
     lead: "Além dos nossos olivais e do nosso lagar na região de Sfax, trabalhamos com azeite de toda a Tunísia. Cada lote guarda o registo da sua origem.",
     grovesTitle: "Os olivais",
-    grovesText: "1.500 hectares de plantações na região de Sfax, uma das maiores florestas de oliveiras do mundo. As azeitonas são colhidas à mão no ponto ideal de maturação e transportadas em caixas ventiladas.",
     varietiesTitle: "As nossas variedades",
     millTitle: "O lagar",
-    millText: "As azeitonas são moídas a frio, a 27 °C ou menos, poucas horas após a colheita. A nossa capacidade de extração é de 180 toneladas por dia, complementada por lagares parceiros de confiança.",
     storageTitle: "Armazenamento",
-    storageText: "900 toneladas de tanques em inox em atmosfera de temperatura controlada, com filtração suave, para um fornecimento estável todo o ano.",
   },
   qualityCertifications: {
     eyebrow: "Certificações",
