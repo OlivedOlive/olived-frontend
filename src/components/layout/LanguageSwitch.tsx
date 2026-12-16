@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { localizeHref, LOCALE_COOKIE, localeLabel, locales, stripLocale, type Locale } from "@/i18n/config";
 
 /** Remembers the visitor's language for future visits to "/" (read by src/proxy.ts). */
@@ -11,7 +11,8 @@ function saveLocale(l: Locale) {
 }
 
 /**
- * Links to the same page in each language and remembers the choice for future visits.
+ * Links to the same page in each language and remembers the choice for future visits. The page
+ * comes back with its address complete (product, category, section) and the quote form as filled in.
  * In the header it is a small menu (the current language, then the list on click);
  * in the mobile menu every language is listed by its own name.
  */
@@ -28,8 +29,14 @@ export function LanguageSwitch({
 }) {
   const path = stripLocale(usePathname());
   const menu = useRef<HTMLDetailsElement>(null);
-  const remember = (l: Locale) => {
+  const router = useRouter();
+  const change = (l: Locale, e: MouseEvent<HTMLAnchorElement>) => {
     saveLocale(l);
+    // A new tab or window opens the plain link.
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      router.push(`${localizeHref(l, path)}${window.location.search}${window.location.hash}`);
+    }
     if (menu.current) menu.current.open = false;
     onNavigate?.();
   };
@@ -60,7 +67,7 @@ export function LanguageSwitch({
           {localeLabel[l].name}
         </span>
       ) : (
-        <Link href={localizeHref(l, path)} hrefLang={l} lang={l} className="lang-link" onClick={() => remember(l)}>
+        <Link href={localizeHref(l, path)} hrefLang={l} lang={l} className="lang-link" onClick={(e) => change(l, e)}>
           {localeLabel[l].name}
         </Link>
       )}

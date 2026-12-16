@@ -28,17 +28,17 @@ const zhHant: Dictionary = {
         "專為專業採購商提供的突尼西亞散裝特級初榨橄欖油 — 選擇適合您業務的規格與運輸方式：軟袋、IBC或桶裝。",
     },
     packaged: {
-      title: "ORZETA橄欖油 — Sun、Grove與Organic系列｜OLIVED 突尼西亞",
-      description: "OLIVED旗下的ORZETA：三款100%突尼西亞冷萃特級初榨橄欖油。Sun適合烹調，Grove適合最後淋上，Organic適合用心的日常料理。提供玻璃瓶、PET與鐵罐包裝。",
+      title: "ORZETA 橄欖油批發與經銷 | OLIVED 突尼西亞",
+      description: "ORZETA 是 OLIVED 旗下的突尼西亞特級初榨橄欖油品牌系列，提供玻璃瓶、PET 與鐵罐包裝，供國際批發與經銷。",
     },
     privateLabel: {
       title: "突尼西亞橄欖油自有品牌 — 您的品牌，我們的油｜OLIVED",
-      description: "以您自己的品牌灌裝突尼西亞特級初榨橄欖油，可選玻璃瓶、PET或鐵罐。在OLIVED Studio為您的市場設計標籤，附標籤自動檢查與3D預覽。",
+      description: "以您的品牌灌裝突尼西亞特級初榨橄欖油，提供玻璃瓶、PET 或鐵罐。可先索取報價、提交現有設計稿，或在 OLIVED Studio 設計標籤。",
     },
     contact: {
       title: "聯絡與報價｜OLIVED — 優質突尼西亞橄欖油",
       description:
-        "聯絡OLIVED索取散裝報價，或詢問ORZETA瓶裝系列。我們會在24個工作小時內回覆。",
+        "如需散裝橄欖油、ORZETA 批發、自有品牌代工、經銷合作或樣品，請聯絡 OLIVED。",
     },
   },
 
@@ -56,7 +56,7 @@ const zhHant: Dictionary = {
       quality: "品質",
       bulk: "散裝橄欖油",
       packaged: "ORZETA 經銷",
-      privateLabel: "自有品牌",
+      privateLabel: "自有品牌代工",
       orzeta: "ORZETA",
       contact: "聯絡我們",
     },
@@ -72,7 +72,13 @@ const zhHant: Dictionary = {
     themeSystem: "跟隨系統",
     whatsapp: "透過WhatsApp與OLIVED聊天",
     address: "Rue Saltianya, Sfax, Tunisia（突尼西亞）",
-    becomeDistributor: "成為經銷商",
+    categories: {
+      packaged: "ORZETA 批發",
+      distributor: "經銷合作",
+      sample: "索取樣品",
+      general: "一般諮詢",
+    },
+    response: "我們的出口團隊會盡快回覆您的諮詢。",
   },
 
   footer: {
@@ -179,11 +185,6 @@ const zhHant: Dictionary = {
         ],
       },
       offer: {
-        cards: [
-          { title: "散裝橄欖油", text: "特級初榨，慣行與有機。從桶裝、IBC到軟袋。" },
-          { title: "我們的品牌ORZETA", text: "一個產地，三種風味：Sun適合烹調，Grove適合最後淋上，以及Organic。" },
-          { title: "自有品牌", text: "同樣的油，以玻璃瓶、PET或鐵罐灌裝，貼上您自己的標籤。" },
-        ],
         photoAlts: [
           "用於散裝橄欖油出口的貨櫃",
           "三瓶ORZETA：Sun、Grove與Organic",
@@ -240,7 +241,7 @@ const zhHant: Dictionary = {
     },
     cta: {
       title: "告訴我們您的需求",
-      text: "請提供產品、預估數量與目的地。我們的出口團隊將在24個工作小時內回覆。",
+      text: "請提供產品、預估數量與目的地。我們的出口團隊會為您準備回覆。",
     },
   },
 
@@ -326,7 +327,7 @@ const zhHant: Dictionary = {
     certsLabel: "認證與國際合規",
     cta: {
       title: "索取我們的認證資料",
-      text: "IOC、ONH與FDA文件及實驗室報告 — 24個工作小時內寄出。",
+      text: "IOC 與 ONH 文件及實驗室報告，依需求提供。",
       secondary: "了解等級",
     },
   },
@@ -480,8 +481,6 @@ const zhHant: Dictionary = {
       kicker: "ORZETA系列",
       titleSoft: "一個產地。",
       titleStrong: "三種風味。",
-      primary: "探索系列",
-      secondary: "索取價目表",
       meta: [
         { label: "系列", value: "Sun · Grove · Organic" },
         { label: "規格", value: "250 ml至5 L" },
@@ -491,12 +490,12 @@ const zhHant: Dictionary = {
     collection: {
       eyebrow: "我們的產品",
       title: "三款系列，一套標籤系統",
-      lead: "標籤顏色告訴您用法。",
+      lead: "三款產品，各有清楚的貨架定位，以標籤顏色區分。",
       sun: {
         imageAlt: "ORZETA Sun Signature特級初榨橄欖油，橘色標籤750 ml瓶",
         kicker: "日常必備",
         title: "ORZETA Sun Signature",
-        text: "烹調用：煎炒、燒烤、烤蔬菜與日常料理。",
+        text: "系列中的日常烹調用油，適合超市、食品雜貨貨架與專業廚房。",
         chips: ["陽光", "豐厚", "日常", "地中海"],
         note: "與陽光一起烹調",
       },
@@ -504,7 +503,7 @@ const zhHant: Dictionary = {
         imageAlt: "ORZETA Grove Signature特級初榨橄欖油，深綠色標籤1 L瓶",
         kicker: "畫龍點睛",
         title: "ORZETA Grove Signature",
-        text: "生食淋上：沙拉、布拉塔起司、鷹嘴豆泥、麵包，或淋在任何料理上。",
+        text: "系列中的生食提味用油，適合精緻食品店、熟食店與餐廳餐桌。",
         chips: ["優雅", "清新", "芳香", "收尾"],
         note: "以橄欖園收尾",
       },
@@ -512,19 +511,19 @@ const zhHant: Dictionary = {
         imageAlt: "ORZETA Organic Signature特級初榨橄欖油，米色標籤1 L瓶",
         kicker: "有機必備",
         title: "ORZETA Organic Signature",
-        text: "有機認證（歐盟與USDA），適合有機通路、健康食品貨架與日常料理。",
+        text: "系列中的有機認證油品（歐盟與 USDA），適合有機商店與健康食品店。",
         chips: ["有機", "真實", "貼心", "日常"],
         note: "有機認證",
       },
     },
     editorial: {
       eyebrow: "ORZETA Signature",
-      title: "黃金與橄欖樹，合為一個名字",
-      text: "Orzeta這個名字結合了「or」（黃金）與橄欖樹。每一瓶都承載著突尼西亞橄欖園的陽光，以及採收雙手的用心。",
+      title: "一個品牌，貨架上一眼可辨",
+      text: "Orzeta 之名結合了黃金（or）與橄欖樹。所有瓶裝與罐裝使用同一套標籤系統，便於上架、陳列與補貨。",
       notes: [
         { title: "一個產地", text: "100%突尼西亞特級初榨橄欖油，來自自腓尼基時代就開始製作橄欖油的土地。" },
         { title: "冷萃", text: "採收後數小時內以27 °C以下冷壓，保留油的香氣。" },
-        { title: "單一來源", text: "由我們親自採收、壓榨、灌裝並配送，從橄欖園到瓶中完整可追溯。" },
+        { title: "逐批可追溯", text: "每一批次從採收到裝瓶全程追蹤，並附檢測報告與出口文件。" },
         { title: "一套標籤系統", text: "從最小的瓶子到最大的鐵罐，系列一眼就能認出。" },
       ],
     },
@@ -579,11 +578,11 @@ const zhHant: Dictionary = {
     },
     website: {
       eyebrow: "ORZETA網站",
-      title: "在orzeta.com認識ORZETA",
-      text: "orzeta.com是品牌的官方網站。網站詳細介紹三款系列，分享適合每款油的地中海食譜，並講述品牌背後的故事。提供法文、英文與阿拉伯文版本。",
+      title: "品牌官網 orzeta.com",
+      text: "orzeta.com 向消費者介紹三款 Signature，並設有商業夥伴專頁；產品進入您的市場時，品牌說明已經就緒。提供法文、英文與阿拉伯文。",
       points: [
         "Sun、Grove與Organic，提供250 ml至1 L的Marasca與Dorica瓶",
-        "九道地中海食譜，每道都搭配合適的油",
+        "讓消費者知道該用哪款油的食譜",
         "ORZETA的故事：生於突尼西亞，為世界而生",
         "為經銷商、餐廳、精品食品店與企業禮品設置的合作頁面",
       ],
@@ -594,17 +593,29 @@ const zhHant: Dictionary = {
     cta: {
       title: "自由搭配訂單，隨時出貨",
       text: "規格與系列可在同一張訂單中搭配，以出口紙箱裝於標準棧板。歡迎索取價目表或依數量報價。",
-      primary: "索取價目表",
-      secondary: "索取報價",
+      primary: "索取批發報價",
+      secondary: "了解經銷機會",
+      catalogue: "下載商業型錄",
+      samples: "索取產品樣品",
+    },
+    data: {
+      title: "商業資訊",
+      sizes: "材質與容量",
+      cartons: "每箱數量",
+      codes: "SKU 與 EAN 編碼",
+      dimensions: "瓶身與紙箱尺寸、重量",
+      pallets: "棧板配置",
+      shelfLife: "保存期限與儲存條件",
+      markets: "可供應市場",
     },
   },
 
   privateLabel: {
     hero: {
-      eyebrow: "自有品牌",
+      eyebrow: "自有品牌代工",
       title: "您的品牌。",
       titleStrong: "我們的突尼西亞橄欖油。",
-      lead: "我們以您的標籤灌裝特級初榨橄欖油，可選玻璃瓶、PET或鐵罐，可直接上架您的市場。您在OLIVED Studio設計標籤；我們負責檢查、生產與出貨。",
+      lead: "我們以您的品牌灌裝特級初榨橄欖油，提供玻璃瓶、PET 或鐵罐。您可先索取報價、提交現有設計稿，或在 OLIVED Studio 設計標籤。生產前，我們的團隊會審核技術需求。",
       studio: "在OLIVED Studio設計標籤",
       quote: "索取報價",
       imageAlt: "貼著空白標籤、等待您品牌的橄欖油瓶",
@@ -615,7 +626,7 @@ const zhHant: Dictionary = {
       items: [
         { title: "可追溯的油", text: "來自突尼西亞各地的橄欖油，由我們在斯法克斯地區儲存與灌裝。每批皆從橄欖園追蹤到您的瓶中。" },
         { title: "出貨前檢驗", text: "每批在出口前皆經分析，附您的進口商與市場要求的文件。" },
-        { title: "為您的市場打造的標籤", text: "提供25個國家必要標示的範本，並檢查每項必要標示、字體大小與條碼。" },
+        { title: "為您的市場打造的標籤", text: "25 個國家的範本與自動檢查可協助您準備標籤，但並非法律核准；最終文字請由您的進口商確認。" },
         { title: "全程一個夥伴", text: "瓶子、標籤、紙箱與出貨由同一供應商提供，合併在同一張訂單並以標準棧板包裝。" },
       ],
     },
@@ -631,17 +642,17 @@ const zhHant: Dictionary = {
     steps: {
       title: "從構想到上架，五個步驟",
       items: [
-        { title: "選擇瓶子", text: "玻璃瓶、PET或鐵罐，尺寸與油品：慣行或有機特級初榨。" },
-        { title: "設計標籤", text: "在OLIVED Studio：您的標誌、顏色與文字，涵蓋正面與兩側。" },
-        { title: "通過市場檢查", text: "您輸入的同時，Studio會檢查您市場的每項必要標示。" },
-        { title: "OLIVED審核", text: "在任何東西印刷前，我們的團隊會與您一起審核設計。" },
+        { title: "選擇油品與包裝", text: "慣行或有機特級初榨，玻璃瓶、PET 或鐵罐，加上數量與市場，即可報價。" },
+        { title: "準備標籤", text: "提交現有設計稿，或在 OLIVED Studio 建立新設計。Studio 為選用工具。" },
+        { title: "技術審核", text: "我們的團隊確認標籤適合瓶身且可印刷，並告知缺漏之處。" },
+        { title: "您的核准", text: "在您核准最終標籤之前，不會進行印刷。" },
         { title: "生產與出貨", text: "我們灌裝、包裝並出貨，附您目的地所需的出口文件。" },
       ],
     },
     studio: {
       eyebrow: "OLIVED Studio",
       title: "線上設計標籤，直接看到它在瓶子上的樣子",
-      text: "OLIVED Studio是我們為進口商與經銷商打造的線上設計工具。從您市場的範本開始，打造屬於您的設計，再送交我們審核。",
+      text: "OLIVED Studio 是為進口商與經銷商提供的選用線上設計工具。從您市場的範本開始，調整為您的設計，再送交我們進行技術審核。",
       points: [
         "您市場的必要標示，已準備好可填寫",
         "移動、縮放與調整每個區塊；加入您的標誌",
@@ -650,7 +661,7 @@ const zhHant: Dictionary = {
         "每個設計都能與OLIVED團隊傳訊息",
       ],
       button: "開啟OLIVED Studio",
-      account: "一分鐘為您的公司建立帳戶。",
+      account: "使用 Studio 需要公司帳戶；索取報價則不需要。",
       shots: [
         { alt: "OLIVED Studio：選擇品牌、產品與瓶子，附3D預覽", caption: "1 · 選擇品牌、產品與瓶子" },
         { alt: "OLIVED Studio：在3D瓶子旁設計標籤正面", caption: "2 · 設計正面並在瓶子上查看" },
@@ -660,7 +671,7 @@ const zhHant: Dictionary = {
     },
     cta: {
       title: "準備好把您的名字放在突尼西亞橄欖油上了嗎？",
-      text: "在Studio設計您的標籤，或告訴我們您的專案，我們將準備報價。",
+      text: "可在準備標籤前先索取報價、提交現有設計稿，或在 OLIVED Studio 設計。",
       studio: "從OLIVED Studio開始",
       quote: "索取報價",
     },
@@ -673,13 +684,12 @@ const zhHant: Dictionary = {
       email: "電子郵件",
       phone: "電話",
       location: "地點",
-      responseTime: "回覆時間",
-      responseValue: "24個工作小時內",
+      responseTime: "回覆",
     },
     distributor: {
       eyebrow: "經銷網絡",
-      title: "成為OLIVED經銷商",
-      text: "我們正積極在主要市場建立獨家經銷協議。如果您是尋找可靠優質突尼西亞橄欖油來源的成熟進口商或經銷商，歡迎與我們聯絡。",
+      title: "在您的區域代理 ORZETA",
+      text: "適合希望在特定區域代理並經銷 ORZETA 的公司。請告知區域、銷售通路與現有業務。若要採購 ORZETA 產品轉售，請選擇「ORZETA 批發」。",
       benefits: [
         { title: "獨家區域選項", text: "為合格夥伴提供市場獨家協議" },
         { title: "行銷支援", text: "銷售資料、樣品與專屬客戶經理" },
@@ -700,7 +710,7 @@ const zhHant: Dictionary = {
     variants: {
       contact: {
         submit: "送出",
-        note: "我們會在24個工作小時內回覆 · 所有諮詢皆嚴格保密",
+        note: "所有諮詢皆嚴格保密。",
       },
     },
     fullName: "姓名",
@@ -711,16 +721,13 @@ const zhHant: Dictionary = {
     emailPlaceholder: "you@company.com.tw",
     phone: "電話",
     phonePlaceholder: "+886 0 0000 0000",
-    country: "國家 / 目的地",
+    country: "您的所在國家",
     destinationCountry: "目的地國家",
     countryPlaceholder: "例如：台灣、阿聯酋、美國…",
-    interests: { bulk: "散裝橄欖油", packagedOrzeta: "瓶裝 / ORZETA", privateLabel: "自有品牌代工", distributor: "成為經銷商" },
-    organicPreference: "慣行或有機",
+    organicPreference: "橄欖油類別",
     selectOption: "選擇一個選項",
     preferredFormat: "偏好的方式",
     selectFormat: "選擇方式",
-    volume: "預估數量",
-    selectRange: "選擇範圍",
     targetSpec: "目標規格或用途",
     targetSpecPlaceholder: "例如：預定用途或目標規格",
     message: "訊息",
@@ -737,16 +744,10 @@ const zhHant: Dictionary = {
       "Carton Totes": "紙箱容器",
       "Road Tanker": "油罐車",
       "Bulk Shipment": "散裝海運",
-      "Under 5 MT": "5公噸以下",
-      "5 – 20 MT": "5 – 20公噸",
-      "20 – 100 MT": "20 – 100公噸",
-      "100 – 500 MT": "100 – 500公噸",
-      "500 MT +": "500公噸以上",
     },
     sending: "傳送中…",
     thanks: "謝謝 — 我們已收到您的諮詢。",
-    thanksText: "我們的出口團隊將在24個工作小時內回覆。",
-    thanksTextPending: "我們已儲存您的請求。若24個工作小時內未收到回覆，請寄信至 Contact@olived.tn。",
+    thanksTextPending: "我們已儲存您的請求。若未收到回覆，請寄信至 Contact@olived.tn。",
     another: "再送出一份諮詢",
     errors: {
       fullName: "請填寫姓名",
@@ -764,7 +765,9 @@ const zhHant: Dictionary = {
       server: "請檢查標示的欄位。",
       rateLimit: "此連線的諮詢次數過多。請稍後再試，或寄信至 Contact@olived.tn。",
       tooLong: "文字過長，請縮短。",
+      artwork: "請附上 10 MB 以內的 PDF、PNG 或 JPEG 檔案。",
     },
+    additional: "其他需求",
   },
 };
 

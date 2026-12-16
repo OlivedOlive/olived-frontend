@@ -22,8 +22,12 @@ export default async function DistributorsPage() {
       eyebrow={d.eyebrow}
       title={d.title}
       lead={d.text}
-      actions={{ primary: { href: apply, label: t.common.becomeDistributor } }}
-      cta={{ title: t.home.solutions.distributorQuestion, text: d.text, primary: { href: apply, label: t.common.becomeDistributor } }}
+      actions={{
+        primary: { href: apply, label: t.common.categories.distributor },
+        // Buying the range without a territory is a different request.
+        secondary: { href: contactHref(href, { interest: "packaged" }), label: t.packaged.cta.primary },
+      }}
+      cta={{ title: t.home.solutions.distributorQuestion, text: d.text, primary: { href: apply, label: t.common.categories.distributor } }}
     >
       <Section id="benefits" title={copy.routes.packagedDistributors.name}>
         <Cards columns={3} items={d.benefits.map((b) => ({ title: b.title, text: b.text }))} />

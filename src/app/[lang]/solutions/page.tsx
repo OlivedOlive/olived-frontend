@@ -29,10 +29,10 @@ export default async function SolutionsPage() {
       title={b.pages.solutionsTitle}
       lead={b.pages.solutionsLead}
       actions={{
-        primary: { href: contactHref(href, {}), label: copy.ui.requestQuote },
-        secondary: { href: contactHref(href, { interest: "sample" }), label: copy.ui.requestSample },
+        primary: { href: contactHref(href, {}), label: t.common.requestQuote },
+        secondary: { href: contactHref(href, { interest: "sample" }), label: t.common.categories.sample },
       }}
-      cta={{ title: copy.buyers.ctaTitle, text: copy.buyers.ctaText, primary: { href: contactHref(href, {}), label: copy.ui.requestQuote } }}
+      cta={{ title: copy.buyers.ctaTitle, text: copy.buyers.ctaText, primary: { href: contactHref(href, {}), label: t.common.requestQuote } }}
     >
       <Section id="compare" title={c.title}>
         <Table

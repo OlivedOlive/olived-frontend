@@ -3,6 +3,11 @@ import { apiUrl } from "./site";
 export type EnquirySource = "home" | "contact" | "bulk";
 export type Interest = "bulk" | "packaged" | "privateLabel" | "distributor" | "sample" | "general";
 
+export type DetailKey =
+  | "subject" | "products" | "destination" | "port" | "incoterm" | "requiredBy" | "formats" | "businessType"
+  | "capacity" | "artwork" | "territory" | "channels" | "experience" | "companySite" | "purpose" | "futureVolume";
+export const DETAIL_MAX = 300;
+
 export interface EnquiryPayload {
   source: EnquirySource;
   fullName: string;
@@ -17,12 +22,18 @@ export interface EnquiryPayload {
   format?: string;
   targetSpec?: string;
   message?: string;
+  /** The category's own questions; names and limits as in olived-backend enquiry-details.ts. */
+  details?: Partial<Record<DetailKey, string>>;
+  /** The receipt of an artwork file sent just before (uploadArtwork). */
+  artworkToken?: string;
+  /** One id per request: sent twice, it is saved once. */
+  requestId?: string;
   website?: string;
   /** Milliseconds between the form appearing and being sent; tells a person from a bot. */
   fillMs?: number;
 }
 
-export type FieldErrors = Partial<Record<keyof EnquiryPayload | "form", string>>;
+export type FieldErrors = Partial<Record<keyof EnquiryPayload | "artwork" | "form", string>>;
 
 export type SubmitResult =
   | { ok: true; mailed: boolean; reference?: string; confirmed?: boolean }
@@ -53,6 +64,33 @@ export async function submitEnquiry(payload: EnquiryPayload): Promise<SubmitResu
   return { ok: false, fields: data.fields ?? {}, rateLimited: res.status === 429 };
 }
 
+/** The artwork a buyer may attach; the backend checks the type again from the file's own bytes. */
+export const ARTWORK_TYPES = ["application/pdf", "image/png", "image/jpeg"];
+const ARTWORK_MAX_BYTES = 10 * 1024 * 1024;
+export const isArtwork = (file: File) => ARTWORK_TYPES.includes(file.type) && file.size > 0 && file.size <= ARTWORK_MAX_BYTES;
+
+export type UploadResult = { ok: true; token: string } | { ok: false; reason: "file" | "rateLimit" | "network" };
+
+/** Sends the artwork ahead of the enquiry that names it. */
+export async function uploadArtwork(file: File): Promise<UploadResult> {
+  try {
+    const res = await fetch(`${apiUrl}/api/enquiries/artwork`, {
+      method: "POST",
+      headers: { "Content-Type": file.type, "X-File-Name": encodeURIComponent(file.name.slice(-120)) },
+      body: file,
+    });
+    if (res.status === 429) return { ok: false, reason: "rateLimit" };
+    if (res.status === 413 || res.status === 415 || res.status === 422) return { ok: false, reason: "file" };
+    const data: { success?: boolean; token?: string } = await res.json();
+    return res.ok && data.success && data.token ? { ok: true, token: data.token } : { ok: false, reason: "network" };
+  } catch {
+    return { ok: false, reason: "network" };
+  }
+}
+
+/** Absent on pages served over plain HTTP; the backend then treats every send as a new request. */
+export const newRequestId = () => (typeof crypto.randomUUID === "function" ? crypto.randomUUID() : undefined);
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Same limits as olived-backend/src/enquiry-schema.ts. */
@@ -73,6 +111,7 @@ export type ValidationMessages = Record<
   | "email"
   | "country"
   | "interests"
+  | "message"
   | "tooLong",
   string
 >;
@@ -86,6 +125,8 @@ export function validateEnquiry(p: EnquiryPayload, m: ValidationMessages): Field
   if (!p.country) errors.country = m.country;
 
   if (!p.interests?.length) errors.interests = m.interests;
+  // A question without its text cannot be answered.
+  if (p.interests?.length === 1 && p.interests[0] === "general" && !p.message) errors.message = m.message;
 
   for (const [field, max] of Object.entries(MAX_LENGTH) as [keyof typeof MAX_LENGTH, number][]) {
     if ((p[field]?.length ?? 0) > max) errors[field] = m.tooLong;

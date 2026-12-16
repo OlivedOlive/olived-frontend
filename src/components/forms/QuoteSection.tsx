@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Closing } from "@/components/site/ui";
+import { grades, signatures } from "@/content/catalog";
+import { categoryLabels } from "@/lib/categories";
 import type { EnquirySource, Interest } from "@/lib/enquiry";
 import { getPageContext } from "@/lib/page-context";
 import { QuoteForm } from "./QuoteForm";
@@ -32,19 +34,13 @@ export async function QuoteSection({
 }) {
   const { t, copy } = await getPageContext();
   const b = copy.business;
-  const orzeta = (["sun", "grove", "organic"] as const).map((k) => ({
-    // Product names are proper names; the English value is what the sales team receives.
-    value: { sun: "ORZETA Sun", grove: "ORZETA Grove", organic: "ORZETA Organic" }[k],
-    label: t.packaged.collection[k].title,
-  }));
-  const bulk = [
-    { value: "Bulk, conventional EVOO", label: `${t.form.interests.bulk} · ${t.form.options.Conventional}` },
-    { value: "Bulk, organic EVOO", label: `${t.form.interests.bulk} · ${t.form.options.Organic}` },
-  ];
+  const categories = categoryLabels(t);
+  const orzeta = signatures.map((s) => ({ value: s.enquiry, label: t.packaged.collection[s.key].title }));
+  const bulk = grades.map((g) => ({ value: g.enquiry, label: `${categories.bulk} · ${t.form.options[g.organic ? "Organic" : "Conventional"]}` }));
 
   return (
     <Closing id={id} tag={tag} title={title ?? b.quote.title} text={text ?? b.quote.text} aside={aside} as={as}>
-      <QuoteForm source={source} defaultType={type} t={t.form} q={copy.quote} b={b.form} products={orzeta} samples={[...bulk, ...orzeta]} />
+      <QuoteForm source={source} defaultType={type} t={t.form} q={copy.quote} b={b.form} categories={categories} response={t.common.response} products={orzeta} samples={[...bulk, ...orzeta]} />
     </Closing>
   );
 }

@@ -28,17 +28,17 @@ const de: Dictionary = {
         "Natives Olivenöl extra lose aus Tunesien für professionelle Einkäufer — wählen Sie die Spezifikation und das Versandformat, die zu Ihrem Geschäft passen: Flexitank, IBC oder Fässer.",
     },
     packaged: {
-      title: "ORZETA Olivenöl — Signaturen Sun, Grove & Organic | OLIVED Tunesien",
-      description: "ORZETA von OLIVED: drei Signaturen aus 100 % tunesischem nativem Olivenöl extra, kalt gewonnen. Sun zum Kochen, Grove zum Verfeinern, Organic für die achtsame Alltagsküche. In Glas, PET und Kanister.",
+      title: "ORZETA Olivenöl für Großhandel und Vertrieb | OLIVED Tunesien",
+      description: "ORZETA ist die Markenlinie von OLIVED: native Olivenöle extra aus Tunesien für den internationalen Großhandel und Vertrieb, in Glas, PET und Metallkanister.",
     },
     privateLabel: {
       title: "Olivenöl als Eigenmarke aus Tunesien — Ihre Marke, unser Öl | OLIVED",
-      description: "Tunesisches natives Olivenöl extra unter Ihrer eigenen Marke abgefüllt, in Glas, PET oder Kanister. Gestalten Sie Ihr Etikett für Ihren Markt in OLIVED Studio, mit automatischen Etikettenprüfungen und 3D-Vorschau.",
+      description: "Natives Olivenöl extra aus Tunesien, abgefüllt unter Ihrer eigenen Marke, in Glas, PET oder Metallkanister. Fordern Sie zuerst ein Angebot an, senden Sie Ihre Druckvorlage oder gestalten Sie das Etikett im OLIVED Studio.",
     },
     contact: {
       title: "Kontakt & Angebotsanfrage | OLIVED — Premium-Olivenöl aus Tunesien",
       description:
-        "Kontaktieren Sie OLIVED für ein Angebot für lose Ware oder Fragen zur abgefüllten ORZETA-Kollektion. Wir antworten innerhalb von 24 Geschäftsstunden.",
+        "Kontaktieren Sie OLIVED zu losem Olivenöl, ORZETA-Großhandel, Eigenmarkenproduktion, einer Vertriebspartnerschaft oder einem Muster.",
     },
   },
 
@@ -56,7 +56,7 @@ const de: Dictionary = {
       quality: "Qualität",
       bulk: "Olivenöl lose",
       packaged: "ORZETA-Vertrieb",
-      privateLabel: "Eigenmarke",
+      privateLabel: "Eigenmarkenproduktion",
       orzeta: "ORZETA",
       contact: "Kontakt",
     },
@@ -72,7 +72,13 @@ const de: Dictionary = {
     themeSystem: "System",
     whatsapp: "Mit OLIVED auf WhatsApp schreiben",
     address: "Rue Saltianya, Sfax, Tunesien",
-    becomeDistributor: "Vertriebspartner werden",
+    categories: {
+      packaged: "ORZETA-Großhandel",
+      distributor: "Vertriebspartnerschaft",
+      sample: "Muster anfordern",
+      general: "Allgemeine Anfrage",
+    },
+    response: "Unser Exportteam antwortet so bald wie möglich auf Ihre Anfrage.",
   },
 
   footer: {
@@ -179,11 +185,6 @@ const de: Dictionary = {
         ],
       },
       offer: {
-        cards: [
-          { title: "Olivenöl lose", text: "Nativ extra, konventionell und bio. Vom Fass und IBC bis zum Flexitank." },
-          { title: "ORZETA, unsere Marke", text: "Eine Herkunft, drei Ausprägungen: Sun zum Kochen, Grove zum Verfeinern, Organic." },
-          { title: "Eigenmarke", text: "Dasselbe Öl in Glas, PET oder Kanister, abgefüllt unter Ihrem eigenen Etikett." },
-        ],
         photoAlts: [
           "Schiffscontainer für den Export von losem Olivenöl",
           "Die drei ORZETA-Flaschen: Sun, Grove und Organic",
@@ -240,7 +241,7 @@ const de: Dictionary = {
     },
     cta: {
       title: "Sagen Sie uns, was Sie brauchen",
-      text: "Nennen Sie uns Produkt, geschätzte Menge und Zielland. Unser Exportteam antwortet innerhalb von 24 Geschäftsstunden.",
+      text: "Nennen Sie uns Produkt, geschätzte Menge und Zielland. Unser Exportteam bereitet die Antwort für Sie vor.",
     },
   },
 
@@ -326,7 +327,7 @@ const de: Dictionary = {
     certsLabel: "Zertifikate und internationale Konformität",
     cta: {
       title: "Fordern Sie unsere Zertifikatsunterlagen an",
-      text: "IOC-, ONH- und FDA-Unterlagen sowie Laborberichte — innerhalb von 24 Geschäftsstunden versandt.",
+      text: "IOC- und ONH-Unterlagen sowie Laborberichte, auf Anfrage.",
       secondary: "Qualitäten entdecken",
     },
   },
@@ -480,8 +481,6 @@ const de: Dictionary = {
       kicker: "Das ORZETA-Sortiment",
       titleSoft: "Eine Herkunft.",
       titleStrong: "Drei Ausprägungen.",
-      primary: "Das Sortiment entdecken",
-      secondary: "Preisliste anfordern",
       meta: [
         { label: "Signaturen", value: "Sun · Grove · Organic" },
         { label: "Formate", value: "250 ml bis 5 L" },
@@ -491,12 +490,12 @@ const de: Dictionary = {
     collection: {
       eyebrow: "Unsere Produkte",
       title: "Drei Signaturen, ein Etikettensystem",
-      lead: "Die Farbe des Etiketts zeigt die Verwendung.",
+      lead: "Drei Produkte mit je einem klaren Platz im Regal, erkennbar an der Farbe des Etiketts.",
       sun: {
         imageAlt: "ORZETA Sun Signature natives Olivenöl extra, 750-ml-Flasche mit orangefarbenem Etikett",
         kicker: "Für jeden Tag",
         title: "ORZETA Sun Signature",
-        text: "Zum Kochen: Anbraten, Braten, Ofengemüse und die tägliche Küche.",
+        text: "Das Öl der Linie für das tägliche Kochen, für Supermarkt- und Lebensmittelregale und Profiküchen.",
         chips: ["Sonnig", "Großzügig", "Alltag", "Mediterran"],
         note: "Kochen mit der Sonne",
       },
@@ -504,7 +503,7 @@ const de: Dictionary = {
         imageAlt: "ORZETA Grove Signature natives Olivenöl extra, 1-L-Flasche mit tiefgrünem Etikett",
         kicker: "Zum Verfeinern",
         title: "ORZETA Grove Signature",
-        text: "Roh zum Verfeinern: Salate, Burrata, Hummus, Brot oder ein Schuss über jedes Gericht.",
+        text: "Das Öl der Linie zum Verfeinern, für Feinkost, Delikatessengeschäfte und den Restauranttisch.",
         chips: ["Elegant", "Frisch", "Aromatisch", "Verfeinern"],
         note: "Verfeinern mit dem Hain",
       },
@@ -512,19 +511,19 @@ const de: Dictionary = {
         imageAlt: "ORZETA Organic Signature natives Olivenöl extra, 1-L-Flasche mit cremefarbenem Etikett",
         kicker: "Bio für jeden Tag",
         title: "ORZETA Organic Signature",
-        text: "Bio-zertifiziert (EU und USDA), für den Bio-Handel, das Reformhausregal und die Alltagsküche.",
+        text: "Das bio-zertifizierte Öl der Linie (EU und USDA), für den Biohandel und Reformhäuser.",
         chips: ["Bio", "Authentisch", "Achtsam", "Alltag"],
         note: "Bio-zertifiziert",
       },
     },
     editorial: {
       eyebrow: "Die ORZETA Signature",
-      title: "Gold und der Olivenbaum, in einem Namen",
-      text: "Der Name Orzeta verbindet „or“, Gold, und den Olivenbaum. Jede Flasche trägt das Licht der tunesischen Haine und die Sorgfalt der Hände, die sie ernten.",
+      title: "Eine Marke, im Regal leicht zu erkennen",
+      text: "Der Name Orzeta verbindet Gold („or“) und den Olivenbaum. Ein Etikettensystem zieht sich durch alle Flaschen und Kanister: Die Linie lässt sich einfach listen, präsentieren und nachbestellen.",
       notes: [
         { title: "Eine Herkunft", text: "100 % tunesisches natives Olivenöl extra, aus einem Land, in dem seit phönizischer Zeit Olivenöl hergestellt wird." },
         { title: "Kalt gewonnen", text: "Kalt vermahlen, bei höchstens 27 °C, wenige Stunden nach der Ernte, um die Aromen des Öls zu bewahren." },
-        { title: "Aus einer Hand", text: "Von uns geerntet, gepresst, abgefüllt und geliefert, mit voller Rückverfolgbarkeit vom Hain bis zur Flasche." },
+        { title: "Nach Charge rückverfolgbar", text: "Jede Charge wird von der Ernte bis zur Flasche verfolgt, mit Analyse und Exportdokumenten." },
         { title: "Ein Etikettensystem", text: "Von der kleinsten Flasche bis zum größten Kanister bleibt das Sortiment wiedererkennbar." },
       ],
     },
@@ -579,11 +578,11 @@ const de: Dictionary = {
     },
     website: {
       eyebrow: "Die ORZETA-Website",
-      title: "ORZETA zu Hause besuchen, auf orzeta.com",
-      text: "orzeta.com ist die eigene Website der Marke. Sie stellt die drei Signaturen ausführlich vor, teilt mediterrane Rezepte für jedes Öl und erzählt die Geschichte der Marke. Sie ist auf Französisch, Englisch und Arabisch verfügbar.",
+      title: "Die Website der Marke, orzeta.com",
+      text: "orzeta.com stellt die drei Signaturen den Verbrauchern vor und hat eine Seite für Handelspartner: Die Marke ist bereits erklärt, wenn ein Produkt Ihren Markt erreicht. Auf Französisch, Englisch und Arabisch.",
       points: [
         "Sun, Grove und Organic, in Marasca- und Dorica-Flaschen von 250 ml bis 1 L",
-        "Neun mediterrane Rezepte, jedes mit dem passenden Öl",
+        "Rezepte, die Verbrauchern zeigen, welches Öl passt",
         "Die Geschichte von ORZETA: in Tunesien geboren, für die Welt gemacht",
         "Eine Partnerseite für Händler, Restaurants, Feinkostgeschäfte und Firmengeschenke",
       ],
@@ -594,17 +593,29 @@ const de: Dictionary = {
     cta: {
       title: "Mischen Sie Ihre Bestellung, versandbereit",
       text: "Formate und Signaturen lassen sich in einer Bestellung kombinieren, verpackt in Exportkartons auf Standardpaletten. Fragen Sie uns nach der Preisliste oder einem Mengenangebot.",
-      primary: "Preisliste anfordern",
-      secondary: "Angebot anfragen",
+      primary: "Großhandelsangebot anfordern",
+      secondary: "Vertriebsmöglichkeiten entdecken",
+      catalogue: "Handelskatalog herunterladen",
+      samples: "Produktmuster anfordern",
+    },
+    data: {
+      title: "Handelsinformationen",
+      sizes: "Materialien und Größen",
+      cartons: "Einheiten pro Karton",
+      codes: "SKU- und EAN-Codes",
+      dimensions: "Maße und Gewichte von Flaschen und Kartons",
+      pallets: "Palettierung",
+      shelfLife: "Haltbarkeit und Lagerbedingungen",
+      markets: "Verfügbare Märkte",
     },
   },
 
   privateLabel: {
     hero: {
-      eyebrow: "Eigenmarke",
+      eyebrow: "Eigenmarkenproduktion",
       title: "Ihre Marke.",
       titleStrong: "Unser tunesisches Olivenöl.",
-      lead: "Wir füllen unser natives Olivenöl extra unter Ihrem eigenen Etikett ab, in Glas, PET oder Kanister, bereit für die Regale Ihres Marktes. Sie gestalten das Etikett in OLIVED Studio; wir prüfen, produzieren und versenden.",
+      lead: "Wir füllen unser natives Olivenöl extra unter Ihrer eigenen Marke ab, in Glas, PET oder Metallkanister. Fordern Sie zuerst ein Angebot an, senden Sie Ihre vorhandene Druckvorlage oder gestalten Sie ein Etikett im OLIVED Studio. Unser Team prüft die technischen Anforderungen vor der Produktion.",
       studio: "Etikett in OLIVED Studio gestalten",
       quote: "Angebot anfordern",
       imageAlt: "Olivenölflaschen mit leeren Etiketten, bereit für Ihre Marke",
@@ -615,7 +626,7 @@ const de: Dictionary = {
       items: [
         { title: "Rückverfolgbares Öl", text: "Öl aus ganz Tunesien, von uns in der Region Sfax gelagert und abgefüllt. Jede Charge wird vom Hain bis zu Ihrer Flasche verfolgt." },
         { title: "Vor dem Versand geprüft", text: "Jede Charge wird vor dem Export analysiert, mit den Dokumenten, die Ihr Importeur und Ihr Markt verlangen." },
-        { title: "Etiketten für Ihren Markt", text: "Vorlagen mit den Pflichtangaben für 25 Länder und Prüfungen für jede Pflichtangabe, Schriftgröße und jeden Barcode." },
+        { title: "Etiketten für Ihren Markt", text: "Vorlagen für 25 Länder und automatische Prüfungen helfen bei der Vorbereitung des Etiketts. Sie sind keine rechtliche Freigabe: Ihr Importeur bestätigt den endgültigen Text." },
         { title: "Ein Partner für den ganzen Auftrag", text: "Flasche, Etikett, Karton und Versand von einem Lieferanten, in einer Bestellung kombiniert und auf Standardpaletten verpackt." },
       ],
     },
@@ -631,17 +642,17 @@ const de: Dictionary = {
     steps: {
       title: "Von Ihrer Idee bis ins Regal, in fünf Schritten",
       items: [
-        { title: "Flasche wählen", text: "Glas, PET oder Kanister, die Größe und das Öl: konventionell oder bio, nativ extra." },
-        { title: "Etikett gestalten", text: "In OLIVED Studio: Ihr Logo, Ihre Farben und Texte, auf der Vorderseite und beiden Seiten." },
-        { title: "Marktprüfungen bestehen", text: "Das Studio prüft jede Pflichtangabe für Ihren Markt, während Sie tippen." },
-        { title: "Prüfung durch OLIVED", text: "Unser Team prüft das Design mit Ihnen, bevor etwas gedruckt wird." },
+        { title: "Öl und Verpackung wählen", text: "Natives Olivenöl extra, konventionell oder bio, in Glas, PET oder Kanister, mit Menge und Markt. Das genügt für ein Angebot." },
+        { title: "Etikett vorbereiten", text: "Senden Sie Ihre vorhandene Druckvorlage oder erstellen Sie ein neues Design im OLIVED Studio. Das Studio ist optional." },
+        { title: "Technische Prüfung", text: "Unser Team prüft, ob das Etikett zur Flasche passt und gedruckt werden kann, und sagt Ihnen, was fehlt." },
+        { title: "Ihre Freigabe", text: "Gedruckt wird erst, wenn Sie das endgültige Etikett freigegeben haben." },
         { title: "Produktion und Versand", text: "Wir füllen ab, verpacken und versenden, mit den Exportdokumenten für Ihr Zielland." },
       ],
     },
     studio: {
       eyebrow: "OLIVED Studio",
       title: "Gestalten Sie Ihr Etikett online, sehen Sie es auf der Flasche",
-      text: "OLIVED Studio ist unser Online-Gestaltungswerkzeug für Importeure und Händler. Beginnen Sie mit der Vorlage Ihres Marktes, machen Sie sie zu Ihrer eigenen und senden Sie sie uns zur Prüfung.",
+      text: "OLIVED Studio ist unser optionales Online-Designtool für Importeure und Händler. Beginnen Sie mit der Vorlage Ihres Markts, passen Sie sie an und senden Sie sie uns zur technischen Prüfung.",
       points: [
         "Die Pflichtangaben Ihres Marktes, bereit zum Ausfüllen",
         "Jeden Block verschieben, skalieren und gestalten; Ihre Logos hinzufügen",
@@ -650,7 +661,7 @@ const de: Dictionary = {
         "Nachrichten mit dem OLIVED-Team zu jedem Design",
       ],
       button: "OLIVED Studio öffnen",
-      account: "Legen Sie in einer Minute ein Konto für Ihr Unternehmen an.",
+      account: "Das Studio erfordert ein Firmenkonto. Ein Angebot können Sie auch ohne Konto anfordern.",
       shots: [
         { alt: "OLIVED Studio: Marke, Produkt und Flasche wählen, mit der 3D-Vorschau", caption: "1 · Marke, Produkt und Flasche wählen" },
         { alt: "OLIVED Studio: die Vorderseite des Etiketts neben der 3D-Flasche gestalten", caption: "2 · Die Vorderseite gestalten und auf der Flasche sehen" },
@@ -660,7 +671,7 @@ const de: Dictionary = {
     },
     cta: {
       title: "Bereit, Ihren Namen auf tunesisches Olivenöl zu setzen?",
-      text: "Gestalten Sie Ihr Etikett im Studio, oder erzählen Sie uns von Ihrem Projekt, und wir erstellen ein Angebot.",
+      text: "Fordern Sie ein Angebot an, bevor Sie Ihr Etikett vorbereiten, senden Sie Ihre vorhandene Druckvorlage oder gestalten Sie es im OLIVED Studio.",
       studio: "In OLIVED Studio starten",
       quote: "Angebot anfordern",
     },
@@ -673,13 +684,12 @@ const de: Dictionary = {
       email: "E-Mail",
       phone: "Telefon",
       location: "Standort",
-      responseTime: "Antwortzeit",
-      responseValue: "Innerhalb von 24 Geschäftsstunden",
+      responseTime: "Antwort",
     },
     distributor: {
       eyebrow: "Vertriebsnetz",
-      title: "Werden Sie Vertriebspartner von OLIVED",
-      text: "Wir bauen aktiv exklusive Vertriebsvereinbarungen in wichtigen Märkten auf. Wenn Sie ein etablierter Importeur oder Händler sind und eine verlässliche Quelle für tunesisches Premium-Olivenöl suchen, freuen wir uns auf Ihre Nachricht.",
+      title: "Vertreten Sie ORZETA in Ihrem Gebiet",
+      text: "Für Unternehmen, die ORZETA in einem Gebiet vertreten und vertreiben möchten. Nennen Sie uns das Gebiet, Ihre Vertriebskanäle und Ihre aktuellen Tätigkeiten. Um ORZETA-Produkte zum Wiederverkauf zu kaufen, wählen Sie ORZETA-Großhandel.",
       benefits: [
         { title: "Exklusive Gebiete möglich", text: "Marktexklusivität für qualifizierte Partner verfügbar" },
         { title: "Marketing-Unterstützung", text: "Verkaufsmaterial, Muster und persönliche Kundenbetreuung" },
@@ -700,7 +710,7 @@ const de: Dictionary = {
     variants: {
       contact: {
         submit: "Anfrage senden",
-        note: "Wir antworten innerhalb von 24 Geschäftsstunden · Alle Anfragen werden streng vertraulich behandelt",
+        note: "Alle Anfragen werden streng vertraulich behandelt.",
       },
     },
     fullName: "Vollständiger Name",
@@ -711,16 +721,13 @@ const de: Dictionary = {
     emailPlaceholder: "sie@unternehmen.de",
     phone: "Telefon",
     phonePlaceholder: "+49 000 0000000",
-    country: "Land / Zielland",
+    country: "Ihr Land",
     destinationCountry: "Zielland",
     countryPlaceholder: "z. B. Deutschland, VAE, USA…",
-    interests: { bulk: "Olivenöl lose", packagedOrzeta: "Abgefüllt / ORZETA", privateLabel: "Eigenmarke (Private Label)", distributor: "Vertriebspartner werden" },
-    organicPreference: "Konventionell oder bio",
+    organicPreference: "Olivenölkategorie",
     selectOption: "Option wählen",
     preferredFormat: "Bevorzugtes Format",
     selectFormat: "Format wählen",
-    volume: "Geschätzte Menge",
-    selectRange: "Bereich wählen",
     targetSpec: "Zielspezifikation oder Anwendung",
     targetSpecPlaceholder: "z. B. geplante Verwendung oder Zielspezifikation",
     message: "Nachricht",
@@ -737,16 +744,10 @@ const de: Dictionary = {
       "Carton Totes": "Kartoncontainer",
       "Road Tanker": "Tankwagen",
       "Bulk Shipment": "Massengutversand",
-      "Under 5 MT": "Unter 5 t",
-      "5 – 20 MT": "5 – 20 t",
-      "20 – 100 MT": "20 – 100 t",
-      "100 – 500 MT": "100 – 500 t",
-      "500 MT +": "500 t +",
     },
     sending: "Wird gesendet…",
     thanks: "Vielen Dank — Ihre Anfrage ist eingegangen.",
-    thanksText: "Unser Exportteam antwortet innerhalb von 24 Geschäftsstunden.",
-    thanksTextPending: "Wir haben Ihre Anfrage gespeichert. Wenn Sie innerhalb von 24 Geschäftsstunden nichts von uns hören, schreiben Sie bitte an Contact@olived.tn.",
+    thanksTextPending: "Wir haben Ihre Anfrage gespeichert. Wenn Sie nichts von uns hören, schreiben Sie bitte an Contact@olived.tn.",
     another: "Weitere Anfrage senden",
     errors: {
       fullName: "Der vollständige Name ist erforderlich",
@@ -764,7 +765,9 @@ const de: Dictionary = {
       server: "Bitte prüfen Sie die markierten Felder.",
       rateLimit: "Zu viele Anfragen von dieser Verbindung. Bitte versuchen Sie es später erneut oder schreiben Sie an Contact@olived.tn.",
       tooLong: "Dieser Text ist zu lang. Bitte kürzen Sie ihn.",
+      artwork: "Fügen Sie eine PDF-, PNG- oder JPEG-Datei mit höchstens 10 MB an.",
     },
+    additional: "Weitere Anforderungen",
   },
 };
 

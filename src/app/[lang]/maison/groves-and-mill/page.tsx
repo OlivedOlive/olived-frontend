@@ -26,7 +26,7 @@ export default async function GrovesAndMillPage() {
       eyebrow={c.eyebrow}
       title={c.title}
       lead={c.lead}
-      cta={{ title: t.home.cta.title, text: t.home.cta.text, primary: { href: contactHref(href, {}), label: copy.ui.requestQuote } }}
+      cta={{ title: t.home.cta.title, text: t.home.cta.text, primary: { href: contactHref(href, {}), label: t.common.requestQuote } }}
     >
       <Section>
         <Facts

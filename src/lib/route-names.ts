@@ -1,7 +1,7 @@
 import { fill, type SiteCopy } from "@/content/copy";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import type { Route } from "./routes";
+import { routeAt, type Route } from "./routes";
 
 export type NameContext = { t: Dictionary; copy: SiteCopy; locale: Locale };
 
@@ -22,6 +22,16 @@ export function languageName(code: string, locale: Locale): string {
   } catch {
     return code;
   }
+}
+
+/** The name and summary of a menu address: a page, or a part of the document library ("/quality/documents#export"). */
+export function linkName(address: string, names: NameContext): { name: string; description: string } {
+  const [path, category] = address.split("#") as [string, string | undefined];
+  if (category === "technical" || category === "export") {
+    const { name, text } = names.copy.qualityDocuments.categories[category];
+    return { name, description: text };
+  }
+  return routeName(routeAt(path)!, names);
 }
 
 const navDescription = (t: Dictionary, key: string): string => {

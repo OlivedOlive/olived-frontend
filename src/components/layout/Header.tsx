@@ -8,22 +8,34 @@ import logoWhite from "@/assets/images/logo-olived-white.png";
 import logoBlack from "@/assets/images/logo-olived-black.png";
 import { localizeHref, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import type { Menus } from "@/lib/menu";
+import type { MenuLink, Menus } from "@/lib/menu";
 import type { SearchItem, SearchLabels } from "@/lib/search";
 import { navItems, orzetaSite } from "@/lib/site";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { SiteSearch } from "./SiteSearch";
 import { ThemeToggle } from "./ThemeToggle";
 
+/** The menu item a page belongs to: the subject it sits under, else the first that lists it. */
+function subjectOf(pathname: string): string | undefined {
+  const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  if (under("/buyers")) return "/solutions";
+  const own = navItems.find((item) => under(item.href));
+  const listed = navItems.find((item) => [...item.links, ...item.tools].some((l) => under(l.split("#")[0]!)));
+  return (own ?? listed ?? (/^\/(bulk-olive-oil|packaged-products|private-label)$/.test(pathname) ? navItems[0] : undefined))?.href;
+}
+
 export function Header({
   locale,
   t,
   menus,
+  toolsLabel,
   search,
 }: {
   locale: Locale;
   t: Dictionary["common"];
   menus: Menus;
+  /** The name of the menu's second group. */
+  toolsLabel: string;
   search: { items: SearchItem[]; labels: SearchLabels; suggested: string[] };
 }) {
   const fullPath = usePathname();
@@ -53,7 +65,11 @@ export function Header({
   useEffect(() => {
     if (!openItem) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDropdown(null);
+      if (e.key !== "Escape") return;
+      // The closed panel cannot keep the focus: it goes back to the button that opened it.
+      const open = navRef.current?.querySelector(".nav-group.is-open");
+      if (open?.contains(document.activeElement)) open.querySelector<HTMLElement>(".nav-caret")?.focus();
+      setDropdown(null);
     };
     const onPointer = (e: PointerEvent) => {
       if (!navRef.current?.contains(e.target as Node)) setDropdown(null);
@@ -71,6 +87,10 @@ export function Header({
   const overlayRef = useRef<HTMLDivElement>(null);
 
   const isHome = pathname === "/";
+  const subject = subjectOf(pathname);
+  // The open section of the phone menu: the page's own subject, or the solutions, until one is picked.
+  const [section, setSection] = useState<{ item: string | null; on: string } | null>(null);
+  const openSection = section?.on === fullPath ? section.item : subject && menus[subject] ? subject : navItems[0].href;
   // On the home page the quote form is on the page itself.
   const quoteHref = isHome ? "#quote" : href("/contact");
 
@@ -90,7 +110,7 @@ export function Header({
   useEffect(() => {
     if (!menuOpen) return;
     document.body.style.overflow = "hidden";
-    overlayRef.current?.querySelector("a")?.focus();
+    overlayRef.current?.querySelector<HTMLElement>("a, button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeMenu(true);
     };
@@ -104,7 +124,8 @@ export function Header({
   // Basic focus trap inside the open menu.
   const onOverlayKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "Tab" || !overlayRef.current) return;
-    const focusable = overlayRef.current.querySelectorAll<HTMLElement>("a, button");
+    // Closed sections keep their links in the page: they do not take the focus.
+    const focusable = [...overlayRef.current.querySelectorAll<HTMLElement>("a, button")].filter((el) => el.offsetParent !== null);
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (!first || !last) return;
@@ -140,8 +161,8 @@ export function Header({
             <nav className="main-nav" aria-label={t.mainNavigation} ref={navRef}>
               {navItems.map((item) => {
                 const current = pathname === item.href;
-                // A subject's pages keep its menu item highlighted; a page offered twice belongs to its first subject.
-                const active = current || pathname.startsWith(`${item.href}/`) || item.links.some((l) => pathname === l || pathname.startsWith(`${l}/`)) || (item.key === "solutions" && /^\/(bulk-olive-oil|packaged-products|private-label|buyers)\//.test(pathname));
+                // A subject's pages keep its menu item highlighted.
+                const active = subject === item.href;
                 const menu = menus[item.href];
                 const link = (
                   <Link
@@ -190,25 +211,20 @@ export function Header({
                           <span className="nav-panel-text">{menu.overview.text}</span>
                           <i aria-hidden="true">→</i>
                         </Link>
-                        <ul className="nav-panel-links">
-                          {menu.links.map((l) => (
-                            <li key={l.href}>
-                              <Link
-                                href={l.href}
-                                aria-current={fullPath === l.href ? "page" : undefined}
-                                onClick={() => setDropdown(null)}
-                              >
-                                <span className="nav-panel-thumb">
-                                  <Image src={l.image} alt="" sizes="64px" />
-                                </span>
-                                <span>
-                                  <strong>{l.name}</strong>
-                                  <span className="nav-panel-text">{l.text}</span>
-                                </span>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
+                        {menu.tools.length > 0 ? (
+                          <div className="nav-panel-groups">
+                            <div>
+                              <span className="nav-panel-group-title" id={`${panelId}-main`}>{t.nav[item.key]}</span>
+                              <PanelLinks links={menu.links} current={fullPath} labelledBy={`${panelId}-main`} onPick={() => setDropdown(null)} />
+                            </div>
+                            <div>
+                              <span className="nav-panel-group-title" id={`${panelId}-tools`}>{toolsLabel}</span>
+                              <PanelLinks links={menu.tools} current={fullPath} labelledBy={`${panelId}-tools`} onPick={() => setDropdown(null)} compact />
+                            </div>
+                          </div>
+                        ) : (
+                          <PanelLinks links={menu.links} current={fullPath} onPick={() => setDropdown(null)} />
+                        )}
                       </div>
                     </div>
                   </div>
@@ -255,28 +271,62 @@ export function Header({
         inert={!menuOpen}
         onKeyDown={onOverlayKeyDown}
       >
-        {navItems.map((item) => (
-          <div key={item.href} className="mobile-nav-group">
-            <Link
-              href={href(item.href)}
-              className={pathname === item.href ? "mobile-nav-link active" : "mobile-nav-link"}
-              onClick={() => closeMenu(false)}
-            >
-              {t.nav[item.key]}
-            </Link>
-            {menus[item.href] && (
-              <ul className="mobile-nav-sub">
-                {menus[item.href]!.links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} aria-current={fullPath === l.href ? "page" : undefined} onClick={() => closeMenu(false)}>
-                      {l.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
+        {navItems.map((item) => {
+          const menu = menus[item.href];
+          if (!menu) {
+            return (
+              <div key={item.href} className="mobile-nav-group">
+                <Link
+                  href={href(item.href)}
+                  className={pathname === item.href ? "mobile-nav-link active" : "mobile-nav-link"}
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  onClick={() => closeMenu(false)}
+                >
+                  {t.nav[item.key]}
+                </Link>
+              </div>
+            );
+          }
+          const open = openSection === item.href;
+          const id = `mobile-nav-${item.key}`;
+          const list = (links: MenuLink[], compact: boolean, labelledBy?: string) => (
+            <ul className={compact ? "is-compact" : undefined} aria-labelledby={labelledBy}>
+              {links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} aria-current={fullPath === l.href ? "page" : undefined} onClick={() => closeMenu(false)}>
+                    {l.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          );
+          const overview: MenuLink = { ...menu.links[0]!, href: menu.overview.href, name: menu.overview.label };
+          return (
+            <div key={item.href} className="mobile-nav-group">
+              <button
+                type="button"
+                className={subject === item.href ? "mobile-nav-link active" : "mobile-nav-link"}
+                aria-expanded={open}
+                aria-controls={id}
+                onClick={() => setSection({ item: open ? null : item.href, on: fullPath })}
+              >
+                {t.nav[item.key]}
+                <svg viewBox="0 0 16 10" aria-hidden="true">
+                  <path d="M1 1.5l7 7 7-7" />
+                </svg>
+              </button>
+              <div className="mobile-nav-sub" id={id} hidden={!open}>
+                {list([overview, ...menu.links], false)}
+                {menu.tools.length > 0 && (
+                  <>
+                    <p id={`${id}-tools`}>{toolsLabel}</p>
+                    {list(menu.tools, true, `${id}-tools`)}
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
         <div className="mobile-nav-group">
           <a href={orzetaSite.href} target="_blank" rel="noopener" className="mobile-nav-link" onClick={() => closeMenu(false)}>
             {t.nav.orzeta} <span aria-hidden="true">↗</span>
@@ -290,5 +340,28 @@ export function Header({
         <LanguageSwitch locale={locale} label={t.language} variant="menu" onNavigate={() => closeMenu(false)} />
       </div>
     </>
+  );
+}
+
+/** The pages of a menu group; the compact form has no photo and a one-line summary. */
+function PanelLinks({ links, current, labelledBy, compact, onPick }: { links: MenuLink[]; current: string; labelledBy?: string; compact?: boolean; onPick: () => void }) {
+  return (
+    <ul className={compact ? "nav-panel-links is-compact" : "nav-panel-links"} aria-labelledby={labelledBy}>
+      {links.map((l) => (
+        <li key={l.href}>
+          <Link href={l.href} aria-current={current === l.href ? "page" : undefined} onClick={onPick}>
+            {!compact && (
+              <span className="nav-panel-thumb">
+                <Image src={l.image} alt="" sizes="64px" />
+              </span>
+            )}
+            <span>
+              <strong>{l.name}</strong>
+              <span className="nav-panel-text">{l.text}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

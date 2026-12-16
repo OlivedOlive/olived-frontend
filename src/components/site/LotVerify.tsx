@@ -13,7 +13,7 @@ export function LotVerify({ contactHref, topic, label, placeholder, button }: { 
   const router = useRouter();
   const [lot, setLot] = useState("");
   const clean = lot.trim().slice(0, 60);
-  const href = `${contactHref}?${new URLSearchParams({ interest: "bulk", topic: `${topic}: ${clean}` })}#enquiry`;
+  const href = `${contactHref}?${new URLSearchParams({ interest: "general", topic: `${topic}: ${clean}` })}#enquiry`;
 
   return (
     <form

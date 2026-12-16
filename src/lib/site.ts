@@ -27,26 +27,31 @@ export const addressLine = `${site.address.street}, ${site.address.city}, ${site
 /**
  * The menu: five subjects and the quote button. Each drop-down lists its pages here, in order, so a
  * page can be offered where a buyer looks for it, whatever its place in the route tree
- * (lib/routes.ts). Labels come from the dictionary (common.nav[key]); hrefs get the language prefix.
+ * (lib/routes.ts). `tools` is a second, quieter group under the first. An address with a #category
+ * opens that part of the document library (content/evidence.ts). Labels come from the dictionary
+ * (common.nav[key]); hrefs get the language prefix.
  */
 export const navItems = [
   {
     href: "/solutions",
     key: "solutions",
-    links: ["/bulk-olive-oil", "/packaged-products", "/private-label", "/private-label/label-design", "/packaged-products/distributors", "/bulk-olive-oil/calculator"],
+    links: ["/bulk-olive-oil", "/packaged-products", "/private-label"],
+    tools: ["/private-label/label-design", "/packaged-products/distributors", "/bulk-olive-oil/calculator"],
   },
   {
     href: "/global-export",
     key: "export",
-    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/quality/documents", "/private-label/markets"],
+    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/quality/documents#export", "/private-label/markets"],
+    tools: [],
   },
   {
     href: "/quality",
     key: "quality",
-    links: ["/quality/certifications", "/quality/laboratory", "/quality/traceability", "/quality/documents"],
+    links: ["/quality/certifications", "/quality/laboratory", "/quality/traceability", "/quality/documents#technical"],
+    tools: [],
   },
-  { href: "/maison", key: "maison", links: ["/maison/history", "/maison/groves-and-mill"] },
-  { href: "/contact", key: "contact", links: [] },
+  { href: "/maison", key: "maison", links: ["/maison/history", "/maison/groves-and-mill"], tools: [] },
+  { href: "/contact", key: "contact", links: [], tools: [] },
 ] as const;
 
 /** The ORZETA brand's own website, linked from the footer and the ORZETA pages; it opens in a new tab. */

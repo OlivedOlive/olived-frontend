@@ -22,6 +22,8 @@ import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
 import olivesHandCrate from "@/assets/images/story/olives-hand-crate.webp";
 import { orzetaBottles } from "@/components/OrzetaBottles";
 
+/** `enquiry` below is the English name of a product in the enquiries the sales team receives. */
+
 /** Company figures, as stated across the site. */
 export const figures = {
   founded: 1916,
@@ -55,9 +57,9 @@ export const EVOO_LIMITS = [
 export type LimitKey = (typeof EVOO_LIMITS)[number]["key"];
 
 export const grades = [
-  { slug: "extra-virgin", key: "conventional", image: evoo, organic: false, certifications: ["ioc"] },
-  { slug: "organic-extra-virgin", key: "organic", image: evooOrganic, organic: true, certifications: ["ioc", "euOrganic", "usdaOrganic"] },
-] as const satisfies readonly { slug: string; key: "conventional" | "organic"; image: StaticImageData; organic: boolean; certifications: readonly string[] }[];
+  { slug: "extra-virgin", key: "conventional", enquiry: "Bulk, conventional EVOO", image: evoo, organic: false, certifications: ["ioc"] },
+  { slug: "organic-extra-virgin", key: "organic", enquiry: "Bulk, organic EVOO", image: evooOrganic, organic: true, certifications: ["ioc", "euOrganic", "usdaOrganic"] },
+] as const satisfies readonly { slug: string; key: "conventional" | "organic"; enquiry: string; image: StaticImageData; organic: boolean; certifications: readonly string[] }[];
 export type Grade = (typeof grades)[number];
 
 /**
@@ -77,9 +79,9 @@ export const bulkFormats = [
 
 /** The three ORZETA Signatures, in the order of the dictionary's range rows. */
 export const signatures = [
-  { slug: "sun", key: "sun", image: orzetaBottles.sun, organic: false },
-  { slug: "grove", key: "grove", image: orzetaBottles.grove, organic: false },
-  { slug: "organic", key: "organic", image: orzetaBottles.organic, organic: true },
+  { slug: "sun", key: "sun", enquiry: "ORZETA Sun", image: orzetaBottles.sun, organic: false },
+  { slug: "grove", key: "grove", enquiry: "ORZETA Grove", image: orzetaBottles.grove, organic: false },
+  { slug: "organic", key: "organic", enquiry: "ORZETA Organic", image: orzetaBottles.organic, organic: true },
 ] as const;
 export type Signature = (typeof signatures)[number];
 
@@ -111,9 +113,6 @@ export const laboratories = [
   { id: "olea", name: "Oléa Conseil", url: null },
   { id: "tts", name: "TTS Monastir", url: null },
 ] as const;
-
-/** Documents a buyer can request; none is published as a file, each is sent on request. */
-export const documents = ["specSheet", "coa", "organicCert", "fdaRegistration", "dossier", "originCert"] as const;
 
 // --- Private label markets ------------------------------------------------------------------------
 

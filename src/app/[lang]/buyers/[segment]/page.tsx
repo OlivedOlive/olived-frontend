@@ -27,7 +27,7 @@ export default async function BuyerSegmentPage({ params }: PageProps<"/[lang]/bu
   if (!segment) notFound();
 
   const ctx = await getPageContext();
-  const { copy, href, names } = ctx;
+  const { t, copy, href, names } = ctx;
   const b = copy.buyers;
   const s = b[segment.key];
   const path = `/buyers/${segment.slug}`;
@@ -41,7 +41,7 @@ export default async function BuyerSegmentPage({ params }: PageProps<"/[lang]/bu
       eyebrow={b.eyebrow}
       title={s.title}
       lead={s.lead}
-      cta={{ title: b.ctaTitle, text: b.ctaText, primary: { href: quote, label: copy.ui.requestQuote } }}
+      cta={{ title: b.ctaTitle, text: b.ctaText, primary: { href: quote, label: t.common.requestQuote } }}
     >
       <Section id="needs" title={b.needsTitle}>
         <Cards numbered items={s.needs.map((n) => ({ title: n.title, text: n.text }))} />

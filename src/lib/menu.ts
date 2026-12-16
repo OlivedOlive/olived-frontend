@@ -3,12 +3,12 @@ import { getSiteCopy } from "@/content/copy";
 import { coverOf } from "@/content/covers";
 import { localizeHref, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { routeName } from "./route-names";
+import { linkName, routeName } from "./route-names";
 import { routeAt } from "./routes";
 import { navItems } from "./site";
 
 export type MenuLink = { href: string; name: string; text: string; image: StaticImageData };
-export type Menu = { overview: { href: string; name: string; label: string; text: string }; links: MenuLink[] };
+export type Menu = { overview: { href: string; name: string; label: string; text: string }; links: MenuLink[]; tools: MenuLink[] };
 /** The drop-down of each menu item that has pages under it, keyed by the item's path. */
 export type Menus = Record<string, Menu>;
 
@@ -22,6 +22,18 @@ export async function buildMenus(locale: Locale, t: Dictionary): Promise<Menus> 
   const names = { t, copy, locale };
   const href = (path: string) => localizeHref(locale, path);
   const menus: Menus = {};
+  // Where the page's own summary is too long for the menu: who the solution is for.
+  const { bulk, orzeta, label } = copy.business.solutions;
+  const short: Record<string, string> = {
+    "/bulk-olive-oil": bulk.who,
+    "/packaged-products": orzeta.who,
+    "/private-label": label.who,
+    "/packaged-products/distributors": copy.quote.distributorText,
+  };
+  const link = (path: string): MenuLink => {
+    const { name, description } = linkName(path, names);
+    return { href: href(path), name, text: short[path] ?? description, image: coverOf(path.split("#")[0]!) };
+  };
 
   for (const item of navItems) {
     const route = routeAt(item.href);
@@ -29,11 +41,8 @@ export async function buildMenus(locale: Locale, t: Dictionary): Promise<Menus> 
     const section = routeName(route, names);
     menus[item.href] = {
       overview: { href: href(route.path), name: section.name, label: copy.ui.overview, text: section.description },
-      links: item.links.map((path) => {
-        const r = routeAt(path)!;
-        const { name, description } = routeName(r, names);
-        return { href: href(r.path), name, text: description, image: coverOf(r.path) };
-      }),
+      links: item.links.map(link),
+      tools: item.tools.map(link),
     };
   }
   return menus;

@@ -57,7 +57,7 @@ export default async function HistoryPage() {
       eyebrow={c.eyebrow}
       title={c.title}
       lead={c.lead}
-      cta={{ title: t.maison.final.title.replace(/\*/g, "").replace(/\n/g, " "), text: t.maison.final.sub, primary: { href: contactHref(href, {}), label: copy.ui.requestQuote } }}
+      cta={{ title: t.maison.final.title.replace(/\*/g, "").replace(/\n/g, " "), text: t.maison.final.sub, primary: { href: contactHref(href, {}), label: t.common.requestQuote } }}
     >
       <Section>
         <Facts

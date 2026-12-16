@@ -41,7 +41,7 @@ export default async function PrivateLabelPage() {
   const ctx = await getPageContext();
   const { locale, t, copy, href } = ctx;
   const p = t.privateLabel;
-  const quote = contactHref(href, { interest: "privateLabel", topic: p.hero.eyebrow });
+  const quote = contactHref(href, { interest: "privateLabel" });
   const collator = new Intl.Collator(locale);
 
   return (
@@ -54,7 +54,7 @@ export default async function PrivateLabelPage() {
         actions={[
           { href: quote, label: p.hero.quote },
           { href: "#start", label: copy.business.start.label },
-          { href: contactHref(href, { interest: "sample" }), label: copy.ui.requestSample },
+          { href: contactHref(href, { interest: "sample" }), label: t.common.categories.sample },
         ]}
         visual={
           <div className="ux-mark">

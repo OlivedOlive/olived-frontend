@@ -11,11 +11,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return sectionPageMetadata(PATH);
 }
 
-/** Recognitions, official controls, certifications, tests and registrations, each named for what it is. */
+/**
+ * Recognitions, official controls, certifications, tests and registrations, each named for what it
+ * is, with the state of its document (src/content/evidence.ts).
+ */
 export default async function CertificationsPage() {
   const ctx = await getPageContext();
   const { t, copy, href } = ctx;
-  const dossier = contactHref(href, { topic: fill(copy.contactTopics.document, { document: copy.qualityDocuments.items.dossier.name }) });
+  const dossier = contactHref(href, { interest: "general", topic: fill(copy.contactTopics.document, { document: copy.qualityDocuments.items.dossier.name }) });
 
   return (
     <SubPage
@@ -28,7 +31,7 @@ export default async function CertificationsPage() {
       cta={{ title: t.quality.cta.title, text: t.quality.cta.text, primary: { href: dossier, label: copy.ui.requestDocument } }}
     >
       <Section id="certifications" title={t.quality.certsLabel}>
-        <ProofTable />
+        <ProofTable detail />
       </Section>
     </SubPage>
   );

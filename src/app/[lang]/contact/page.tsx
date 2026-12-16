@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Contact: the form comes first, beside the ways to reach the sales team. Links from the other
  * pages open it with the enquiry already described (?interest, grade, format, topic #enquiry).
- * Then becoming a distributor.
+ * Then the distribution partnership.
  */
 export default async function ContactPage() {
   const { t, copy, href } = await getPageContext();
@@ -58,7 +58,7 @@ export default async function ContactPage() {
             </div>
             <div>
               <dt>{c.info.responseTime}</dt>
-              <dd>{c.info.responseValue}</dd>
+              <dd>{t.common.response}</dd>
             </div>
           </dl>
         }

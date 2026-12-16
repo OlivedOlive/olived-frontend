@@ -823,6 +823,8 @@ a.admin-bar:hover { background: var(--dk-b-eef0e0, #eef0e0); }
 .studio-cta:disabled { opacity: .75; cursor: progress; }
 .studio-cta-outline { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.3rem; border: 1.5px solid var(--dk-b-c9bfa6, #c9bfa6); border-radius: .85rem; font-size: .92rem; font-weight: 700; color: var(--color-ink); transition: border-color .15s, background .15s; }
 .studio-cta-outline:hover { border-color: var(--color-olive); background: var(--dk-b-fffdf7, #fffdf7); }
+.studio-hero-quote { font-size: .95rem; }
+.studio-hero-quote a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .studio-hero-points { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .85rem; color: var(--dk-f-4f5446, #4f5446); }
 .studio-hero-points li::before { content: "✓"; margin-right: .4rem; color: var(--color-success); font-weight: 800; }
 .studio-hero-visual { position: relative; padding: 1.5rem 1.5rem 2rem; }

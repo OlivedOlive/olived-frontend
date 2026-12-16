@@ -16,6 +16,7 @@ import { SectionIndex } from "@/components/site/SectionIndex";
 import { Band, Button, Closing, Hero, UxPage } from "@/components/site/ui";
 import { MillCarousel } from "@/components/widgets/MillCarousel";
 import { coverOf } from "@/content/covers";
+import { libraryHref } from "@/content/evidence";
 import { alternates, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { rich } from "@/i18n/rich";
@@ -59,7 +60,7 @@ export default async function QualityPage() {
   const { locale, t, copy, href } = ctx;
   const q = t.quality;
   const millSlides = millImages.map((src, i) => ({ src, alt: q.mills.slides[i] }));
-  const dossier = contactHref(href, { topic: q.cta.title });
+  const dossier = contactHref(href, { interest: "general", topic: q.cta.title });
 
   return (
     <UxPage>
@@ -125,7 +126,7 @@ export default async function QualityPage() {
             </div>
             <div className="ux-actions">
               <Button href={href("/quality/laboratory")} label={copy.routes.qualityLaboratory.name} />
-              <Button href={href("/quality/documents")} label={copy.routes.qualityDocuments.name} variant="ghost" />
+              <Button href={href(libraryHref("technical"))} label={copy.qualityDocuments.categories.technical.name} variant="ghost" />
             </div>
           </div>
         </div>
@@ -139,7 +140,6 @@ export default async function QualityPage() {
         title={copy.business.quality.title}
         side={<Button href={href("/quality/certifications")} label={copy.routes.qualityCertifications.name} variant="ghost" />}
       >
-        {/* NOTE: the organic certifications need a certificate number, certifying body and validity date before publication. */}
         <ProofTable />
       </Band>
 

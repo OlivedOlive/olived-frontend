@@ -46,7 +46,7 @@ type Organization = {
 type Enquiry = {
   id: string; source: string; fullName: string; company: string; email: string; phone: string; country: string;
   interests: unknown; volume: string; oilCategory: string; organicPreference: string; format: string; targetSpec: string;
-  message: string; mailed: boolean; handledAt: string | null; receivedAt: string;
+  message: string; hasArtwork: boolean; mailed: boolean; handledAt: string | null; receivedAt: string;
 };
 type EnquiryPage = { enquiries: Enquiry[]; total: number; open: number };
 const ENQUIRY_STATES = [["open", "To answer"], ["handled", "Answered"], ["all", "All"]] as const;
@@ -418,6 +418,7 @@ async function EnquiriesTab({ query }: { query: Query }) {
                         ))}
                       </dl>
                       {enquiry.message && <p className="whitespace-pre-line rounded-lg bg-sand p-3 text-sm">{enquiry.message}</p>}
+                      {enquiry.hasArtwork && <p className="text-sm"><a className="underline" href={`/api/studio/admin/enquiries/${enquiry.id}/artwork`}>Download the attached artwork</a></p>}
                       {enquiry.handledAt && <p className="text-xs text-mid">Marked answered {dateTime(enquiry.handledAt)}.</p>}
                     </div>
                     <AdminEnquiryAction id={enquiry.id} handled={Boolean(enquiry.handledAt)} />

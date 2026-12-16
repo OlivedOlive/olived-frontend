@@ -133,7 +133,7 @@ export function Hero({
   actions = [],
   stats = [],
   aside,
-  statement,
+  scene = false,
 }: {
   image?: StaticImageData;
   /** A product shown on its own (bottle, screenshot) instead of a photo. */
@@ -150,16 +150,17 @@ export function Hero({
   size?: "main" | "page";
   /** Extra content under the actions (e.g. certification logos). */
   aside?: ReactNode;
-  /** The company's word to the reader (see Statements), on a card over the photo, beside the title. */
-  statement?: ReactNode;
+  /** The home page: the words and the actions stand on the photo itself. */
+  scene?: boolean;
 }) {
+  const onPhoto = scene && image;
   const buttons = actions.length > 0 && (
     <div className="ux-actions">
       {actions.map((a, i) => (
         <Button
           key={a.href + a.label}
           {...a}
-          variant={i === 0 && !a.ghost ? "dark" : i > 1 ? "text" : "ghost"}
+          variant={i > 1 ? "text" : i === 0 && !a.ghost ? (onPhoto ? "light" : "dark") : onPhoto ? "ghost-light" : "ghost"}
         />
       ))}
     </div>
@@ -193,12 +194,12 @@ export function Hero({
     );
   }
 
-  if (statement && image) {
+  if (onPhoto) {
     return (
-      <header className="ux-hero ux-hero-statement">
+      <header className="ux-hero ux-hero-home">
         <div className="ux-hero-scene">
           <Image src={image} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
-          <div className="ux-hero-title">
+          <div className="ux-hero-words">
             <Tag>{tag}</Tag>
             <h1 className="ux-heading">
               {title.split("\n").map((line) => (
@@ -207,12 +208,9 @@ export function Hero({
                 </span>
               ))}
             </h1>
+            <p className="ux-hero-lead">{lead}</p>
+            {buttons}
           </div>
-          <div className="ux-hero-card">{statement}</div>
-        </div>
-        <div className="ux-wrap ux-hero-after">
-          <p className="ux-hero-lead">{lead}</p>
-          {buttons}
         </div>
         {figures}
       </header>
