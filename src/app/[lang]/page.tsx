@@ -12,7 +12,6 @@ import { ExportFacts } from "@/components/site/ExportFacts";
 import { ProofTable } from "@/components/site/ProofTable";
 import { StartPaths } from "@/components/site/StartPaths";
 import { Band, Button, Hero, Tiles, UxPage } from "@/components/site/ui";
-import { commercial } from "@/content/commercial";
 import { fill } from "@/content/copy";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -105,12 +104,6 @@ export default async function HomePage() {
         <div className="ux-actions">
           <Button href={href("/quality/certifications")} label={copy.routes.qualityCertifications.name} />
           <Button href={href("/quality/documents")} label={copy.routes.qualityDocuments.name} variant="ghost" />
-          <a href={commercial.catalogue.href} download className="ux-button ux-button-text">
-            <span>
-              {copy.commercial.catalogue} · PDF {commercial.catalogue.size}
-            </span>
-            <i aria-hidden="true">↓</i>
-          </a>
         </div>
       </Band>
 

@@ -15,12 +15,12 @@ const de: Dictionary = {
     maison: {
       title: "Notre Maison — Herkunft & Vision | OLIVED Tunesisches Olivenöl",
       description:
-        "Entdecken Sie die Maison OLIVED — ein tunesisches Haus, gebaut auf jahrtausendealtem Erbe, einer Philosophie aus einer Hand und internationalem Anspruch.",
+        "OLIVED produziert und exportiert tunesisches natives Olivenöl extra: lose, unter unserer Marke ORZETA oder unter Ihrer eigenen Marke.",
     },
     quality: {
       title: "Qualitätszertifikate & Standards",
       description:
-        "Qualitätszertifikate von OLIVED: Internationaler Olivenrat (IOC), ONH, FDA-Registrierung und Laborpartnerschaften mit SGS, Oléa Conseil und TTS Monastir.",
+        "Qualitätszertifikate von OLIVED: ISO 22000, EU- und USDA-Bio, Bio, Halal, Internationaler Olivenrat (IOC), ONH und Laborpartnerschaften mit SGS, Oléa Conseil und TTS Monastir.",
     },
     bulk: {
       title: "Olivenöl lose für professionelle Einkäufer | OLIVED Tunesien",
@@ -56,6 +56,8 @@ const de: Dictionary = {
       quality: "Qualität",
       bulk: "Olivenöl lose",
       packaged: "ORZETA-Vertrieb",
+      brands: "Unsere Marken",
+      label: "Eigenmarken",
       privateLabel: "Eigenmarkenproduktion",
       orzeta: "ORZETA",
       contact: "Kontakt",
@@ -97,9 +99,6 @@ const de: Dictionary = {
         "Familientradition",
         "Internationaler Export",
       ],
-    },
-    fullbleed: {
-      title: "Von unseren tunesischen Hainen auf die Weltmärkte — in jedem Schritt kontrolliert.",
     },
     journey: {
       eyebrow: "Rückverfolgbarkeit",
@@ -246,69 +245,18 @@ const de: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Ein tunesisches Haus.\n*Für die besten Tische der Welt.*",
-      scroll: "Die Maison entdecken",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Ein Haus, gebaut\n*über Generationen*",
-      body: "2006 in der Region Sfax gegründet, hat OLIVED über vier Generationen ein vollständig integriertes Modell aus einer Hand aufgebaut — von den eigenen Hainen über Extraktion und kontrollierte Lagerung bis zum weltweiten Vertrieb.",
-    },
     figures: ["Gegründet", "Generationen", "Hektar", "Länder"],
     heritage: {
       imageAlt: "Jahrtausendealte Olivenbäume — Region Sfax, Tunesien",
-      caption: "Region Sfax · Tunesien · Seit der Antike",
-      label: "Tunesisches Erbe",
-      title: "Ein Land der\n*Zivilisation*",
-      poem: "Seit Jahrtausenden\nprägt der Olivenbaum dieses Land.\n\nNicht als Landwirtschaft —\nsondern als Kultur.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine Tunisienne",
-      facts: [
-        "Tunesien gehört zu den führenden Olivenölexporteuren der Welt.",
-        "Über **80 Millionen Olivenbäume** im ganzen Land.",
-        "Fast **30 %** der Anbaufläche sind Olivenhaine.",
-        "**Chemlali** — Milde und aromatischer Reichtum, mit hohem Polyphenolgehalt.",
-        "**Chetoui** — elegante Bitterkeit, ebenfalls reich an Polyphenolen.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Philosophie aus einer Hand",
-      title: "Wenn die Herkunft bekannt ist,\n*folgt alles andere.*",
-      sub: "Wir begleiten jede Charge von der Ernte bis zum Versand: Jeder Liter ist vom Hain bis zur Flasche rückverfolgbar.",
-      primary: "Präsentation anfordern",
-      secondary: "Unsere Qualitäten entdecken",
     },
     final: {
-      stats: ["ha Plantagen", "t Jahresproduktion", "t/Tag Extraktion"],
       title: "Arbeiten Sie mit\n*OLIVED*",
       sub: "Für Einkäufer loser Ware, Händler und Markenpartner.",
     },
   },
 
   quality: {
-    hero: {
-      eyebrow: "Zertifikate",
-      title: "Qualitätszertifikate & Standards",
-      lead: "OLIVED hält die höchsten Qualitätsstandards ein. Unser Labor ist vom Internationalen Olivenrat (IOC) anerkannt, und alles exportierte Olivenöl wird vom ONH geprüft und zertifiziert. Unsere Betriebe sind zudem bei der FDA registriert, was die Sicherheit und Qualität unserer Produkte gewährleistet.",
-    },
-    lab: {
-      imageAlt: "Probenanalyse im Labor",
-      eyebrow: "Laborpartner",
-      title: "Verpflichtung zur Qualität: Partnerschaften mit führenden Laboren",
-      text: "Bei **OLIVED** ist Qualität nicht verhandelbar. Wir arbeiten offiziell mit drei hoch anerkannten Laboren zusammen, um höchste Standards für unser Olivenöl zu sichern. **SGS** analysiert alle Produkte umfassend vor dem Export, die Probenahme erfolgt unabhängig durch Dritte. **Oléa Conseil** ist auf die Verkostung und Auswahl unserer Olivenöle spezialisiert und bestätigt ihr außergewöhnliches Geschmacksprofil. **TTS Monastir** überwacht zudem alle Sicherheitskontrollen, damit jeder Tropfen strenge Qualitäts- und Sicherheitsstandards erfüllt. Diese Zusammenarbeit zeigt unser beständiges Engagement für Premium-Olivenöl, dem Sie vertrauen können.",
-    },
-    mills: {
-      eyebrow: "Beschaffungsnetz",
-      title: "Zusammenarbeit mit vertrauenswürdigen Partnermühlen",
-      lead: "Neben unserer eigenen Produktion arbeitet **OLIVED** mit vertrauenswürdigen Partnermühlen zusammen, die unser Engagement für Qualität und Nachhaltigkeit teilen. Diese Partnerschaften erweitern unser Angebot bei gleich strengen Standards für Rückverfolgbarkeit, Echtheit und Exzellenz. Durch die enge Zusammenarbeit mit diesen Mühlen stellen wir sicher, dass jeder Tropfen Olivenöl mit dem Namen **OLIVED** unsere Hingabe an Tradition, Innovation und den unvergleichlichen Geschmack Tunesiens widerspiegelt.",
-      slides: [
-        "Frisch geerntete Oliven werden von Hand aus einem Erntenetz gelesen",
-        "Mitarbeiter einer Partnermühle bei der Olivenernte im Hain",
-        "Eine Kiste frisch geernteter Oliven, bereit zum Pressen",
-        "Reife Oliven werden von Hand am Zweig ausgewählt",
-      ],
-    },
     process: {
       eyebrow: "Unser Prozess",
       title: "Ein kontrollierter Prozess, von der Ernte bis zur Flasche",
@@ -328,7 +276,6 @@ const de: Dictionary = {
     cta: {
       title: "Fordern Sie unsere Zertifikatsunterlagen an",
       text: "IOC- und ONH-Unterlagen sowie Laborberichte, auf Anfrage.",
-      secondary: "Qualitäten entdecken",
     },
   },
 
@@ -336,7 +283,7 @@ const de: Dictionary = {
     hero: {
       eyebrow: "Wählen Sie Ihr Öl",
       title: "Finden Sie das richtige Olivenöl",
-      lead: "Premium tunesisches natives Olivenöl extra lose, konventionell und bio — aus dem Herzen der tunesischen Olivenhaine, mit großer Lagerkapazität und flexiblen Lieferlösungen.",
+      lead: "Die einzigartige Qualität unserer Olivenöle, unsere große Lagerkapazität, flexible Lieferlösungen und eine breite Auswahl an Verpackungen haben OLIVED zu einem führenden Lieferanten und Exporteur von Olivenöl in Tunesien gemacht.",
     },
     tabsLabel: "Olivenölqualität",
     conventional: {
@@ -697,13 +644,6 @@ const de: Dictionary = {
       ],
       imageAlt: "Eine Hand sortiert frisch gepflückte Oliven bei der Ernte",
     },
-  },
-
-  carousel: {
-    label: "Partnermühlen",
-    previous: "Vorheriges Bild",
-    next: "Nächstes Bild",
-    slideOf: "{n} von {total}",
   },
 
   form: {

@@ -1,26 +1,30 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import iocLogo from "@/assets/images/certs/ioc-logo.png";
-import onhLogo from "@/assets/images/certs/onh-logo.png";
-import sgsLogo from "@/assets/images/certs/sgs-logo.svg";
-import ttsLogo from "@/assets/images/certs/tts-logo.png";
-import heritage from "@/assets/images/heritage.jpg";
-import laboratory from "@/assets/images/laboratory.jpg";
-import mill1 from "@/assets/images/mill-1.jpg";
-import mill2 from "@/assets/images/mill-2.jpg";
-import mill3 from "@/assets/images/mill-3.jpg";
-import mill4 from "@/assets/images/mill-4.jpg";
-import { Steps } from "@/components/site/blocks";
-import { ProofTable } from "@/components/site/ProofTable";
-import { SectionIndex } from "@/components/site/SectionIndex";
-import { Band, Button, Closing, Hero, UxPage } from "@/components/site/ui";
-import { MillCarousel } from "@/components/widgets/MillCarousel";
+import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
+import acidityTitration from "@/assets/images/quality/acidity-titration.webp";
+import gasChromatograph from "@/assets/images/quality/gas-chromatograph.webp";
+import lotSamples from "@/assets/images/quality/lot-samples.webp";
+import millTasting from "@/assets/images/quality/mill-tasting.webp";
+import oilWeighing from "@/assets/images/quality/oil-weighing.webp";
+import olivesReception from "@/assets/images/quality/olives-reception.webp";
+import tankSampling from "@/assets/images/quality/tank-sampling.webp";
+import tastingGlasses from "@/assets/images/quality/tasting-glasses.webp";
+import handHarvest from "@/assets/images/mill-1.jpg";
+import bottlingLine from "@/assets/images/site/bottling-line.webp";
+import exportPort from "@/assets/images/site/export-port.webp";
+import labTasting from "@/assets/images/site/lab-tasting.webp";
+import { QuoteSection } from "@/components/forms/QuoteSection";
+import { CompanyPhoto } from "@/components/site/CompanyPhoto";
+import { Button, Heading, Tag, UxPage } from "@/components/site/ui";
+import { EVOO_LIMITS, type LimitKey } from "@/content/catalog";
 import { coverOf } from "@/content/covers";
-import { libraryHref } from "@/content/evidence";
-import { alternates, type Locale } from "@/i18n/config";
+import { seals, verifiers, type DocumentKey } from "@/content/evidence";
+import { fill } from "@/content/copy";
+import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { rich } from "@/i18n/rich";
 import { contactHref, getPageContext } from "@/lib/page-context";
+import { linkName } from "@/lib/route-names";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -31,135 +35,216 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const millImages = [mill1, mill2, mill3, mill4];
+/** The section's detail pages, at the foot of the opening photo, in the order of the page. */
+const PAGES = ["/quality/traceability", "/quality/certifications", "/quality/laboratory"];
 
-// As listed in the 2026 catalogue. Names stay as they appear on the certificates.
-const fdaBadge: Record<Locale, string> = {
-  en: "FDA-registered facility",
-  fr: "Site enregistré FDA",
-  de: "FDA-registrierter Betrieb",
-  es: "Instalación registrada en la FDA",
-  it: "Stabilimento registrato FDA",
-  pt: "Instalação registada na FDA",
-  nl: "FDA-geregistreerde vestiging",
-  tr: "FDA kayıtlı tesis",
-  ar: "منشأة مسجّلة لدى FDA",
-  ja: "FDA登録施設",
-  ru: "Предприятие зарегистрировано в FDA",
-  "zh-Hant": "FDA註冊工廠",
-  ko: "FDA 등록 시설",
+/** Where quality is made: these of the eight steps (by their place in the dictionary), each with its own photo. */
+const MAKING = [
+  { step: 0, photo: handHarvest },
+  { step: 1, photo: olivesReception },
+  { step: 2, photo: millTasting },
+  { step: 5, photo: bottlingLine },
+  { step: 6, photo: tastingGlasses },
+];
+
+/** The limits a buyer asks about first, under a photo of the analysis; the laboratory page has all eight. */
+const limitPhotos: Partial<Record<LimitKey, StaticImageData>> = {
+  acidity: acidityTitration,
+  peroxide: oilWeighing,
+  ethylEsters: gasChromatograph,
+  defects: labTasting,
 };
 
+/** What buyers ask for with the dossier, beside the form. */
+const DOCUMENTS: DocumentKey[] = ["coa", "organicCert", "originCert"];
 
-/**
- * Quality: how OLIVED guarantees its oil. The controlled process, the laboratories, the
- * certifications, the partner mills, then the section's detail pages and the dossier request.
- */
+/** Quality, traceability, certifications, laboratory, then the request form: documents are never downloaded here. */
 export default async function QualityPage() {
-  const ctx = await getPageContext();
-  const { locale, t, copy, href } = ctx;
+  const { t, copy, names, href } = await getPageContext();
   const q = t.quality;
-  const millSlides = millImages.map((src, i) => ({ src, alt: q.mills.slides[i] }));
-  const dossier = contactHref(href, { interest: "general", topic: q.cta.title });
+  const lab = copy.qualityLaboratory;
+  const { verifyTitle, verifyText } = copy.qualityCertifications;
+  const { note } = copy.business.quality;
+  const docs = copy.qualityDocuments.items;
+  const limits = EVOO_LIMITS.filter((l) => l.key in limitPhotos);
+  const [, , , storing, , , , tracing] = q.process.steps;
+  const shipping = t.home.journey.steps.at(-1)!;
+  const journey = [
+    { ...tracing!, photo: lotSamples },
+    { ...storing!, photo: tankSampling },
+    { title: shipping.step, text: shipping.text, photo: exportPort },
+  ];
+  const request = (document: string) => contactHref(href, { interest: "general", topic: fill(copy.contactTopics.document, { document }) });
 
   return (
-    <UxPage>
-      <Hero
-        size="main"
-        image={coverOf("/quality")}
-        tag={q.hero.eyebrow}
-        title={q.hero.title}
-        lead={q.hero.lead}
-        actions={[
-          { href: dossier, label: q.cta.title },
-          { href: href("/quality/trust-centre"), label: copy.routes.qualityTrust.name },
-          { href: href("/quality/certifications"), label: copy.routes.qualityCertifications.name },
-        ]}
-        aside={
-          <div className="ux-logos">
-            <span>
-              <Image src={iocLogo} alt="International Olive Council" />
-            </span>
-            <span>
-              <Image src={onhLogo} alt="Office National de l'Huile (ONH)" />
-            </span>
-            {/* Text, not the FDA logo: the agency does not allow its logo to be used by registered firms. */}
-            <span>{fdaBadge[locale]}</span>
-          </div>
-        }
-      />
-
-      {/* 01 — the controlled process */}
-      <Band
-        id="process"
-        n={1}
-        tag={q.process.eyebrow}
-        title={q.process.title}
-        lead={q.process.lead}
-        side={<Button href={href("/quality/traceability")} label={copy.routes.qualityTraceability.name} variant="ghost" />}
-      >
-        <div>
-          <Steps items={q.process.steps} />
-        </div>
-      </Band>
-
-      {/* 02 — the laboratories */}
-      <Band id="laboratory" n={2} tone="card" tag={q.lab.eyebrow} title={copy.routes.qualityLaboratory.name}>
-        <div className="ux-feature">
-          <div className="ux-feature-media">
-            <Image src={laboratory} alt={q.lab.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
-          </div>
-          <div className="ux-feature-copy">
+    <UxPage className="ux-company">
+      <header className="ux-hero ux-hero-home">
+        <div className="co-hero co-hero-lab">
+          <Image src={coverOf("/quality")} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
+          <div className="co-hero-words">
             <div>
-              <h3>{q.lab.title}</h3>
-              <p>{rich(q.lab.text)}</p>
+              <h1 className="ux-eyebrow">{t.common.nav.quality}</h1>
+              <p className="co-vision">{rich(copy.quality.vision)}</p>
             </div>
-            <div className="ux-logos">
-              <span>
-                <Image src={sgsLogo} alt="SGS" />
-              </span>
-              {/* TODO: Oléa Conseil logo not sourced yet — shown as a wordmark until the file is provided. */}
-              <span>Oléa Conseil</span>
-              <span>
-                <Image src={ttsLogo} alt="TTS — Tunisian Testing Service, Monastir" />
-              </span>
-            </div>
-            <div className="ux-actions">
-              <Button href={href("/quality/laboratory")} label={copy.routes.qualityLaboratory.name} />
-              <Button href={href(libraryHref("technical"))} label={copy.qualityDocuments.categories.technical.name} variant="ghost" />
+            <div className="co-hero-foot">
+              <p className="co-commitment">{copy.quality.commitment}</p>
+              <div className="ux-actions">
+                <Button href="#request" label={docs.dossier.name} variant="light" />
+                <Button href={href("/quality/trust-centre")} label={copy.routes.qualityTrust.name} variant="ghost-light" />
+              </div>
             </div>
           </div>
+          <ul className="co-offers">
+            {PAGES.map((path) => (
+              <li key={path}>
+                <Link href={href(path)}>
+                  {linkName(path, names).name} <i aria-hidden="true">→</i>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-      </Band>
+      </header>
 
-      {/* 03 — certifications */}
-      <Band
-        id="certifications"
-        n={3}
-        tag={q.certsLabel}
-        title={copy.business.quality.title}
-        side={<Button href={href("/quality/certifications")} label={copy.routes.qualityCertifications.name} variant="ghost" />}
-      >
-        <ProofTable />
-      </Band>
-
-      {/* 04 — partner mills */}
-      <Band id="mills" n={4} tone="dark" tag={q.mills.eyebrow} title={q.mills.title} lead={rich(q.mills.lead)}>
-        <div className="ux-carousel">
-          <MillCarousel slides={millSlides} t={t.carousel} />
+      <section id="process" className="co-section co-fit" aria-labelledby="process-title">
+        <div className="co-head co-head-wide">
+          <div>
+            <Tag n={1}>{t.common.nav.quality}</Tag>
+            <Heading id="process-title">{q.process.title}</Heading>
+          </div>
         </div>
-      </Band>
+        <ol className="co-cards co-making">
+          {MAKING.map(({ step, photo }) => (
+            <li key={step}>
+              <CompanyPhoto src={photo} sizes="(max-width: 900px) 45vw, 20vw" />
+              <h3>{q.process.steps[step]!.title}</h3>
+              <p className="co-text">{q.process.steps[step]!.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <SectionIndex path="/quality" n={5} />
+      <section id="traceability" className="co-section co-fit co-tinted" aria-labelledby="traceability-title">
+        <div className="co-head">
+          <div>
+            <Tag n={2}>{copy.qualityTraceability.eyebrow}</Tag>
+            <Heading id="traceability-title">{copy.qualityTraceability.title}</Heading>
+          </div>
+          <div className="co-head-side">
+            <p className="co-lead">{copy.qualityTraceability.lead}</p>
+            <Button href={href("/quality/traceability")} label={copy.routes.qualityTraceability.name} variant="ghost" />
+          </div>
+        </div>
+        <ul className="co-trace">
+          {journey.map((part) => (
+            <li key={part.title}>
+              <CompanyPhoto src={part.photo} sizes="(max-width: 900px) 100vw, 32vw" />
+              <h3>{part.title}</h3>
+              <p className="co-text">{part.text}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="co-mills">
+          <h3>{copy.quality.millsTitle}</h3>
+          <p className="co-text">{copy.quality.millsText}</p>
+        </div>
+      </section>
 
-      <Closing
-        image={heritage}
+      <section id="certifications" className="co-section co-fit" aria-labelledby="certifications-title">
+        <div className="co-head">
+          <div>
+            <Tag n={3}>{copy.qualityCertifications.eyebrow}</Tag>
+            <Heading id="certifications-title">{copy.quality.standardsTitle}</Heading>
+          </div>
+          <div className="co-head-side">
+            <p className="co-lead">{rich(copy.quality.standardsText)}</p>
+            <Button href={href("/quality/certifications")} label={copy.routes.qualityCertifications.name} variant="ghost" />
+          </div>
+        </div>
+        {/* The certification wall of the catalogue: every certificate is sent on request, never downloaded. */}
+        <ul className="co-seals">
+          {seals.map((e) => (
+            <li key={e.id}>
+              <Image src={e.seal!} alt="" sizes="150px" />
+              <span>{e.name}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="co-verify">
+          <div>
+            <h3 className="co-testers-title">{verifyTitle}</h3>
+            <p className="co-text">{verifyText}</p>
+          </div>
+          <ul className="co-seals co-seals-three">
+            {verifiers.map((e) => (
+              <li key={e.id}>
+                <Image src={e.seal!} alt="" sizes="150px" />
+                <span>{e.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="co-seals-note">
+          {note}{" "}
+          <a href={request(docs.dossier.name)} className="co-ask">
+            {copy.ui.requestDocument} <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </section>
+
+      <section id="laboratory" className="co-section co-fit co-tinted" aria-labelledby="laboratory-title">
+        <div className="co-head">
+          <div>
+            <Tag n={4}>{lab.eyebrow}</Tag>
+            <Heading id="laboratory-title">{copy.quality.labsTitle}</Heading>
+          </div>
+          <div className="co-head-side">
+            <p className="co-lead">{rich(copy.quality.labsText)}</p>
+            <Button href={href("/quality/laboratory")} label={copy.routes.qualityLaboratory.name} variant="ghost" />
+          </div>
+        </div>
+        <h3 className="co-testers-title">{lab.tableTitle}</h3>
+        <ul className="co-limits">
+          {limits.map((l) => (
+            <li key={l.key}>
+              <CompanyPhoto src={limitPhotos[l.key]!} sizes="(max-width: 900px) 45vw, 24vw" />
+              <h4>{lab.limits[l.key].name}</h4>
+              <p className="co-limit">
+                <bdi dir="ltr">
+                  {l.limit} {l.unit && <small>{l.unit}</small>}
+                </bdi>
+              </p>
+              <p className="co-text">{lab.limits[l.key].meaning}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* The backend knows the sources home, contact and bulk. */}
+      <QuoteSection
+        source="contact"
+        type="general"
+        topic={q.cta.title}
+        id="request"
+        n={5}
+        tag={copy.qualityDocuments.eyebrow}
         title={q.cta.title}
         text={q.cta.text}
-        actions={[
-          { href: dossier, label: copy.ui.requestDocument },
-          { href: href("/bulk-olive-oil"), label: q.cta.secondary },
-        ]}
+        aside={
+          <>
+          <ul className="co-docs">
+            {DOCUMENTS.map((key) => (
+              <li key={key}>
+                <strong>{docs[key].name}</strong>
+                {docs[key].text}
+              </li>
+            ))}
+          </ul>
+          <div className="ux-actions">
+            <Button href={href("/quality/documents")} label={copy.routes.qualityDocuments.name} variant="ghost-light" />
+          </div>
+          </>
+        }
       />
     </UxPage>
   );

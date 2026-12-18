@@ -788,39 +788,6 @@ select:focus-visible {
 }
 .cta-band .form-checkbox span { color: rgba(var(--sand-pale-rgb), 0.75); }
 
-/* ===== IMAGE CAROUSEL (Quality page — mill partners) ===== */
-.mill-carousel { position: relative; overflow: hidden; }
-.mill-carousel-track {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.mill-carousel-track::-webkit-scrollbar { display: none; }
-.mill-carousel-slide { flex: 0 0 100%; scroll-snap-align: start; }
-.mill-carousel-slide img { width: 100%; height: clamp(340px, 48vw, 620px); object-fit: cover; display: block; }
-.mill-carousel-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(250, 248, 242, 0.92);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-  box-shadow: var(--shadow-md);
-  transition: background var(--t-fast) ease;
-  z-index: 2;
-}
-.mill-carousel-arrow:hover { background: var(--paper); }
-.mill-carousel-arrow.prev { left: 24px; }
-.mill-carousel-arrow.next { right: 24px; }
-
 /* ===== SPEC TABLE ===== */
 
 /* ===== PACKAGING GRID ===== */
@@ -2821,6 +2788,18 @@ textarea.form-control { resize: vertical; min-height: 140px; }
   .main-nav { display: none; }
   .mobile-toggle { display: flex; }
 }
+/* Six subjects since Bulk Olive Oil joined the menu: each language keeps its links only where they fit
+   (measured, plus room for a scrollbar), and uses the menu button below that. */
+@media (max-width: 1209px) { html[lang="en"] .main-nav { display: none; } html[lang="en"] .mobile-toggle { display: flex; } }
+@media (max-width: 1339px) { html[lang="fr"] .main-nav { display: none; } html[lang="fr"] .mobile-toggle { display: flex; } }
+@media (max-width: 1319px) { html[lang="de"] .main-nav { display: none; } html[lang="de"] .mobile-toggle { display: flex; } }
+@media (max-width: 1369px) { html[lang="es"] .main-nav { display: none; } html[lang="es"] .mobile-toggle { display: flex; } }
+@media (max-width: 1329px) { html[lang="it"] .main-nav { display: none; } html[lang="it"] .mobile-toggle { display: flex; } }
+@media (max-width: 1329px) { html[lang="pt"] .main-nav { display: none; } html[lang="pt"] .mobile-toggle { display: flex; } }
+@media (max-width: 1229px) { html[lang="nl"] .main-nav { display: none; } html[lang="nl"] .mobile-toggle { display: flex; } }
+@media (max-width: 1199px) { html[lang="ar"] .main-nav { display: none; } html[lang="ar"] .mobile-toggle { display: flex; } }
+@media (max-width: 1539px) { html[lang="ru"] .main-nav { display: none; } html[lang="ru"] .mobile-toggle { display: flex; } }
+@media (max-width: 1339px) { html[lang="ja"] .main-nav { display: none; } html[lang="ja"] .mobile-toggle { display: flex; } }
 /* Between a phone and the full menu, the quote button stays in the header. */
 @media (min-width: 720px) { .header-actions .btn.header-quote { display: inline-flex; } }
 @media (max-width: 719px) { .header-actions .btn { display: none; } }

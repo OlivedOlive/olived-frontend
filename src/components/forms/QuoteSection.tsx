@@ -14,7 +14,10 @@ import { QuoteForm } from "./QuoteForm";
 export async function QuoteSection({
   source,
   type,
+  only,
+  topic,
   id,
+  n,
   tag,
   title,
   text,
@@ -24,7 +27,13 @@ export async function QuoteSection({
   source: EnquirySource;
   /** The enquiry type chosen when the form opens, where the page makes it obvious. */
   type?: Interest;
+  /** The only kind of enquiry the form takes, without asking (the bulk page). */
+  only?: Interest;
+  /** The subject already written in the form, for a page that asks for one thing. */
+  topic?: string;
   id: string;
+  /** The number of the section, before its label. */
+  n?: number;
   tag?: string;
   title?: string;
   text?: string;
@@ -39,8 +48,8 @@ export async function QuoteSection({
   const bulk = grades.map((g) => ({ value: g.enquiry, label: `${categories.bulk} · ${t.form.options[g.organic ? "Organic" : "Conventional"]}` }));
 
   return (
-    <Closing id={id} tag={tag} title={title ?? b.quote.title} text={text ?? b.quote.text} aside={aside} as={as}>
-      <QuoteForm source={source} defaultType={type} t={t.form} q={copy.quote} b={b.form} categories={categories} response={t.common.response} products={orzeta} samples={[...bulk, ...orzeta]} />
+    <Closing id={id} n={n} tag={tag} title={title ?? b.quote.title} text={text ?? b.quote.text} aside={aside} as={as}>
+      <QuoteForm source={source} defaultType={type} only={only} defaultTopic={topic} t={t.form} q={copy.quote} b={b.form} categories={categories} response={t.common.response} products={orzeta} samples={[...bulk, ...orzeta]} />
     </Closing>
   );
 }

@@ -2,8 +2,9 @@
  * Commercial facts the team updates by hand: the files buyers can download. Change a value here and redeploy.
  */
 export const commercial = {
-  /** Files in public/downloads. The catalogue is the B2B catalogue 2026 without its price page (page 8). */
-  catalogue: { href: "/downloads/olived-b2b-catalogue-2026.pdf", size: "5 MB" },
-  /** Specification sheets, one PDF per language and grade: npm run spec-sheets (dev server running). */
-  specSheetHref: (locale: string, grade: string) => `/downloads/spec-sheets/${locale}-${grade}.pdf`,
+  /**
+   * The one file buyers download, offered only on the certifications page: the Catalogue 2026
+   * without its packing and price page (page 13). Certificates and documents are sent on request.
+   */
+  catalogue: { href: "/downloads/olived-catalogue-2026.pdf", size: "13 MB" },
 };

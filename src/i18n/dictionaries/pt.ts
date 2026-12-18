@@ -15,12 +15,12 @@ const pt: Dictionary = {
     maison: {
       title: "Notre Maison — Herança e visão | OLIVED Azeite tunisino",
       description:
-        "Descubra a Maison OLIVED: uma casa tunisina construída sobre uma herança milenar, uma filosofia de origem única e a excelência internacional.",
+        "A OLIVED produz e exporta azeite virgem extra tunisino: a granel, com a nossa marca ORZETA ou com a sua própria marca.",
     },
     quality: {
       title: "Certificações e normas de qualidade",
       description:
-        "Certificações de qualidade da OLIVED: Conselho Oleícola Internacional (COI), ONH, registo FDA e parcerias com os laboratórios SGS, Oléa Conseil e TTS Monastir.",
+        "Certificações de qualidade da OLIVED: ISO 22000, biológico UE e USDA, Bio, Halal, Conselho Oleícola Internacional (COI), ONH e parcerias laboratoriais com SGS, Oléa Conseil e TTS Monastir.",
     },
     bulk: {
       title: "Azeite a granel para compradores profissionais | OLIVED Tunísia",
@@ -56,6 +56,8 @@ const pt: Dictionary = {
       quality: "Qualidade",
       bulk: "Azeite a granel",
       packaged: "Distribuição ORZETA",
+      brands: "As nossas marcas",
+      label: "Marca própria",
       privateLabel: "Produção de marca própria",
       orzeta: "ORZETA",
       contact: "Contacto",
@@ -97,9 +99,6 @@ const pt: Dictionary = {
         "Herança familiar",
         "Exportação internacional",
       ],
-    },
-    fullbleed: {
-      title: "Dos nossos olivais tunisinos para os mercados mundiais, controlado em cada etapa.",
     },
     journey: {
       eyebrow: "Rastreabilidade",
@@ -246,69 +245,18 @@ const pt: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Uma casa tunisina.\n*Para as melhores mesas do mundo.*",
-      scroll: "Descobrir a Maison",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Uma casa construída\n*ao longo de gerações*",
-      body: "Fundada em 2006 na região de Sfax, a OLIVED construiu em quatro gerações um modelo integrado de origem única: dos nossos olivais à extração, ao armazenamento controlado e à distribuição mundial.",
-    },
     figures: ["Fundação", "Gerações", "Hectares", "Países"],
     heritage: {
       imageAlt: "Oliveiras milenares — Região de Sfax, Tunísia",
-      caption: "Região de Sfax · Tunísia · Desde a Antiguidade",
-      label: "Patrimoine Tunisien",
-      title: "Uma terra de\n*civilização*",
-      poem: "Há milénios,\na oliveira dá forma a esta terra.\n\nNão como agricultura,\nmas como cultura.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine tunisina",
-      facts: [
-        "A Tunísia está entre os principais exportadores de azeite do mundo.",
-        "Mais de **80 milhões de oliveiras** em todo o país.",
-        "Cerca de **30%** das terras cultiváveis dedicadas ao olival.",
-        "**Chemlali**: suavidade e riqueza aromática, com um elevado teor de polifenóis.",
-        "**Chetoui**: um amargor elegante, também rico em polifenóis.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Filosofia de origem única",
-      title: "Quando a origem é conhecida,\n*tudo o resto segue.*",
-      sub: "Acompanhamos cada lote da colheita à expedição: cada litro é rastreável do olival à garrafa.",
-      primary: "Pedir uma apresentação",
-      secondary: "Descobrir as nossas qualidades",
     },
     final: {
-      stats: ["ha de plantações", "t de produção anual", "t/dia de extração"],
       title: "Trabalhe com\n*a OLIVED*",
       sub: "Para compradores a granel, distribuidores e marcas parceiras.",
     },
   },
 
   quality: {
-    hero: {
-      eyebrow: "Certificações",
-      title: "Certificações e normas de qualidade",
-      lead: "A OLIVED cumpre as normas de qualidade mais exigentes. O nosso laboratório é reconhecido pelo Conselho Oleícola Internacional (COI) e todo o azeite exportado é verificado e certificado pelo ONH. As nossas instalações estão também registadas na FDA, garantindo a segurança e a qualidade dos nossos produtos.",
-    },
-    lab: {
-      imageAlt: "Análise de amostras em laboratório",
-      eyebrow: "Laboratórios parceiros",
-      title: "Compromisso com a qualidade: parcerias com laboratórios de referência",
-      text: "Na **OLIVED**, a qualidade não se negoceia. Temos parcerias oficiais com três laboratórios de grande prestígio para garantir o mais alto nível do nosso azeite. A **SGS** realiza uma análise completa de todos os produtos antes da exportação, com amostragens efetuadas por terceiros para garantir a imparcialidade. A **Oléa Conseil** é especializada na prova e na seleção dos nossos azeites e confirma a excelência dos seus perfis de sabor. Além disso, a **TTS Monastir** supervisiona todos os controlos de segurança alimentar, para que cada gota cumpra normas rigorosas de qualidade e segurança. Estas parcerias refletem o nosso compromisso firme de oferecer um azeite premium em que pode confiar.",
-    },
-    mills: {
-      eyebrow: "Rede de abastecimento",
-      title: "Colaboração com lagares parceiros de confiança",
-      lead: "Para além da nossa própria produção, a **OLIVED** colabora com lagares parceiros de confiança que partilham o nosso compromisso com a qualidade e a sustentabilidade. Estas parcerias permitem-nos alargar a nossa oferta mantendo as mesmas exigências de rastreabilidade, autenticidade e excelência. Trabalhando de perto com estes lagares, garantimos que cada gota de azeite com o nome **OLIVED** reflete a nossa dedicação à tradição, à inovação e ao sabor incomparável da Tunísia.",
-      slides: [
-        "Escolha à mão de azeitonas acabadas de colher numa rede",
-        "Trabalhadores de um lagar parceiro a colher no olival",
-        "Caixa de azeitonas acabadas de colher, prontas para a moenda",
-        "Escolha à mão de azeitonas maduras no ramo",
-      ],
-    },
     process: {
       eyebrow: "O nosso processo",
       title: "Um processo controlado, da colheita à garrafa",
@@ -328,7 +276,6 @@ const pt: Dictionary = {
     cta: {
       title: "Peça o nosso dossier de certificações",
       text: "Documentação do COI e do ONH e relatórios de laboratório, enviados a pedido.",
-      secondary: "Ver as qualidades",
     },
   },
 
@@ -336,7 +283,7 @@ const pt: Dictionary = {
     hero: {
       eyebrow: "Escolha o seu azeite",
       title: "Encontre o azeite certo",
-      lead: "Azeite virgem extra tunisino premium a granel, convencional e biológico, vindo do coração dos olivais da Tunísia, com grande capacidade de armazenamento e soluções de entrega flexíveis.",
+      lead: "As qualidades únicas dos nossos azeites, a nossa grande capacidade de armazenamento, soluções de entrega flexíveis e uma vasta gama de embalagens fizeram da OLIVED um fornecedor e exportador de azeite de referência na Tunísia.",
     },
     tabsLabel: "Categoria de azeite",
     conventional: {
@@ -697,13 +644,6 @@ const pt: Dictionary = {
       ],
       imageAlt: "Uma mão a escolher azeitonas acabadas de colher",
     },
-  },
-
-  carousel: {
-    label: "Lagares parceiros",
-    previous: "Imagem anterior",
-    next: "Imagem seguinte",
-    slideOf: "{n} de {total}",
   },
 
   form: {

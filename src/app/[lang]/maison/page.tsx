@@ -1,21 +1,35 @@
-import ancientOliveTree from "@/assets/images/site/ancient-olive-tree.webp";
-import millDecanters from "@/assets/images/site/mill-decanters.webp";
 import type { Metadata } from "next";
+import type { StaticImageData } from "next/image";
+import containerShip from "@/assets/images/site/container-ship.webp";
+import groveRows from "@/assets/images/company/grove-rows.webp";
+import groveRowsTunisia from "@/assets/images/story/grove-rows-tunisia.webp";
+import harvestArchive from "@/assets/images/site/harvest-archive.webp";
+import millDecanter from "@/assets/images/company/mill-decanter.webp";
+import millKneadingLine from "@/assets/images/company/mill-kneading-line.webp";
+import millTeam from "@/assets/images/company/mill-team.webp";
+import oilPour from "@/assets/images/company/oil-pour.webp";
+import oilSeparator from "@/assets/images/company/oil-separator.webp";
+import olivePicking from "@/assets/images/mill-4.jpg";
+import olivesHandCrate from "@/assets/images/story/olives-hand-crate.webp";
+import olivesHands from "@/assets/images/company/olives-hands.webp";
+import olivesWashing from "@/assets/images/company/olives-washing.webp";
+import tanksAisle from "@/assets/images/company/tanks-aisle.webp";
+import tanksHall from "@/assets/images/company/tanks-hall.webp";
+import tanksPolished from "@/assets/images/company/tanks-polished.webp";
+import tanksSteel from "@/assets/images/company/tanks-steel.webp";
 import Image from "next/image";
-import bulkOlivesHarvest from "@/assets/images/bulk-olives-harvest.jpg";
-import formatFlexitank from "@/assets/images/format-flexitank.jpg";
-import laboratory from "@/assets/images/laboratory.jpg";
-import greenOlives from "@/assets/images/story/green-olives.webp";
-import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
-import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
-import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
-import { SectionIndex } from "@/components/site/SectionIndex";
-import { Band, Button, Closing, Figures, Hero, PhotoBand, Tiles, UxPage } from "@/components/site/ui";
+import Link from "next/link";
+import { QuoteSection } from "@/components/forms/QuoteSection";
+import { CompanyPhoto } from "@/components/site/CompanyPhoto";
+import { CountUp } from "@/components/site/CountUp";
+import { Button, Heading, Tag, UxPage } from "@/components/site/ui";
+import { figures } from "@/content/catalog";
 import { coverOf } from "@/content/covers";
+import { rich } from "@/i18n/rich";
 import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { rich } from "@/i18n/rich";
 import { getPageContext } from "@/lib/page-context";
+import { linkName } from "@/lib/route-names";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -26,116 +40,156 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Numbers stay here; labels come from the dictionary in the same order.
-const figures = ["2006", "4", "1,500", "40+"];
+/** What OLIVED sells: the three pages at the foot of the opening photo. */
+const OFFERS = ["/bulk-olive-oil", "/packaged-products", "/private-label"];
 
-// "Owned groves" was changed to "plantations": olived.tn does not state ownership (see AUDIT.md).
-const finalStats = ["1,500", "3,000", "180"];
-
-// One photo per step of the grove-to-shipment chain (t.home.journey.steps, same order).
-const journeyImages = [harvestLadder, bulkOlivesHarvest, laboratory, greenOlives, formatFlexitank];
+/** Photos of the story's three moments: the old harvest, the mill, the hands of today. */
+const storyPhotos = [harvestArchive, millTeam, olivesHands];
 
 /**
- * Maison: the company. Who we are, the land, the grove-to-shipment chain, the single-source
- * philosophy, then the section's detail pages and the call to action.
+ * The company in four sections: key figures, groves and mill, story, and the request form.
+ * The menu links to them by their ids (lib/site.ts navItems).
  */
-export default async function MaisonPage() {
-  const ctx = await getPageContext();
-  const { t, copy, href } = ctx;
-  const m = t.maison;
-  const journey = t.home.journey;
-  const varieties = m.heritage.varieties.split(/\s*·\s*/);
+export default async function CompanyPage() {
+  const { t, copy, names, href, locale } = await getPageContext();
+  const c = copy.company;
+  const g = copy.maisonGroves;
+  const n = (v: number) => v.toLocaleString(locale === "ar" ? "en-US" : locale);
+  const varieties = t.maison.heritage.varieties.split("·").map((v) => v.trim());
+
+  // Every number has one place on this page: capacity here, dates in the story, methods in the mill.
+  const capacity = [
+    { value: n(figures.hectares), ...c.figures.items.hectares, photo: groveRows },
+    { value: n(figures.extractionTonnesPerDay), ...c.figures.items.extraction, photo: olivesWashing },
+    { value: n(figures.storageTonnes), ...c.figures.items.storage, photo: tanksAisle },
+    { value: n(figures.tonnesPerYear), ...c.figures.items.tonnes, photo: oilPour },
+    { value: `${figures.countries}+`, ...c.figures.items.countries, photo: containerShip },
+  ];
+  const story = [
+    { value: String(figures.founded), ...c.story.items.family },
+    { value: String(figures.exportingSince), ...c.story.items.founded },
+    { value: String(figures.generations), ...c.story.items.generations },
+  ];
+  const land: { title: string; value: string; label: string; text: string; photos: StaticImageData[]; varieties?: string[] }[] = [
+    { title: g.grovesTitle, value: String(varieties.length), ...c.groves.items.groves, photos: [groveRowsTunisia, olivePicking, olivesHandCrate], varieties },
+    { title: g.millTitle, value: `${figures.maxMillingCelsius} °C`, ...c.groves.items.mill, photos: [millKneadingLine, millDecanter, oilSeparator] },
+    { title: g.storageTitle, ...c.groves.items.storage, photos: [tanksHall, tanksSteel, tanksPolished] },
+  ];
 
   return (
-    <UxPage>
-      <Hero
-        size="main"
-        image={coverOf("/maison")}
-        tag={m.hero.eyebrow}
-        title={m.hero.title}
-        lead={m.heritage.caption}
-        actions={[
-          { href: "#maison-intro", label: m.hero.scroll },
-          { href: href("/maison/history"), label: copy.routes.maisonHistory.name },
-        ]}
-        stats={figures.map((value, i) => ({ value, label: m.figures[i]! }))}
-      />
-
-      {/* 01 — the house */}
-      <Band id="maison-intro" n={1} tag={m.intro.label} title={m.intro.title} lead={m.intro.body}>
-        <div className="ux-feature" data-rv>
-          <div className="ux-feature-media">
-            <Image src={millDecanters} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
-          </div>
-          <div className="ux-feature-copy">
-            <Figures items={finalStats.map((value, i) => ({ value, label: m.final.stats[i]! }))} />
-            <div className="ux-actions">
-              <Button href={href("/maison/groves-and-mill")} label={copy.routes.maisonGroves.name} />
+    <UxPage className="ux-company">
+      <header className="ux-hero ux-hero-home">
+        <div className="co-hero">
+          <Image src={coverOf("/maison")} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
+          <div className="co-hero-words">
+            <div>
+              <h1 className="ux-eyebrow">{t.common.nav.maison}</h1>
+              <p className="co-vision">{rich(c.vision)}</p>
+            </div>
+            <div className="co-hero-foot">
+              <p className="co-commitment">{c.commitment}</p>
+              <div className="ux-actions">
+                <Button href="#request" label={t.common.requestQuote} variant="light" />
+                <Button href="#figures" label={c.figures.name} variant="ghost-light" />
+              </div>
             </div>
           </div>
+          <ul className="co-offers">
+            {OFFERS.map((path) => (
+              <li key={path}>
+                <Link href={href(path)}>
+                  {linkName(path, names).name} <i aria-hidden="true">→</i>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-      </Band>
+      </header>
 
-      {/* 02 — the land */}
-      <Band id="patrimoine" n={2} tone="card" tag={m.heritage.label} title={m.heritage.title}>
-        <div className="ux-feature ux-feature-reverse" data-rv>
-          <div className="ux-feature-media">
-            <Image src={ancientOliveTree} alt={m.heritage.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
+      <section id="figures" className="co-section" aria-labelledby="figures-title">
+        <div className="co-head">
+          <div>
+            <Tag n={1}>{c.figures.name}</Tag>
+            <Heading id="figures-title">{c.figures.title}</Heading>
           </div>
-          <div className="ux-feature-copy">
-            <blockquote className="ux-quote">
-              <p>{rich(m.heritage.poem)}</p>
-            </blockquote>
-            <ul className="s-chips" aria-label={m.heritage.label}>
-              {varieties.map((v) => (
-                <li key={v}>{v}</li>
-              ))}
-            </ul>
-          </div>
+          <p className="co-lead">{c.figures.text}</p>
         </div>
-        <ol className="ux-numbered" data-rv-group>
-          {m.heritage.facts.map((fact, i) => (
-            <li key={fact} data-rv>
-              <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-              <p>{rich(fact)}</p>
+        <ol className="co-cards">
+          {capacity.map((card, i) => (
+            <li key={card.verb}>
+              <CompanyPhoto src={card.photo} sizes="(max-width: 900px) 45vw, 20vw" />
+              <h3>{card.verb}</h3>
+              <p className="co-number">
+                <strong>
+                  <CountUp value={card.value} index={i} />
+                </strong>{" "}
+                {card.label}
+              </p>
+              <p className="co-text">{card.text}</p>
             </li>
           ))}
         </ol>
-      </Band>
+      </section>
 
-      {/* 03 — from the grove to the shipment */}
-      <Band id="parcours" n={3} tag={journey.eyebrow} title={journey.title}>
-        <Tiles
-          rail
-          numbered
-          items={journey.steps.map((s, i) => ({ title: s.step, kicker: s.fact, text: s.text, image: journeyImages[i] }))}
-        />
-      </Band>
+      <section id="groves" className="co-section co-tinted" aria-labelledby="groves-title">
+        <div className="co-head">
+          <div>
+            <Tag n={2}>{c.groves.name}</Tag>
+            <Heading id="groves-title">{c.groves.title}</Heading>
+          </div>
+          <p className="co-lead">{c.groves.text}</p>
+        </div>
+        <ul className="co-places">
+          {land.map((part) => (
+            <li key={part.title}>
+              <div className="co-mosaic">
+                {part.photos.map((photo, i) => (
+                  <CompanyPhoto key={photo.src} src={photo} sizes={i ? "(max-width: 900px) 33vw, 12vw" : "(max-width: 900px) 66vw, 22vw"} />
+                ))}
+              </div>
+              <h3>{part.title}</h3>
+              <p className="co-text">{part.text}</p>
+              <dl className="co-fact">
+                <dt>{part.label}</dt>
+                <dd>{part.value}</dd>
+              </dl>
+              {part.varieties && <p className="co-names">{part.varieties.join(" · ")}</p>}
+            </li>
+          ))}
+        </ul>
+        <div className="co-note">
+          <p>{g.lead}</p>
+          <Button href={href("/maison/groves-and-mill")} label={copy.routes.maisonGroves.name} variant="ghost" />
+        </div>
+      </section>
 
-      {/* 04 — single source */}
-      <PhotoBand
-        image={oliveBranchSea}
-        n={4}
-        tag={m.philosophy.eyebrow}
-        title={m.philosophy.title}
-        text={m.philosophy.sub}
-        actions={[
-          { href: href("/contact"), label: m.philosophy.primary },
-          { href: href("/bulk-olive-oil"), label: m.philosophy.secondary },
-        ]}
-      />
+      <section id="story" className="co-section" aria-labelledby="story-title">
+        <div className="co-head">
+          <div>
+            <Tag n={3}>{c.story.name}</Tag>
+            <Heading id="story-title">{c.story.title}</Heading>
+          </div>
+          <div className="co-head-side">
+            <p className="co-lead">{c.story.text}</p>
+            <Button href={href("/maison/history")} label={copy.routes.maisonHistory.name} variant="ghost" />
+          </div>
+        </div>
+        <ol className="co-timeline">
+          {story.map((moment, i) => (
+            <li key={moment.label}>
+              <p className="co-value">
+                <CountUp value={moment.value} index={i} />
+              </p>
+              <h3>{moment.label}</h3>
+              <p className="co-text">{moment.text}</p>
+              <CompanyPhoto src={storyPhotos[i]!} sizes="(max-width: 900px) 100vw, 32vw" />
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <SectionIndex path="/maison" n={5} />
-
-      <Closing
-        image={oliveTreeSunset}
-        title={m.final.title}
-        text={m.final.sub}
-        actions={[
-          { href: href("/contact"), label: t.common.requestQuote },
-          { href: href("/contact#become-distributor"), label: t.common.categories.distributor },
-        ]}
-      />
+      {/* The backend knows the sources home, contact and bulk. */}
+      <QuoteSection source="contact" id="request" n={4} tag={t.common.requestQuote} />
     </UxPage>
   );
 }

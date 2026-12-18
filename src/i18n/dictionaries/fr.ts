@@ -16,12 +16,12 @@ const fr: Dictionary = {
     maison: {
       title: "Notre Maison — Héritage et vision | OLIVED, huile d'olive tunisienne",
       description:
-        "Découvrez la Maison OLIVED — une maison tunisienne fondée sur un héritage millénaire, une philosophie mono-origine et l'excellence internationale.",
+        "OLIVED produit et exporte de l'huile d'olive extra vierge tunisienne : en vrac, sous notre marque ORZETA ou sous votre propre marque.",
     },
     quality: {
       title: "Certifications et normes de qualité",
       description:
-        "Certifications qualité OLIVED : Conseil oléicole international (COI), ONH, enregistrement FDA et partenariats de laboratoire avec SGS, Oléa Conseil et TTS Monastir.",
+        "Certifications qualité OLIVED : ISO 22000, bio UE et USDA, Bio, Halal, Conseil oléicole international (COI), ONH et partenariats de laboratoire avec SGS, Oléa Conseil et TTS Monastir.",
     },
     bulk: {
       title: "Huile d'olive en vrac pour acheteurs professionnels | OLIVED Tunisie",
@@ -57,6 +57,8 @@ const fr: Dictionary = {
       quality: "Qualité",
       bulk: "Huile d'olive en vrac",
       packaged: "Distribution ORZETA",
+      brands: "Nos marques",
+      label: "Marque privée",
       privateLabel: "Fabrication sous marque privée",
       orzeta: "ORZETA",
       contact: "Contact",
@@ -98,9 +100,6 @@ const fr: Dictionary = {
         "Héritage familial",
         "Export international",
       ],
-    },
-    fullbleed: {
-      title: "De nos oliveraies tunisiennes aux marchés mondiaux — maîtrisé à chaque étape.",
     },
     journey: {
       eyebrow: "Traçabilité",
@@ -255,69 +254,18 @@ const fr: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Une maison tunisienne.\n*Pour les plus belles tables du monde.*",
-      scroll: "Découvrir la Maison",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Une maison bâtie\n*au fil des générations*",
-      body: "Fondée en 2006 dans la région de Sfax, OLIVED a bâti un modèle intégré et mono-origine sur quatre générations — de nos propres oliveraies à l'extraction, au stockage maîtrisé et à la distribution mondiale.",
-    },
     figures: ["Fondation", "Générations", "Hectares", "Pays"],
     heritage: {
       imageAlt: "Oliviers millénaires — région de Sfax, Tunisie",
-      caption: "Région de Sfax · Tunisie · Depuis l'Antiquité",
-      label: "Patrimoine tunisien",
-      title: "Une terre de\n*civilisation*",
-      poem: "Depuis des millénaires,\nl'olivier façonne cette terre.\n\nNon comme une agriculture —\nmais comme une culture.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine tunisienne",
-      facts: [
-        "La Tunisie compte parmi les premiers exportateurs mondiaux d'huile d'olive.",
-        "Plus de **80 millions d'oliviers** dans tout le pays.",
-        "Près de **30 %** des terres cultivables consacrées aux oliveraies.",
-        "**Chemlali** — douceur et richesse aromatique, haute teneur en polyphénols.",
-        "**Chetoui** — amertume élégante, haute teneur en polyphénols.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Philosophie mono-origine",
-      title: "Quand l'origine est connue,\n*tout le reste suit.*",
-      sub: "Nous suivons chaque lot de la récolte à l'expédition : chaque litre est traçable de l'oliveraie à la bouteille.",
-      primary: "Demander une présentation",
-      secondary: "Découvrir nos qualités",
     },
     final: {
-      stats: ["ha de plantations", "t de production annuelle", "t/jour d'extraction"],
       title: "Travailler avec\n*OLIVED*",
       sub: "Pour les acheteurs en vrac, les distributeurs et les partenaires de marque.",
     },
   },
 
   quality: {
-    hero: {
-      eyebrow: "Certifications",
-      title: "Certifications et normes de qualité",
-      lead: "OLIVED applique les plus hautes exigences de qualité. Notre laboratoire est reconnu par le Conseil oléicole international (COI), et toute l'huile d'olive exportée est vérifiée et certifiée par l'ONH. Nos installations sont également enregistrées auprès de la FDA, garantissant la sécurité et la qualité de nos produits.",
-    },
-    lab: {
-      imageAlt: "Analyse d'échantillons en laboratoire",
-      eyebrow: "Laboratoires partenaires",
-      title: "L'engagement qualité : des partenariats avec des laboratoires de référence",
-      text: "Chez **OLIVED**, la qualité n'est pas négociable. Nous avons des partenariats officiels avec trois laboratoires hautement reconnus afin de garantir les plus hautes exigences pour notre huile d'olive. **SGS** réalise une analyse complète de tous les produits avant l'export, avec un échantillonnage effectué par des tiers pour garantir l'impartialité. **Oléa Conseil** est spécialisé dans la dégustation et la sélection de nos huiles, confirmant leur profil aromatique exceptionnel. Enfin, **TTS Monastir** supervise l'ensemble des contrôles de sécurité, afin que chaque goutte réponde à des normes strictes de qualité et de sécurité. Ces collaborations traduisent notre engagement constant à fournir une huile d'olive premium digne de confiance.",
-    },
-    mills: {
-      eyebrow: "Réseau d'approvisionnement",
-      title: "Une collaboration avec des moulins partenaires de confiance",
-      lead: "En complément de notre propre production, **OLIVED** collabore avec des moulins partenaires de confiance qui partagent notre engagement en faveur de la qualité et de la durabilité. Ces partenariats nous permettent d'élargir notre offre tout en maintenant les mêmes exigences rigoureuses de traçabilité, d'authenticité et d'excellence. En travaillant étroitement avec ces moulins, nous veillons à ce que chaque goutte d'huile portant le nom **OLIVED** reflète notre attachement à la tradition, à l'innovation et au goût incomparable de la Tunisie.",
-      slides: [
-        "Tri manuel d'olives fraîchement récoltées sur un filet",
-        "Équipes d'un moulin partenaire récoltant les olives dans le verger",
-        "Caisse d'olives fraîchement récoltées, prêtes pour le pressage",
-        "Sélection à la main d'olives mûres sur la branche",
-      ],
-    },
     process: {
       eyebrow: "Notre processus",
       title: "Un processus maîtrisé, de la récolte à la bouteille",
@@ -340,7 +288,6 @@ const fr: Dictionary = {
     cta: {
       title: "Demandez notre dossier de certification",
       text: "Documentation COI et ONH et rapports de laboratoire, envoyés sur demande.",
-      secondary: "Découvrir nos qualités",
     },
   },
 
@@ -348,7 +295,7 @@ const fr: Dictionary = {
     hero: {
       eyebrow: "Choisissez votre huile",
       title: "Trouvez la bonne huile d'olive",
-      lead: "Huile d'olive vierge extra tunisienne en vrac, conventionnelle et biologique — au cœur des oliveraies tunisiennes, avec une grande capacité de stockage et des solutions de livraison flexibles.",
+      lead: "Les qualités uniques de nos huiles, notre grande capacité de stockage, nos solutions de livraison flexibles et notre large choix de conditionnements ont fait d’OLIVED un fournisseur et exportateur d’huile d’olive de premier plan en Tunisie.",
     },
     tabsLabel: "Qualité d'huile d'olive",
     conventional: {
@@ -715,13 +662,6 @@ const fr: Dictionary = {
       ],
       imageAlt: "Une main trie des olives fraîchement cueillies à la récolte",
     },
-  },
-
-  carousel: {
-    label: "Moulins partenaires",
-    previous: "Image précédente",
-    next: "Image suivante",
-    slideOf: "{n} sur {total}",
   },
 
   form: {

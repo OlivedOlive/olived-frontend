@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "Compradores ecológicos", description: "Aceite de oliva virgen extra tunecino con certificación ecológica UE y USDA, a granel, con su marca o como ORZETA Organic." },
     maisonHistory: { name: "Historia", description: "De los fenicios a cuatro generaciones de nuestra familia: la historia del aceite de oliva tunecino de OLIVED." },
     maisonGroves: { name: "Olivares y almazara", description: "1.500 ha de plantaciones en la región de Sfax, extracción en frío a las pocas horas de la cosecha y 900 t de almacenamiento en acero inoxidable." },
-    qualityCertifications: { name: "Certificaciones", description: "Laboratorio reconocido por el COI, exportaciones verificadas por la ONH, registro FDA y certificación ecológica UE y USDA." },
+    qualityCertifications: { name: "Certificaciones", description: "ISO 22000, ecológico UE y USDA, Bio y Halal, un laboratorio certificado por el COI y exportaciones verificadas por la ONH." },
     qualityLaboratory: { name: "Laboratorio y análisis", description: "Qué medimos en cada lote de aceite de oliva virgen extra, qué significa cada valor y los laboratorios independientes que lo respaldan." },
     qualityTraceability: { name: "Trazabilidad", description: "Una sola cadena de custodia del olivar a su envío: cosecha, molienda, almacenamiento, análisis y exportación." },
-    qualityDocuments: { name: "Documentos", description: "Fichas técnicas, documentos de análisis y certificación y documentos de exportación: qué se puede descargar y qué se envía a petición." },
+    qualityDocuments: { name: "Documentos", description: "Fichas técnicas, documentos de análisis y certificación, y documentos de exportación, todos enviados a petición." },
     bulkFormats: { name: "Formatos de envío", description: "Bidones, contenedores de cartón e IBC, flexitanks, cisternas y buques graneleros: qué formato se ajusta a su volumen." },
     bulkBuying: { name: "Cómo comprar", description: "De la consulta al envío en cuatro pasos, con muestras, especificaciones y documentos de exportación." },
     packagedDistributors: { name: "Acuerdo de distribución", description: "Para empresas que quieren representar y distribuir ORZETA en un territorio: opciones, apoyo comercial y suministro." },
@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Diseño de etiquetas en línea, opcional: plantillas por mercado, primeros controles automáticos y vista 3D. No es necesario para pedir presupuesto." },
     privateLabelMarkets: { name: "Normas de etiquetado por país", description: "Lo que debe indicar una etiqueta de aceite de oliva en 25 países, y las plantillas que OLIVED Studio prepara para cada uno." },
   },
+  company: {
+    vision: "En OLIVED, nuestra visión es elevar el aceite de oliva tunecino a *marca líder mundial* y representar con orgullo el rico patrimonio de nuestra tierra.",
+    commitment: "Nos comprometemos a ofrecer una calidad excepcional, de nuestros olivares a su mesa, con prácticas sostenibles, tradiciones centenarias e innovación moderna.",
+    figures: {
+      name: "Cifras clave",
+      text: "Del olivar a su mercado: nuestra capacidad, paso a paso.",
+      title: "La fuerza detrás\nde cada pedido.",
+      items: {
+        hectares: { verb: "Cultivamos", label: "Hectáreas", text: "Plantaciones en uno de los mayores bosques de olivos del mundo." },
+        extraction: { verb: "Molturamos", label: "Toneladas al día", text: "Capacidad de extracción para molturar en pocas horas." },
+        storage: { verb: "Almacenamos", label: "Toneladas de almacenamiento", text: "Depósitos de acero inoxidable a temperatura controlada." },
+        tonnes: { verb: "Producimos", label: "Toneladas al año", text: "Aceite de oliva para importadores, distribuidores y marcas." },
+        countries: { verb: "Exportamos", label: "Países", text: "Norteamérica, Europa, el Golfo, Asia y Oceanía." },
+      },
+    },
+    story: {
+      name: "Nuestra historia",
+      text: "De una familia de olivareros a un exportador internacional.",
+      title: "Raíces profundas.\nAlcance mundial.",
+      items: {
+        family: { label: "Raíces familiares", text: "Nuestra familia empieza a cultivar olivos en la región de Sfax." },
+        founded: { label: "Nace OLIVED", text: "Nuestro aceite de oliva empieza a viajar por el mundo." },
+        generations: { label: "Generaciones", text: "El mismo saber hacer, transmitido en cada cosecha." },
+      },
+    },
+    groves: {
+      name: "Olivares y almazara",
+      text: "Dónde crecen las aceitunas, cómo se molturan y dónde se guarda el aceite.",
+      title: "Tierra fuerte.\nAceite fresco.",
+      items: {
+        groves: { label: "Variedades de aceituna", text: "Las aceitunas se recogen a mano en su punto óptimo y se transportan en cajas ventiladas, para mantener el fruto fresco." },
+        mill: { label: "Temperatura máxima de molturación", text: "Molturación en frío a las pocas horas de la cosecha, en nuestra almazara y con almazaras asociadas de confianza." },
+        storage: { value: "Todo el año", label: "Suministro estable", text: "Depósitos de acero inoxidable a temperatura controlada y una filtración suave protegen el sabor del aceite." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Nuestra historia",
     title: "Tres mil años de aceite de oliva tunecino, cuatro generaciones de nuestra familia",
@@ -56,30 +93,48 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Olivares y almazara",
-    title: "Nuestros olivares, nuestra almazara, nuestros depósitos: un solo origen",
+    title: "Nuestros olivares, nuestra almazara, nuestros depósitos",
     lead: "Además de nuestros olivares y nuestra almazara en la región de Sfax, trabajamos con aceite de oliva de todo Túnez. Cada lote conserva el registro de su origen.",
     grovesTitle: "Los olivares",
-    grovesText: "1.500 hectáreas de plantaciones en la región de Sfax, uno de los mayores bosques de olivos del mundo. Las aceitunas se recogen a mano en su punto óptimo de maduración y se transportan en cajas ventiladas.",
     varietiesTitle: "Nuestras variedades",
     millTitle: "La almazara",
-    millText: "Las aceitunas se molturan en frío, a 27 °C o menos, a las pocas horas de la cosecha. Nuestra capacidad de extracción es de 180 toneladas al día, completada por almazaras asociadas de confianza.",
     storageTitle: "Almacenamiento",
-    storageText: "900 toneladas de depósitos de acero inoxidable en atmósfera a temperatura controlada, con filtración suave, para un suministro estable todo el año.",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "¿Busca *aceite de oliva auténtico* en grandes cantidades?",
+    intro: "OLIVED es su socio de confianza para abastecerse de aceite de oliva a granel de primera calidad directamente desde el Mediterráneo, en el corazón de los fértiles olivares de Túnez.",
+  },
+
+  quality: {
+    vision: "Cada etapa de nuestra producción se controla con cuidado para garantizar la calidad de nuestro aceite, conforme a las *normas internacionales más estrictas*.",
+    commitment: "Nuestro laboratorio está reconocido por el Consejo Oleícola Internacional (COI) y todo el aceite exportado está verificado y certificado por la ONH.",
+    standardsTitle: "Certificaciones y normas de calidad",
+    standardsText: "OLIVED trabaja con las *normas de calidad más exigentes*. Nuestro laboratorio está certificado por el Consejo Oleícola Internacional (COI), y cada litro de aceite de oliva que exportamos está verificado y certificado por la ONH.",
+    labsTitle: "Alianzas con laboratorios de referencia",
+    labsText: "En OLIVED, la calidad *no se negocia*. Trabajamos en alianza oficial con tres laboratorios reconocidos. SGS analiza cada producto antes de la exportación, con muestras tomadas por un tercero independiente. Oléa Conseil cata y selecciona nuestros aceites y confirma su perfil de sabor. TTS Monastir supervisa todos los controles de seguridad, para que cada gota cumpla normas estrictas de calidad y seguridad.",
+    millsTitle: "Almazaras asociadas de confianza",
+    millsText: "Además de nuestra propia producción, OLIVED trabaja con almazaras asociadas de confianza que comparten nuestro compromiso con la calidad y la sostenibilidad. Amplían nuestra oferta con las mismas normas estrictas de trazabilidad y autenticidad, para que cada gota con el nombre OLIVED conserve el verdadero sabor de Túnez.",
+  },
+
   qualityCertifications: {
     eyebrow: "Certificaciones",
     items: {
       ioc: "Nuestro laboratorio propio está reconocido por el Consejo Oleícola Internacional, el organismo intergubernamental que fija la norma comercial del aceite de oliva.",
       onh: "Todo el aceite de oliva que exportamos está verificado y certificado por la Oficina Nacional del Aceite de Túnez.",
-      fda: "Nuestras instalaciones están registradas ante la Food and Drug Administration de EE. UU.",
       euOrganic: "Nuestro aceite de oliva virgen extra ecológico está certificado según el reglamento ecológico de la UE.",
       usdaOrganic: "Nuestro aceite de oliva virgen extra ecológico está certificado según el National Organic Program del USDA.",
+      iso22000: "Nuestro sistema de gestión de la inocuidad alimentaria está certificado según ISO 22000.",
+      bio: "Nuestro aceite de oliva ecológico lleva el sello Bio.",
+      halal: "Nuestro aceite de oliva tiene certificación Halal.",
     },
     labs: {
       sgs: "Analiza cada producto antes de la exportación, con un muestreo realizado por terceros para garantizar la imparcialidad.",
       olea: "Cata y selecciona nuestros aceites de oliva y confirma su perfil aromático.",
       tts: "Supervisa los controles de seguridad alimentaria.",
     },
+    verifyTitle: "Verificación en laboratorio",
+    verifyText: "Cada lote se analiza y verifica en laboratorios acreditados para garantizar su seguridad y su calidad.",
   },
   qualityLaboratory: {
     eyebrow: "Laboratorio y análisis",
@@ -98,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "Mediana de defectos", meaning: "Un panel de cata entrenado no encuentra ningún defecto sensorial." },
       fruity: { name: "Mediana del frutado", meaning: "El panel percibe el fruto de aceitunas frescas." },
     },
-    processTitle: "Nuestros controles de calidad",
+    numbersTitle: "El virgen extra, en cifras",
+    groups: { fruit: "Calidad del fruto", oxidation: "Frescura y oxidación", panel: "Panel de cata" },
   },
   qualityTraceability: {
     eyebrow: "Trazabilidad",
     title: "Cada litro trazable, de la parcela a la botella",
     lead: "Seguimos el aceite del olivar a su envío. Cada lote conserva sus registros, análisis y documentos de la cosecha a la exportación.",
     chainTitle: "La cadena de custodia",
+    sourceTitle: "La ventaja de una sola fuente",
+    sourceText: "Nuestra filosofía de fuente única nos da el control completo del proceso de producción. Cosechado, molturado, envasado y entregado directamente por nosotros, nuestro aceite ofrece trazabilidad completa y una calidad constante año tras año.",
+    source: { harvested: "Cosechado", crushed: "Molturado", packaged: "Envasado", delivered: "Entregado" },
+    commitTitle: "Nuestro compromiso",
+    commitments: ["Seguridad alimentaria", "Trazabilidad completa", "Cumplimiento de las normas", "Satisfacción del cliente"],
+    promise: "Olived se compromete a ofrecerle un aceite de oliva de calidad excepcional, producido según las buenas prácticas y conforme a las normas internacionales.",
+    standardsTitle: "Normas",
+    standards: ["Análisis de laboratorio según las normas internacionales.", "Especificaciones que cumplen los criterios de los grandes países importadores.", "Cumplimiento de la normativa de los países importadores.", "Mejora continua de nuestros procesos."],
   },
   qualityDocuments: {
     eyebrow: "Documentos",
     title: "Los documentos que piden sus compradores, importadores y auditores",
-    lead: "Una sola biblioteca para los documentos técnicos y de exportación. Cada uno indica si se descarga o se solicita.",
+    lead: "Una sola biblioteca para los documentos técnicos y de exportación. Solicite el que necesite y nuestro equipo se lo envía.",
     items: {
       specSheet: { name: "Ficha técnica", text: "Categoría y especificación química y sensorial del aceite ofrecido." },
       coa: { name: "Certificado de análisis", text: "Los valores medidos de un lote, por nuestro laboratorio y SGS." },
       organicCert: { name: "Certificado ecológico", text: "Certificación EU Organic y USDA NOP del aceite de oliva virgen extra ecológico." },
-      fdaRegistration: { name: "Registro FDA", text: "El registro de nuestras instalaciones ante la FDA de EE. UU." },
       dossier: { name: "Dosier de certificación", text: "Documentación del COI y la ONH con informes de laboratorio, en un solo archivo." },
       originCert: {
         name: "Certificado de origen",
@@ -437,7 +500,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "El catálogo y las fichas técnicas, de libre descarga. Certificados y documentos de lote, bajo pedido.",
     catalogue: "Catálogo 2026",
     catalogueText: "La casa, la gama ORZETA, los formatos y el granel. Los precios llegan con su presupuesto.",
     specSheet: "Ficha técnica · {grade}",
@@ -498,11 +560,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "Reconocimiento del laboratorio",
         control: "Control oficial de exportación",
-        registration: "Registro de la instalación",
         certification: "Certificación ecológica",
+        foodSafety: "Inocuidad alimentaria",
+        halal: "Certificación Halal",
         testing: "Análisis e inspección independientes",
       },
-      note: "El registro en la FDA no es una aprobación del producto. Los certificados se envían a petición.",
+      note: "Los certificados y documentos se envían bajo solicitud.",
       capacityNote: "Estas cifras son capacidades, no existencias. Confirmamos el aceite disponible para cada solicitud.",
     },
     grove: {

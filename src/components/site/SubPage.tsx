@@ -9,8 +9,9 @@ import { routeName } from "@/lib/route-names";
 import { childrenOf, routeAt, trail } from "@/lib/routes";
 import { site } from "@/lib/site";
 import { JsonLd, type Action } from "./blocks";
+import { CompanyPhoto } from "./CompanyPhoto";
 import { tileFor } from "./tile-for";
-import { Band, Closing, Hero, Tiles, UxPage, type HeroStat } from "./ui";
+import { Band, Button, Closing, Heading, Hero, Tag, Tiles, UxPage, type HeroStat } from "./ui";
 
 type Cta = { title: string; text: string; primary: Action; secondary?: Action };
 
@@ -32,6 +33,7 @@ export function SubPage({
   visual,
   stage,
   stats,
+  scene = false,
   cta,
   children,
   structuredData = [],
@@ -48,6 +50,8 @@ export function SubPage({
   visual?: ReactNode;
   stage?: string;
   stats?: HeroStat[];
+  /** The Company pages: the words stand on the photo, and the section's other page closes as a wide band. */
+  scene?: boolean;
   cta: Cta;
   children: ReactNode;
   structuredData?: object[];
@@ -62,7 +66,7 @@ export function SubPage({
   const closingImage = parent && coverOf(parent.path) !== cover ? coverOf(parent.path) : groves;
 
   return (
-    <UxPage>
+    <UxPage className={scene ? "ux-company co-sub" : undefined}>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -96,6 +100,7 @@ export function SubPage({
 
       <Hero
         image={visual ? undefined : cover}
+        scene={scene}
         visual={visual}
         stage={stage}
         tag={eyebrow}
@@ -124,7 +129,54 @@ export function SubPage({
 
       {children}
 
-      {parent && siblings.length > 0 && (
+      {/* More than one other page (Quality): photo cards in one row. */}
+      {scene && siblings.length > 1 && (
+        <section className="co-section co-tinted co-others" aria-labelledby="others-title">
+          <div className="co-head">
+            <div>
+              <Tag>{parent ? routeName(parent, names).name : copy.ui.inThisSection}</Tag>
+              <Heading id="others-title">{copy.ui.inThisSection}</Heading>
+            </div>
+            {parent && (
+              <div className="co-head-side">
+                <Button href={href(parent.path)} label={routeName(parent, names).name} variant="ghost" />
+              </div>
+            )}
+          </div>
+          <ul className="co-trace co-links">
+            {siblings.map((r) => (
+              <li key={r.path}>
+                <Link href={href(r.path)}>
+                  <CompanyPhoto src={coverOf(r.path)} sizes="(max-width: 900px) 100vw, 24vw" />
+                  <h3>
+                    {routeName(r, names).name} <i aria-hidden="true">→</i>
+                  </h3>
+                  <p className="co-text">{routeName(r, names).description}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {scene &&
+        siblings.length === 1 &&
+        siblings.map((r) => (
+          <section key={r.path} className="co-section co-next">
+            <CompanyPhoto src={coverOf(r.path)} sizes="(max-width: 900px) 100vw, 50vw" />
+            <div>
+              <Tag>{copy.ui.inThisSection}</Tag>
+              <Heading>{routeName(r, names).name}</Heading>
+              <p className="co-lead">{routeName(r, names).description}</p>
+              <div className="ux-actions">
+                <Button href={href(r.path)} label={routeName(r, names).name} />
+                {parent && <Button href={href(parent.path)} label={routeName(parent, names).name} variant="ghost" />}
+              </div>
+            </div>
+          </section>
+        ))}
+
+      {!scene && parent && siblings.length > 0 && (
         <Band
           id="related"
           tag={routeName(parent, names).name}

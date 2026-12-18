@@ -49,7 +49,7 @@ const en = {
     },
     qualityCertifications: {
       name: "Certifications",
-      description: "IOC-recognised laboratory, ONH export verification, FDA registration and EU and USDA organic certification.",
+      description: "ISO 22000, EU and USDA organic, Bio and Halal certification, an IOC-certified laboratory and ONH export verification.",
     },
     qualityLaboratory: {
       name: "Laboratory & analysis",
@@ -61,7 +61,7 @@ const en = {
     },
     qualityDocuments: {
       name: "Documents",
-      description: "Specification sheets, analysis and certification documents, and export documents, with what can be downloaded and what is sent on request.",
+      description: "Specification sheets, analysis and certification documents, and export documents, all sent on request.",
     },
     bulkFormats: {
       name: "Shipment formats",
@@ -93,6 +93,44 @@ const en = {
     },
   },
 
+  /** The company page and its sections, which are also the menu's links. */
+  company: {
+    vision: "At OLIVED, our vision is to elevate Tunisian olive oil to a *leading global brand*, proudly representing the rich heritage of our land.",
+    commitment: "We are committed to delivering exceptional quality, from our groves to your table, through sustainable practices, time-honored traditions, and modern innovation.",
+    figures: {
+      name: "Key figures",
+      text: "From the grove to your market: our capacity, step by step.",
+      title: "The Strength Behind\nEvery Order.",
+      items: {
+        hectares: { verb: "We grow", label: "Hectares", text: "Plantations in one of the largest olive forests in the world." },
+        extraction: { verb: "We mill", label: "Tonnes a day", text: "Extraction capacity, so olives are milled within hours." },
+        storage: { verb: "We store", label: "Tonnes of storage", text: "Stainless-steel tanks at a controlled temperature." },
+        tonnes: { verb: "We produce", label: "Tonnes a year", text: "Olive oil for importers, distributors and brands." },
+        countries: { verb: "We export", label: "Countries", text: "North America, Europe, the Gulf, Asia and Oceania." },
+      },
+    },
+    story: {
+      name: "Our story",
+      text: "From a family of olive growers to an international exporter.",
+      title: "Deep Roots.\nGlobal Reach.",
+      items: {
+        family: { label: "Family roots", text: "Our family starts growing olives in the Sfax region." },
+        founded: { label: "OLIVED is founded", text: "Our olive oil starts to travel the world." },
+        generations: { label: "Generations", text: "The same know-how, passed on at every harvest." },
+      },
+    },
+    groves: {
+      name: "Groves & mill",
+      text: "Where the olives grow, how they are milled and where the oil is kept.",
+      title: "Strong Land.\nFresh Oil.",
+      items: {
+        groves: { label: "Olive varieties", text: "Olives are picked by hand at optimal ripeness and carried in ventilated crates, to keep the fruit fresh." },
+        mill: { label: "Maximum milling temperature", text: "Cold milling within hours of harvest, in our own mill and with trusted partner mills." },
+        storage: { value: "All year", label: "Stable supply", text: "Stainless-steel tanks at a controlled temperature and gentle filtration protect the taste of the oil." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Our history",
     title: "Three thousand years of Tunisian olive oil, four generations of our family",
@@ -103,15 +141,30 @@ const en = {
 
   maisonGroves: {
     eyebrow: "Groves & mill",
-    title: "Our groves, our mill, our tanks: one source",
+    title: "Our groves, our mill, our tanks",
     lead: "Beside our own groves and mill in the Sfax region, we work with olive oil from all over Tunisia. Each lot keeps the record of its origin.",
     grovesTitle: "The groves",
-    grovesText: "1,500 hectares of plantations in the Sfax region, one of the largest olive forests in the world. Olives are picked by hand at optimal ripeness and carried in ventilated crates.",
     varietiesTitle: "Our varieties",
     millTitle: "The mill",
-    millText: "Olives are cold milled, at 27 °C or below, within hours of harvest. Our extraction capacity is 180 tonnes a day, complemented by trusted partner mills.",
     storageTitle: "Storage",
-    storageText: "900 tonnes of stainless-steel tanks in a temperature-controlled atmosphere, with gentle filtration, for stable supply all year.",
+  },
+
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "Are you looking for *authentic olive oil* in bulk quantities?",
+    intro: "OLIVED is your trusted partner for sourcing premium bulk olive oil directly from the Mediterranean region, at the heart of Tunisia’s fertile olive groves.",
+  },
+
+  /** The opening of the quality page. */
+  quality: {
+    vision: "Each step of our production is carefully controlled to guarantee the quality of our olive oil, in accordance with the *strictest international standards*.",
+    commitment: "Our laboratory is recognised by the International Olive Council (IOC), and all the olive oil we export is verified and certified by the ONH.",
+    standardsTitle: "Quality certifications & standards",
+    standardsText: "OLIVED works to the *highest quality standards*. Our laboratory is certified by the International Olive Council (IOC), and every litre of olive oil we export is verified and certified by the ONH.",
+    labsTitle: "Partnerships with leading laboratories",
+    labsText: "At OLIVED, quality is *non-negotiable*. We work in official partnership with three recognised laboratories. SGS analyses every product before export, with samples taken by an independent third party. Oléa Conseil tastes and selects our olive oils and confirms their flavour profile. TTS Monastir oversees all safety controls, so every drop meets strict quality and safety standards.",
+    millsTitle: "Trusted partner mills",
+    millsText: "Alongside our own production, OLIVED works with trusted partner mills that share our commitment to quality and sustainability. They widen our range under the same strict standards of traceability and authenticity, so every drop that carries the OLIVED name holds the true taste of Tunisia.",
   },
 
   qualityCertifications: {
@@ -119,15 +172,19 @@ const en = {
     items: {
       ioc: "Our in-house laboratory is recognised by the International Olive Council, the intergovernmental body that sets the trade standard for olive oil.",
       onh: "All the olive oil we export is verified and certified by Tunisia's national oil office.",
-      fda: "Our facilities are registered with the U.S. Food and Drug Administration.",
       euOrganic: "Our organic extra virgin olive oil is certified to the EU organic regulation.",
       usdaOrganic: "Our organic extra virgin olive oil is certified to the USDA National Organic Program.",
+      iso22000: "Our food safety management system is certified to ISO 22000.",
+      bio: "Our organic olive oil carries the Bio label.",
+      halal: "Our olive oil is certified Halal.",
     },
     labs: {
       sgs: "Analyses every product before export, with sampling by third parties for impartiality.",
       olea: "Tastes and selects our olive oils, confirming their flavour profiles.",
       tts: "Oversees safety and security controls.",
     },
+    verifyTitle: "Laboratory verification",
+    verifyText: "Every batch is tested and verified by accredited laboratories to guarantee safety and quality.",
   },
 
   qualityLaboratory: {
@@ -147,7 +204,8 @@ const en = {
       defects: { name: "Median of defects", meaning: "A trained tasting panel finds no sensory defect." },
       fruity: { name: "Median of fruity", meaning: "The panel tastes the fruit of fresh olives." },
     },
-    processTitle: "Our quality controls",
+    numbersTitle: "Extra virgin, by the numbers",
+    groups: { fruit: "Fruit quality", oxidation: "Freshness and oxidation", panel: "Tasting panel" },
   },
 
   qualityTraceability: {
@@ -155,17 +213,24 @@ const en = {
     title: "Every litre traceable, from the plot to the bottle",
     lead: "We follow the oil from the grove to your shipment. Each lot keeps its records, analyses and documents from harvest to export.",
     chainTitle: "The chain of custody",
+    sourceTitle: "The single-source advantage",
+    sourceText: "Our single-source philosophy ensures complete control over the production process. Harvested, crushed, packaged and delivered directly by us, our olive oil offers full traceability and consistent quality year after year.",
+    source: { harvested: "Harvested", crushed: "Crushed", packaged: "Packaged", delivered: "Delivered" },
+    commitTitle: "Our commitment",
+    commitments: ["Food safety", "Full traceability", "Standards compliance", "Customer satisfaction"],
+    promise: "Olived is committed to providing you with an olive oil of rare quality, produced according to best practices and in compliance with international standards.",
+    standardsTitle: "Standards",
+    standards: ["Laboratory analysis to international standards.", "Specifications meeting the criteria of major importing countries.", "Compliance with importing countries’ regulations.", "Continuous improvement of our processes."],
   },
 
   qualityDocuments: {
     eyebrow: "Documents",
     title: "The documents your buyers, importers and auditors ask for",
-    lead: "One library for technical and export documents. Each one shows whether you can download it or ask for it.",
+    lead: "One library for technical and export documents. Ask for the one you need and our team sends it to you.",
     items: {
       specSheet: { name: "Specification sheet", text: "Grade, chemical and sensory specification of the oil on offer." },
       coa: { name: "Certificate of analysis", text: "The measured values of a lot, from our laboratory and SGS." },
       organicCert: { name: "Organic certificate", text: "EU Organic and USDA NOP certification for organic extra virgin olive oil." },
-      fdaRegistration: { name: "FDA registration", text: "The registration of our facilities with the U.S. FDA." },
       dossier: { name: "Certification dossier", text: "IOC and ONH documentation with laboratory reports, in one file." },
       originCert: {
         name: "Certificate of origin",
@@ -505,7 +570,6 @@ const en = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "The catalogue and specification sheets, free to download. Certificates and lot documents are sent on request.",
     catalogue: "Catalogue 2026",
     catalogueText: "The house, the ORZETA range, formats and bulk supply. Prices come with your quote.",
     specSheet: "Specification sheet · {grade}",
@@ -566,11 +630,12 @@ const en = {
       kinds: {
         recognition: "Laboratory recognition",
         control: "Official export control",
-        registration: "Facility registration",
         certification: "Organic certification",
+        foodSafety: "Food safety",
+        halal: "Halal certification",
         testing: "Independent testing and inspection",
       },
-      note: "FDA registration is not a product approval. Certificates are sent on request.",
+      note: "Certificates and documents are sent on request.",
       capacityNote: "These figures are capacities, not stock. We confirm the available oil for each request.",
     },
     grove: {

@@ -6,7 +6,6 @@ import { SampleRequest } from "@/components/forms/SampleRequest";
 import { Downloads } from "@/components/site/commercial";
 import { OrzetaData } from "@/components/site/OrzetaData";
 import { SubPage } from "@/components/site/SubPage";
-import { commercial } from "@/content/commercial";
 import { formatSize, packaging, signatures } from "@/content/catalog";
 import { fill } from "@/content/copy";
 import { localizeHref } from "@/i18n/config";
@@ -129,11 +128,10 @@ export default async function SignaturePage({ params }: PageProps<"/[lang]/packa
           <Downloads
             items={[
               {
-                title: copy.commercial.catalogue,
-                text: copy.commercial.catalogueText,
-                href: commercial.catalogue.href,
-                meta: `PDF · ${commercial.catalogue.size}`,
-                action: copy.commercial.download,
+                title: copy.qualityDocuments.items.specSheet.name,
+                text: copy.qualityDocuments.items.specSheet.text,
+                href: contactHref(href, { interest: "general", topic: `${copy.qualityDocuments.items.specSheet.name}: ${col.title}` }),
+                action: copy.commercial.request,
               },
             ]}
           />

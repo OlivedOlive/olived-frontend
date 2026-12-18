@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "Acheteurs bio", description: "Huile d'olive vierge extra tunisienne certifiée bio UE et USDA, en vrac, sous votre marque ou en ORZETA Organic." },
     maisonHistory: { name: "Histoire", description: "Des Phéniciens à quatre générations de notre famille : l'histoire de l'huile d'olive tunisienne d'OLIVED." },
     maisonGroves: { name: "Oliveraies et moulin", description: "1 500 ha de plantations dans la région de Sfax, extraction à froid dans les heures qui suivent la récolte et 900 t de stockage en inox." },
-    qualityCertifications: { name: "Certifications", description: "Laboratoire reconnu par le COI, exportations vérifiées par l'ONH, enregistrement FDA et certification biologique UE et USDA." },
+    qualityCertifications: { name: "Certifications", description: "ISO 22000, bio UE et USDA, Bio et Halal, un laboratoire certifié par le COI et des exportations vérifiées par l'ONH." },
     qualityLaboratory: { name: "Laboratoire et analyses", description: "Ce que nous mesurons dans chaque lot d'huile d'olive vierge extra, ce que signifie chaque valeur, et les laboratoires indépendants qui le vérifient." },
     qualityTraceability: { name: "Traçabilité", description: "Une seule chaîne de responsabilité, de l'oliveraie à votre expédition : récolte, trituration, stockage, analyse et export." },
-    qualityDocuments: { name: "Documents", description: "Fiches techniques, documents d'analyse et de certification et documents d'export : ce qui se télécharge et ce qui est envoyé sur demande." },
+    qualityDocuments: { name: "Documents", description: "Fiches techniques, documents d'analyse et de certification, et documents d'export, tous envoyés sur demande." },
     bulkFormats: { name: "Formats d'expédition", description: "Fûts, conteneurs carton et IBC, flexitanks, camions-citernes et vraquiers : quel format pour votre volume." },
     bulkBuying: { name: "Comment acheter", description: "De la demande à l'expédition en quatre étapes, avec échantillons, spécifications et documents d'export." },
     packagedDistributors: { name: "Partenariat de distribution", description: "Pour les entreprises qui souhaitent représenter et distribuer ORZETA sur un territoire : options, soutien commercial et approvisionnement." },
@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Création d'étiquettes en ligne, facultative : modèles par marché, premiers contrôles automatiques et aperçu 3D. Inutile pour demander un devis." },
     privateLabelMarkets: { name: "Règles d'étiquetage par pays", description: "Ce qu'une étiquette d'huile d'olive doit indiquer dans 25 pays, et les modèles qu'OLIVED Studio prépare pour chacun." },
   },
+  company: {
+    vision: "Chez OLIVED, notre vision est d'élever l'huile d'olive tunisienne au rang de *grande marque mondiale*, en représentant avec fierté le riche patrimoine de notre terre.",
+    commitment: "Nous nous engageons à offrir une qualité exceptionnelle, de nos oliveraies à votre table, grâce à des pratiques durables, des traditions ancestrales et l'innovation moderne.",
+    figures: {
+      name: "Chiffres clés",
+      text: "De l'oliveraie à votre marché : notre capacité, étape par étape.",
+      title: "La force derrière\nchaque commande.",
+      items: {
+        hectares: { verb: "Nous cultivons", label: "Hectares", text: "Des plantations dans l'une des plus grandes forêts d'oliviers au monde." },
+        extraction: { verb: "Nous triturons", label: "Tonnes par jour", text: "Une capacité d'extraction qui permet de triturer en quelques heures." },
+        storage: { verb: "Nous stockons", label: "Tonnes de stockage", text: "Des cuves en inox à température contrôlée." },
+        tonnes: { verb: "Nous produisons", label: "Tonnes par an", text: "De l'huile d'olive pour importateurs, distributeurs et marques." },
+        countries: { verb: "Nous exportons", label: "Pays", text: "Amérique du Nord, Europe, Golfe, Asie et Océanie." },
+      },
+    },
+    story: {
+      name: "Notre histoire",
+      text: "D'une famille d'oléiculteurs à un exportateur international.",
+      title: "Des racines profondes.\nUne portée mondiale.",
+      items: {
+        family: { label: "Racines familiales", text: "Notre famille commence à cultiver l'olivier dans la région de Sfax." },
+        founded: { label: "Création d'OLIVED", text: "Notre huile d'olive part à la rencontre du monde." },
+        generations: { label: "Générations", text: "Le même savoir-faire, transmis à chaque récolte." },
+      },
+    },
+    groves: {
+      name: "Oliveraies et moulin",
+      text: "Où poussent les olives, comment elles sont triturées et où l'huile est conservée.",
+      title: "Une terre forte.\nUne huile fraîche.",
+      items: {
+        groves: { label: "Variétés d'olives", text: "Les olives sont cueillies à la main à maturité optimale et transportées en caisses ajourées, pour garder le fruit frais." },
+        mill: { label: "Température maximale de trituration", text: "Trituration à froid dans les heures qui suivent la récolte, dans notre moulin et chez des moulins partenaires de confiance." },
+        storage: { value: "Toute l'année", label: "Approvisionnement stable", text: "Des cuves en inox à température contrôlée et une filtration douce protègent le goût de l'huile." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Notre histoire",
     title: "Trois mille ans d'huile d'olive tunisienne, quatre générations de notre famille",
@@ -56,30 +93,48 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Oliveraies et moulin",
-    title: "Nos oliveraies, notre moulin, nos cuves : une seule source",
+    title: "Nos oliveraies, notre moulin, nos cuves",
     lead: "En plus de nos oliveraies et de notre moulin dans la région de Sfax, nous travaillons l'huile d'olive de toute la Tunisie. Chaque lot conserve la trace de son origine.",
     grovesTitle: "Les oliveraies",
-    grovesText: "1 500 hectares de plantations dans la région de Sfax, l'une des plus grandes forêts d'oliviers au monde. Les olives sont cueillies à la main à maturité optimale et transportées en caisses ajourées.",
     varietiesTitle: "Nos variétés",
     millTitle: "Le moulin",
-    millText: "Les olives sont triturées à froid, à 27 °C ou moins, dans les heures qui suivent la récolte. Notre capacité d'extraction est de 180 tonnes par jour, complétée par des moulins partenaires de confiance.",
     storageTitle: "Le stockage",
-    storageText: "900 tonnes de cuves en inox sous atmosphère à température contrôlée, avec une filtration douce, pour un approvisionnement stable toute l'année.",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "Vous recherchez une *huile d’olive authentique* en grandes quantités ?",
+    intro: "OLIVED est votre partenaire de confiance pour vous approvisionner en huile d’olive en vrac d’exception, directement depuis la Méditerranée, au cœur des oliveraies fertiles de Tunisie.",
+  },
+
+  quality: {
+    vision: "Chaque étape de notre production est soigneusement contrôlée pour garantir la qualité de notre huile d'olive, conformément aux *normes internationales les plus strictes*.",
+    commitment: "Notre laboratoire est reconnu par le Conseil oléicole international (COI), et toute l'huile d'olive exportée est vérifiée et certifiée par l'ONH.",
+    standardsTitle: "Certifications et normes de qualité",
+    standardsText: "OLIVED applique les *normes de qualité les plus exigeantes*. Notre laboratoire est certifié par le Conseil oléicole international (COI), et chaque litre d'huile d'olive exporté est vérifié et certifié par l'ONH.",
+    labsTitle: "Des partenariats avec des laboratoires de référence",
+    labsText: "Chez OLIVED, la qualité *ne se négocie pas*. Nous travaillons en partenariat officiel avec trois laboratoires reconnus. SGS analyse chaque produit avant l'export, sur des échantillons prélevés par un tiers indépendant. Oléa Conseil déguste et sélectionne nos huiles et confirme leur profil aromatique. TTS Monastir supervise tous les contrôles de sécurité, pour que chaque goutte réponde à des normes strictes de qualité et de sécurité.",
+    millsTitle: "Des moulins partenaires de confiance",
+    millsText: "En plus de notre propre production, OLIVED travaille avec des moulins partenaires de confiance qui partagent notre engagement pour la qualité et la durabilité. Ils élargissent notre offre avec les mêmes exigences de traçabilité et d'authenticité : chaque goutte qui porte le nom OLIVED garde le vrai goût de la Tunisie.",
+  },
+
   qualityCertifications: {
     eyebrow: "Certifications",
     items: {
       ioc: "Notre laboratoire interne est reconnu par le Conseil oléicole international, l'organisme intergouvernemental qui fixe la norme commerciale de l'huile d'olive.",
       onh: "Toute l'huile d'olive que nous exportons est vérifiée et certifiée par l'Office national de l'huile de Tunisie.",
-      fda: "Nos installations sont enregistrées auprès de la Food and Drug Administration des États-Unis.",
       euOrganic: "Notre huile d'olive vierge extra biologique est certifiée selon le règlement biologique de l'UE.",
       usdaOrganic: "Notre huile d'olive vierge extra biologique est certifiée selon le National Organic Program de l'USDA.",
+      iso22000: "Notre système de management de la sécurité des aliments est certifié ISO 22000.",
+      bio: "Notre huile d'olive biologique porte le label Bio.",
+      halal: "Notre huile d'olive est certifiée Halal.",
     },
     labs: {
       sgs: "Analyse chaque produit avant l'export, avec un échantillonnage réalisé par des tiers pour garantir l'impartialité.",
       olea: "Déguste et sélectionne nos huiles d'olive et confirme leurs profils aromatiques.",
       tts: "Supervise les contrôles de sécurité sanitaire.",
     },
+    verifyTitle: "Vérification en laboratoire",
+    verifyText: "Chaque lot est analysé et vérifié par des laboratoires accrédités pour garantir sa sécurité et sa qualité.",
   },
   qualityLaboratory: {
     eyebrow: "Laboratoire et analyses",
@@ -98,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "Médiane du défaut", meaning: "Un jury de dégustation entraîné ne trouve aucun défaut sensoriel." },
       fruity: { name: "Médiane du fruité", meaning: "Le jury perçoit le fruit d'olives fraîches." },
     },
-    processTitle: "Nos contrôles qualité",
+    numbersTitle: "L’extra vierge, en chiffres",
+    groups: { fruit: "Qualité du fruit", oxidation: "Fraîcheur et oxydation", panel: "Jury de dégustation" },
   },
   qualityTraceability: {
     eyebrow: "Traçabilité",
     title: "Chaque litre traçable, de la parcelle à la bouteille",
     lead: "Nous suivons l'huile de l'oliveraie à votre expédition. Chaque lot conserve ses relevés, ses analyses et ses documents de la récolte à l'export.",
     chainTitle: "La chaîne de responsabilité",
+    sourceTitle: "L’avantage de la source unique",
+    sourceText: "Notre philosophie de source unique nous assure la maîtrise complète du processus de production. Récoltée, triturée, conditionnée et livrée directement par nous, notre huile d’olive offre une traçabilité complète et une qualité constante, année après année.",
+    source: { harvested: "Récoltée", crushed: "Triturée", packaged: "Conditionnée", delivered: "Livrée" },
+    commitTitle: "Notre engagement",
+    commitments: ["Sécurité alimentaire", "Traçabilité complète", "Conformité aux normes", "Satisfaction client"],
+    promise: "Olived s’engage à vous fournir une huile d’olive d’une qualité rare, produite selon les bonnes pratiques et dans le respect des normes internationales.",
+    standardsTitle: "Normes",
+    standards: ["Analyses de laboratoire selon les normes internationales.", "Des spécifications conformes aux critères des grands pays importateurs.", "Le respect de la réglementation des pays importateurs.", "L’amélioration continue de nos procédés."],
   },
   qualityDocuments: {
     eyebrow: "Documents",
     title: "Les documents que demandent vos acheteurs, importateurs et auditeurs",
-    lead: "Une seule bibliothèque pour les documents techniques et d'export. Chacun indique s'il se télécharge ou s'il se demande.",
+    lead: "Une seule bibliothèque pour les documents techniques et d'export. Demandez celui qu'il vous faut et notre équipe vous l'envoie.",
     items: {
       specSheet: { name: "Fiche technique", text: "Catégorie, spécifications chimiques et sensorielles de l'huile proposée." },
       coa: { name: "Certificat d'analyse", text: "Les valeurs mesurées d'un lot, par notre laboratoire et SGS." },
       organicCert: { name: "Certificat biologique", text: "Certification EU Organic et USDA NOP de l'huile d'olive vierge extra biologique." },
-      fdaRegistration: { name: "Enregistrement FDA", text: "L'enregistrement de nos installations auprès de la FDA des États-Unis." },
       dossier: { name: "Dossier de certification", text: "Documentation COI et ONH avec rapports de laboratoire, en un seul dossier." },
       originCert: {
         name: "Certificat d'origine",
@@ -437,7 +500,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "Le catalogue et les fiches techniques, en libre téléchargement. Certificats et documents de lot envoyés sur demande.",
     catalogue: "Catalogue 2026",
     catalogueText: "La maison, la gamme ORZETA, les formats et le vrac. Les prix accompagnent votre devis.",
     specSheet: "Fiche technique · {grade}",
@@ -498,11 +560,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "Reconnaissance du laboratoire",
         control: "Contrôle officiel à l'export",
-        registration: "Enregistrement du site",
         certification: "Certification biologique",
+        foodSafety: "Sécurité des aliments",
+        halal: "Certification Halal",
         testing: "Analyses et inspections indépendantes",
       },
-      note: "L'enregistrement FDA n'est pas une approbation du produit. Les certificats sont envoyés sur demande.",
+      note: "Les certificats et documents sont envoyés sur demande.",
       capacityNote: "Ces chiffres sont des capacités, pas un stock. Nous confirmons l'huile disponible pour chaque demande.",
     },
     grove: {

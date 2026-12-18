@@ -101,9 +101,11 @@ export const formatSize = (ml: number) => (ml >= 1000 ? `${ml / 1000} L` : `${ml
 export const certifications = [
   { id: "ioc", name: "International Olive Council (IOC)", url: "https://www.internationaloliveoil.org/" },
   { id: "onh", name: "Office National de l'Huile (ONH)", url: "http://www.onh.com.tn/" },
-  { id: "fda", name: "U.S. Food and Drug Administration (FDA)", url: "https://www.fda.gov/" },
   { id: "euOrganic", name: "EU Organic", url: "https://agriculture.ec.europa.eu/farming/organic-farming_en" },
   { id: "usdaOrganic", name: "USDA Organic (NOP)", url: "https://www.ams.usda.gov/about-ams/programs-offices/national-organic-program" },
+  { id: "iso22000", name: "ISO 22000", url: "https://www.iso.org/standard/65464.html" },
+  { id: "bio", name: "Bio / Organic", url: null },
+  { id: "halal", name: "Halal", url: null },
 ] as const;
 export type CertificationId = (typeof certifications)[number]["id"];
 

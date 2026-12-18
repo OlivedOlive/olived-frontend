@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "Bio-Einkäufer", description: "EU- und USDA-bio-zertifiziertes tunesisches natives Olivenöl extra, lose, unter Ihrer Marke oder als ORZETA Organic." },
     maisonHistory: { name: "Geschichte", description: "Von den Phöniziern bis zu vier Generationen unserer Familie: die Geschichte hinter dem tunesischen Olivenöl von OLIVED." },
     maisonGroves: { name: "Haine & Mühle", description: "1.500 ha Plantagen in der Region Sfax, Kaltextraktion wenige Stunden nach der Ernte und 900 t Edelstahllager." },
-    qualityCertifications: { name: "Zertifizierungen", description: "IOC-anerkanntes Labor, ONH-geprüfte Exporte, FDA-Registrierung sowie EU- und USDA-Bio-Zertifizierung." },
+    qualityCertifications: { name: "Zertifizierungen", description: "ISO 22000, EU- und USDA-Bio, Bio- und Halal-Zertifizierung, ein IOC-zertifiziertes Labor und ONH-geprüfte Exporte." },
     qualityLaboratory: { name: "Labor & Analysen", description: "Was wir in jeder Charge nativen Olivenöls extra messen, was jeder Wert bedeutet und welche unabhängigen Labore dahinterstehen." },
     qualityTraceability: { name: "Rückverfolgbarkeit", description: "Eine lückenlose Kette vom Hain bis zu Ihrer Lieferung: Ernte, Pressung, Lagerung, Analyse und Export." },
-    qualityDocuments: { name: "Dokumente", description: "Spezifikationsblätter, Analyse- und Zertifizierungsunterlagen sowie Exportdokumente: was zum Download bereitsteht und was wir auf Anfrage senden." },
+    qualityDocuments: { name: "Dokumente", description: "Spezifikationsblätter, Analyse- und Zertifikatsunterlagen sowie Exportdokumente, alle auf Anfrage." },
     bulkFormats: { name: "Versandformate", description: "Fässer, Karton- und IBC-Container, Flexitanks, Tankwagen und Massengutschiffe: welches Format zu Ihrer Menge passt." },
     bulkBuying: { name: "So kaufen Sie", description: "Von der Anfrage bis zur Lieferung in vier Schritten, mit Mustern, Spezifikationen und Exportdokumenten." },
     packagedDistributors: { name: "Vertriebspartnerschaft", description: "Für Unternehmen, die ORZETA in einem Gebiet vertreten und vertreiben möchten: Optionen, Verkaufsunterstützung und Lieferung." },
@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "Optionale Online-Etikettengestaltung mit Marktvorlagen, automatischen Erstprüfungen und 3D-Vorschau. Für ein Angebot nicht nötig." },
     privateLabelMarkets: { name: "Kennzeichnung nach Land", description: "Was ein Olivenöletikett in 25 Ländern zeigen muss, und die Vorlagen, die OLIVED Studio für jedes Land bereithält." },
   },
+  company: {
+    vision: "Bei OLIVED ist es unsere Vision, tunesisches Olivenöl zu einer *weltweit führenden Marke* zu machen und das reiche Erbe unseres Landes mit Stolz zu vertreten.",
+    commitment: "Wir stehen für außergewöhnliche Qualität, von unseren Hainen bis auf Ihren Tisch, mit nachhaltigen Methoden, bewährten Traditionen und moderner Innovation.",
+    figures: {
+      name: "Zahlen und Fakten",
+      text: "Vom Hain bis zu Ihrem Markt: unsere Kapazität, Schritt für Schritt.",
+      title: "Die Stärke hinter\njedem Auftrag.",
+      items: {
+        hectares: { verb: "Wir bauen an", label: "Hektar", text: "Plantagen in einem der größten Olivenwälder der Welt." },
+        extraction: { verb: "Wir pressen", label: "Tonnen pro Tag", text: "Extraktionskapazität, damit Oliven in wenigen Stunden verarbeitet sind." },
+        storage: { verb: "Wir lagern", label: "Tonnen Lagerung", text: "Edelstahltanks bei geregelter Temperatur." },
+        tonnes: { verb: "Wir produzieren", label: "Tonnen pro Jahr", text: "Olivenöl für Importeure, Distributoren und Marken." },
+        countries: { verb: "Wir exportieren", label: "Länder", text: "Nordamerika, Europa, Golfregion, Asien und Ozeanien." },
+      },
+    },
+    story: {
+      name: "Unsere Geschichte",
+      text: "Von einer Olivenbauernfamilie zum internationalen Exporteur.",
+      title: "Tiefe Wurzeln.\nWeltweit präsent.",
+      items: {
+        family: { label: "Wurzeln der Familie", text: "Unsere Familie beginnt mit dem Olivenanbau in der Region Sfax." },
+        founded: { label: "Gründung von OLIVED", text: "Unser Olivenöl geht in die Welt." },
+        generations: { label: "Generationen", text: "Dasselbe Können, weitergegeben bei jeder Ernte." },
+      },
+    },
+    groves: {
+      name: "Haine und Mühle",
+      text: "Wo die Oliven wachsen, wie sie gepresst werden und wo das Öl lagert.",
+      title: "Starkes Land.\nFrisches Öl.",
+      items: {
+        groves: { label: "Olivensorten", text: "Die Oliven werden bei optimaler Reife von Hand gepflückt und in belüfteten Kisten transportiert, damit sie frisch bleiben." },
+        mill: { label: "Höchste Temperatur beim Pressen", text: "Kaltpressung wenige Stunden nach der Ernte, in unserer Mühle und bei bewährten Partnermühlen." },
+        storage: { value: "Ganzjährig", label: "Stabile Versorgung", text: "Edelstahltanks bei geregelter Temperatur und schonende Filtration schützen den Geschmack des Öls." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "Unsere Geschichte",
     title: "Dreitausend Jahre tunesisches Olivenöl, vier Generationen unserer Familie",
@@ -56,30 +93,48 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "Haine & Mühle",
-    title: "Unsere Haine, unsere Mühle, unsere Tanks: eine Quelle",
+    title: "Unsere Haine, unsere Mühle, unsere Tanks",
     lead: "Neben unseren eigenen Hainen und unserer Mühle in der Region Sfax arbeiten wir mit Olivenöl aus ganz Tunesien. Jede Charge behält den Nachweis ihrer Herkunft.",
     grovesTitle: "Die Haine",
-    grovesText: "1.500 Hektar Plantagen in der Region Sfax, einem der größten Olivenwälder der Welt. Die Oliven werden bei optimaler Reife von Hand gepflückt und in belüfteten Kisten transportiert.",
     varietiesTitle: "Unsere Sorten",
     millTitle: "Die Mühle",
-    millText: "Die Oliven werden innerhalb weniger Stunden nach der Ernte bei höchstens 27 °C kalt gepresst. Unsere Extraktionskapazität beträgt 180 Tonnen pro Tag, ergänzt durch bewährte Partnermühlen.",
     storageTitle: "Lagerung",
-    storageText: "900 Tonnen Edelstahltanks in temperaturgeregelter Atmosphäre, mit schonender Filtration, für eine stabile Versorgung das ganze Jahr.",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "Sie suchen *authentisches Olivenöl* in großen Mengen?",
+    intro: "OLIVED ist Ihr verlässlicher Partner für den Einkauf von erstklassigem Olivenöl als Bulkware, direkt aus dem Mittelmeerraum – aus dem Herzen der fruchtbaren Olivenhaine Tunesiens.",
+  },
+
+  quality: {
+    vision: "Jeder Schritt unserer Produktion wird sorgfältig kontrolliert, um die Qualität unseres Olivenöls nach den *strengsten internationalen Standards* zu garantieren.",
+    commitment: "Unser Labor ist vom Internationalen Olivenrat (IOC) anerkannt, und alles exportierte Olivenöl wird vom ONH geprüft und zertifiziert.",
+    standardsTitle: "Qualitätszertifikate & Standards",
+    standardsText: "OLIVED arbeitet nach den *höchsten Qualitätsstandards*. Unser Labor ist vom Internationalen Olivenrat (IOC) zertifiziert, und jeder Liter Olivenöl, den wir exportieren, wird vom ONH geprüft und zertifiziert.",
+    labsTitle: "Partnerschaften mit führenden Laboren",
+    labsText: "Bei OLIVED ist Qualität *nicht verhandelbar*. Wir arbeiten in offizieller Partnerschaft mit drei anerkannten Laboren. SGS analysiert jedes Produkt vor dem Export, die Proben nimmt ein unabhängiger Dritter. Oléa Conseil verkostet und wählt unsere Olivenöle aus und bestätigt ihr Geschmacksprofil. TTS Monastir überwacht alle Sicherheitskontrollen, damit jeder Tropfen strenge Qualitäts- und Sicherheitsstandards erfüllt.",
+    millsTitle: "Vertrauenswürdige Partnermühlen",
+    millsText: "Neben unserer eigenen Produktion arbeitet OLIVED mit vertrauenswürdigen Partnermühlen, die unseren Anspruch an Qualität und Nachhaltigkeit teilen. Sie erweitern unser Angebot nach denselben strengen Standards für Rückverfolgbarkeit und Echtheit, damit jeder Tropfen mit dem Namen OLIVED den wahren Geschmack Tunesiens trägt.",
+  },
+
   qualityCertifications: {
     eyebrow: "Zertifizierungen",
     items: {
       ioc: "Unser hauseigenes Labor ist vom Internationalen Olivenrat anerkannt, dem zwischenstaatlichen Gremium, das die Handelsnorm für Olivenöl festlegt.",
       onh: "Alles Olivenöl, das wir exportieren, wird vom tunesischen Nationalen Ölamt geprüft und zertifiziert.",
-      fda: "Unsere Anlagen sind bei der US-amerikanischen Food and Drug Administration registriert.",
       euOrganic: "Unser natives Bio-Olivenöl extra ist nach der EU-Öko-Verordnung zertifiziert.",
       usdaOrganic: "Unser natives Bio-Olivenöl extra ist nach dem National Organic Program des USDA zertifiziert.",
+      iso22000: "Unser Managementsystem für Lebensmittelsicherheit ist nach ISO 22000 zertifiziert.",
+      bio: "Unser Bio-Olivenöl trägt das Bio-Siegel.",
+      halal: "Unser Olivenöl ist Halal-zertifiziert.",
     },
     labs: {
       sgs: "Analysiert jedes Produkt vor dem Export; die Proben nehmen Dritte, um Unparteilichkeit zu sichern.",
       olea: "Verkostet und wählt unsere Olivenöle aus und bestätigt ihr Geschmacksprofil.",
       tts: "Überwacht die Kontrollen der Lebensmittelsicherheit.",
     },
+    verifyTitle: "Prüfung im Labor",
+    verifyText: "Jede Charge wird von akkreditierten Laboren geprüft, um Sicherheit und Qualität zu garantieren.",
   },
   qualityLaboratory: {
     eyebrow: "Labor & Analysen",
@@ -98,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "Median der Fehler", meaning: "Ein geschultes Verkostungspanel findet keinen sensorischen Fehler." },
       fruity: { name: "Median der Fruchtigkeit", meaning: "Das Panel schmeckt die Frucht frischer Oliven." },
     },
-    processTitle: "Unsere Qualitätskontrollen",
+    numbersTitle: "Nativ extra, in Zahlen",
+    groups: { fruit: "Qualität der Frucht", oxidation: "Frische und Oxidation", panel: "Verkostungspanel" },
   },
   qualityTraceability: {
     eyebrow: "Rückverfolgbarkeit",
     title: "Jeder Liter rückverfolgbar, von der Parzelle bis zur Flasche",
     lead: "Wir begleiten das Öl vom Hain bis zu Ihrer Lieferung. Jede Charge behält ihre Aufzeichnungen, Analysen und Dokumente von der Ernte bis zum Export.",
     chainTitle: "Die lückenlose Kette",
+    sourceTitle: "Der Vorteil einer einzigen Quelle",
+    sourceText: "Unser Prinzip der einzigen Quelle gibt uns die volle Kontrolle über die Produktion. Von uns selbst geerntet, gemahlen, abgefüllt und geliefert, ist unser Olivenöl lückenlos rückverfolgbar und Jahr für Jahr von gleichbleibender Qualität.",
+    source: { harvested: "Geerntet", crushed: "Gemahlen", packaged: "Abgefüllt", delivered: "Geliefert" },
+    commitTitle: "Unser Versprechen",
+    commitments: ["Lebensmittelsicherheit", "Lückenlose Rückverfolgbarkeit", "Einhaltung der Normen", "Kundenzufriedenheit"],
+    promise: "Olived liefert Ihnen ein Olivenöl von seltener Qualität, hergestellt nach guter Praxis und im Einklang mit internationalen Normen.",
+    standardsTitle: "Normen",
+    standards: ["Laboranalysen nach internationalen Normen.", "Spezifikationen nach den Kriterien der großen Importländer.", "Einhaltung der Vorschriften der Importländer.", "Laufende Verbesserung unserer Abläufe."],
   },
   qualityDocuments: {
     eyebrow: "Dokumente",
     title: "Die Dokumente, die Ihre Einkäufer, Importeure und Auditoren verlangen",
-    lead: "Eine Bibliothek für technische Dokumente und Exportdokumente. Bei jedem steht, ob Sie es herunterladen oder anfordern können.",
+    lead: "Eine Bibliothek für technische Unterlagen und Exportdokumente. Fordern Sie das gewünschte Dokument an, und unser Team sendet es Ihnen.",
     items: {
       specSheet: { name: "Spezifikationsblatt", text: "Güteklasse, chemische und sensorische Spezifikation des angebotenen Öls." },
       coa: { name: "Analysezertifikat", text: "Die gemessenen Werte einer Charge, von unserem Labor und SGS." },
       organicCert: { name: "Bio-Zertifikat", text: "EU-Bio- und USDA-NOP-Zertifizierung für natives Bio-Olivenöl extra." },
-      fdaRegistration: { name: "FDA-Registrierung", text: "Die Registrierung unserer Anlagen bei der US-FDA." },
       dossier: { name: "Zertifizierungsdossier", text: "IOC- und ONH-Unterlagen mit Laborberichten, in einer Datei." },
       originCert: {
         name: "Ursprungszeugnis",
@@ -437,7 +500,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "Katalog und Spezifikationsblätter zum freien Download. Zertifikate und Chargendokumente senden wir auf Anfrage.",
     catalogue: "Katalog 2026",
     catalogueText: "Das Haus, die ORZETA-Linie, Formate und Bulk-Lieferung. Preise erhalten Sie mit Ihrem Angebot.",
     specSheet: "Spezifikationsblatt · {grade}",
@@ -498,11 +560,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "Anerkennung des Labors",
         control: "Amtliche Exportkontrolle",
-        registration: "Registrierung des Betriebs",
         certification: "Bio-Zertifizierung",
+        foodSafety: "Lebensmittelsicherheit",
+        halal: "Halal-Zertifizierung",
         testing: "Unabhängige Prüfung und Inspektion",
       },
-      note: "Die FDA-Registrierung ist keine Produktzulassung. Zertifikate senden wir auf Anfrage.",
+      note: "Zertifikate und Dokumente senden wir auf Anfrage.",
       capacityNote: "Diese Zahlen sind Kapazitäten, keine Bestände. Das verfügbare Öl bestätigen wir für jede Anfrage.",
     },
     grove: {

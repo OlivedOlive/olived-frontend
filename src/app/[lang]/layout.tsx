@@ -6,7 +6,6 @@ import { Header } from "@/components/layout/Header";
 import { RouteShell } from "@/components/layout/RouteShell";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteDock } from "@/components/site/QuoteDock";
-import { commercial } from "@/content/commercial";
 import { getSiteCopy } from "@/content/copy";
 import { buildSearchIndex } from "@/lib/search";
 import { SiteJsonLd } from "@/components/site/SiteJsonLd";
@@ -93,7 +92,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
               suggested: [
                 `${localizeHref(locale, "/")}#quote`,
                 ...["/bulk-olive-oil", "/packaged-products", "/private-label", "/global-export", "/quality"].map((p) => localizeHref(locale, p)),
-                commercial.catalogue.href,
+                `${localizeHref(locale, "/quality/certifications")}#catalogue`,
               ],
             }}
           />

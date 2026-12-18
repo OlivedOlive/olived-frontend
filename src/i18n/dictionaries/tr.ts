@@ -15,12 +15,12 @@ const tr: Dictionary = {
     maison: {
       title: "Notre Maison — Miras ve vizyon | OLIVED Tunus zeytinyağı",
       description:
-        "Maison OLIVED’i keşfedin: binlerce yıllık bir miras, tek kaynak felsefesi ve uluslararası mükemmellik üzerine kurulmuş bir Tunus evi.",
+        "OLIVED, Tunus natürel sızma zeytinyağı üretir ve ihraç eder: dökme, ORZETA markamızla veya kendi markanızla.",
     },
     quality: {
       title: "Kalite sertifikaları ve standartlar",
       description:
-        "OLIVED kalite sertifikaları: Uluslararası Zeytin Konseyi (UZK), ONH, FDA kaydı ve SGS, Oléa Conseil ve TTS Monastir laboratuvarlarıyla iş birlikleri.",
+        "OLIVED kalite sertifikaları: ISO 22000, AB ve USDA Organik, Bio, Helal, Uluslararası Zeytin Konseyi (IOC), ONH ve SGS, Oléa Conseil ve TTS Monastir ile laboratuvar ortaklıkları.",
     },
     bulk: {
       title: "Profesyonel alıcılar için dökme zeytinyağı | OLIVED Tunus",
@@ -56,6 +56,8 @@ const tr: Dictionary = {
       quality: "Kalite",
       bulk: "Dökme zeytinyağı",
       packaged: "ORZETA Distribütörlüğü",
+      brands: "Markalarımız",
+      label: "Özel marka",
       privateLabel: "Özel marka üretimi",
       orzeta: "ORZETA",
       contact: "İletişim",
@@ -97,9 +99,6 @@ const tr: Dictionary = {
         "Aile mirası",
         "Uluslararası ihracat",
       ],
-    },
-    fullbleed: {
-      title: "Tunus’taki zeytinliklerimizden dünya pazarlarına, her adımda kontrollü.",
     },
     journey: {
       eyebrow: "İzlenebilirlik",
@@ -246,69 +245,18 @@ const tr: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "Bir Tunus evi.\n*Dünyanın en seçkin sofraları için.*",
-      scroll: "Maison’u keşfedin",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "Kuşaklar boyunca\n*kurulan bir ev*",
-      body: "2006’da Sfaks bölgesinde kurulan OLIVED, dört kuşak boyunca tamamen entegre, tek kaynaklı bir model oluşturdu: kendi zeytinliklerimizden sıkıma, kontrollü depolamaya ve dünya çapında dağıtıma.",
-    },
     figures: ["Kuruluş", "Kuşak", "Hektar", "Ülke"],
     heritage: {
       imageAlt: "Asırlık zeytin ağaçları — Sfaks bölgesi, Tunus",
-      caption: "Sfaks bölgesi · Tunus · Antik çağdan beri",
-      label: "Patrimoine Tunisien",
-      title: "Bir\n*medeniyet* toprağı",
-      poem: "Binlerce yıldır\nzeytin ağacı bu toprağa biçim veriyor.\n\nTarım olarak değil,\nkültür olarak.",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Tunus Picholine’i",
-      facts: [
-        "Tunus, dünyanın önde gelen zeytinyağı ihracatçıları arasında.",
-        "Ülke genelinde **80 milyonu aşkın zeytin ağacı**.",
-        "Ekilebilir arazinin yaklaşık **%30**’u zeytinliğe ayrılmış.",
-        "**Chemlali**: yumuşaklık ve aromatik zenginlik, yüksek polifenol içeriğiyle.",
-        "**Chetoui**: zarif bir acılık, yine polifenol açısından zengin.",
-      ],
-    },
-    philosophy: {
-      eyebrow: "Tek kaynak felsefesi",
-      title: "Köken bilindiğinde,\n*gerisi kendiliğinden gelir.*",
-      sub: "Her partiyi hasattan sevkiyata kadar izliyoruz: her litre zeytinlikten şişeye izlenebilir.",
-      primary: "Sunum isteyin",
-      secondary: "Kalitelerimizi keşfedin",
     },
     final: {
-      stats: ["ha plantasyon", "ton yıllık üretim", "ton/gün sıkım"],
       title: "OLIVED ile\n*çalışın*",
       sub: "Dökme alıcılar, distribütörler ve marka ortakları için.",
     },
   },
 
   quality: {
-    hero: {
-      eyebrow: "Sertifikalar",
-      title: "Kalite sertifikaları ve standartlar",
-      lead: "OLIVED en yüksek kalite standartlarına uyar. Laboratuvarımız Uluslararası Zeytin Konseyi (UZK) tarafından tanınmıştır ve ihraç edilen tüm zeytinyağı ONH tarafından doğrulanıp sertifikalandırılır. Tesislerimiz ayrıca FDA’ya kayıtlıdır; bu da ürünlerimizin güvenliğini ve kalitesini güvence altına alır.",
-    },
-    lab: {
-      imageAlt: "Laboratuvarda numune analizi",
-      eyebrow: "Laboratuvar ortakları",
-      title: "Kaliteye bağlılık: önde gelen laboratuvarlarla iş birlikleri",
-      text: "**OLIVED**’de kalite pazarlık konusu değildir. Zeytinyağımızın en yüksek standartlarda olması için çok saygın üç laboratuvarla resmî iş birliğimiz var. **SGS**, ihracattan önce tüm ürünlerin kapsamlı analizini yapar; tarafsızlık için numuneler üçüncü taraflarca alınır. **Oléa Conseil**, yağlarımızın tadımı ve seçiminde uzmandır ve lezzet profillerinin mükemmelliğini doğrular. Ayrıca **TTS Monastir** tüm gıda güvenliği kontrollerini denetler; böylece her damla sıkı kalite ve güvenlik standartlarını karşılar. Bu iş birlikleri, güvenebileceğiniz premium bir zeytinyağı sunma konusundaki sarsılmaz kararlılığımızı yansıtır.",
-    },
-    mills: {
-      eyebrow: "Tedarik ağı",
-      title: "Güvenilir ortak yağhanelerle iş birliği",
-      lead: "Kendi üretimimizin yanı sıra **OLIVED**, kaliteye ve sürdürülebilirliğe aynı bağlılığı paylaşan güvenilir ortak yağhanelerle çalışır. Bu iş birlikleri, izlenebilirlik, özgünlük ve mükemmellik konusundaki aynı sıkı standartları koruyarak ürün yelpazemizi genişletmemizi sağlar. Bu yağhanelerle yakından çalışarak, **OLIVED** adını taşıyan her damla zeytinyağının geleneğe, yeniliğe ve Tunus’un eşsiz lezzetine olan bağlılığımızı yansıtmasını sağlıyoruz.",
-      slides: [
-        "Hasat ağından yeni toplanmış zeytinleri elle ayıklama",
-        "Ortak yağhane çalışanları zeytinlikte hasatta",
-        "Sıkıma hazır, yeni toplanmış zeytin kasası",
-        "Dalda olgun zeytinleri elle seçme",
-      ],
-    },
     process: {
       eyebrow: "Sürecimiz",
       title: "Hasattan şişeye kontrollü bir süreç",
@@ -328,7 +276,6 @@ const tr: Dictionary = {
     cta: {
       title: "Sertifika dosyamızı isteyin",
       text: "UZK ve ONH belgeleri ile laboratuvar raporları, talep üzerine gönderilir.",
-      secondary: "Kaliteleri inceleyin",
     },
   },
 
@@ -336,7 +283,7 @@ const tr: Dictionary = {
     hero: {
       eyebrow: "Yağınızı seçin",
       title: "Doğru zeytinyağını bulun",
-      lead: "Tunus zeytinliklerinin kalbinden gelen, konvansiyonel ve organik premium dökme natürel sızma zeytinyağı; geniş depolama kapasitesi ve esnek teslimat çözümleriyle.",
+      lead: "Zeytinyağlarımızın eşsiz nitelikleri, geniş depolama kapasitemiz, esnek teslimat çözümlerimiz ve geniş ambalaj seçeneklerimiz OLIVED’i Tunus’un önde gelen zeytinyağı tedarikçi ve ihracatçılarından biri yaptı.",
     },
     tabsLabel: "Zeytinyağı sınıfı",
     conventional: {
@@ -697,13 +644,6 @@ const tr: Dictionary = {
       ],
       imageAlt: "Hasatta yeni toplanmış zeytinleri ayıklayan bir el",
     },
-  },
-
-  carousel: {
-    label: "Ortak yağhaneler",
-    previous: "Önceki görsel",
-    next: "Sonraki görsel",
-    slideOf: "{n} / {total}",
   },
 
   form: {

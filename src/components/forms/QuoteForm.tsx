@@ -77,6 +77,8 @@ const msSince = (start: number) => Date.now() - start;
 export function QuoteForm({
   source,
   defaultType,
+  only,
+  defaultTopic,
   t,
   q,
   b,
@@ -87,6 +89,10 @@ export function QuoteForm({
 }: {
   source: EnquirySource;
   defaultType?: Interest;
+  /** A page that takes one kind of enquiry (the bulk page): the form asks no category. */
+  only?: Interest;
+  /** The subject a page writes for the buyer, unless the address brings one. */
+  defaultTopic?: string;
   t: FormText;
   q: QuoteText;
   b: SiteCopy["business"]["form"];
@@ -102,8 +108,8 @@ export function QuoteForm({
   const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
   const linked = new URLSearchParams(search);
   const { values, file } = useFormDraft(search);
-  const topic = linked.get("topic")?.slice(0, 200);
-  const type = TYPES.find((v) => v === linked.get("interest")) ?? defaultType ?? null;
+  const topic = (linked.get("topic") ?? defaultTopic)?.slice(0, 200);
+  const type = only ?? TYPES.find((v) => v === linked.get("interest")) ?? defaultType ?? null;
   const product = linked.get("product");
   const prefill: FormValues = {
     organicPreference: linked.get("grade") ?? "",
@@ -163,7 +169,8 @@ export function QuoteForm({
     kind: "select",
     name: "organicPreference",
     label: t.organicPreference,
-    choices: CATEGORIES.map((v) => ({ value: v, label: `${opt("Extra Virgin Olive Oil")} · ${opt(v)}` })),
+    // The bulk page is all extra virgin: its buttons say only the category.
+    choices: CATEGORIES.map((v) => ({ value: v, label: only ? opt(v) : `${opt("Extra Virgin Olive Oil")} · ${opt(v)}` })),
   };
   const destination: FieldDef = { kind: "text", name: "destination", label: t.destinationCountry, placeholder: t.countryPlaceholder, max: 120 };
   const requiredBy: FieldDef = { kind: "month", name: "requiredBy", label: q.requiredBy };
@@ -534,7 +541,7 @@ export function QuoteForm({
   return (
     <>
       {/* Kept in the page behind the summary, so going back finds every answer, the file included. */}
-      <form ref={formRef} onSubmit={review} noValidate className="quote-form" hidden={!editing}>
+      <form ref={formRef} onSubmit={review} noValidate className={only ? "quote-form quote-only" : "quote-form"} hidden={!editing}>
         <input
           type="text"
           name="hp_ref_x7"
@@ -546,26 +553,28 @@ export function QuoteForm({
           className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0 [clip-path:inset(50%)]"
         />
 
-        <fieldset className="quote-step" aria-describedby={errors.interests ? id("interests-error") : undefined}>
-          <legend className="quote-step-title">
-            <span>1</span> {q.stepNeed}
-          </legend>
-          <div className="quote-types">
-            {TYPES.map((v) => (
-              <label key={v} className={type === v ? "quote-type is-on" : "quote-type"}>
-                <input type="radio" name="buyerType" value={v} checked={type === v} onChange={() => pickType(v)} />
-                <strong>{categories[v]}</strong>
-                <span>{typeText[v]}</span>
-              </label>
-            ))}
-          </div>
-          {errorText("interests")}
-        </fieldset>
+        {!only && (
+          <fieldset className="quote-step" aria-describedby={errors.interests ? id("interests-error") : undefined}>
+            <legend className="quote-step-title">
+              <span>1</span> {q.stepNeed}
+            </legend>
+            <div className="quote-types">
+              {TYPES.map((v) => (
+                <label key={v} className={type === v ? "quote-type is-on" : "quote-type"}>
+                  <input type="radio" name="buyerType" value={v} checked={type === v} onChange={() => pickType(v)} />
+                  <strong>{categories[v]}</strong>
+                  <span>{typeText[v]}</span>
+                </label>
+              ))}
+            </div>
+            {errorText("interests")}
+          </fieldset>
+        )}
 
         {type && (
           <fieldset className="quote-step">
             <legend className="quote-step-title">
-              <span>2</span> {q.stepProject}
+              <span>{only ? 1 : 2}</span> {q.stepProject}
             </legend>
             <div className="form-grid">{questions[type].map(question)}</div>
           </fieldset>
@@ -573,7 +582,7 @@ export function QuoteForm({
 
         <fieldset className="quote-step">
           <legend className="quote-step-title">
-            <span>{type ? 3 : 2}</span> {q.stepDetails}
+            <span>{only ? 2 : type ? 3 : 2}</span> {q.stepDetails}
           </legend>
           <div className="form-grid">
             {details.map(question)}

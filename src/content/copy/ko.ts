@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "유기농 바이어", description: "EU 및 USDA 유기농 인증 튀니지산 엑스트라 버진 올리브오일. 벌크, 귀사 브랜드 또는 ORZETA Organic으로." },
     maisonHistory: { name: "역사", description: "페니키아인부터 저희 가문의 4대까지, OLIVED 튀니지 올리브오일의 이야기." },
     maisonGroves: { name: "올리브 농장과 착유소", description: "스팍스 지역 1,500 ha 농장, 수확 후 몇 시간 안의 냉추출, 900 t 스테인리스 저장." },
-    qualityCertifications: { name: "인증", description: "IOC 인정 실험실, ONH 수출 검증, FDA 등록, EU 및 USDA 유기농 인증." },
+    qualityCertifications: { name: "인증", description: "ISO 22000, EU 및 USDA 유기농, Bio, 할랄 인증, IOC 인증 실험실, ONH 수출 검증." },
     qualityLaboratory: { name: "실험실과 분석", description: "엑스트라 버진 올리브오일의 모든 로트에서 무엇을 측정하는지, 각 수치의 의미, 그리고 이를 뒷받침하는 독립 실험실." },
     qualityTraceability: { name: "추적성", description: "농장에서 고객의 선적까지 하나의 관리 체계: 수확, 착유, 저장, 분석, 수출." },
-    qualityDocuments: { name: "문서", description: "규격서, 분석 및 인증 서류, 수출 서류: 다운로드 가능한 것과 요청 시 보내는 것을 구분해 안내합니다." },
+    qualityDocuments: { name: "문서", description: "규격서, 분석 및 인증 서류, 수출 서류를 모두 요청 시 보내 드립니다." },
     bulkFormats: { name: "선적 형태", description: "드럼, 카톤 토트와 IBC, 플렉시탱크, 탱크로리, 벌크선: 물량에 맞는 형태." },
     bulkBuying: { name: "구매 절차", description: "문의부터 선적까지 4단계, 샘플·사양·수출 서류와 함께." },
     packagedDistributors: { name: "유통 파트너십", description: "특정 지역에서 ORZETA를 대표하고 유통하려는 기업을 위한 안내: 옵션, 영업 지원, 공급." },
@@ -47,6 +47,43 @@ const copy: DeepPartial<SiteCopy> = {
     privateLabelStudio: { name: "OLIVED Studio", description: "선택형 온라인 라벨 디자인: 시장별 템플릿, 자동 1차 검사, 3D 미리보기. 견적 요청에는 필요하지 않습니다." },
     privateLabelMarkets: { name: "국가별 라벨 규정", description: "25개국에서 올리브오일 라벨에 표시해야 할 내용과 OLIVED Studio가 국가별로 준비한 템플릿." },
   },
+  company: {
+    vision: "OLIVED의 비전은 튀니지 올리브오일을 *세계를 선도하는 브랜드*로 끌어올리고, 우리 땅의 풍부한 유산을 자랑스럽게 알리는 것입니다.",
+    commitment: "지속 가능한 방식과 오랜 전통, 현대적 혁신으로 우리 농장에서 고객님의 식탁까지 탁월한 품질을 전하겠습니다.",
+    figures: {
+      name: "주요 수치",
+      text: "농장에서 고객님의 시장까지, 단계별로 보는 우리의 역량.",
+      title: "모든 주문을\n뒷받침하는 힘.",
+      items: {
+        hectares: { verb: "재배합니다", label: "헥타르", text: "세계 최대 올리브 숲 중 하나에 자리한 농장." },
+        extraction: { verb: "착유합니다", label: "톤 / 하루", text: "몇 시간 안에 착유할 수 있는 추출 능력." },
+        storage: { verb: "저장합니다", label: "톤 저장", text: "온도가 관리되는 스테인리스 탱크." },
+        tonnes: { verb: "생산합니다", label: "톤 / 연간", text: "수입업체, 유통업체, 브랜드를 위한 올리브오일." },
+        countries: { verb: "수출합니다", label: "개국", text: "북미, 유럽, 걸프, 아시아, 오세아니아." },
+      },
+    },
+    story: {
+      name: "우리 이야기",
+      text: "올리브 농가에서 국제 수출 기업으로.",
+      title: "깊은 뿌리.\n세계로 뻗은 길.",
+      items: {
+        family: { label: "가족의 뿌리", text: "우리 가족이 스팍스 지역에서 올리브 재배를 시작합니다." },
+        founded: { label: "OLIVED 설립", text: "우리 올리브오일이 세계로 나아가기 시작합니다." },
+        generations: { label: "세대", text: "수확할 때마다 이어지는 같은 기술." },
+      },
+    },
+    groves: {
+      name: "농장과 착유소",
+      text: "올리브가 자라고, 착유되고, 오일이 보관되는 곳.",
+      title: "강한 땅.\n신선한 오일.",
+      items: {
+        groves: { label: "올리브 품종", text: "올리브는 최적의 숙성 시점에 손으로 따고, 신선함을 지키기 위해 통풍 상자로 운반합니다." },
+        mill: { label: "최고 착유 온도", text: "수확 후 몇 시간 안에 자체 착유소와 신뢰할 수 있는 협력 착유소에서 냉압착합니다." },
+        storage: { value: "연중", label: "안정적인 공급", text: "온도가 관리되는 스테인리스 탱크와 부드러운 여과가 오일의 맛을 지킵니다." },
+      },
+    },
+  },
+
   maisonHistory: {
     eyebrow: "우리의 역사",
     title: "3천 년의 튀니지 올리브오일, 저희 가문의 4대",
@@ -56,30 +93,48 @@ const copy: DeepPartial<SiteCopy> = {
   },
   maisonGroves: {
     eyebrow: "올리브 농장과 착유소",
-    title: "자체 농장, 착유소, 탱크: 하나의 원산지",
+    title: "자체 농장, 착유소, 탱크",
     lead: "스팍스 지역의 자체 농원과 착유소와 함께, 튀니지 전역의 올리브오일을 다룹니다. 모든 로트는 원산지 기록을 보관합니다.",
     grovesTitle: "올리브 농장",
-    grovesText: "세계 최대 올리브 숲 중 하나인 스팍스 지역의 1,500헥타르 농장. 올리브는 최적의 숙성 시점에 손으로 따서 통풍 상자로 운반합니다.",
     varietiesTitle: "품종",
     millTitle: "착유소",
-    millText: "수확 후 몇 시간 안에 27 °C 이하에서 냉압착합니다. 하루 180톤의 추출 능력을 신뢰할 수 있는 협력 착유소가 보완합니다.",
     storageTitle: "저장",
-    storageText: "온도가 관리되는 환경의 900톤 스테인리스 탱크와 부드러운 여과로 연중 안정적으로 공급합니다.",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "*정통 올리브오일*을 대량으로 찾고 계신가요?",
+    intro: "OLIVED는 지중해 지역, 튀니지의 비옥한 올리브 농장 한가운데에서 프리미엄 벌크 올리브오일을 직접 조달하는 믿을 수 있는 파트너입니다.",
+  },
+
+  quality: {
+    vision: "생산의 모든 단계를 세심하게 관리하여 *가장 엄격한 국제 기준*에 따라 올리브오일의 품질을 보장합니다.",
+    commitment: "우리 실험실은 국제올리브협회(IOC)의 인정을 받았으며, 수출하는 모든 올리브오일은 ONH의 검증과 인증을 거칩니다.",
+    standardsTitle: "품질 인증 및 기준",
+    standardsText: "OLIVED는 *가장 높은 품질 기준*을 따릅니다. 우리 실험실은 국제올리브협회(IOC)의 인증을 받았으며, 수출하는 모든 올리브오일은 ONH의 검증과 인증을 거칩니다.",
+    labsTitle: "선도적인 실험실과의 파트너십",
+    labsText: "OLIVED에서 품질은 *타협할 수 없는 원칙*입니다. 우리는 공인된 세 곳의 실험실과 공식 파트너십을 맺고 있습니다. SGS는 수출 전 모든 제품을 분석하며, 시료는 독립된 제3자가 채취합니다. Oléa Conseil은 올리브오일을 시음하고 선별하여 풍미 특성을 확인합니다. TTS Monastir는 모든 안전 검사를 감독하여 한 방울까지 엄격한 품질 및 안전 기준을 충족하도록 합니다.",
+    millsTitle: "신뢰할 수 있는 협력 착유소",
+    millsText: "OLIVED는 자체 생산과 함께, 품질과 지속 가능성에 대한 우리의 약속을 공유하는 신뢰할 수 있는 협력 착유소와 일합니다. 이들은 같은 엄격한 추적성과 진정성 기준으로 우리의 제품군을 넓혀, OLIVED라는 이름을 단 모든 한 방울에 튀니지 본연의 맛을 담습니다.",
+  },
+
   qualityCertifications: {
     eyebrow: "인증",
     items: {
       ioc: "자체 실험실은 올리브오일 무역 기준을 정하는 정부 간 기구인 국제올리브협회(IOC)의 인정을 받았습니다.",
       onh: "수출하는 모든 올리브오일은 튀니지 국립유지청(ONH)이 검증하고 인증합니다.",
-      fda: "저희 시설은 미국 식품의약국(FDA)에 등록되어 있습니다.",
       euOrganic: "유기농 엑스트라 버진 올리브오일은 EU 유기농 규정에 따라 인증되었습니다.",
       usdaOrganic: "유기농 엑스트라 버진 올리브오일은 USDA 국가 유기농 프로그램(NOP)에 따라 인증되었습니다.",
+      iso22000: "우리의 식품 안전 경영 시스템은 ISO 22000 인증을 받았습니다.",
+      bio: "우리의 유기농 올리브오일에는 Bio 마크가 있습니다.",
+      halal: "우리의 올리브오일은 할랄 인증을 받았습니다.",
     },
     labs: {
       sgs: "수출 전 모든 제품을 분석하며, 공정성을 위해 시료는 제3자가 채취합니다.",
       olea: "올리브오일을 시음·선별하고 풍미 특성을 확인합니다.",
       tts: "식품 안전 관리를 감독합니다.",
     },
+    verifyTitle: "실험실 검증",
+    verifyText: "모든 로트는 인정받은 실험실에서 분석·검증하여 안전과 품질을 보장합니다.",
   },
   qualityLaboratory: {
     eyebrow: "실험실과 분석",
@@ -98,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "결함 중앙값", meaning: "훈련된 관능 평가 패널이 어떤 관능적 결함도 찾지 못함." },
       fruity: { name: "과일향 중앙값", meaning: "패널이 신선한 올리브의 과일향을 느낌." },
     },
-    processTitle: "품질 관리",
+    numbersTitle: "숫자로 보는 엑스트라 버진",
+    groups: { fruit: "열매의 품질", oxidation: "신선도와 산화", panel: "관능 평가단" },
   },
   qualityTraceability: {
     eyebrow: "추적성",
     title: "구획에서 병까지, 1리터마다 추적 가능",
     lead: "농원에서 고객의 선적까지 오일을 추적합니다. 각 로트는 수확부터 수출까지 기록, 분석, 문서를 보관합니다.",
     chainTitle: "관리 체계",
+    sourceTitle: "단일 공급원의 강점",
+    sourceText: "단일 공급원 원칙으로 생산 과정 전체를 직접 관리합니다. 수확, 착유, 포장, 배송까지 직접 하기에 완전한 이력 추적과 해마다 한결같은 품질을 제공합니다.",
+    source: { harvested: "수확", crushed: "착유", packaged: "포장", delivered: "배송" },
+    commitTitle: "우리의 약속",
+    commitments: ["식품 안전", "완전한 이력 추적", "기준 준수", "고객 만족"],
+    promise: "OLIVED는 모범 관행에 따라 국제 기준에 맞게 생산한, 보기 드문 품질의 올리브오일을 약속합니다.",
+    standardsTitle: "기준",
+    standards: ["국제 기준에 따른 실험실 분석.", "주요 수입국의 기준을 충족하는 규격.", "수입국 규정 준수.", "공정의 지속적인 개선."],
   },
   qualityDocuments: {
     eyebrow: "문서",
     title: "바이어, 수입업체, 감사인이 요청하는 문서",
-    lead: "기술 문서와 수출 서류를 한곳에 모았습니다. 각 문서에 다운로드 가능 여부와 요청 필요 여부가 표시됩니다.",
+    lead: "기술 서류와 수출 서류를 한곳에 모았습니다. 필요한 서류를 요청하시면 담당 팀이 보내 드립니다.",
     items: {
       specSheet: { name: "사양서", text: "제안하는 오일의 등급, 화학적·관능적 사양." },
       coa: { name: "분석 증명서", text: "저희 실험실과 SGS가 측정한 로트별 실측치." },
       organicCert: { name: "유기농 인증서", text: "유기농 엑스트라 버진 올리브오일의 EU Organic 및 USDA NOP 인증." },
-      fdaRegistration: { name: "FDA 등록", text: "저희 시설의 미국 FDA 등록." },
       dossier: { name: "인증 서류 일체", text: "IOC·ONH 서류와 실험실 보고서를 한 파일로." },
       originCert: {
         name: "원산지 증명서",
@@ -438,7 +501,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "카탈로그와 규격서는 자유롭게 다운로드할 수 있습니다. 인증서와 로트 서류는 요청 시 보내 드립니다.",
     catalogue: "2026 카탈로그",
     catalogueText: "회사 소개, ORZETA 라인, 포장 형태, 벌크 공급. 가격은 견적과 함께 안내합니다.",
     specSheet: "규격서 · {grade}",
@@ -499,11 +561,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "실험실 인정",
         control: "공식 수출 검사",
-        registration: "시설 등록",
         certification: "유기농 인증",
+        foodSafety: "식품 안전",
+        halal: "할랄 인증",
         testing: "독립 분석 및 검사",
       },
-      note: "FDA 등록은 제품 승인이 아닙니다. 인증서는 요청 시 보내드립니다.",
+      note: "인증서와 서류는 요청 시 보내 드립니다.",
       capacityNote: "이 수치는 능력이며 재고가 아닙니다. 공급 가능한 오일은 요청마다 확인해 드립니다.",
     },
     grove: {

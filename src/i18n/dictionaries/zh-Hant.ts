@@ -15,12 +15,12 @@ const zhHant: Dictionary = {
     maison: {
       title: "Notre Maison — 傳承與願景｜OLIVED 突尼西亞橄欖油",
       description:
-        "認識OLIVED之家 — 一個建立在千年傳承、單一來源理念與國際卓越之上的突尼西亞品牌。",
+        "OLIVED 生產並出口突尼西亞特級初榨橄欖油：散裝、自有品牌 ORZETA，或您的自有品牌。",
     },
     quality: {
       title: "品質認證與標準",
       description:
-        "OLIVED品質認證：國際橄欖理事會（IOC）、ONH、FDA註冊，以及與SGS、Oléa Conseil和TTS Monastir的實驗室合作。",
+        "OLIVED品質認證：ISO 22000、歐盟與USDA有機、Bio、清真、國際橄欖理事會（IOC）、ONH，以及與SGS、Oléa Conseil和TTS Monastir的實驗室合作。",
     },
     bulk: {
       title: "專業採購商適用的散裝橄欖油｜OLIVED 突尼西亞",
@@ -56,6 +56,8 @@ const zhHant: Dictionary = {
       quality: "品質",
       bulk: "散裝橄欖油",
       packaged: "ORZETA 經銷",
+      brands: "我們的品牌",
+      label: "自有品牌",
       privateLabel: "自有品牌代工",
       orzeta: "ORZETA",
       contact: "聯絡我們",
@@ -97,9 +99,6 @@ const zhHant: Dictionary = {
         "家族傳承",
         "國際出口",
       ],
-    },
-    fullbleed: {
-      title: "從突尼西亞橄欖園到全球市場 — 每一步都在掌控之中。",
     },
     journey: {
       eyebrow: "可追溯性",
@@ -246,69 +245,18 @@ const zhHant: Dictionary = {
   },
 
   maison: {
-    hero: {
-      eyebrow: "Notre Maison",
-      title: "一個突尼西亞品牌之家。\n*為全球最好的餐桌。*",
-      scroll: "認識品牌之家",
-    },
-    intro: {
-      label: "Groupe OLIVED",
-      title: "歷經數代\n*建立的品牌之家*",
-      body: "OLIVED於2006年在斯法克斯地區成立，歷經四代建立了完全整合的單一來源模式 — 從自有橄欖園到壓榨、控溫儲存與全球配銷。",
-    },
     figures: ["成立", "世代", "公頃", "國家"],
     heritage: {
       imageAlt: "千年橄欖樹 — 突尼西亞斯法克斯地區",
-      caption: "斯法克斯地區 · 突尼西亞 · 自古以來",
-      label: "突尼西亞傳承",
-      title: "一片\n*文明之地*",
-      poem: "數千年來，\n橄欖樹塑造了這片土地。\n\n不是作為農業 —\n而是作為文化。",
       varieties: "Chemlali · Chetoui · Oueslati · Zarazi · Picholine Tunisienne",
-      facts: [
-        "突尼西亞是全球主要的橄欖油出口國之一。",
-        "全國有超過**8,000萬棵橄欖樹**。",
-        "近**30%**的可耕地種植橄欖。",
-        "**Chemlali** — 溫和且香氣豐富，多酚含量高。",
-        "**Chetoui** — 優雅的苦味，同樣富含多酚。",
-      ],
-    },
-    philosophy: {
-      eyebrow: "單一來源理念",
-      title: "知道產地，\n*其他一切自然隨之而來。*",
-      sub: "我們從採收到出貨追蹤每一批次，每一公升都能從橄欖園追溯到瓶中。",
-      primary: "索取簡報",
-      secondary: "了解我們的等級",
     },
     final: {
-      stats: ["公頃種植園", "公噸年產量", "公噸/日壓榨"],
       title: "與\n*OLIVED*合作",
       sub: "為散裝採購商、經銷商與品牌夥伴而設。",
     },
   },
 
   quality: {
-    hero: {
-      eyebrow: "認證",
-      title: "品質認證與標準",
-      lead: "OLIVED遵循最高的品質標準。我們的實驗室經國際橄欖理事會（IOC）認可，所有出口的橄欖油皆經ONH驗證與認證。我們的工廠也在FDA註冊，確保產品的安全與品質。",
-    },
-    lab: {
-      imageAlt: "實驗室樣品分析",
-      eyebrow: "合作實驗室",
-      title: "對品質的承諾：與頂尖實驗室合作",
-      text: "在**OLIVED**，品質沒有妥協的空間。我們與三家備受肯定的實驗室正式合作，確保橄欖油達到最高標準。**SGS**在出口前對所有產品進行全面分析，並由第三方取樣以確保公正。**Oléa Conseil**專精於橄欖油的品鑑與挑選，確認其卓越的風味。此外，**TTS Monastir**負責所有安全管控，確保每一滴都符合嚴格的品質與安全標準。這些合作體現了我們始終如一的承諾：提供您可以信賴的優質橄欖油。",
-    },
-    mills: {
-      eyebrow: "採購網絡",
-      title: "與值得信賴的油坊夥伴合作",
-      lead: "除了自有生產，**OLIVED**也與認同我們品質與永續理念的油坊夥伴合作。這些合作讓我們在維持同樣嚴格的可追溯性、真實性與卓越標準下擴大供應。透過與這些油坊緊密合作，我們確保每一滴冠上**OLIVED**之名的橄欖油，都體現我們對傳統、創新與突尼西亞無與倫比風味的堅持。",
-      slides: [
-        "從採收網中以手挑揀新鮮採收的橄欖",
-        "合作油坊的工作人員在果園採收橄欖",
-        "一箱等待壓榨的新鮮橄欖",
-        "在枝頭以手挑選成熟的橄欖",
-      ],
-    },
     process: {
       eyebrow: "我們的製程",
       title: "從採收到瓶中的受控製程",
@@ -328,7 +276,6 @@ const zhHant: Dictionary = {
     cta: {
       title: "索取我們的認證資料",
       text: "IOC 與 ONH 文件及實驗室報告，依需求提供。",
-      secondary: "了解等級",
     },
   },
 
@@ -336,7 +283,7 @@ const zhHant: Dictionary = {
     hero: {
       eyebrow: "選擇您的油",
       title: "找到合適的橄欖油",
-      lead: "優質突尼西亞散裝特級初榨橄欖油，慣行與有機 — 來自突尼西亞橄欖園的核心地帶，具備龐大儲存量與彈性的配送方案。",
+      lead: "憑藉橄欖油的獨特品質、龐大的儲存能力、靈活的交貨方案與多樣的包裝選擇，OLIVED 已成為突尼西亞領先的橄欖油供應商與出口商。",
     },
     tabsLabel: "橄欖油等級",
     conventional: {
@@ -697,13 +644,6 @@ const zhHant: Dictionary = {
       ],
       imageAlt: "採收時以手分揀新鮮橄欖",
     },
-  },
-
-  carousel: {
-    label: "合作油坊",
-    previous: "上一張圖片",
-    next: "下一張圖片",
-    slideOf: "第{n}張，共{total}張",
   },
 
   form: {
