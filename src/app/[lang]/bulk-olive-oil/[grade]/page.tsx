@@ -4,7 +4,6 @@ import { Cards, Facts, Section, Table } from "@/components/site/blocks";
 import { SampleRequest } from "@/components/forms/SampleRequest";
 import { Downloads } from "@/components/site/commercial";
 import { SubPage } from "@/components/site/SubPage";
-import { commercial } from "@/content/commercial";
 import { bulkFormats, certifications, EVOO_LIMITS, grades } from "@/content/catalog";
 import { fill } from "@/content/copy";
 import { localizeHref } from "@/i18n/config";
@@ -116,16 +115,8 @@ export default async function BulkGradePage({ params }: PageProps<"/[lang]/bulk-
               {
                 title: fill(copy.commercial.specSheet, { grade: g.title }),
                 text: copy.commercial.specSheetText,
-                href: commercial.specSheetHref(locale, grade.slug),
-                meta: "PDF · A4",
-                action: copy.commercial.download,
-              },
-              {
-                title: copy.commercial.catalogue,
-                text: copy.commercial.catalogueText,
-                href: commercial.catalogue.href,
-                meta: `PDF · ${commercial.catalogue.size}`,
-                action: copy.commercial.download,
+                href: contactHref(href, { interest: "general", topic: fill(copy.commercial.specSheet, { grade: g.title }) }),
+                action: copy.commercial.request,
               },
             ]}
           />

@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "オーガニックのバイヤー", description: "EUおよびUSDAの有機認証を受けたチュニジア産エクストラバージンオリーブオイル。バルク、貴社ブランド、またはORZETA Organicで。" },
     maisonHistory: { name: "歴史", description: "フェニキア人の時代から私たち一族の四世代まで。OLIVED のチュニジア産オリーブオイルの物語。" },
     maisonGroves: { name: "オリーブ園と搾油所", description: "スファックス地方の 1,500 ha の農園、収穫後数時間以内のコールド抽出、900 t のステンレス貯蔵。" },
-    qualityCertifications: { name: "認証", description: "IOC 認定ラボ、ONH による輸出検証、FDA 登録、EU および USDA の有機認証。" },
+    qualityCertifications: { name: "認証", description: "ISO 22000、EU・USDA有機、Bio、ハラール認証、IOC認証ラボ、ONHによる輸出検証。" },
     qualityLaboratory: { name: "ラボと分析", description: "エクストラバージンオリーブオイルの各ロットで何を測定し、各値が何を意味するか。そして支える独立系ラボ。" },
     qualityTraceability: { name: "トレーサビリティ", description: "オリーブ園からお客様の出荷まで、一つの管理の連鎖。収穫、搾油、貯蔵、分析、輸出。" },
-    qualityDocuments: { name: "書類", description: "規格書、分析・認証書類、輸出書類。ダウンロードできるものと、ご依頼に応じて送付するものを明示しています。" },
+    qualityDocuments: { name: "書類", description: "規格書、分析・認証書類、輸出書類。すべてご依頼に応じてお送りします。" },
     bulkFormats: { name: "出荷形態", description: "ドラム、カートントート、IBC、フレキシタンク、タンクローリー、ばら積み船。数量に合う形態をご案内します。" },
     bulkBuying: { name: "ご購入の流れ", description: "お問い合わせから出荷まで 4 ステップ。サンプル、仕様、輸出書類を添えて。" },
     packagedDistributors: { name: "販売代理店パートナーシップ", description: "特定の地域でORZETAを代表・販売したい企業向け。条件の選択肢、販売支援、供給。" },
@@ -100,20 +100,41 @@ const copy: DeepPartial<SiteCopy> = {
     millTitle: "搾油所",
     storageTitle: "貯蔵",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "*本物のオリーブオイル*を大容量でお探しですか？",
+    intro: "OLIVEDは、地中海地域、チュニジアの肥沃なオリーブ園の中心から、プレミアムバルクオリーブオイルを直接調達するための信頼できるパートナーです。",
+  },
+
+  quality: {
+    vision: "生産の各工程を丁寧に管理し、*最も厳しい国際基準*に沿ってオリーブオイルの品質を保証しています。",
+    commitment: "私たちのラボは国際オリーブ協会（IOC）に認定されており、輸出するすべてのオリーブオイルはONHによって検証・認証されています。",
+    standardsTitle: "品質認証と基準",
+    standardsText: "OLIVEDは*最も厳しい品質基準*に従っています。当社のラボは国際オリーブ協会（IOC）の認証を受けており、輸出するオリーブオイルはすべてONHによって検証・認証されています。",
+    labsTitle: "一流ラボとのパートナーシップ",
+    labsText: "OLIVEDにとって、品質は*決して妥協できないもの*です。私たちは3つの認められたラボと正式に提携しています。SGSは輸出前にすべての製品を分析し、サンプルは独立した第三者が採取します。Oléa Conseilはオイルをテイスティングして選び、風味の特徴を確認します。TTS Monastirはすべての安全管理を監督し、一滴一滴が厳しい品質・安全基準を満たすようにしています。",
+    millsTitle: "信頼できるパートナー搾油所",
+    millsText: "自社生産に加えて、OLIVEDは品質と持続可能性への思いを共有する信頼できるパートナー搾油所と協力しています。同じ厳しいトレーサビリティと真正性の基準で品揃えを広げ、OLIVEDの名を持つ一滴一滴にチュニジア本来の味を届けます。",
+  },
+
   qualityCertifications: {
     eyebrow: "認証",
     items: {
       ioc: "自社ラボは、オリーブオイルの貿易基準を定める政府間機関、国際オリーブ協会（IOC）の認定を受けています。",
       onh: "輸出するすべてのオリーブオイルは、チュニジア国立油脂局（ONH）が検証・認証しています。",
-      fda: "当社の施設は米国食品医薬品局（FDA）に登録されています。",
       euOrganic: "有機エクストラバージンオリーブオイルは EU 有機規則に基づき認証されています。",
       usdaOrganic: "有機エクストラバージンオリーブオイルは USDA 全米有機プログラム（NOP）に基づき認証されています。",
+      iso22000: "当社の食品安全マネジメントシステムはISO 22000の認証を取得しています。",
+      bio: "有機オリーブオイルにはBioマークが付いています。",
+      halal: "当社のオリーブオイルはハラール認証を取得しています。",
     },
     labs: {
       sgs: "輸出前にすべての製品を分析します。公平性のため、サンプリングは第三者が行います。",
       olea: "オリーブオイルを官能評価・選定し、風味の特徴を確認します。",
       tts: "食品安全の管理を監督します。",
     },
+    verifyTitle: "ラボによる検証",
+    verifyText: "すべてのロットを認定ラボで分析・検証し、安全性と品質を確かめています。",
   },
   qualityLaboratory: {
     eyebrow: "ラボと分析",
@@ -132,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "欠陥の中央値", meaning: "訓練された官能評価パネルが、官能上の欠陥を一切認めないこと。" },
       fruity: { name: "フルーティーさの中央値", meaning: "パネルが新鮮なオリーブの果実味を感じること。" },
     },
-    processTitle: "品質管理",
+    numbersTitle: "数字で見るエキストラバージン",
+    groups: { fruit: "果実の品質", oxidation: "鮮度と酸化", panel: "官能評価パネル" },
   },
   qualityTraceability: {
     eyebrow: "トレーサビリティ",
     title: "区画からボトルまで、1 リットルごとに追跡可能",
     lead: "畑からお客様への出荷まで、オイルを追跡します。各ロットは収穫から輸出まで、記録・分析・書類を保持します。",
     chainTitle: "管理の連鎖",
+    sourceTitle: "単一ソースの強み",
+    sourceText: "単一ソースの考え方により、生産工程のすべてを管理しています。収穫、搾油、充填、出荷までを自社で行うため、完全なトレーサビリティと毎年変わらない品質をお届けします。",
+    source: { harvested: "収穫", crushed: "搾油", packaged: "充填", delivered: "出荷" },
+    commitTitle: "私たちの約束",
+    commitments: ["食品の安全", "完全なトレーサビリティ", "基準への適合", "お客様の満足"],
+    promise: "OLIVEDは、適正な手順で国際基準に沿って生産した、類まれな品質のオリーブオイルをお届けします。",
+    standardsTitle: "基準",
+    standards: ["国際基準に基づくラボ分析。", "主要輸入国の基準を満たす規格。", "輸入国の規制への適合。", "工程の継続的な改善。"],
   },
   qualityDocuments: {
     eyebrow: "書類",
     title: "バイヤー、輸入業者、監査人が求める書類",
-    lead: "技術書類と輸出書類をひとつにまとめたライブラリです。各書類に、ダウンロード可能か、ご依頼が必要かを表示しています。",
+    lead: "技術書類と輸出書類をひとつにまとめました。必要な書類をご請求いただければ、担当者がお送りします。",
     items: {
       specSheet: { name: "仕様書", text: "ご提案するオイルの等級、化学的・官能的な仕様。" },
       coa: { name: "分析証明書", text: "自社ラボと SGS によるロットごとの実測値。" },
       organicCert: { name: "有機認証書", text: "有機エクストラバージンオリーブオイルの EU Organic および USDA NOP 認証。" },
-      fdaRegistration: { name: "FDA 登録", text: "当社施設の米国 FDA への登録。" },
       dossier: { name: "認証資料一式", text: "IOC・ONHの書類とラボ報告書をひとつのファイルに。" },
       originCert: {
         name: "原産地証明書",
@@ -472,7 +501,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "カタログと規格書は自由にダウンロードできます。証明書やロット書類はご依頼に応じてお送りします。",
     catalogue: "カタログ 2026",
     catalogueText: "会社紹介、ORZETAシリーズ、容器、バルク供給。価格はお見積りとともにご案内します。",
     specSheet: "規格書 · {grade}",
@@ -533,11 +561,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "ラボの認定",
         control: "公的な輸出検査",
-        registration: "施設の登録",
         certification: "有機認証",
+        foodSafety: "食品安全",
+        halal: "ハラール認証",
         testing: "第三者による分析・検査",
       },
-      note: "FDA登録は製品の承認ではありません。証明書はご請求に応じてお送りします。",
+      note: "証明書と書類はご請求に応じてお送りします。",
       capacityNote: "これらの数値は能力であり、在庫ではありません。供給可能な量はお問い合わせごとに確認します。",
     },
     grove: {

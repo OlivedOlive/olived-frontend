@@ -12,8 +12,6 @@ import { LotVerify } from "@/components/site/LotVerify";
 import { ProofTable } from "@/components/site/ProofTable";
 import { SubPage } from "@/components/site/SubPage";
 import { Button } from "@/components/site/ui";
-import { grades } from "@/content/catalog";
-import { commercial } from "@/content/commercial";
 import { fill } from "@/content/copy";
 import { library } from "@/content/evidence";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
@@ -35,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function TrustCentrePage() {
   const ctx = await getPageContext();
-  const { t, copy, href, locale } = ctx;
+  const { t, copy, href } = ctx;
   const c = copy.trustCentre;
   const request = (name: string) => contactHref(href, { interest: "general", topic: fill(copy.contactTopics.document, { document: name }) });
   const captions = [c.c1, c.c2, c.c3, c.c4, c.c5, c.c6];
@@ -68,15 +66,8 @@ export default async function TrustCentrePage() {
         </ul>
       </Section>
 
-      <Section id="documents" title={c.docsTitle} lead={copy.commercial.downloadsLead}>
+      <Section id="documents" title={c.docsTitle} lead={copy.qualityDocuments.lead}>
         <DownloadCenter
-          catalogue={{ title: copy.commercial.catalogue, text: copy.commercial.catalogueText, href: commercial.catalogue.href, meta: `PDF · ${commercial.catalogue.size}` }}
-          sheets={grades.map((g) => ({
-            title: fill(copy.commercial.specSheet, { grade: t.bulk[g.key].title }),
-            text: copy.commercial.specSheetText,
-            href: commercial.specSheetHref(locale, g.slug),
-            meta: "PDF · A4",
-          }))}
           requests={library.filter((d) => d.status === "request").map(({ key }) => ({
             title: copy.qualityDocuments.items[key].name,
             text: copy.qualityDocuments.items[key].text,

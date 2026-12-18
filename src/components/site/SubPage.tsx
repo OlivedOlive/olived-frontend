@@ -129,7 +129,38 @@ export function SubPage({
 
       {children}
 
+      {/* More than one other page (Quality): photo cards in one row. */}
+      {scene && siblings.length > 1 && (
+        <section className="co-section co-tinted co-others" aria-labelledby="others-title">
+          <div className="co-head">
+            <div>
+              <Tag>{parent ? routeName(parent, names).name : copy.ui.inThisSection}</Tag>
+              <Heading id="others-title">{copy.ui.inThisSection}</Heading>
+            </div>
+            {parent && (
+              <div className="co-head-side">
+                <Button href={href(parent.path)} label={routeName(parent, names).name} variant="ghost" />
+              </div>
+            )}
+          </div>
+          <ul className="co-trace co-links">
+            {siblings.map((r) => (
+              <li key={r.path}>
+                <Link href={href(r.path)}>
+                  <CompanyPhoto src={coverOf(r.path)} sizes="(max-width: 900px) 100vw, 24vw" />
+                  <h3>
+                    {routeName(r, names).name} <i aria-hidden="true">→</i>
+                  </h3>
+                  <p className="co-text">{routeName(r, names).description}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {scene &&
+        siblings.length === 1 &&
         siblings.map((r) => (
           <section key={r.path} className="co-section co-next">
             <CompanyPhoto src={coverOf(r.path)} sizes="(max-width: 900px) 100vw, 50vw" />

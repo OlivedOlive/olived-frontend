@@ -33,7 +33,7 @@ export function GET() {
     `- ${figures.hectares.toLocaleString("en-US")} ha of plantations; ${figures.tonnesPerYear.toLocaleString("en-US")} t of olive oil a year`,
     `- Extraction ${figures.extractionTonnesPerDay} t/day, cold milling at ${figures.maxMillingCelsius} °C or below; ${figures.storageTonnes} t stainless-steel storage`,
     `- Present in more than ${figures.countries} countries; ${figures.clients}+ clients served`,
-    "- Laboratory recognised by the International Olive Council (IOC); exports verified by the ONH; FDA-registered facilities; SGS analysis before shipment",
+    "- Laboratory recognised by the International Olive Council (IOC); exports verified by the ONH; ISO 22000, EU and USDA Organic, Bio and Halal certification; SGS analysis before shipment",
     "- Grades: extra virgin olive oil, conventional and organic (EU Organic, USDA NOP)",
     `- Extra virgin limits (IOC trade standard): ${EVOO_LIMITS.map((l) => `${copy.qualityLaboratory.limits[l.key].name} ${l.limit}${l.unit ? ` ${l.unit}` : ""}`).join("; ")}`,
     "- Bulk formats: barrels, carton totes, IBC totes, flexitanks (20–23 t), road tankers (~28 t), bulk vessels (500 t)",

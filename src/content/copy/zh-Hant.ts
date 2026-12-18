@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "有機採購商", description: "通過歐盟與 USDA 有機認證的突尼西亞特級初榨橄欖油，散裝、貼您的品牌或以 ORZETA Organic 供應。" },
     maisonHistory: { name: "歷史", description: "從腓尼基人到我們家族的四代：OLIVED 突尼西亞橄欖油背後的故事。" },
     maisonGroves: { name: "橄欖園與油坊", description: "斯法克斯地區 1,500 公頃種植園，採收後數小時內冷萃取，900 公噸不鏽鋼儲存。" },
-    qualityCertifications: { name: "認證", description: "IOC 認可實驗室、ONH 出口查驗、FDA 註冊，以及歐盟與 USDA 有機認證。" },
+    qualityCertifications: { name: "認證", description: "ISO 22000、歐盟與 USDA 有機、Bio 與清真認證、IOC 認證實驗室，以及 ONH 出口查驗。" },
     qualityLaboratory: { name: "實驗室與分析", description: "我們在每批特級初榨橄欖油中檢測哪些項目、每個數值的意義，以及背後的獨立實驗室。" },
     qualityTraceability: { name: "可追溯性", description: "從橄欖園到您的貨件，一條完整的監管鏈：採收、壓榨、儲存、分析與出口。" },
-    qualityDocuments: { name: "文件", description: "規格表、檢測與認證文件及出口文件，並標明可下載與依需求提供的項目。" },
+    qualityDocuments: { name: "文件", description: "規格書、分析與認證文件以及出口文件，皆依需求提供。" },
     bulkFormats: { name: "出貨方式", description: "桶裝、紙箱桶與 IBC 噸桶、液袋、槽車與散裝船：哪種方式適合您的數量。" },
     bulkBuying: { name: "採購流程", description: "從詢價到出貨四個步驟，附樣品、規格與出口文件。" },
     packagedDistributors: { name: "經銷合作", description: "適合希望在特定區域代理並經銷 ORZETA 的公司：合作選項、銷售支援與供應。" },
@@ -100,20 +100,41 @@ const copy: DeepPartial<SiteCopy> = {
     millTitle: "油坊",
     storageTitle: "儲存",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "正在尋找大量的*正宗橄欖油*嗎？",
+    intro: "OLIVED 是您值得信賴的合作夥伴，直接從地中海地區、突尼西亞肥沃橄欖園的核心產區採購頂級散裝橄欖油。",
+  },
+
+  quality: {
+    vision: "我們生產的每一步都經過嚴格控管，依照*最嚴格的國際標準*確保橄欖油的品質。",
+    commitment: "我們的實驗室經國際橄欖理事會（IOC）認可，所有出口的橄欖油皆經ONH驗證與認證。",
+    standardsTitle: "品質認證與標準",
+    standardsText: "OLIVED 遵循*最嚴格的品質標準*。我們的實驗室獲國際橄欖理事會（IOC）認證，出口的每一公升橄欖油都經 ONH 查驗與認證。",
+    labsTitle: "與頂尖實驗室的合作",
+    labsText: "在 OLIVED，品質*沒有妥協的餘地*。我們與三家公認的實驗室建立正式合作。SGS 在出口前分析每一項產品，樣品由獨立第三方採集。Oléa Conseil 品評並挑選我們的橄欖油，確認其風味特徵。TTS Monastir 監督所有安全檢查，讓每一滴都符合嚴格的品質與安全標準。",
+    millsTitle: "值得信賴的合作油坊",
+    millsText: "除了自家生產，OLIVED 也與值得信賴的合作油坊攜手，他們同樣重視品質與永續。他們以同樣嚴格的可追溯性與真實性標準擴充我們的產品，讓每一滴印有 OLIVED 之名的橄欖油都保有突尼西亞的真實風味。",
+  },
+
   qualityCertifications: {
     eyebrow: "認證",
     items: {
       ioc: "我們的自有實驗室經國際橄欖理事會（IOC）認可，該政府間組織訂定橄欖油的貿易標準。",
       onh: "我們出口的所有橄欖油，皆經突尼西亞國家油品局（ONH）查驗與認證。",
-      fda: "我們的廠房已向美國食品藥物管理局（FDA）註冊。",
       euOrganic: "我們的有機特級初榨橄欖油依歐盟有機法規認證。",
       usdaOrganic: "我們的有機特級初榨橄欖油依美國農業部國家有機計畫（NOP）認證。",
+      iso22000: "我們的食品安全管理系統已通過 ISO 22000 認證。",
+      bio: "我們的有機橄欖油帶有 Bio 標章。",
+      halal: "我們的橄欖油已取得清真認證。",
     },
     labs: {
       sgs: "於出口前分析每項產品，並由第三方採樣以確保公正。",
       olea: "品評並挑選我們的橄欖油，確認其風味特徵。",
       tts: "監督食品安全管制。",
     },
+    verifyTitle: "實驗室驗證",
+    verifyText: "每一批次皆由認證實驗室檢測與驗證，確保安全與品質。",
   },
   qualityLaboratory: {
     eyebrow: "實驗室與分析",
@@ -132,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "缺陷中位數", meaning: "受過訓練的品評小組找不到任何感官缺陷。" },
       fruity: { name: "果香中位數", meaning: "品評小組能嘗到新鮮橄欖的果香。" },
     },
-    processTitle: "我們的品質管制",
+    numbersTitle: "以數字認識特級初榨",
+    groups: { fruit: "果實品質", oxidation: "新鮮度與氧化", panel: "品評小組" },
   },
   qualityTraceability: {
     eyebrow: "可追溯性",
     title: "從地塊到瓶中，每一公升皆可追溯",
     lead: "從橄欖園到您的貨件，我們全程追蹤。每批都保存從採收到出口的紀錄、分析與文件。",
     chainTitle: "監管鏈",
+    sourceTitle: "單一來源的優勢",
+    sourceText: "單一來源的理念讓我們完整掌控生產流程。從採收、榨油、包裝到交貨都由我們親自完成，因此橄欖油可完整追溯，品質年年如一。",
+    source: { harvested: "採收", crushed: "榨油", packaged: "包裝", delivered: "交貨" },
+    commitTitle: "我們的承諾",
+    commitments: ["食品安全", "完整追溯", "符合標準", "客戶滿意"],
+    promise: "OLIVED承諾為您提供品質卓越的橄欖油，依良好規範生產並符合國際標準。",
+    standardsTitle: "標準",
+    standards: ["依國際標準進行實驗室分析。", "規格符合主要進口國的要求。", "遵守進口國法規。", "持續改善我們的流程。"],
   },
   qualityDocuments: {
     eyebrow: "文件",
     title: "您的採購、進口商與稽核人員需要的文件",
-    lead: "技術文件與出口文件集中於同一文件庫，每項均標明可下載或需索取。",
+    lead: "技術文件與出口文件集中於一處。請索取您需要的文件，我們的團隊會寄送給您。",
     items: {
       specSheet: { name: "規格書", text: "所提供油品的等級、化學與感官規格。" },
       coa: { name: "分析證明書", text: "由我們實驗室與 SGS 提供的單批實測值。" },
       organicCert: { name: "有機證明", text: "有機特級初榨橄欖油的 EU Organic 與 USDA NOP 認證。" },
-      fdaRegistration: { name: "FDA 註冊", text: "我們廠房於美國 FDA 的註冊資料。" },
       dossier: { name: "認證文件包", text: "IOC 與 ONH 文件及實驗室報告，合為一份檔案。" },
       originCert: {
         name: "原產地證明書",
@@ -471,7 +500,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "型錄與規格表可免費下載。證書與批次文件依需求提供。",
     catalogue: "2026 型錄",
     catalogueText: "公司介紹、ORZETA 系列、包裝與散裝供應。價格隨報價提供。",
     specSheet: "規格表 · {grade}",
@@ -532,11 +560,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "實驗室認可",
         control: "官方出口查驗",
-        registration: "設施註冊",
         certification: "有機認證",
+        foodSafety: "食品安全",
+        halal: "清真認證",
         testing: "獨立檢測與查驗",
       },
-      note: "FDA 註冊並非產品核准。證書可應要求寄送。",
+      note: "證書與文件可應要求寄送。",
       capacityNote: "這些數字為產能，並非庫存。我們會就每項需求確認可供應的油品。",
     },
     grove: {

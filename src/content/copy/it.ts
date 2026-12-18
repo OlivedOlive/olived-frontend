@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "Acquirenti bio", description: "Olio extravergine d'oliva tunisino certificato biologico UE e USDA, sfuso, con il vostro marchio o come ORZETA Organic." },
     maisonHistory: { name: "Storia", description: "Dai Fenici a quattro generazioni della nostra famiglia: la storia dell'olio d'oliva tunisino di OLIVED." },
     maisonGroves: { name: "Uliveti e frantoio", description: "1.500 ha di piantagioni nella regione di Sfax, estrazione a freddo poche ore dopo la raccolta e 900 t di stoccaggio in acciaio inox." },
-    qualityCertifications: { name: "Certificazioni", description: "Laboratorio riconosciuto dal COI, esportazioni verificate dall'ONH, registrazione FDA e certificazione biologica UE e USDA." },
+    qualityCertifications: { name: "Certificazioni", description: "ISO 22000, biologico UE e USDA, Bio e Halal, un laboratorio certificato dal COI ed esportazioni verificate dall'ONH." },
     qualityLaboratory: { name: "Laboratorio e analisi", description: "Cosa misuriamo in ogni lotto di olio extravergine di oliva, cosa significa ogni valore e i laboratori indipendenti che lo garantiscono." },
     qualityTraceability: { name: "Tracciabilità", description: "Un'unica catena di custodia dall'uliveto alla tua spedizione: raccolta, molitura, stoccaggio, analisi ed esportazione." },
-    qualityDocuments: { name: "Documenti", description: "Schede tecniche, documenti di analisi e certificazione e documenti di esportazione: cosa si scarica e cosa si invia su richiesta." },
+    qualityDocuments: { name: "Documenti", description: "Schede tecniche, documenti di analisi e certificazione e documenti di esportazione, tutti inviati su richiesta." },
     bulkFormats: { name: "Formati di spedizione", description: "Fusti, cisternette in cartone e IBC, flexitank, autocisterne e navi rinfusiere: quale formato per il tuo volume." },
     bulkBuying: { name: "Come acquistare", description: "Dalla richiesta alla spedizione in quattro passaggi, con campioni, specifiche e documenti di esportazione." },
     packagedDistributors: { name: "Partnership di distribuzione", description: "Per aziende che vogliono rappresentare e distribuire ORZETA in un territorio: opzioni, supporto alle vendite e fornitura." },
@@ -100,20 +100,41 @@ const copy: DeepPartial<SiteCopy> = {
     millTitle: "Il frantoio",
     storageTitle: "Stoccaggio",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "Cercate *olio d’oliva autentico* in grandi quantità?",
+    intro: "OLIVED è il vostro partner di fiducia per l’approvvigionamento di olio d’oliva sfuso di alta qualità direttamente dal Mediterraneo, nel cuore dei fertili uliveti della Tunisia.",
+  },
+
+  quality: {
+    vision: "Ogni fase della nostra produzione è controllata con cura per garantire la qualità del nostro olio, nel rispetto degli *standard internazionali più rigorosi*.",
+    commitment: "Il nostro laboratorio è riconosciuto dal Consiglio Oleicolo Internazionale (COI) e tutto l’olio esportato è verificato e certificato dall’ONH.",
+    standardsTitle: "Certificazioni e standard di qualità",
+    standardsText: "OLIVED segue gli *standard di qualità più elevati*. Il nostro laboratorio è certificato dal Consiglio Oleicolo Internazionale (COI), e ogni litro di olio d'oliva che esportiamo è verificato e certificato dall'ONH.",
+    labsTitle: "Partnership con laboratori di riferimento",
+    labsText: "In OLIVED la qualità *non è negoziabile*. Lavoriamo in partnership ufficiale con tre laboratori riconosciuti. SGS analizza ogni prodotto prima dell'esportazione, con campioni prelevati da una terza parte indipendente. Oléa Conseil degusta e seleziona i nostri oli e ne conferma il profilo aromatico. TTS Monastir supervisiona tutti i controlli di sicurezza, perché ogni goccia rispetti rigorosi standard di qualità e sicurezza.",
+    millsTitle: "Frantoi partner di fiducia",
+    millsText: "Oltre alla nostra produzione, OLIVED lavora con frantoi partner di fiducia che condividono il nostro impegno per la qualità e la sostenibilità. Ampliano la nostra offerta con gli stessi rigorosi standard di tracciabilità e autenticità, perché ogni goccia che porta il nome OLIVED abbia il vero sapore della Tunisia.",
+  },
+
   qualityCertifications: {
     eyebrow: "Certificazioni",
     items: {
       ioc: "Il nostro laboratorio interno è riconosciuto dal Consiglio oleicolo internazionale, l'ente intergovernativo che fissa la norma commerciale dell'olio d'oliva.",
       onh: "Tutto l'olio d'oliva che esportiamo è verificato e certificato dall'Ufficio nazionale dell'olio della Tunisia.",
-      fda: "I nostri impianti sono registrati presso la Food and Drug Administration degli Stati Uniti.",
       euOrganic: "Il nostro olio extravergine di oliva biologico è certificato secondo il regolamento biologico dell'UE.",
       usdaOrganic: "Il nostro olio extravergine di oliva biologico è certificato secondo il National Organic Program dell'USDA.",
+      iso22000: "Il nostro sistema di gestione della sicurezza alimentare è certificato ISO 22000.",
+      bio: "Il nostro olio d'oliva biologico porta il marchio Bio.",
+      halal: "Il nostro olio d'oliva è certificato Halal.",
     },
     labs: {
       sgs: "Analizza ogni prodotto prima dell'esportazione, con campionamento eseguito da terzi per garantire l'imparzialità.",
       olea: "Assaggia e seleziona i nostri oli d'oliva e ne conferma il profilo aromatico.",
       tts: "Supervisiona i controlli di sicurezza alimentare.",
     },
+    verifyTitle: "Verifica in laboratorio",
+    verifyText: "Ogni lotto è analizzato e verificato da laboratori accreditati per garantirne sicurezza e qualità.",
   },
   qualityLaboratory: {
     eyebrow: "Laboratorio e analisi",
@@ -132,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "Mediana dei difetti", meaning: "Un panel di assaggio addestrato non trova alcun difetto sensoriale." },
       fruity: { name: "Mediana del fruttato", meaning: "Il panel percepisce il fruttato di olive fresche." },
     },
-    processTitle: "I nostri controlli di qualità",
+    numbersTitle: "L’extravergine, in numeri",
+    groups: { fruit: "Qualità del frutto", oxidation: "Freschezza e ossidazione", panel: "Panel di assaggio" },
   },
   qualityTraceability: {
     eyebrow: "Tracciabilità",
     title: "Ogni litro tracciabile, dalla particella alla bottiglia",
     lead: "Seguiamo l'olio dall'uliveto alla tua spedizione. Ogni lotto conserva registrazioni, analisi e documenti dalla raccolta all'esportazione.",
     chainTitle: "La catena di custodia",
+    sourceTitle: "Il vantaggio di un’unica fonte",
+    sourceText: "La nostra filosofia dell’unica fonte ci dà il pieno controllo del processo produttivo. Raccolto, molito, confezionato e consegnato direttamente da noi, il nostro olio offre una tracciabilità completa e una qualità costante, anno dopo anno.",
+    source: { harvested: "Raccolto", crushed: "Molito", packaged: "Confezionato", delivered: "Consegnato" },
+    commitTitle: "Il nostro impegno",
+    commitments: ["Sicurezza alimentare", "Tracciabilità completa", "Conformità agli standard", "Soddisfazione del cliente"],
+    promise: "Olived si impegna a offrirle un olio extravergine di rara qualità, prodotto secondo le buone pratiche e nel rispetto degli standard internazionali.",
+    standardsTitle: "Standard",
+    standards: ["Analisi di laboratorio secondo gli standard internazionali.", "Specifiche conformi ai criteri dei grandi paesi importatori.", "Rispetto delle normative dei paesi importatori.", "Miglioramento continuo dei nostri processi."],
   },
   qualityDocuments: {
     eyebrow: "Documenti",
     title: "I documenti che chiedono i tuoi buyer, importatori e auditor",
-    lead: "Un'unica raccolta per i documenti tecnici e di esportazione. Ognuno indica se si scarica o si richiede.",
+    lead: "Un’unica raccolta per i documenti tecnici e di esportazione. Richieda quello che le serve e il nostro team glielo invia.",
     items: {
       specSheet: { name: "Scheda tecnica", text: "Categoria e specifiche chimiche e sensoriali dell'olio offerto." },
       coa: { name: "Certificato di analisi", text: "I valori misurati di un lotto, dal nostro laboratorio e da SGS." },
       organicCert: { name: "Certificato biologico", text: "Certificazione EU Organic e USDA NOP per l'olio extravergine di oliva biologico." },
-      fdaRegistration: { name: "Registrazione FDA", text: "La registrazione dei nostri impianti presso la FDA degli Stati Uniti." },
       dossier: { name: "Dossier di certificazione", text: "Documentazione COI e ONH con rapporti di laboratorio, in un unico file." },
       originCert: {
         name: "Certificato di origine",
@@ -471,7 +500,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "Catalogo e schede tecniche, da scaricare liberamente. Certificati e documenti di lotto su richiesta.",
     catalogue: "Catalogo 2026",
     catalogueText: "La casa, la gamma ORZETA, i formati e lo sfuso. I prezzi arrivano con il preventivo.",
     specSheet: "Scheda tecnica · {grade}",
@@ -532,11 +560,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "Riconoscimento del laboratorio",
         control: "Controllo ufficiale all'esportazione",
-        registration: "Registrazione dello stabilimento",
         certification: "Certificazione biologica",
+        foodSafety: "Sicurezza alimentare",
+        halal: "Certificazione Halal",
         testing: "Analisi e ispezioni indipendenti",
       },
-      note: "La registrazione FDA non è un'approvazione del prodotto. I certificati si inviano su richiesta.",
+      note: "Certificati e documenti vengono inviati su richiesta.",
       capacityNote: "Queste cifre sono capacità, non scorte. Confermiamo l'olio disponibile per ogni richiesta.",
     },
     grove: {

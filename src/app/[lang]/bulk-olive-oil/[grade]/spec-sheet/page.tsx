@@ -3,8 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import logoBlack from "@/assets/images/logo-olived-black.png";
 import { certifications, EVOO_LIMITS, grades } from "@/content/catalog";
-import { commercial } from "@/content/commercial";
-import { getPageContext } from "@/lib/page-context";
+import { contactHref, getPageContext } from "@/lib/page-context";
 import { addressLine, site } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -16,14 +15,14 @@ export const instant = false;
 
 /**
  * The specification sheet of a bulk grade, laid out as one A4 page. `npm run spec-sheets` prints
- * it to public/downloads/spec-sheets/{language}-{grade}.pdf, the file buyers download.
+ * it to documents/spec-sheets/{language}-{grade}.pdf, the file the sales team sends on request.
  */
 export default async function SpecSheetPage({ params }: PageProps<"/[lang]/bulk-olive-oil/[grade]/spec-sheet">) {
   const { grade: slug } = await params;
   const grade = grades.find((g) => g.slug === slug);
   if (!grade) notFound();
 
-  const { t, copy, locale } = await getPageContext();
+  const { t, copy, href } = await getPageContext();
   const g = t.bulk[grade.key];
   const c = copy.bulkGrade;
   const lab = copy.qualityLaboratory;
@@ -85,8 +84,8 @@ export default async function SpecSheetPage({ params }: PageProps<"/[lang]/bulk-
       </footer>
 
       <p className="spec-sheet-screen-only">
-        <a href={commercial.specSheetHref(locale, grade.slug)} className="ux-button ux-button-primary" download>
-          {copy.commercial.download} PDF <span aria-hidden="true">↓</span>
+        <a href={contactHref(href, { interest: "general", topic: `${copy.qualityDocuments.items.specSheet.name}: ${g.title}` })} className="ux-button ux-button-primary">
+          {copy.ui.requestDocument} <span aria-hidden="true">→</span>
         </a>
       </p>
     </article>

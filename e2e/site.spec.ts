@@ -246,7 +246,7 @@ test("enquiry: a choice made on another page arrives in the form", async ({ page
 test("enquiry: a document is requested without writing a message", async ({ page }) => {
   const sent = await answerEnquiries(page);
   await page.goto("/en/quality/documents");
-  await page.locator("#export .s-docs a").first().click();
+  await page.locator("#export .co-paper a.co-ask").first().click();
   await expect(page.locator('[name="subject"]')).toHaveValue(/Certificate of origin/);
   await fillDetails(page);
   await review(page);
@@ -284,18 +284,16 @@ test("language: the same page comes back with its choices and the form as filled
 test("documents: one library, opened on the part each menu promises", async ({ page }) => {
   await page.goto("/en/quality/documents#export");
   await expect(page.locator("#export-title")).toBeInViewport();
-  for (const id of ["technical", "export"]) await expect(page.locator(`#${id} .s-docs li`).first()).toBeVisible();
-  // Every file offered exists.
-  for (const link of await page.locator(".s-docs a[download]").all()) {
-    const res = await page.request.get((await link.getAttribute("href"))!);
-    expect(res.status()).toBe(200);
-    expect(res.headers()["content-type"]).toContain("pdf");
-  }
+  for (const id of ["technical", "export"]) await expect(page.locator(`#${id} .co-paper li`).first()).toBeVisible();
+  // Documents are sent on request: none is offered as a file.
+  await expect(page.locator(".co-paper a[download]")).toHaveCount(0);
+  await expect(page.locator('#technical .co-paper a[href*="topic="]').first()).toBeVisible();
+  expect((await page.request.get("/downloads/spec-sheets/en-extra-virgin.pdf")).status()).toBe(404);
 });
 
 test("enquiry: a format picked in the bulk table fills the form below it", async ({ page }) => {
   await page.goto("/en/bulk-olive-oil");
-  await page.locator("#formats a.ux-button-text").nth(3).click();
+  await page.locator("#formats a.co-ask").nth(3).click();
   await expect(page.locator('[name="format"]')).toHaveValue("Flexitank");
 });
 
@@ -342,15 +340,15 @@ test("every internal link of the site answers", async ({ page, request }, info) 
 test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({ page }, info) => {
   await page.goto("/en");
   if (info.project.name === "desktop") {
-    const panel = page.locator("#nav-panel-solutions");
+    const panel = page.locator("#nav-panel-label");
     const groups = panel.locator("ul");
-    await page.locator(".main-nav .nav-group").first().hover();
+    await page.locator(".main-nav .nav-group").nth(1).hover();
     await expect(panel).toBeVisible();
-    await expect(groups.nth(0).locator("strong")).toHaveText(["Bulk Olive Oil", "ORZETA Distribution", "Private Label Manufacturing"]);
-    await expect(groups.nth(1).locator("strong")).toHaveText(["OLIVED Studio", "Distribution Partnership", "Volume & Shipping Calculator"]);
+    await expect(groups.nth(0).locator("strong")).toHaveText(["How it works", "Bottles & packaging", "Label rules by country"]);
+    await expect(groups.nth(1).locator("strong")).toHaveText(["OLIVED Studio"]);
     await page.mouse.move(700, 850);
     await expect(panel).toBeHidden();
-    const caret = page.locator(".nav-caret").first();
+    const caret = page.locator(".nav-caret").nth(1);
     await caret.focus();
     await page.keyboard.press("Enter");
     await expect(caret).toHaveAttribute("aria-expanded", "true");
@@ -365,12 +363,12 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const sections = page.locator("#mobile-nav-overlay button.mobile-nav-link");
     await expect(sections.first()).toBeFocused();
-    // The solutions are open to start with; opening another subject closes them.
+    // Our brands are open to start with; opening another subject closes them.
     await expect(sections.nth(0)).toHaveAttribute("aria-expanded", "true");
     await sections.nth(1).click();
     await expect(sections.nth(0)).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator("#mobile-nav-export")).toBeVisible();
-    await expect(page.locator("#mobile-nav-solutions")).toBeHidden();
+    await expect(page.locator("#mobile-nav-label")).toBeVisible();
+    await expect(page.locator("#mobile-nav-brands")).toBeHidden();
     // The focus stays inside the open menu.
     for (let i = 0; i < 30; i++) {
       await page.keyboard.press("Tab");
@@ -379,8 +377,8 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
     await page.keyboard.press("Escape");
     await expect(toggle).toBeFocused();
     await toggle.click();
-    await page.locator("#mobile-nav-export a", { hasText: "Export Documentation" }).click();
-    await expect(page).toHaveURL(/\/en\/quality\/documents#export$/);
+    await page.locator("#mobile-nav-label a", { hasText: "Label rules by country" }).click();
+    await expect(page).toHaveURL(/\/en\/private-label\/markets$/);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   }
 });

@@ -8,20 +8,20 @@ import containerShip from "@/assets/images/site/container-ship.webp";
 import exportPort from "@/assets/images/site/export-port.webp";
 import fillingLine from "@/assets/images/site/filling-line.webp";
 import groveAvenue from "@/assets/images/site/grove-avenue.webp";
-import labTasting from "@/assets/images/site/lab-tasting.webp";
 import leafShadow from "@/assets/images/site/leaf-shadow.webp";
 import millDecanters from "@/assets/images/site/mill-decanters.webp";
-import millTanks from "@/assets/images/site/mill-tanks.webp";
 import oliveLeaf from "@/assets/images/site/olive-leaf.webp";
-import oliveWashing from "@/assets/images/site/olive-washing.webp";
 import storageTanks from "@/assets/images/site/storage-tanks.webp";
 import type { StaticImageData } from "next/image";
 import flexitank from "@/assets/images/format-flexitank.jpg";
 import evooConventional from "@/assets/images/evoo-conventional.jpg";
 import evooOrganic from "@/assets/images/evoo-organic.png";
 import groves from "@/assets/images/groves-harvest.jpg";
-import laboratory from "@/assets/images/laboratory.jpg";
-import mill1 from "@/assets/images/mill-1.jpg";
+import labAnalyst from "@/assets/images/quality/lab-analyst.webp";
+import labFlask from "@/assets/images/quality/lab-flask.webp";
+import qualityInspection from "@/assets/images/quality/quality-inspection.webp";
+import lotSamples from "@/assets/images/quality/lot-samples.webp";
+import tankSampling from "@/assets/images/quality/tank-sampling.webp";
 import harvestLadder from "@/assets/images/story/harvest-ladder.webp";
 import groveTerraces from "@/assets/images/company/grove-terraces.webp";
 import olivesHands from "@/assets/images/company/olives-hands.webp";
@@ -33,7 +33,7 @@ import tanksHall from "@/assets/images/company/tanks-hall.webp";
 import groveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
 
 const covers: Record<string, StaticImageData> = {
-  "/bulk-olive-oil": millTanks,
+  "/bulk-olive-oil": storageTanks,
   "/bulk-olive-oil/extra-virgin": evooConventional,
   "/bulk-olive-oil/organic-extra-virgin": evooOrganic,
   "/bulk-olive-oil/formats": flexitank,
@@ -48,11 +48,11 @@ const covers: Record<string, StaticImageData> = {
   "/private-label/label-design": leafShadow,
   "/private-label/markets": exportPort,
 
-  "/quality": oliveWashing,
-  "/quality/certifications": labTasting,
-  "/quality/laboratory": laboratory,
-  "/quality/traceability": storageTanks,
-  "/quality/documents": mill1,
+  "/quality": labAnalyst,
+  "/quality/certifications": qualityInspection,
+  "/quality/laboratory": labFlask,
+  "/quality/traceability": tankSampling,
+  "/quality/documents": lotSamples,
   "/quality/trust-centre": millDecanters,
   "/bulk-olive-oil/calculator": containerShip,
 

@@ -1,4 +1,3 @@
-import { commercial } from "@/content/commercial";
 import { formatSize, packaging } from "@/content/catalog";
 import { contactHref, getPageContext } from "@/lib/page-context";
 import { Button } from "./ui";
@@ -41,13 +40,7 @@ export async function OrzetaData({ packs = true }: { packs?: boolean }) {
         ))}
       </dl>
       <div className="ux-actions">
-        <a href={commercial.catalogue.href} download className="ux-button ux-button-secondary">
-          <span>
-            {t.packaged.cta.catalogue} · PDF {commercial.catalogue.size}
-          </span>
-          <i aria-hidden="true">↓</i>
-        </a>
-        <Button href={contactHref(href, { interest: "general", topic: `ORZETA · ${d.title}` })} label={copy.ui.requestDocument} variant="text" />
+        <Button href={contactHref(href, { interest: "general", topic: `ORZETA · ${d.title}` })} label={copy.ui.requestDocument} />
       </div>
     </div>
   );

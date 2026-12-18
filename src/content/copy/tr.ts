@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "Organik alıcılar", description: "AB ve USDA organik sertifikalı Tunus natürel sızma zeytinyağı; dökme, sizin markanızla ya da ORZETA Organic olarak." },
     maisonHistory: { name: "Tarihçe", description: "Fenikelilerden ailemizin dört kuşağına: OLIVED'in Tunus zeytinyağının hikâyesi." },
     maisonGroves: { name: "Zeytinlikler ve fabrika", description: "Sfax bölgesinde 1.500 ha plantasyon, hasattan birkaç saat sonra soğuk sıkım ve 900 t paslanmaz çelik depolama." },
-    qualityCertifications: { name: "Sertifikalar", description: "IOC tarafından tanınan laboratuvar, ONH onaylı ihracat, FDA kaydı ve AB ile USDA organik sertifikası." },
+    qualityCertifications: { name: "Sertifikalar", description: "ISO 22000, AB ve USDA organik, Bio ve Helal sertifikası, IOC sertifikalı laboratuvar ve ONH ihracat doğrulaması." },
     qualityLaboratory: { name: "Laboratuvar ve analiz", description: "Her natürel sızma zeytinyağı partisinde neyi ölçtüğümüz, her değerin ne anlama geldiği ve arkasındaki bağımsız laboratuvarlar." },
     qualityTraceability: { name: "İzlenebilirlik", description: "Zeytinlikten sevkiyatınıza tek bir sorumluluk zinciri: hasat, sıkım, depolama, analiz ve ihracat." },
-    qualityDocuments: { name: "Belgeler", description: "Teknik föyler, analiz ve sertifika belgeleri ile ihracat belgeleri: indirilebilenler ve talep üzerine gönderilenler." },
+    qualityDocuments: { name: "Belgeler", description: "Spesifikasyon sayfaları, analiz ve sertifika belgeleri ile ihracat belgeleri; hepsi talep üzerine gönderilir." },
     bulkFormats: { name: "Sevkiyat biçimleri", description: "Variller, karton ve IBC tanklar, flexitank'ler, tanker kamyonlar ve dökme yük gemileri: hacminize uygun biçim." },
     bulkBuying: { name: "Nasıl satın alınır", description: "Talepten sevkiyata dört adımda; numune, spesifikasyon ve ihracat belgeleriyle." },
     packagedDistributors: { name: "Distribütörlük ortaklığı", description: "ORZETA'yı bir bölgede temsil etmek ve dağıtmak isteyen şirketler için: seçenekler, satış desteği ve tedarik." },
@@ -100,20 +100,41 @@ const copy: DeepPartial<SiteCopy> = {
     millTitle: "Fabrika",
     storageTitle: "Depolama",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "Büyük miktarlarda *otantik zeytinyağı* mı arıyorsunuz?",
+    intro: "OLIVED, birinci sınıf dökme zeytinyağını doğrudan Akdeniz bölgesinden, Tunus’un verimli zeytinliklerinin kalbinden tedarik etmeniz için güvenilir ortağınızdır.",
+  },
+
+  quality: {
+    vision: "Üretimimizin her adımı, zeytinyağımızın kalitesini *en sıkı uluslararası standartlara* uygun olarak güvence altına almak için özenle kontrol edilir.",
+    commitment: "Laboratuvarımız Uluslararası Zeytin Konseyi (UZK) tarafından tanınmıştır ve ihraç edilen tüm zeytinyağı ONH tarafından doğrulanıp sertifikalandırılır.",
+    standardsTitle: "Kalite sertifikaları ve standartlar",
+    standardsText: "OLIVED *en yüksek kalite standartlarıyla* çalışır. Laboratuvarımız Uluslararası Zeytin Konseyi (IOC) tarafından sertifikalandırılmıştır ve ihraç ettiğimiz her litre zeytinyağı ONH tarafından doğrulanır ve sertifikalandırılır.",
+    labsTitle: "Önde gelen laboratuvarlarla ortaklıklar",
+    labsText: "OLIVED'de kalite *pazarlık konusu değildir*. Tanınmış üç laboratuvarla resmî ortaklık içinde çalışıyoruz. SGS, numuneleri bağımsız bir üçüncü tarafça alınan her ürünü ihracattan önce analiz eder. Oléa Conseil zeytinyağlarımızı tadar, seçer ve lezzet profillerini doğrular. TTS Monastir tüm güvenlik kontrollerini denetler; böylece her damla sıkı kalite ve güvenlik standartlarını karşılar.",
+    millsTitle: "Güvenilir ortak değirmenler",
+    millsText: "OLIVED, kendi üretiminin yanında kalite ve sürdürülebilirlik anlayışımızı paylaşan güvenilir ortak değirmenlerle çalışır. Bu değirmenler, aynı sıkı izlenebilirlik ve özgünlük standartlarıyla yelpazemizi genişletir; OLIVED adını taşıyan her damla Tunus'un gerçek lezzetini taşır.",
+  },
+
   qualityCertifications: {
     eyebrow: "Sertifikalar",
     items: {
       ioc: "Kendi laboratuvarımız, zeytinyağı ticaret standardını belirleyen hükümetlerarası kuruluş Uluslararası Zeytin Konseyi tarafından tanınmaktadır.",
       onh: "İhraç ettiğimiz tüm zeytinyağı, Tunus Ulusal Yağ Ofisi tarafından doğrulanır ve sertifikalandırılır.",
-      fda: "Tesislerimiz ABD Gıda ve İlaç Dairesi'ne (FDA) kayıtlıdır.",
       euOrganic: "Organik natürel sızma zeytinyağımız AB organik yönetmeliğine göre sertifikalıdır.",
       usdaOrganic: "Organik natürel sızma zeytinyağımız USDA Ulusal Organik Programı'na göre sertifikalıdır.",
+      iso22000: "Gıda güvenliği yönetim sistemimiz ISO 22000 sertifikalıdır.",
+      bio: "Organik zeytinyağımız Bio etiketini taşır.",
+      halal: "Zeytinyağımız Helal sertifikalıdır.",
     },
     labs: {
       sgs: "Her ürünü ihracattan önce analiz eder; tarafsızlık için numuneleri üçüncü taraflar alır.",
       olea: "Zeytinyağlarımızı tadar, seçer ve aroma profillerini doğrular.",
       tts: "Gıda güvenliği kontrollerini denetler.",
     },
+    verifyTitle: "Laboratuvar doğrulaması",
+    verifyText: "Her parti, güvenlik ve kaliteyi güvence altına almak için akredite laboratuvarlarda test edilir ve doğrulanır.",
   },
   qualityLaboratory: {
     eyebrow: "Laboratuvar ve analiz",
@@ -132,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "Kusur medyanı", meaning: "Eğitimli bir tadım paneli hiçbir duyusal kusur bulmaz." },
       fruity: { name: "Meyvemsilik medyanı", meaning: "Panel taze zeytin meyvesini tadar." },
     },
-    processTitle: "Kalite kontrollerimiz",
+    numbersTitle: "Rakamlarla natürel sızma",
+    groups: { fruit: "Meyvenin kalitesi", oxidation: "Tazelik ve oksidasyon", panel: "Tadım paneli" },
   },
   qualityTraceability: {
     eyebrow: "İzlenebilirlik",
     title: "Her litre parselden şişeye izlenebilir",
     lead: "Yağı zeytinlikten sevkiyatınıza kadar izliyoruz. Her parti, hasattan ihracata kayıtlarını, analizlerini ve belgelerini korur.",
     chainTitle: "Sorumluluk zinciri",
+    sourceTitle: "Tek kaynağın avantajı",
+    sourceText: "Tek kaynak anlayışımız, üretim sürecinin tamamını kontrol etmemizi sağlar. Kendimiz hasat ettiğimiz, sıktığımız, ambalajladığımız ve teslim ettiğimiz zeytinyağımız tam izlenebilirlik ve yıldan yıla aynı kaliteyi sunar.",
+    source: { harvested: "Hasat", crushed: "Sıkım", packaged: "Ambalaj", delivered: "Teslimat" },
+    commitTitle: "Taahhüdümüz",
+    commitments: ["Gıda güvenliği", "Tam izlenebilirlik", "Standartlara uygunluk", "Müşteri memnuniyeti"],
+    promise: "Olived, size iyi uygulamalara göre ve uluslararası standartlara uygun olarak üretilmiş, nadir kalitede bir zeytinyağı sunmayı taahhüt eder.",
+    standardsTitle: "Standartlar",
+    standards: ["Uluslararası standartlara göre laboratuvar analizleri.", "Büyük ithalatçı ülkelerin kriterlerini karşılayan spesifikasyonlar.", "İthalatçı ülkelerin mevzuatına uygunluk.", "Süreçlerimizin sürekli iyileştirilmesi."],
   },
   qualityDocuments: {
     eyebrow: "Belgeler",
     title: "Alıcılarınızın, ithalatçılarınızın ve denetçilerinizin istediği belgeler",
-    lead: "Teknik belgeler ve ihracat belgeleri için tek bir kitaplık. Her belgede indirilebilir mi yoksa talep mi edilmeli gösterilir.",
+    lead: "Teknik belgeler ve ihracat belgeleri için tek kitaplık. İhtiyacınız olan belgeyi talep edin, ekibimiz size göndersin.",
     items: {
       specSheet: { name: "Teknik föy", text: "Sunulan yağın sınıfı, kimyasal ve duyusal spesifikasyonu." },
       coa: { name: "Analiz sertifikası", text: "Bir partinin laboratuvarımız ve SGS tarafından ölçülen değerleri." },
       organicCert: { name: "Organik sertifika", text: "Organik natürel sızma zeytinyağı için EU Organic ve USDA NOP sertifikası." },
-      fdaRegistration: { name: "FDA kaydı", text: "Tesislerimizin ABD FDA'ya kaydı." },
       dossier: { name: "Sertifika dosyası", text: "UZK ve ONH belgeleri ile laboratuvar raporları, tek dosyada." },
       originCert: {
         name: "Menşe şahadetnamesi",
@@ -471,7 +500,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "Katalog ve teknik föyler serbestçe indirilebilir. Sertifikalar ve parti belgeleri talep üzerine gönderilir.",
     catalogue: "Katalog 2026",
     catalogueText: "Şirket, ORZETA serisi, ambalajlar ve dökme tedarik. Fiyatlar teklifinizle birlikte gelir.",
     specSheet: "Teknik föy · {grade}",
@@ -532,11 +560,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "Laboratuvar tanınması",
         control: "Resmî ihracat kontrolü",
-        registration: "Tesis kaydı",
         certification: "Organik sertifika",
+        foodSafety: "Gıda güvenliği",
+        halal: "Helal sertifikası",
         testing: "Bağımsız analiz ve denetim",
       },
-      note: "FDA kaydı bir ürün onayı değildir. Sertifikalar talep üzerine gönderilir.",
+      note: "Sertifikalar ve belgeler talep üzerine gönderilir.",
       capacityNote: "Bu rakamlar kapasitedir, stok değildir. Mevcut yağı her talep için teyit ederiz.",
     },
     grove: {

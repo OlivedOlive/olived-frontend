@@ -1,6 +1,5 @@
-import { grades } from "@/content/catalog";
 import { commercial } from "@/content/commercial";
-import { fill, getSiteCopy } from "@/content/copy";
+import { getSiteCopy } from "@/content/copy";
 import { library, libraryHref } from "@/content/evidence";
 import { localizeHref, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -60,25 +59,13 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
 
   // Downloads and documents.
   const cm = copy.commercial;
-  items.push({ href: commercial.catalogue.href, title: cm.catalogue, text: cm.catalogueText, group: "downloads", where: `PDF · ${commercial.catalogue.size}`, keywords: "pdf catalog brochure", file: true });
-  for (const g of grades) {
-    items.push({
-      href: commercial.specSheetHref(locale, g.slug),
-      title: fill(cm.specSheet, { grade: t.bulk[g.key].title }),
-      text: cm.specSheetText,
-      group: "downloads",
-      where: "PDF · A4",
-      keywords: "pdf spec specification technical data sheet",
-      file: true,
-    });
-  }
+  items.push({ href: `${href("/quality/certifications")}#catalogue`, title: cm.catalogue, text: cm.catalogueText, group: "downloads", where: `PDF · ${commercial.catalogue.size}`, keywords: "pdf catalog brochure", file: true });
   // The two parts of the document library, then what it offers on request.
   const docs = copy.qualityDocuments;
   for (const key of ["technical", "export"] as const) {
     items.push({ href: href(libraryHref(key)), title: docs.categories[key].name, text: docs.categories[key].text, group: "pages", where: copy.routes.qualityDocuments.name, keywords: "documents certificates library" });
   }
   for (const { key, status, category } of library) {
-    if (status === "download") continue;
     const doc = docs.items[key];
     items.push({ href: href(libraryHref(category)), title: doc.name, text: doc.text, group: "downloads", where: docs.states[status], keywords: "certificate document" });
   }

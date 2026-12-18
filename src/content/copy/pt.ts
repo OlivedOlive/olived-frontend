@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "Compradores biológicos", description: "Azeite virgem extra tunisino com certificação biológica UE e USDA, a granel, com a sua marca ou como ORZETA Organic." },
     maisonHistory: { name: "História", description: "Dos fenícios a quatro gerações da nossa família: a história do azeite tunisino da OLIVED." },
     maisonGroves: { name: "Olivais e lagar", description: "1.500 ha de plantações na região de Sfax, extração a frio poucas horas após a colheita e 900 t de armazenamento em inox." },
-    qualityCertifications: { name: "Certificações", description: "Laboratório reconhecido pelo COI, exportações verificadas pelo ONH, registo FDA e certificação biológica UE e USDA." },
+    qualityCertifications: { name: "Certificações", description: "ISO 22000, biológico UE e USDA, Bio e Halal, um laboratório certificado pelo COI e exportações verificadas pelo ONH." },
     qualityLaboratory: { name: "Laboratório e análises", description: "O que medimos em cada lote de azeite virgem extra, o que significa cada valor e os laboratórios independentes que o garantem." },
     qualityTraceability: { name: "Rastreabilidade", description: "Uma só cadeia de custódia do olival à sua expedição: colheita, moagem, armazenamento, análise e exportação." },
-    qualityDocuments: { name: "Documentos", description: "Fichas técnicas, documentos de análise e certificação e documentos de exportação: o que pode descarregar e o que é enviado a pedido." },
+    qualityDocuments: { name: "Documentos", description: "Fichas técnicas, documentos de análise e certificação e documentos de exportação, todos enviados a pedido." },
     bulkFormats: { name: "Formatos de expedição", description: "Barris, contentores de cartão e IBC, flexitanks, camiões-cisterna e navios graneleiros: que formato serve o seu volume." },
     bulkBuying: { name: "Como comprar", description: "Do pedido à expedição em quatro passos, com amostras, especificações e documentos de exportação." },
     packagedDistributors: { name: "Parceria de distribuição", description: "Para empresas que querem representar e distribuir a ORZETA num território: opções, apoio comercial e fornecimento." },
@@ -100,20 +100,41 @@ const copy: DeepPartial<SiteCopy> = {
     millTitle: "O lagar",
     storageTitle: "Armazenamento",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "Procura *azeite autêntico* em grandes quantidades?",
+    intro: "A OLIVED é o seu parceiro de confiança para adquirir azeite a granel de qualidade superior diretamente da região mediterrânica, no coração dos férteis olivais da Tunísia.",
+  },
+
+  quality: {
+    vision: "Cada etapa da nossa produção é controlada com cuidado para garantir a qualidade do nosso azeite, de acordo com as *normas internacionais mais rigorosas*.",
+    commitment: "O nosso laboratório é reconhecido pelo Conselho Oleícola Internacional (COI) e todo o azeite exportado é verificado e certificado pelo ONH.",
+    standardsTitle: "Certificações e normas de qualidade",
+    standardsText: "A OLIVED segue as *normas de qualidade mais exigentes*. O nosso laboratório é certificado pelo Conselho Oleícola Internacional (COI), e cada litro de azeite que exportamos é verificado e certificado pelo ONH.",
+    labsTitle: "Parcerias com laboratórios de referência",
+    labsText: "Na OLIVED, a qualidade *não se negoceia*. Trabalhamos em parceria oficial com três laboratórios reconhecidos. A SGS analisa cada produto antes da exportação, com amostras recolhidas por um terceiro independente. A Oléa Conseil prova e seleciona os nossos azeites e confirma o seu perfil de sabor. A TTS Monastir supervisiona todos os controlos de segurança, para que cada gota cumpra normas rigorosas de qualidade e segurança.",
+    millsTitle: "Lagares parceiros de confiança",
+    millsText: "Além da nossa própria produção, a OLIVED trabalha com lagares parceiros de confiança que partilham o nosso compromisso com a qualidade e a sustentabilidade. Alargam a nossa oferta com as mesmas normas rigorosas de rastreabilidade e autenticidade, para que cada gota com o nome OLIVED tenha o verdadeiro sabor da Tunísia.",
+  },
+
   qualityCertifications: {
     eyebrow: "Certificações",
     items: {
       ioc: "O nosso laboratório interno é reconhecido pelo Conselho Oleícola Internacional, o organismo intergovernamental que fixa a norma comercial do azeite.",
       onh: "Todo o azeite que exportamos é verificado e certificado pelo Gabinete Nacional do Azeite da Tunísia.",
-      fda: "As nossas instalações estão registadas na Food and Drug Administration dos EUA.",
       euOrganic: "O nosso azeite virgem extra biológico é certificado segundo o regulamento biológico da UE.",
       usdaOrganic: "O nosso azeite virgem extra biológico é certificado segundo o National Organic Program do USDA.",
+      iso22000: "O nosso sistema de gestão da segurança alimentar é certificado pela ISO 22000.",
+      bio: "O nosso azeite biológico tem o selo Bio.",
+      halal: "O nosso azeite tem certificação Halal.",
     },
     labs: {
       sgs: "Analisa cada produto antes da exportação, com amostragem feita por terceiros para garantir a imparcialidade.",
       olea: "Prova e seleciona os nossos azeites e confirma o seu perfil aromático.",
       tts: "Supervisiona os controlos de segurança alimentar.",
     },
+    verifyTitle: "Verificação em laboratório",
+    verifyText: "Cada lote é analisado e verificado por laboratórios acreditados, para garantir a sua segurança e qualidade.",
   },
   qualityLaboratory: {
     eyebrow: "Laboratório e análises",
@@ -132,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "Mediana dos defeitos", meaning: "Um painel de prova treinado não encontra nenhum defeito sensorial." },
       fruity: { name: "Mediana do frutado", meaning: "O painel sente o frutado de azeitonas frescas." },
     },
-    processTitle: "Os nossos controlos de qualidade",
+    numbersTitle: "O virgem extra, em números",
+    groups: { fruit: "Qualidade do fruto", oxidation: "Frescura e oxidação", panel: "Painel de prova" },
   },
   qualityTraceability: {
     eyebrow: "Rastreabilidade",
     title: "Cada litro rastreável, da parcela à garrafa",
     lead: "Acompanhamos o azeite do olival à sua expedição. Cada lote guarda os seus registos, análises e documentos da colheita à exportação.",
     chainTitle: "A cadeia de custódia",
+    sourceTitle: "A vantagem de uma fonte única",
+    sourceText: "A nossa filosofia de fonte única garante o controlo total do processo de produção. Colhido, moído, embalado e entregue diretamente por nós, o nosso azeite oferece rastreabilidade total e uma qualidade constante, ano após ano.",
+    source: { harvested: "Colhido", crushed: "Moído", packaged: "Embalado", delivered: "Entregue" },
+    commitTitle: "O nosso compromisso",
+    commitments: ["Segurança alimentar", "Rastreabilidade total", "Conformidade com as normas", "Satisfação do cliente"],
+    promise: "A Olived compromete-se a fornecer-lhe um azeite de qualidade rara, produzido segundo as boas práticas e em conformidade com as normas internacionais.",
+    standardsTitle: "Normas",
+    standards: ["Análises laboratoriais segundo as normas internacionais.", "Especificações que cumprem os critérios dos grandes países importadores.", "Cumprimento da regulamentação dos países importadores.", "Melhoria contínua dos nossos processos."],
   },
   qualityDocuments: {
     eyebrow: "Documentos",
     title: "Os documentos que os seus compradores, importadores e auditores pedem",
-    lead: "Uma só biblioteca para documentos técnicos e de exportação. Cada um indica se pode ser descarregado ou pedido.",
+    lead: "Uma única biblioteca para os documentos técnicos e de exportação. Peça o que precisa e a nossa equipa envia-lho.",
     items: {
       specSheet: { name: "Ficha técnica", text: "Categoria e especificação química e sensorial do azeite proposto." },
       coa: { name: "Certificado de análise", text: "Os valores medidos de um lote, pelo nosso laboratório e pela SGS." },
       organicCert: { name: "Certificado biológico", text: "Certificação EU Organic e USDA NOP do azeite virgem extra biológico." },
-      fdaRegistration: { name: "Registo FDA", text: "O registo das nossas instalações na FDA dos EUA." },
       dossier: { name: "Dossiê de certificação", text: "Documentação do COI e do ONH com relatórios de laboratório, num só ficheiro." },
       originCert: {
         name: "Certificado de origem",
@@ -471,7 +500,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "O catálogo e as fichas técnicas, para descarregar livremente. Certificados e documentos de lote enviados a pedido.",
     catalogue: "Catálogo 2026",
     catalogueText: "A casa, a gama ORZETA, os formatos e o granel. Os preços chegam com a sua cotação.",
     specSheet: "Ficha técnica · {grade}",
@@ -532,11 +560,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "Reconhecimento do laboratório",
         control: "Controlo oficial de exportação",
-        registration: "Registo da instalação",
         certification: "Certificação biológica",
+        foodSafety: "Segurança alimentar",
+        halal: "Certificação Halal",
         testing: "Análises e inspeções independentes",
       },
-      note: "O registo na FDA não é uma aprovação do produto. Os certificados são enviados a pedido.",
+      note: "Os certificados e documentos são enviados mediante pedido.",
       capacityNote: "Estes números são capacidades, não existências. Confirmamos o azeite disponível para cada pedido.",
     },
     grove: {

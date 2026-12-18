@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import certEuOrganic from "@/assets/images/cert-eu-organic.jpg";
 import certUsdaOrganic from "@/assets/images/cert-usda-organic.jpg";
 import evooConventional from "@/assets/images/evoo-conventional.jpg";
-import evooOrganic from "@/assets/images/evoo-organic.png";
+import oilSpout from "@/assets/images/company/oil-spout.webp";
 import { PrefillLink } from "@/components/forms/QuotePrefill";
 import { QuoteSection } from "@/components/forms/QuoteSection";
-import { Faq, Steps, Table } from "@/components/site/blocks";
-import { SectionIndex } from "@/components/site/SectionIndex";
-import { Band, Button, Hero, UxPage } from "@/components/site/ui";
+import { Faq } from "@/components/site/blocks";
+import { CompanyPhoto } from "@/components/site/CompanyPhoto";
+import { Button, Heading, Tag, UxPage } from "@/components/site/ui";
 import { bulkFormats, grades } from "@/content/catalog";
 import { coverOf } from "@/content/covers";
 import { alternates, intlLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { rich } from "@/i18n/rich";
 import { contactHref, getPageContext } from "@/lib/page-context";
+import { linkName } from "@/lib/route-names";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getDictionary();
@@ -39,13 +42,17 @@ const formats: { litres: [number, number] | null }[] = [
 const VESSEL_LITRES = Math.round(500_000 / 0.916 / 1000) * 1000;
 const CHART_MAX = 32000;
 
+/** The section's pages, at the foot of the opening photo, as in the menu. */
+const PAGES = ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/bulk-olive-oil/calculator"];
+
 /**
- * Bulk Oil: the B2B service page. Grades, then shipment formats, the volume guide, the buying
- * process and questions, the section's detail pages, and the bulk enquiry form.
+ * Bulk Olive Oil, in the company and quality style: an opening photo with the section's pages, the
+ * two grades, the six shipment formats with their photos, the volume guide, the buying process,
+ * the questions and the bulk enquiry form.
  */
 export default async function BulkOliveOilPage() {
   const ctx = await getPageContext();
-  const { t, locale, copy, href } = ctx;
+  const { t, locale, copy, href, names } = ctx;
   const b = t.bulk;
   const n = (value: number) => value.toLocaleString(locale === "ar" ? "en-US" : intlLocale[locale]);
   const litres = ([low, high]: [number, number]) => (low === high ? `≈ ${n(low)} L` : `${n(low)}–${n(high)} L`);
@@ -76,7 +83,7 @@ export default async function BulkOliveOilPage() {
     {
       key: "organic",
       d: b.organic,
-      image: evooOrganic,
+      image: oilSpout,
       prefill: { organicPreference: "Organic" },
       meta: (
         <div>
@@ -95,110 +102,151 @@ export default async function BulkOliveOilPage() {
   ] as const;
 
   return (
-    <UxPage>
-      <Hero
-        size="main"
-        image={coverOf("/bulk-olive-oil")}
-        tag={b.hero.eyebrow}
-        title={b.hero.title}
-        lead={b.hero.lead}
-        actions={[
-          { href: "#quote", label: b.cta.title },
-          { href: "#formats", label: copy.routes.bulkFormats.name },
-          { href: contactHref(href, { interest: "sample" }), label: t.common.categories.sample },
-        ]}
-      />
+    <UxPage className="ux-company">
+      <header className="ux-hero ux-hero-home">
+        <div className="co-hero co-hero-bulk">
+          <Image src={coverOf("/bulk-olive-oil")} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
+          <div className="co-hero-words">
+            <div>
+              <h1 className="ux-eyebrow">{t.common.nav.bulk}</h1>
+              <p className="co-vision">{rich(copy.bulkPage.vision)}</p>
+              <p className="co-answer">{copy.bulkPage.intro}</p>
+            </div>
+            <div className="co-hero-foot">
+              <p className="co-commitment">{b.hero.lead}</p>
+              <div className="ux-actions">
+                <Button href="#quote" label={b.cta.title} variant="light" />
+                <Button href={contactHref(href, { interest: "sample" })} label={t.common.categories.sample} variant="ghost-light" />
+              </div>
+            </div>
+          </div>
+          <ul className="co-offers co-offers-numbered">
+            {PAGES.map((path, i) => (
+              <li key={path}>
+                <Link href={href(path)}>
+                  <span>
+                    <small aria-hidden="true">{String(i + 1).padStart(2, "0")}</small>
+                    {linkName(path, names).name}
+                  </span>
+                  <i aria-hidden="true">→</i>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </header>
 
       {/* 01 — the two grades */}
-      <Band id="find-oil" n={1} tag={b.hero.eyebrow} title={b.tabsLabel}>
-        {gradeRows.map((row, i) => (
-          <div key={row.key} className={i % 2 ? "ux-feature ux-feature-reverse" : "ux-feature"}>
-            <div className="ux-feature-media">
-              <Image src={row.image} alt={row.d.imageAlt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
-            </div>
-            <div className="ux-feature-copy">
-              <div>
-                <span className="ux-kicker">{row.d.tab}</span>
-                <h3>{row.d.title}</h3>
-                <p>{row.d.text}</p>
-              </div>
+      <section id="find-oil" className="co-section co-fit" aria-labelledby="grades-title">
+        <div className="co-head">
+          <div>
+            <Tag n={1}>{b.tabsLabel}</Tag>
+            <Heading id="grades-title">{b.hero.title}</Heading>
+          </div>
+          <p className="co-lead">{copy.bulkGrade.specLead}</p>
+        </div>
+        <ul className="co-oils">
+          {gradeRows.map((row) => (
+            <li key={row.key}>
+              <CompanyPhoto src={row.image} sizes="(max-width: 900px) 100vw, 48vw" />
+              <span className="co-oil-kicker">{row.d.tab}</span>
+              <h3>{row.d.title}</h3>
+              <p className="co-text">{row.d.text}</p>
               {row.meta}
-              <div>
-                <div className="ux-actions">
-                  <PrefillLink className="ux-button ux-button-primary" prefill={row.prefill}>
-                    <span>{b.requestOil}</span>
-                    <i aria-hidden="true">→</i>
-                  </PrefillLink>
-                  <Button href={href(gradePath(row.key))} label={copy.bulkGrade.specTitle} variant="ghost" />
-                </div>
-                <p className="s-note" style={{ marginTop: 14 }}>
-                  {row.d.footnote}
-                </p>
+              <div className="ux-actions">
+                <PrefillLink className="ux-button ux-button-primary" prefill={row.prefill}>
+                  <span>{b.requestOil}</span>
+                  <i aria-hidden="true">→</i>
+                </PrefillLink>
+                <Button href={href(gradePath(row.key))} label={copy.bulkGrade.specTitle} variant="ghost" />
               </div>
-            </div>
-          </div>
-        ))}
-      </Band>
+              <p className="co-note">{row.d.footnote}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      {/* 02 — six shipment formats, compared */}
-      <Band
-        id="formats"
-        n={2}
-        tone="card"
-        tag={b.formats.eyebrow}
-        title={b.formats.title}
-        lead={b.formats.lead}
-        side={
-          <div className="ux-actions">
-            <Button href={href("/bulk-olive-oil/formats")} label={copy.routes.bulkFormats.name} variant="ghost" />
-            <Button href={href("/bulk-olive-oil/calculator")} label={copy.routes.bulkCalculator.name} variant="ghost" />
+      {/* 02 — six shipment formats, each with its photo */}
+      <section id="formats" className="co-section co-fit co-tinted" aria-labelledby="formats-title">
+        <div className="co-head">
+          <div>
+            <Tag n={2}>{b.formats.eyebrow}</Tag>
+            <Heading id="formats-title">{b.formats.title}</Heading>
           </div>
-        }
-      >
-        <Table
-          caption={b.formats.title}
-          head={[b.analysis.tableFormat, b.formats.labels.capacity, b.formats.labels.container, b.formats.labels.best, ""]}
-          rows={bulkFormats.map((f, i) => {
+          <div className="co-head-side">
+            <p className="co-lead">{b.formats.lead}</p>
+            <Button href={href("/bulk-olive-oil/formats")} label={copy.routes.bulkFormats.name} variant="ghost" />
+          </div>
+        </div>
+        <ul className="co-formats">
+          {bulkFormats.map((f, i) => {
             const item = b.formats.items[i]!;
-            return [
-              <a key="name" href={`${href("/bulk-olive-oil/formats")}#${f.id}`}>{item.name}</a>,
-              <span key="capacity" dir="auto">{item.capacity}</span>,
-              item.container,
-              item.best,
-              <PrefillLink key="ask" className="ux-button ux-button-text" prefill={{ format: f.enquiry }}>
-                <span>{t.common.requestQuote}</span>
-                <i aria-hidden="true">→</i>
-              </PrefillLink>,
-            ];
+            return (
+              <li key={f.id}>
+                <span className="co-format-photo">
+                  <Image src={f.photo} alt={item.alt} sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 30vw" />
+                </span>
+                <h3>
+                  <a href={`${href("/bulk-olive-oil/formats")}#${f.id}`}>{item.name}</a>
+                </h3>
+                <dl className="co-format-facts">
+                  <div>
+                    <dt>{b.formats.labels.capacity}</dt>
+                    <dd dir="auto">{item.capacity}</dd>
+                  </div>
+                  <div>
+                    <dt>{b.formats.labels.container}</dt>
+                    <dd>{item.container}</dd>
+                  </div>
+                  <div>
+                    <dt>{b.formats.labels.best}</dt>
+                    <dd>{item.best}</dd>
+                  </div>
+                </dl>
+                <PrefillLink className="co-ask" prefill={{ format: f.enquiry }}>
+                  <span>{t.common.requestQuote}</span> <i aria-hidden="true">→</i>
+                </PrefillLink>
+              </li>
+            );
           })}
-          note={copy.business.quality.capacityNote}
-        />
-      </Band>
+        </ul>
+        <p className="co-note">{copy.business.quality.capacityNote}</p>
+      </section>
 
       {/* 03 — which format for which volume */}
-      <Band id="choose-format" n={3} tag={b.analysis.eyebrow} title={b.analysis.title} lead={b.analysis.lead}>
+      <section id="choose-format" className="co-section co-fit" aria-labelledby="choose-title">
+        <div className="co-head">
+          <div>
+            <Tag n={3}>{b.analysis.eyebrow}</Tag>
+            <Heading id="choose-title">{b.analysis.title}</Heading>
+          </div>
+          <p className="co-lead">{b.analysis.lead}</p>
+        </div>
         <div className="bulk-analysis">
           <figure className="bulk-chart">
             <figcaption>{b.analysis.chartTitle}</figcaption>
-            <table className="sr-only">
-              <caption>{b.analysis.tableCaption}</caption>
-              <thead>
-                <tr>
-                  <th>{b.analysis.tableFormat}</th>
-                  <th>{b.analysis.tableLitres}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {formats.map((f, i) =>
-                  f.litres ? (
-                    <tr key={i}>
-                      <th>{b.formats.items[i]!.name}</th>
-                      <td dir="ltr">{litres(f.litres)}</td>
-                    </tr>
-                  ) : null,
-                )}
-              </tbody>
-            </table>
+            {/* A table cannot be shrunk to a pixel: the wrapper hides it, for screen readers only. */}
+            <div className="sr-only">
+              <table>
+                <caption>{b.analysis.tableCaption}</caption>
+                <thead>
+                  <tr>
+                    <th>{b.analysis.tableFormat}</th>
+                    <th>{b.analysis.tableLitres}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {formats.map((f, i) =>
+                    f.litres ? (
+                      <tr key={i}>
+                        <th>{b.formats.items[i]!.name}</th>
+                        <td dir="ltr">{litres(f.litres)}</td>
+                      </tr>
+                    ) : null,
+                  )}
+                </tbody>
+              </table>
+            </div>
             <div className="bulk-bars" aria-hidden="true">
               {formats.map((f, i) => {
                 if (!f.litres) return null;
@@ -237,32 +285,47 @@ export default async function BulkOliveOilPage() {
                 </li>
               ))}
             </ol>
+            <div className="ux-actions">
+              <Button href={href("/bulk-olive-oil/calculator")} label={copy.routes.bulkCalculator.name} variant="ghost" />
+            </div>
           </div>
         </div>
-      </Band>
+      </section>
 
       {/* 04 — how buying works */}
-      <Band
-        id="process"
-        n={4}
-        tone="card"
-        tag={b.process.eyebrow}
-        title={b.process.title}
-        side={<Button href={href("/bulk-olive-oil/how-to-buy")} label={copy.routes.bulkBuying.name} variant="ghost" />}
-      >
-        <div>
-          <Steps items={b.process.steps} />
+      <section id="process" className="co-section co-fit co-tinted" aria-labelledby="process-title">
+        <div className="co-head">
+          <div>
+            <Tag n={4}>{b.process.eyebrow}</Tag>
+            <Heading id="process-title">{b.process.title}</Heading>
+          </div>
+          <div className="co-head-side">
+            <Button href={href("/bulk-olive-oil/how-to-buy")} label={copy.routes.bulkBuying.name} variant="ghost" />
+          </div>
         </div>
-      </Band>
+        <ol className="co-flow">
+          {b.process.steps.map((step, i) => (
+            <li key={step.title}>
+              <span className="co-flow-n">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{step.title}</h3>
+              <p className="co-text">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {/* 05 — questions */}
-      <Band id="faq" n={5} tag={b.faq.eyebrow} title={b.faq.title}>
-        <Faq items={b.faq.items} />
-      </Band>
+      <section id="faq" className="co-section co-fit" aria-labelledby="faq-title">
+        <div className="co-head">
+          <div>
+            <Tag n={5}>{b.faq.eyebrow}</Tag>
+            <Heading id="faq-title">{b.faq.title}</Heading>
+          </div>
+        </div>
+        <Faq items={b.faq.items} layout="grid" />
+      </section>
 
-      <SectionIndex path="/bulk-olive-oil" n={6} />
-
-      <QuoteSection source="bulk" type="bulk" id="quote" title={b.cta.title} text={b.cta.text} />
+      <QuoteSection source="bulk" type="bulk" only="bulk" id="quote" n={6} title={b.cta.title} text={b.cta.text} />
     </UxPage>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * The evidence behind OLIVED's claims, and the document library. Each body is filed under what it
- * does (recognition, control, certification, testing, registration): they are not equivalent and
+ * does (food safety, certification, recognition, control, testing): they are not equivalent and
  * are never shown as one list.
  *
  * `record` holds only what OLIVED management has confirmed from the document itself. `null` means
@@ -12,10 +12,18 @@ import certEuOrganic from "@/assets/images/cert-eu-organic.jpg";
 import certUsdaOrganic from "@/assets/images/cert-usda-organic.jpg";
 import iocLogo from "@/assets/images/certs/ioc-logo.png";
 import onhLogo from "@/assets/images/certs/onh-logo.png";
+import sealBio from "@/assets/images/certs/seal-bio.webp";
+import sealEuOrganic from "@/assets/images/certs/seal-eu-organic.webp";
+import sealHalal from "@/assets/images/certs/seal-halal.webp";
+import sealIoc from "@/assets/images/certs/seal-ioc.webp";
+import sealIso22000 from "@/assets/images/certs/seal-iso22000.webp";
+import sealOnh from "@/assets/images/certs/seal-onh.webp";
+import sealSgs from "@/assets/images/certs/seal-sgs.webp";
+import sealTts from "@/assets/images/certs/seal-tts.webp";
+import sealUsdaOrganic from "@/assets/images/certs/seal-usda-organic.webp";
 import sgsLogo from "@/assets/images/certs/sgs-logo.svg";
 import ttsLogo from "@/assets/images/certs/tts-logo.png";
-import { certifications, grades, laboratories, type CertificationId } from "./catalog";
-import { commercial } from "./commercial";
+import { certifications, laboratories, type CertificationId } from "./catalog";
 
 /** What a buyer can do with a document. "expired" only when the date on the document has passed. */
 export type DocumentStatus = "download" | "request" | "authorisation" | "review" | "expired";
@@ -34,12 +42,14 @@ export type EvidenceRecord = {
 };
 const unconfirmed: EvidenceRecord = { entity: null, facility: null, reference: null, issued: null, expires: null, verifyUrl: null, file: null };
 
-export type EvidenceGroup = "recognition" | "control" | "certification" | "testing" | "registration";
+export type EvidenceGroup = "foodSafety" | "certification" | "halal" | "recognition" | "control" | "testing";
 export type Evidence = {
   id: CertificationId | (typeof laboratories)[number]["id"];
   group: EvidenceGroup;
   name: string;
   logo?: StaticImageData;
+  /** The round mark, as in the catalogue: the certification wall on the quality pages. */
+  seal?: StaticImageData;
   /** The organisation's own website. */
   url: string | null;
   status: DocumentStatus;
@@ -49,37 +59,39 @@ export type Evidence = {
 const body = (id: CertificationId) => certifications.find((c) => c.id === id)!;
 const lab = (id: (typeof laboratories)[number]["id"]) => laboratories.find((l) => l.id === id)!;
 
+/** In the order of the catalogue: the certifications, then the laboratories that verify the oil. */
 export const evidence: Evidence[] = [
-  { ...body("ioc"), group: "recognition", logo: iocLogo, status: "request", record: unconfirmed },
-  { ...body("onh"), group: "control", logo: onhLogo, status: "request", record: unconfirmed },
-  { ...body("euOrganic"), group: "certification", logo: certEuOrganic, status: "request", record: unconfirmed },
-  { ...body("usdaOrganic"), group: "certification", logo: certUsdaOrganic, status: "request", record: unconfirmed },
-  { ...lab("sgs"), group: "testing", logo: sgsLogo, status: "request", record: unconfirmed },
+  { ...body("iso22000"), group: "foodSafety", logo: sealIso22000, seal: sealIso22000, status: "request", record: unconfirmed },
+  { ...body("euOrganic"), group: "certification", logo: certEuOrganic, seal: sealEuOrganic, status: "request", record: unconfirmed },
+  { ...body("usdaOrganic"), group: "certification", logo: certUsdaOrganic, seal: sealUsdaOrganic, status: "request", record: unconfirmed },
+  { ...body("ioc"), group: "recognition", logo: iocLogo, seal: sealIoc, status: "request", record: unconfirmed },
+  { ...body("bio"), group: "certification", logo: sealBio, seal: sealBio, status: "request", record: unconfirmed },
+  { ...body("halal"), group: "halal", logo: sealHalal, seal: sealHalal, status: "request", record: unconfirmed },
+  { ...body("onh"), group: "control", logo: onhLogo, seal: sealOnh, status: "request", record: unconfirmed },
+  { ...lab("sgs"), group: "testing", logo: sgsLogo, seal: sealSgs, status: "request", record: unconfirmed },
   { ...lab("olea"), group: "testing", status: "request", record: unconfirmed },
-  { ...lab("tts"), group: "testing", logo: ttsLogo, status: "request", record: unconfirmed },
-  // The agency does not allow its logo to be used by registered firms; registration details are confidential.
-  { ...body("fda"), group: "registration", status: "authorisation", record: unconfirmed },
+  { ...lab("tts"), group: "testing", logo: ttsLogo, seal: sealTts, status: "request", record: unconfirmed },
 ];
-export const evidenceGroups: EvidenceGroup[] = ["recognition", "control", "certification", "testing", "registration"];
+export const evidenceGroups: EvidenceGroup[] = ["foodSafety", "certification", "halal", "recognition", "control", "testing"];
+/** The certification wall: certifications first, then the bodies that verify every lot (ONH, SGS, TTS). */
+export const seals = evidence.filter((e) => e.seal && e.group !== "control" && e.group !== "testing");
+export const verifiers = evidence.filter((e) => e.seal && (e.group === "control" || e.group === "testing"));
 
 /** Keys of copy.qualityDocuments.items. */
-export type DocumentKey = "specSheet" | "coa" | "organicCert" | "dossier" | "fdaRegistration" | "originCert" | "shippingDocs" | "destinationDocs";
+export type DocumentKey = "specSheet" | "coa" | "organicCert" | "dossier" | "originCert" | "shippingDocs" | "destinationDocs";
 export type DocumentCategory = "technical" | "export";
 export type LibraryDocument = {
   key: DocumentKey;
   category: DocumentCategory;
   status: DocumentStatus;
-  /** One file per grade, in the reader's language. */
-  files?: (locale: string) => { grade: (typeof grades)[number]["key"]; href: string }[];
 };
 
 /** The one document library: /quality/documents shows it whole, the other pages pick from it. */
 export const library: LibraryDocument[] = [
-  { key: "specSheet", category: "technical", status: "download", files: (locale) => grades.map((g) => ({ grade: g.key, href: commercial.specSheetHref(locale, g.slug) })) },
+  { key: "specSheet", category: "technical", status: "request" },
   { key: "coa", category: "technical", status: "request" },
   { key: "organicCert", category: "technical", status: "request" },
   { key: "dossier", category: "technical", status: "request" },
-  { key: "fdaRegistration", category: "technical", status: "authorisation" },
   { key: "originCert", category: "export", status: "request" },
   { key: "shippingDocs", category: "export", status: "request" },
   { key: "destinationDocs", category: "export", status: "request" },

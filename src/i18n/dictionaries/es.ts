@@ -20,7 +20,7 @@ const es: Dictionary = {
     quality: {
       title: "Certificaciones y normas de calidad",
       description:
-        "Certificaciones de calidad de OLIVED: Consejo Oleícola Internacional (COI), ONH, registro FDA y colaboraciones con los laboratorios SGS, Oléa Conseil y TTS Monastir.",
+        "Certificaciones de calidad de OLIVED: ISO 22000, ecológico UE y USDA, Bio, Halal, Consejo Oleícola Internacional (COI), ONH y alianzas de laboratorio con SGS, Oléa Conseil y TTS Monastir.",
     },
     bulk: {
       title: "Aceite de oliva a granel para compradores profesionales | OLIVED Túnez",
@@ -56,6 +56,8 @@ const es: Dictionary = {
       quality: "Calidad",
       bulk: "Aceite de oliva a granel",
       packaged: "Distribución ORZETA",
+      brands: "Nuestras marcas",
+      label: "Marca propia",
       privateLabel: "Fabricación de marca propia",
       orzeta: "ORZETA",
       contact: "Contacto",
@@ -97,9 +99,6 @@ const es: Dictionary = {
         "Herencia familiar",
         "Exportación internacional",
       ],
-    },
-    fullbleed: {
-      title: "De nuestros olivares tunecinos a los mercados mundiales, controlado en cada etapa.",
     },
     journey: {
       eyebrow: "Trazabilidad",
@@ -258,28 +257,6 @@ const es: Dictionary = {
   },
 
   quality: {
-    hero: {
-      eyebrow: "Certificaciones",
-      title: "Certificaciones y normas de calidad",
-      lead: "OLIVED cumple las normas de calidad más exigentes. Nuestro laboratorio está reconocido por el Consejo Oleícola Internacional (COI) y todo el aceite exportado está verificado y certificado por la ONH. Nuestras instalaciones también están registradas en la FDA, lo que garantiza la seguridad y la calidad de nuestros productos.",
-    },
-    lab: {
-      imageAlt: "Análisis de muestras en laboratorio",
-      eyebrow: "Laboratorios asociados",
-      title: "Compromiso con la calidad: colaboraciones con laboratorios de referencia",
-      text: "En **OLIVED**, la calidad no se negocia. Mantenemos colaboraciones oficiales con tres laboratorios de gran prestigio para garantizar el más alto nivel de nuestro aceite. **SGS** realiza un análisis completo de todos los productos antes de la exportación, con muestreos efectuados por terceros para asegurar la imparcialidad. **Oléa Conseil** se especializa en la cata y la selección de nuestros aceites y confirma la excelencia de sus perfiles de sabor. Además, **TTS Monastir** supervisa todos los controles de seguridad alimentaria, para que cada gota cumpla normas estrictas de calidad y seguridad. Estas colaboraciones reflejan nuestro compromiso firme de ofrecer un aceite de oliva premium en el que pueda confiar.",
-    },
-    mills: {
-      eyebrow: "Red de abastecimiento",
-      title: "Colaboración con almazaras asociadas de confianza",
-      lead: "Además de nuestra propia producción, **OLIVED** colabora con almazaras asociadas de confianza que comparten nuestro compromiso con la calidad y la sostenibilidad. Estas colaboraciones nos permiten ampliar nuestra oferta manteniendo las mismas exigencias de trazabilidad, autenticidad y excelencia. Trabajando de cerca con estas almazaras, nos aseguramos de que cada gota de aceite con el nombre **OLIVED** refleje nuestra dedicación a la tradición, la innovación y el sabor incomparable de Túnez.",
-      slides: [
-        "Selección a mano de aceitunas recién cosechadas sobre una red",
-        "Trabajadores de una almazara asociada cosechando en el olivar",
-        "Caja de aceitunas recién cosechadas, listas para la molturación",
-        "Selección a mano de aceitunas maduras en la rama",
-      ],
-    },
     process: {
       eyebrow: "Nuestro proceso",
       title: "Un proceso controlado, de la cosecha a la botella",
@@ -299,7 +276,6 @@ const es: Dictionary = {
     cta: {
       title: "Solicite nuestro dossier de certificaciones",
       text: "Documentación del COI y la ONH e informes de laboratorio, enviados a petición.",
-      secondary: "Ver las calidades",
     },
   },
 
@@ -307,7 +283,7 @@ const es: Dictionary = {
     hero: {
       eyebrow: "Elija su aceite",
       title: "Encuentre el aceite de oliva adecuado",
-      lead: "Aceite de oliva virgen extra tunecino premium a granel, convencional y ecológico, procedente del corazón de los olivares de Túnez, con una gran capacidad de almacenamiento y soluciones de entrega flexibles.",
+      lead: "Las cualidades únicas de nuestros aceites, nuestra gran capacidad de almacenamiento, nuestras soluciones de entrega flexibles y nuestra amplia gama de envases han convertido a OLIVED en un proveedor y exportador líder de aceite de oliva en Túnez.",
     },
     tabsLabel: "Categoría de aceite",
     conventional: {
@@ -668,13 +644,6 @@ const es: Dictionary = {
       ],
       imageAlt: "Una mano seleccionando aceitunas recién cosechadas",
     },
-  },
-
-  carousel: {
-    label: "Almazaras asociadas",
-    previous: "Imagen anterior",
-    next: "Imagen siguiente",
-    slideOf: "{n} de {total}",
   },
 
   form: {

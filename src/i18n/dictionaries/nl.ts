@@ -20,7 +20,7 @@ const nl: Dictionary = {
     quality: {
       title: "Kwaliteitscertificaten en normen",
       description:
-        "Kwaliteitscertificaten van OLIVED: Internationale Olijfraad (IOC), ONH, FDA-registratie en samenwerking met de laboratoria SGS, Oléa Conseil en TTS Monastir.",
+        "Kwaliteitscertificaten van OLIVED: ISO 22000, EU- en USDA-bio, Bio, Halal, Internationale Olijfraad (IOC), ONH en laboratoriumpartnerschappen met SGS, Oléa Conseil en TTS Monastir.",
     },
     bulk: {
       title: "Olijfolie in bulk voor professionele inkopers | OLIVED Tunesië",
@@ -56,6 +56,8 @@ const nl: Dictionary = {
       quality: "Kwaliteit",
       bulk: "Olijfolie in bulk",
       packaged: "ORZETA-distributie",
+      brands: "Onze merken",
+      label: "Private label",
       privateLabel: "Private label-productie",
       orzeta: "ORZETA",
       contact: "Contact",
@@ -97,9 +99,6 @@ const nl: Dictionary = {
         "Familie-erfgoed",
         "Internationale export",
       ],
-    },
-    fullbleed: {
-      title: "Van onze Tunesische gaarden naar de wereldmarkt, gecontroleerd bij elke stap.",
     },
     journey: {
       eyebrow: "Traceerbaarheid",
@@ -258,28 +257,6 @@ const nl: Dictionary = {
   },
 
   quality: {
-    hero: {
-      eyebrow: "Certificaten",
-      title: "Kwaliteitscertificaten en normen",
-      lead: "OLIVED houdt zich aan de strengste kwaliteitsnormen. Ons laboratorium is erkend door de Internationale Olijfraad (IOC) en alle geëxporteerde olijfolie wordt gecontroleerd en gecertificeerd door de ONH. Onze vestigingen zijn ook geregistreerd bij de FDA, wat de veiligheid en kwaliteit van onze producten waarborgt.",
-    },
-    lab: {
-      imageAlt: "Analyse van monsters in het laboratorium",
-      eyebrow: "Partnerlaboratoria",
-      title: "Kwaliteit voorop: samenwerking met toonaangevende laboratoria",
-      text: "Bij **OLIVED** is kwaliteit niet onderhandelbaar. Wij werken officieel samen met drie zeer gerenommeerde laboratoria om het hoogste niveau van onze olijfolie te garanderen. **SGS** voert vóór export een volledige analyse van alle producten uit, met monsternames door derden voor onpartijdigheid. **Oléa Conseil** is gespecialiseerd in het proeven en selecteren van onze oliën en bevestigt hun uitzonderlijke smaakprofiel. Daarnaast ziet **TTS Monastir** toe op alle controles van voedselveiligheid, zodat elke druppel aan strenge kwaliteits- en veiligheidsnormen voldoet. Deze samenwerkingen tonen onze vaste toewijding aan premium olijfolie waarop u kunt vertrouwen.",
-    },
-    mills: {
-      eyebrow: "Inkoopnetwerk",
-      title: "Samenwerking met vertrouwde partnermolens",
-      lead: "Naast onze eigen productie werkt **OLIVED** samen met vertrouwde partnermolens die onze inzet voor kwaliteit en duurzaamheid delen. Dankzij deze samenwerking kunnen wij ons aanbod uitbreiden met dezelfde strenge eisen aan traceerbaarheid, echtheid en kwaliteit. Door nauw samen te werken met deze molens zorgen wij ervoor dat elke druppel olijfolie met de naam **OLIVED** onze toewijding aan traditie, innovatie en de unieke smaak van Tunesië weerspiegelt.",
-      slides: [
-        "Met de hand vers geoogste olijven uit een oogstnet halen",
-        "Medewerkers van een partnermolen tijdens de oogst in de gaard",
-        "Krat met vers geoogste olijven, klaar om geperst te worden",
-        "Met de hand rijpe olijven aan de tak selecteren",
-      ],
-    },
     process: {
       eyebrow: "Ons proces",
       title: "Een gecontroleerd proces, van oogst tot fles",
@@ -299,7 +276,6 @@ const nl: Dictionary = {
     cta: {
       title: "Vraag ons certificatendossier aan",
       text: "Documenten van IOC en ONH en laboratoriumrapporten, op aanvraag.",
-      secondary: "Bekijk de kwaliteiten",
     },
   },
 
@@ -307,7 +283,7 @@ const nl: Dictionary = {
     hero: {
       eyebrow: "Kies uw olie",
       title: "Vind de juiste olijfolie",
-      lead: "Premium Tunesische extra vierge olijfolie in bulk, gangbaar en biologisch, uit het hart van de Tunesische olijfgaarden, met een grote opslagcapaciteit en flexibele leveringsoplossingen.",
+      lead: "De unieke kwaliteit van onze olijfolie, onze grote opslagcapaciteit, flexibele leveringsoplossingen en ruime keuze aan verpakkingen hebben OLIVED tot een toonaangevende leverancier en exporteur van olijfolie in Tunesië gemaakt.",
     },
     tabsLabel: "Kwaliteit olijfolie",
     conventional: {
@@ -668,13 +644,6 @@ const nl: Dictionary = {
       ],
       imageAlt: "Een hand die vers geplukte olijven sorteert tijdens de oogst",
     },
-  },
-
-  carousel: {
-    label: "Partnermolens",
-    previous: "Vorige afbeelding",
-    next: "Volgende afbeelding",
-    slideOf: "{n} van {total}",
   },
 
   form: {

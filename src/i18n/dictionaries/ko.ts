@@ -20,7 +20,7 @@ const ko: Dictionary = {
     quality: {
       title: "품질 인증 및 기준",
       description:
-        "OLIVED 품질 인증: 국제올리브협회(IOC), ONH, FDA 등록, 그리고 SGS, Oléa Conseil, TTS Monastir와의 실험실 제휴.",
+        "OLIVED 품질 인증: ISO 22000, EU 및 USDA 유기농, Bio, 할랄, 국제올리브협회(IOC), ONH, 그리고 SGS, Oléa Conseil, TTS Monastir와의 실험실 파트너십.",
     },
     bulk: {
       title: "전문 바이어를 위한 벌크 올리브오일 | OLIVED 튀니지",
@@ -56,6 +56,8 @@ const ko: Dictionary = {
       quality: "품질",
       bulk: "벌크 올리브오일",
       packaged: "ORZETA 유통",
+      brands: "브랜드",
+      label: "자체 브랜드",
       privateLabel: "자체 브랜드 생산",
       orzeta: "ORZETA",
       contact: "문의",
@@ -97,9 +99,6 @@ const ko: Dictionary = {
         "가문의 역사",
         "국제 수출",
       ],
-    },
-    fullbleed: {
-      title: "튀니지의 농원에서 세계 시장까지 — 모든 단계를 관리합니다.",
     },
     journey: {
       eyebrow: "이력 추적",
@@ -258,28 +257,6 @@ const ko: Dictionary = {
   },
 
   quality: {
-    hero: {
-      eyebrow: "인증",
-      title: "품질 인증 및 기준",
-      lead: "OLIVED는 최고 수준의 품질 기준을 지킵니다. 우리 실험실은 국제올리브협회(IOC)의 인정을 받았으며, 수출하는 모든 올리브오일은 ONH의 검증과 인증을 거칩니다. 시설은 FDA에도 등록되어 제품의 안전과 품질을 보장합니다.",
-    },
-    lab: {
-      imageAlt: "실험실 시료 분석",
-      eyebrow: "협력 실험실",
-      title: "품질에 대한 약속: 선도적인 실험실과의 제휴",
-      text: "**OLIVED**에게 품질은 타협할 수 없는 가치입니다. 최고 수준을 지키기 위해 높이 평가받는 세 곳의 실험실과 공식 제휴하고 있습니다. **SGS**는 수출 전 모든 제품을 종합 분석하며, 공정성을 위해 시료 채취는 제3자가 수행합니다. **Oléa Conseil**은 올리브오일의 시음과 선별을 전문으로 하며 뛰어난 풍미를 확인합니다. 또한 **TTS Monastir**가 모든 안전 관리를 감독하여 모든 한 방울이 엄격한 품질 및 안전 기준을 충족하도록 합니다. 이러한 협력은 믿을 수 있는 프리미엄 올리브오일을 제공하겠다는 우리의 변함없는 약속을 보여줍니다.",
-    },
-    mills: {
-      eyebrow: "조달 네트워크",
-      title: "신뢰할 수 있는 협력 착유소와 함께",
-      lead: "자체 생산 외에도 **OLIVED**는 품질과 지속 가능성에 대한 우리의 가치를 공유하는 신뢰할 수 있는 협력 착유소와 함께합니다. 이러한 협력으로 이력 추적, 진정성, 탁월함의 엄격한 기준을 유지하면서 공급을 넓힙니다. 이 착유소들과 긴밀히 협력하여 **OLIVED**의 이름을 단 모든 올리브오일이 전통, 혁신, 그리고 튀니지만의 비할 데 없는 맛에 대한 우리의 헌신을 담도록 합니다.",
-      slides: [
-        "수확 그물에서 갓 수확한 올리브를 손으로 고르는 모습",
-        "과수원에서 올리브를 수확하는 협력 착유소 직원들",
-        "착유를 기다리는 갓 수확한 올리브 상자",
-        "가지에서 잘 익은 올리브를 손으로 고르는 모습",
-      ],
-    },
     process: {
       eyebrow: "우리의 공정",
       title: "수확부터 병까지 관리되는 공정",
@@ -299,7 +276,6 @@ const ko: Dictionary = {
     cta: {
       title: "인증 자료를 요청하세요",
       text: "IOC·ONH 서류와 실험실 보고서를 요청 시 보내 드립니다.",
-      secondary: "등급 알아보기",
     },
   },
 
@@ -307,7 +283,7 @@ const ko: Dictionary = {
     hero: {
       eyebrow: "오일 선택",
       title: "알맞은 올리브오일 찾기",
-      lead: "관행 및 유기농 프리미엄 튀니지산 벌크 엑스트라 버진 올리브오일 — 튀니지 올리브 농원의 중심에서, 넉넉한 저장 능력과 유연한 배송 솔루션과 함께.",
+      lead: "올리브오일의 독보적인 품질, 대규모 저장 능력, 유연한 배송 솔루션, 다양한 포장 옵션으로 OLIVED는 튀니지를 대표하는 올리브오일 공급·수출 기업이 되었습니다.",
     },
     tabsLabel: "올리브오일 등급",
     conventional: {
@@ -668,13 +644,6 @@ const ko: Dictionary = {
       ],
       imageAlt: "수확 때 갓 딴 올리브를 손으로 고르는 모습",
     },
-  },
-
-  carousel: {
-    label: "협력 착유소",
-    previous: "이전 이미지",
-    next: "다음 이미지",
-    slideOf: "{total}개 중 {n}번째",
   },
 
   form: {

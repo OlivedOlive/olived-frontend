@@ -33,6 +33,36 @@ export const addressLine = `${site.address.street}, ${site.address.city}, ${site
  */
 export const navItems = [
   {
+    href: "/packaged-products",
+    key: "brands",
+    links: ["/packaged-products/distributors"],
+    tools: [],
+  },
+  {
+    href: "/private-label",
+    key: "label",
+    links: ["/private-label/how-it-works", "/private-label/packaging", "/private-label/markets"],
+    tools: ["/private-label/label-design"],
+  },
+  {
+    href: "/quality",
+    key: "quality",
+    links: ["/quality/traceability", "/quality/certifications", "/quality/laboratory", "/quality/documents#technical"],
+    tools: [],
+  },
+  {
+    href: "/bulk-olive-oil",
+    key: "bulk",
+    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/bulk-olive-oil/calculator"],
+    tools: [],
+  },
+  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: [] },
+  { href: "/contact", key: "contact", links: [], tools: [] },
+] as const;
+
+/** Subjects that left the menu but keep their column in the footer site map. */
+export const footerItems = [
+  {
     href: "/solutions",
     key: "solutions",
     links: ["/bulk-olive-oil", "/packaged-products", "/private-label"],
@@ -44,18 +74,17 @@ export const navItems = [
     links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/quality/documents#export", "/private-label/markets"],
     tools: [],
   },
-  {
-    href: "/quality",
-    key: "quality",
-    links: ["/quality/certifications", "/quality/laboratory", "/quality/traceability", "/quality/documents#technical"],
-    tools: [],
-  },
-  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: [] },
-  { href: "/contact", key: "contact", links: [], tools: [] },
 ] as const;
 
 /** The ORZETA brand's own website, linked from the footer and the ORZETA pages; it opens in a new tab. */
 export const orzetaSite = { href: "https://orzeta.com/", key: "orzeta" } as const;
+
+/** Each ORZETA bottle's page on the brand's website; the bottle cards of the ORZETA page open these in a new tab. */
+export const orzetaProductPages: Record<string, string> = {
+  "/packaged-products/sun": "https://orzeta.com/?p=sun",
+  "/packaged-products/grove": "https://orzeta.com/?p=grove",
+  "/packaged-products/organic": "https://orzeta.com/?p=organic",
+};
 
 /** Base URL of the olived-backend API. */
 export const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");

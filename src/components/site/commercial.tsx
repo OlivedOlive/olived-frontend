@@ -1,5 +1,3 @@
-import Image from "next/image";
-import catalogueCover from "@/assets/images/site/catalogue-cover.webp";
 
 export type DownloadItem = {
   title: string;
@@ -33,49 +31,21 @@ export function Downloads({ items }: { items: DownloadItem[] }) {
   );
 }
 
-type FileLink = { title: string; text: string; href: string; meta: string };
 type RequestLink = { title: string; text: string; href: string };
 
 /**
- * The download centre of the trust centre page: the catalogue as a cover, the specification sheets beside it,
- * and the documents sent on request underneath, so files and requests never look alike.
+ * The download centre of the trust centre page: the documents sent on request (the
+ * catalogue, the one file to download, is on the certifications page).
  */
 export function DownloadCenter({
-  catalogue,
-  sheets,
   requests,
   labels,
 }: {
-  catalogue: FileLink;
-  sheets: FileLink[];
   requests: RequestLink[];
   labels: { download: string; request: string; onRequest: string };
 }) {
-  const rows = [
-    { ...catalogue, kind: "catalogue" as const },
-    ...sheets.map((f) => ({ ...f, kind: "sheet" as const })),
-  ];
   return (
     <div className="ux-dl">
-      {rows.map((f) => (
-        <a key={f.href} href={f.href} download className="ux-dl-row">
-          {f.kind === "catalogue" ? (
-            <span className="ux-dl-thumb" aria-hidden="true">
-              <Image src={catalogueCover} alt="" sizes="88px" loading="eager" />
-            </span>
-          ) : (
-            <span className="ux-dl-icon" aria-hidden="true">PDF</span>
-          )}
-          <span>
-            <span className="ux-dl-title">{f.title}</span>
-            <span className="ux-dl-text">{f.text}</span>
-          </span>
-          <span className="ux-dl-meta">{f.meta}</span>
-          <span className="ux-dl-action">
-            {labels.download} <span aria-hidden="true">↓</span>
-          </span>
-        </a>
-      ))}
       {requests.map((r) => (
         <a key={r.title} href={r.href} className="ux-dl-row is-request">
           <span className="ux-dl-icon is-request" aria-hidden="true">DOC</span>

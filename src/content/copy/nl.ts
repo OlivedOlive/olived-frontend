@@ -35,10 +35,10 @@ const copy: DeepPartial<SiteCopy> = {
     buyersOrganic: { name: "Biologische inkopers", description: "EU- en USDA-biologisch gecertificeerde Tunesische extra vierge olijfolie, in bulk, onder uw eigen merk of als ORZETA Organic." },
     maisonHistory: { name: "Geschiedenis", description: "Van de Feniciërs tot vier generaties van onze familie: het verhaal achter de Tunesische olijfolie van OLIVED." },
     maisonGroves: { name: "Boomgaarden & molen", description: "1.500 ha plantages in de regio Sfax, koude extractie binnen enkele uren na de oogst en 900 t opslag in roestvrij staal." },
-    qualityCertifications: { name: "Certificeringen", description: "IOC-erkend laboratorium, door het ONH gecontroleerde export, FDA-registratie en EU- en USDA-biocertificering." },
+    qualityCertifications: { name: "Certificeringen", description: "ISO 22000, EU- en USDA-bio, Bio- en Halal-certificering, een IOC-gecertificeerd laboratorium en door het ONH gecontroleerde export." },
     qualityLaboratory: { name: "Laboratorium & analyse", description: "Wat we meten in elke partij extra vierge olijfolie, wat elke waarde betekent en welke onafhankelijke laboratoria erachter staan." },
     qualityTraceability: { name: "Traceerbaarheid", description: "Eén sluitende keten van de boomgaard tot uw zending: oogst, persing, opslag, analyse en export." },
-    qualityDocuments: { name: "Documenten", description: "Specificatiebladen, analyse- en certificeringsdocumenten en exportdocumenten: wat u kunt downloaden en wat we op aanvraag sturen." },
+    qualityDocuments: { name: "Documenten", description: "Specificatiebladen, analyse- en certificeringsdocumenten en exportdocumenten, allemaal op aanvraag." },
     bulkFormats: { name: "Verzendformaten", description: "Vaten, kartonnen en IBC-containers, flexitanks, tankwagens en bulkschepen: welk formaat past bij uw volume." },
     bulkBuying: { name: "Zo koopt u", description: "Van aanvraag tot zending in vier stappen, met monsters, specificaties en exportdocumenten." },
     packagedDistributors: { name: "Distributiepartnerschap", description: "Voor bedrijven die ORZETA in een gebied willen vertegenwoordigen en distribueren: opties, verkoopondersteuning en levering." },
@@ -100,20 +100,41 @@ const copy: DeepPartial<SiteCopy> = {
     millTitle: "De molen",
     storageTitle: "Opslag",
   },
+  /** The opening of the bulk olive oil page. */
+  bulkPage: {
+    vision: "Op zoek naar *authentieke olijfolie* in grote hoeveelheden?",
+    intro: "OLIVED is uw betrouwbare partner voor de inkoop van eersteklas olijfolie in bulk, rechtstreeks uit het Middellandse Zeegebied, in het hart van de vruchtbare olijfgaarden van Tunesië.",
+  },
+
+  quality: {
+    vision: "Elke stap van onze productie wordt zorgvuldig gecontroleerd om de kwaliteit van onze olijfolie te garanderen, volgens de *strengste internationale normen*.",
+    commitment: "Ons laboratorium is erkend door de Internationale Olijfraad (IOC) en alle geëxporteerde olijfolie wordt gecontroleerd en gecertificeerd door de ONH.",
+    standardsTitle: "Kwaliteitscertificaten en normen",
+    standardsText: "OLIVED werkt volgens de *hoogste kwaliteitsnormen*. Ons laboratorium is gecertificeerd door de Internationale Olijfraad (IOC), en elke liter olijfolie die we exporteren wordt gecontroleerd en gecertificeerd door de ONH.",
+    labsTitle: "Partnerschappen met toonaangevende laboratoria",
+    labsText: "Bij OLIVED is kwaliteit *niet onderhandelbaar*. We werken in officieel partnerschap met drie erkende laboratoria. SGS analyseert elk product vóór de export, met monsters die een onafhankelijke derde neemt. Oléa Conseil proeft en selecteert onze olijfolie en bevestigt het smaakprofiel. TTS Monastir ziet toe op alle veiligheidscontroles, zodat elke druppel aan strenge kwaliteits- en veiligheidsnormen voldoet.",
+    millsTitle: "Betrouwbare partnermolens",
+    millsText: "Naast onze eigen productie werkt OLIVED met betrouwbare partnermolens die onze inzet voor kwaliteit en duurzaamheid delen. Zij verbreden ons aanbod volgens dezelfde strenge normen voor traceerbaarheid en echtheid, zodat elke druppel met de naam OLIVED de echte smaak van Tunesië draagt.",
+  },
+
   qualityCertifications: {
     eyebrow: "Certificeringen",
     items: {
       ioc: "Ons eigen laboratorium is erkend door de Internationale Olijfraad, de intergouvernementele organisatie die de handelsnorm voor olijfolie vaststelt.",
       onh: "Alle olijfolie die we exporteren wordt gecontroleerd en gecertificeerd door het Nationaal Oliebureau van Tunesië.",
-      fda: "Onze installaties zijn geregistreerd bij de Amerikaanse Food and Drug Administration.",
       euOrganic: "Onze biologische extra vierge olijfolie is gecertificeerd volgens de EU-verordening voor biologische productie.",
       usdaOrganic: "Onze biologische extra vierge olijfolie is gecertificeerd volgens het National Organic Program van het USDA.",
+      iso22000: "Ons managementsysteem voor voedselveiligheid is gecertificeerd volgens ISO 22000.",
+      bio: "Onze biologische olijfolie draagt het Bio-keurmerk.",
+      halal: "Onze olijfolie is Halal-gecertificeerd.",
     },
     labs: {
       sgs: "Analyseert elk product vóór export, met monstername door derden voor onpartijdigheid.",
       olea: "Proeft en selecteert onze olijfolie en bevestigt het smaakprofiel.",
       tts: "Houdt toezicht op de controles van voedselveiligheid.",
     },
+    verifyTitle: "Controle in het laboratorium",
+    verifyText: "Elke partij wordt door geaccrediteerde laboratoria getest en gecontroleerd, voor veiligheid en kwaliteit.",
   },
   qualityLaboratory: {
     eyebrow: "Laboratorium & analyse",
@@ -132,23 +153,31 @@ const copy: DeepPartial<SiteCopy> = {
       defects: { name: "Mediaan van de gebreken", meaning: "Een getraind proefpanel vindt geen enkel sensorisch gebrek." },
       fruity: { name: "Mediaan van het fruitige", meaning: "Het panel proeft het fruit van verse olijven." },
     },
-    processTitle: "Onze kwaliteitscontroles",
+    numbersTitle: "Extra vierge, in cijfers",
+    groups: { fruit: "Kwaliteit van de vrucht", oxidation: "Versheid en oxidatie", panel: "Proefpanel" },
   },
   qualityTraceability: {
     eyebrow: "Traceerbaarheid",
     title: "Elke liter traceerbaar, van perceel tot fles",
     lead: "Wij volgen de olie van de gaard tot uw zending. Elke partij bewaart haar registraties, analyses en documenten van oogst tot export.",
     chainTitle: "De sluitende keten",
+    sourceTitle: "Het voordeel van één bron",
+    sourceText: "Dankzij ons principe van één bron houden we het hele productieproces in eigen hand. Door ons geoogst, geperst, verpakt en geleverd, is onze olijfolie volledig traceerbaar en jaar na jaar van gelijke kwaliteit.",
+    source: { harvested: "Geoogst", crushed: "Geperst", packaged: "Verpakt", delivered: "Geleverd" },
+    commitTitle: "Onze belofte",
+    commitments: ["Voedselveiligheid", "Volledige traceerbaarheid", "Naleving van normen", "Klanttevredenheid"],
+    promise: "Olived levert u olijfolie van zeldzame kwaliteit, geproduceerd volgens goede praktijken en in overeenstemming met internationale normen.",
+    standardsTitle: "Normen",
+    standards: ["Laboratoriumanalyses volgens internationale normen.", "Specificaties die voldoen aan de eisen van grote importlanden.", "Naleving van de regels van de importlanden.", "Voortdurende verbetering van onze processen."],
   },
   qualityDocuments: {
     eyebrow: "Documenten",
     title: "De documenten die uw inkopers, importeurs en auditors vragen",
-    lead: "Eén bibliotheek voor technische en exportdocumenten. Bij elk document staat of u het kunt downloaden of aanvragen.",
+    lead: "Eén bibliotheek voor technische documenten en exportdocumenten. Vraag aan wat u nodig hebt en ons team stuurt het u toe.",
     items: {
       specSheet: { name: "Specificatieblad", text: "Categorie en chemische en sensorische specificatie van de aangeboden olie." },
       coa: { name: "Analysecertificaat", text: "De gemeten waarden van een partij, van ons laboratorium en SGS." },
       organicCert: { name: "Biocertificaat", text: "EU Organic- en USDA NOP-certificering voor biologische extra vierge olijfolie." },
-      fdaRegistration: { name: "FDA-registratie", text: "De registratie van onze installaties bij de Amerikaanse FDA." },
       dossier: { name: "Certificeringsdossier", text: "Documenten van IOC en ONH met laboratoriumrapporten, in één bestand." },
       originCert: {
         name: "Certificaat van oorsprong",
@@ -471,7 +500,6 @@ const copy: DeepPartial<SiteCopy> = {
   },
   /** Harvest box, downloads, sample requests and the call button. */
   commercial: {
-    downloadsLead: "De catalogus en specificatiebladen, vrij te downloaden. Certificaten en partijdocumenten sturen we op aanvraag.",
     catalogue: "Catalogus 2026",
     catalogueText: "Het huis, de ORZETA-lijn, formaten en bulk. Prijzen ontvangt u bij uw offerte.",
     specSheet: "Specificatieblad · {grade}",
@@ -532,11 +560,12 @@ const copy: DeepPartial<SiteCopy> = {
       kinds: {
         recognition: "Erkenning van het laboratorium",
         control: "Officiële exportcontrole",
-        registration: "Registratie van de vestiging",
         certification: "Biologische certificering",
+        foodSafety: "Voedselveiligheid",
+        halal: "Halal-certificering",
         testing: "Onafhankelijke analyse en inspectie",
       },
-      note: "FDA-registratie is geen productgoedkeuring. Certificaten sturen wij op aanvraag.",
+      note: "Certificaten en documenten sturen we op aanvraag.",
       capacityNote: "Deze cijfers zijn capaciteiten, geen voorraad. Wij bevestigen de beschikbare olie voor elke aanvraag.",
     },
     grove: {

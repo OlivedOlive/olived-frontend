@@ -22,7 +22,7 @@ const en = {
     quality: {
       title: "Quality Certifications & Standards",
       description:
-        "OLIVED quality certifications: International Olive Council (IOC), ONH, FDA registration, and laboratory partnerships with SGS, Oléa Conseil and TTS Monastir.",
+        "OLIVED quality certifications: ISO 22000, EU and USDA Organic, Bio, Halal, International Olive Council (IOC), ONH, and laboratory partnerships with SGS, Oléa Conseil and TTS Monastir.",
     },
     bulk: {
       title: "Bulk Olive Oil for Professional Buyers | OLIVED Tunisia",
@@ -58,6 +58,8 @@ const en = {
       quality: "Quality",
       bulk: "Bulk Olive Oil",
       packaged: "ORZETA Distribution",
+      brands: "Our Brands",
+      label: "Private Label",
       privateLabel: "Private Label Manufacturing",
       orzeta: "ORZETA",
       contact: "Contact",
@@ -99,9 +101,6 @@ const en = {
         "Family Heritage",
         "International Export",
       ],
-    },
-    fullbleed: {
-      title: "From Our Tunisian Groves to Global Markets — Controlled at Every Step.",
     },
     journey: {
       eyebrow: "Traceability",
@@ -260,28 +259,6 @@ const en = {
   },
 
   quality: {
-    hero: {
-      eyebrow: "Certifications",
-      title: "Quality Certifications & Standards",
-      lead: "OLIVED adheres to the highest quality standards. Our laboratory is recognised by the International Olive Council (IOC), and all exported olive oil is verified and certified by the ONH. Our facilities are also registered with the FDA, ensuring the safety and quality of our products.",
-    },
-    lab: {
-      imageAlt: "Laboratory sample analysis",
-      eyebrow: "Laboratory Partners",
-      title: "Commitment to Quality: Partnerships with Leading Laboratories",
-      text: "At **OLIVED**, quality is non-negotiable. We have official partnerships with three highly recognized laboratories to ensure the highest standards for our olive oil. **SGS** conducts comprehensive analysis of all products before export, with sampling performed by third parties for impartiality. **Oléa Conseil** specializes in tasting and selecting our olive oils, confirming their exceptional flavor profiles. Additionally, **TTS Monastir** oversees all safety and security controls, ensuring every drop meets stringent quality and safety standards. These collaborations reflect our unwavering commitment to delivering premium olive oil you can trust.",
-    },
-    mills: {
-      eyebrow: "Sourcing Network",
-      title: "Collaborating with Trusted Oil Mill Partners",
-      lead: "In addition to our own production, **OLIVED** collaborates with trusted oil mill partners who share our commitment to quality and sustainability. These partnerships allow us to expand our offerings while maintaining the same rigorous standards of traceability, authenticity, and excellence. By working closely with these mills, we ensure that every drop of olive oil bearing the **OLIVED** name reflects our dedication to tradition, innovation, and the unparalleled taste of Tunisia.",
-      slides: [
-        "Hand-picking freshly harvested olives from a harvest net",
-        "Partner mill workers harvesting olives in the orchard",
-        "Crate of freshly harvested olives ready for pressing",
-        "Hand-selecting ripe olives on the branch",
-      ],
-    },
     process: {
       eyebrow: "Our Process",
       title: "A controlled process, from harvest to bottle",
@@ -301,7 +278,6 @@ const en = {
     cta: {
       title: "Request our certification dossier",
       text: "IOC and ONH documentation and laboratory reports, sent on request.",
-      secondary: "Explore Grades",
     },
   },
 
@@ -309,7 +285,7 @@ const en = {
     hero: {
       eyebrow: "Select Your Oil",
       title: "Find the Right Olive Oil",
-      lead: "Premium Tunisian extra virgin olive oil in bulk, conventional and organic — sourced from the heart of Tunisia's olive groves, with extensive storage capacity and flexible delivery solutions.",
+      lead: "The unique qualities of our olive oils, combined with our extensive storage capacity, flexible delivery solutions and wide range of packaging options, have positioned OLIVED as a leading supplier and exporter of olive oil in Tunisia.",
     },
     tabsLabel: "Olive oil grade",
     conventional: {
@@ -670,13 +646,6 @@ const en = {
       ],
       imageAlt: "A hand sorting freshly picked olives at the harvest",
     },
-  },
-
-  carousel: {
-    label: "Partner mills",
-    previous: "Previous image",
-    next: "Next image",
-    slideOf: "{n} of {total}",
   },
 
   form: {

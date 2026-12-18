@@ -1,5 +1,5 @@
 /**
- * Prints every specification sheet (13 languages x 2 grades) to public/downloads/spec-sheets.
+ * Prints every specification sheet (13 languages x 2 grades) to documents/spec-sheets, outside the website: the sales team sends them on request.
  * Run with the site running: `npm run dev` in one terminal, then `npm run spec-sheets`.
  * Another address: SITE_URL=http://localhost:4000 npm run spec-sheets
  */
@@ -10,7 +10,7 @@ import { chromium } from "@playwright/test";
 const base = process.env.SITE_URL ?? "http://localhost:3000";
 const locales = ["en", "fr", "de", "es", "it", "pt", "nl", "tr", "ar", "ja", "ru", "zh-Hant", "ko"];
 const grades = ["extra-virgin", "organic-extra-virgin"];
-const out = new URL("../public/downloads/spec-sheets/", import.meta.url);
+const out = new URL("../documents/spec-sheets/", import.meta.url);
 
 await mkdir(out, { recursive: true });
 // The bundled Chromium if installed (npx playwright install chromium), otherwise Microsoft Edge.

@@ -135,7 +135,8 @@ export function Table({ caption, head, rows, note }: { caption: string; head: st
 }
 
 /** Questions and answers, as native disclosure widgets, with their FAQPage structured data. */
-export function Faq({ items }: { items: { q: string; a: string }[] }) {
+/** Questions and answers: folded one under the other, or all open in a grid of two columns. */
+export function Faq({ items, layout = "list" }: { items: { q: string; a: string }[]; layout?: "list" | "grid" }) {
   return (
     <>
       <JsonLd
@@ -145,14 +146,25 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
           mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
         }}
       />
-      <div className="s-faq">
-        {items.map((i) => (
-          <details key={i.q}>
-            <summary>{i.q}</summary>
-            <p>{i.a}</p>
-          </details>
-        ))}
-      </div>
+      {layout === "grid" ? (
+        <dl className="co-faq">
+          {items.map((i) => (
+            <div key={i.q}>
+              <dt>{i.q}</dt>
+              <dd>{i.a}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <div className="s-faq">
+          {items.map((i) => (
+            <details key={i.q}>
+              <summary>{i.q}</summary>
+              <p>{i.a}</p>
+            </details>
+          ))}
+        </div>
+      )}
     </>
   );
 }

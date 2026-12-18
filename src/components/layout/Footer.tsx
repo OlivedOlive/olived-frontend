@@ -5,7 +5,7 @@ import { MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { getPageContext } from "@/lib/page-context";
 import { linkName, routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
-import { navItems, orzetaSite, site } from "@/lib/site";
+import { footerItems, navItems, orzetaSite, site } from "@/lib/site";
 import { CopyrightYear } from "./CopyrightYear";
 
 /** The footer is the site map: the menu's subjects with their pages, then contact. */
@@ -29,7 +29,7 @@ export async function Footer() {
 
           {FOOTER_SECTIONS.map((path) => {
             const section = routeAt(path)!;
-            const item = navItems.find((i) => i.href === path)!;
+            const item = [...footerItems, ...navItems].find((i) => i.href === path)!;
             return (
               <nav key={path} aria-label={routeName(section, names).name}>
                 <h2 className="footer-col-title">
