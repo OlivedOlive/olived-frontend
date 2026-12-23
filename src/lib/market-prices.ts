@@ -95,10 +95,10 @@ type Comext = { updated: string; id: string[]; size: number[]; value: Record<str
 let lastTrade: TradePrices | null = null;
 
 /** The months of every partner country with enough oil, the largest partner first. Flow 1 is what comes in, 2 what goes out. */
-async function tradeFlow(flow: 1 | 2): Promise<{ series: TradeSeries[]; published: string }> {
+async function tradeFlow(flow: 1 | 2, from?: string): Promise<{ series: TradeSeries[]; published: string }> {
   const since = new Date();
   since.setUTCMonth(since.getUTCMonth() - 16, 1);
-  const query = new URLSearchParams({ format: "JSON", lang: "en", freq: "M", reporter: "EU27_2020", product: "15092000", flow: String(flow), sinceTimePeriod: since.toISOString().slice(0, 7) });
+  const query = new URLSearchParams({ format: "JSON", lang: "en", freq: "M", reporter: "EU27_2020", product: "15092000", flow: String(flow), sinceTimePeriod: from ?? since.toISOString().slice(0, 7) });
   const data = (await (await ask(`${TRADE_API}?${query}&indicators=VALUE_IN_EUROS&indicators=QUANTITY_IN_100KG`)).json()) as Comext;
   const index = (name: string) => data.dimension[name]!.category.index;
   /** The value at one partner, indicator and month: the figures come as one flat list. */
@@ -137,6 +137,38 @@ export async function tradePrices(): Promise<TradePrices | null> {
     cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
     return lastTrade;
   }
+}
+
+/** The first month with a market report, and the month its figures begin: every report looks back one year. */
+export const FIRST_REPORT = "2026-01";
+const REPORT_DATA_FROM = "2024-12";
+let lastReport: { origins: TradeSeries[]; published: string } | null = null;
+
+/** The figures behind the monthly market reports: like `tradePrices`, by producing country only, over a longer time. */
+export async function reportPrices(): Promise<{ origins: TradeSeries[]; published: string } | null> {
+  "use cache";
+  try {
+    const { series, published } = await tradeFlow(1, REPORT_DATA_FROM);
+    const origins = series.filter((s) => PRODUCERS.has(s.code)).sort((a, b) => Number(b.code === "TN") - Number(a.code === "TN"));
+    if (origins[0]?.code !== "TN") throw new Error("no figures for Tunisia");
+    cacheLife({ stale: 3600, revalidate: 43_200, expire: 604_800 });
+    lastReport = { origins, published };
+    return lastReport;
+  } catch (error) {
+    console.warn("Market report:", error instanceof Error ? error.message : error);
+    cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
+    return lastReport;
+  }
+}
+
+/** A report compares these: EU countries send Eurostat their figures some weeks after Tunisia's are there. */
+const REPORT_NEEDS = ["TN", "ES", "IT"];
+
+/** The months with a report ("2026-09"), newest first: a new one appears as soon as Eurostat has the figures it compares. */
+export async function reportMonths(): Promise<string[]> {
+  const data = await reportPrices();
+  const has = (code: string, month: string) => data?.origins.some((s) => s.code === code && s.points.some((p) => p.week.startsWith(month)));
+  return (data?.origins[0]!.points ?? []).map((p) => p.week.slice(0, 7)).filter((m) => m >= FIRST_REPORT && REPORT_NEEDS.every((code) => has(code, m))).reverse();
 }
 
 /** The currencies a price can be shown in, after the euro: Tunisia's own, then those of large buying countries. */

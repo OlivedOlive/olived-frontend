@@ -168,3 +168,88 @@ test("a file that is not a label is refused with a clear reason", async ({ page 
   await page.locator(".ready-drop input").first().setInputFiles({ name: "label.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
   await expect(page.locator("form [role=alert]")).toBeVisible();
 });
+
+/** The accounts and the approved design come from the test server (olived-backend/src/scripts/e2e-server.ts). */
+async function logIn(page: Page, email: string) {
+  await page.goto("/studio/login");
+  await page.locator('input[name="login"]').fill(email);
+  await page.locator('input[type="password"]').fill(PASSWORD);
+  await page.locator('form button[type="submit"]').click();
+  await expect(page).not.toHaveURL(/\/studio\/login/);
+  await expect(page.locator("main h1").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+}
+
+test("orders: the client orders an approved design, OLIVED adds a paper, the client downloads it and orders again", async ({ page, browser }, info) => {
+  const design = `Approved label ${info.project.name}`;
+  await logIn(page, `e2e-orders-${info.project.name}@example.com`);
+  const { designs } = await (await page.request.get("/api/studio/designs")).json();
+  await page.goto(`/studio/designs/${designs.find((d: { name: string }) => d.name === design).id}/order`);
+  await page.getByLabel("Quantity").fill("12000");
+  await page.getByLabel(/^City/).fill("Hamburg");
+  await page.getByLabel(/Delivery terms|Incoterm/i).selectOption("CIF");
+  await page.locator('.wk-order-layout button[type="submit"]').click();
+  await expect(page.locator(".wk-order")).toHaveCount(1);
+
+  const office = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const admin = await office.newPage();
+  await logIn(admin, "e2e-admin@example.com");
+  await admin.goto("/studio/admin/orders");
+  // A file set before the page is ready is not sent.
+  await admin.waitForLoadState("networkidle");
+  const card = admin.locator(".wk-order", { hasText: design });
+  await card.locator('input[type="file"]').setInputFiles({ name: "Invoice 001.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%test\n") });
+  await expect(card.locator(".wk-papers a")).toHaveText("Invoice 001.pdf");
+  await card.getByRole("button", { name: "Confirmed" }).click();
+  await card.locator('.wk-admin-order button[type="submit"]').click();
+  await expect(card.locator('.wk-admin-order [role="status"]')).toBeVisible();
+  await admin.screenshot({ path: info.outputPath("admin-orders.png"), fullPage: true });
+  await office.close();
+
+  await page.goto("/studio/orders");
+  await expect(page.locator(".wk-totals dd")).toHaveText(["1", "1", "1"]);
+  const [paper] = await Promise.all([page.waitForEvent("download"), page.locator(".wk-papers a").click()]);
+  expect(paper.suggestedFilename()).toBe("Invoice 001.pdf");
+  await page.screenshot({ path: info.outputPath("orders.png"), fullPage: true });
+
+  await page.getByRole("link", { name: "Order again" }).click();
+  await expect(page.locator(".wk-again")).toBeVisible();
+  await expect(page.getByLabel("Quantity")).toHaveValue("12000");
+  await expect(page.getByLabel(/^City/)).toHaveValue("Hamburg");
+  await page.screenshot({ path: info.outputPath("order-again.png"), fullPage: true });
+  await page.locator('.wk-order-layout button[type="submit"]').click();
+  await expect(page.locator(".wk-order")).toHaveCount(2);
+});
+
+test("admin: a website request gets a status and a note, the list is saved for Excel, and the visitors are shown", async ({ page }, info) => {
+  const name = `Desk Buyer ${info.project.name}`;
+  const sent = await page.request.post("http://localhost:4100/api/enquiries", {
+    data: { source: "contact", fullName: name, company: "Desk Foods", email: "desk@example.com", country: "Japan", interests: ["bulk"], volume: "20 MT", message: "First order", page: "/contact", landing: "/market-prices", referrer: "www.google.com", fillMs: 9000 },
+  });
+  expect(sent.ok()).toBe(true);
+  await logIn(page, "e2e-admin@example.com");
+  await page.goto(`/studio/admin?tab=enquiries&q=${encodeURIComponent(name)}`);
+  await page.waitForLoadState("networkidle");
+  const row = page.locator("#enquiries > li", { hasText: name });
+  await row.locator("summary").click();
+  await expect(row.locator(".admin-facts")).toContainText("/market-prices");
+  await expect(row.locator(".admin-facts")).toContainText("Bulk olive oil");
+  await row.locator("textarea").fill("Offer sent by email");
+  await row.getByRole("button", { name: "Save note" }).click();
+  await expect(row.locator('[role="status"]')).toHaveText("Saved");
+  await page.screenshot({ path: info.outputPath("admin-enquiries.png"), fullPage: true });
+  await row.getByRole("button", { name: "Won", exact: true }).click();
+  // It leaves the list of new requests and is found under Won.
+  await expect(row).toHaveCount(0);
+  await page.locator(".admin-chip", { hasText: /^Won/ }).first().click();
+  await expect(row).toContainText("Won");
+  await row.locator("summary").click();
+  await expect(row.locator("textarea")).toHaveValue("Offer sent by email");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download for Excel" }).click()]);
+  expect(file.suggestedFilename()).toMatch(/^olived-enquiries-.*\.csv$/);
+
+  await page.goto("/studio/admin?tab=visitors&days=7");
+  await expect(page.locator(".admin-day")).toHaveCount(7);
+  await expect(page.locator(".admin-box", { hasText: "First page of people who wrote" })).toContainText("/market-prices");
+  await page.screenshot({ path: info.outputPath("admin-visitors.png"), fullPage: true });
+});

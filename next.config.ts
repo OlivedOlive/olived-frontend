@@ -21,6 +21,14 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+/** Sent with every answer, the price box for other websites included. */
+const everywhere = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
   // AVIF first: clearly lighter photos on phones, WebP for browsers without it.
   images: { formats: ["image/avif", "image/webp"] },
@@ -57,16 +65,18 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        // The price box is made to be shown inside other websites: plain HTML without a script (app/embed).
+        source: "/embed/:path*",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *" }, ...everywhere],
+      },
+      {
+        source: "/((?!embed/).*)",
         headers: [
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
-          { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           // Other sites opened from here (or that open this site) cannot reach into its window.
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          ...everywhere,
         ],
       },
     ];

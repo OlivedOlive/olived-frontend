@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ArrowRight } from "@/components/icons";
 import type { SiteCopy } from "@/content/copy";
@@ -134,6 +134,14 @@ export function QuoteForm({
 
   useEffect(() => {
     openedAt.current = msSince(0);
+  }, []);
+  // Typed, or filled in by the browser, before the page's code arrived: kept, where React would empty it.
+  useLayoutEffect(() => {
+    const typed: FormValues = {};
+    for (const el of formRef.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("textarea, input:not([type=radio], [type=checkbox], [type=file])") ?? []) {
+      if (el.name && el.name !== "hp_ref_x7" && el.value !== el.defaultValue) typed[el.name] = el.value;
+    }
+    if (Object.keys(typed).length > 0) writeDraft(typed);
   }, []);
   // The summary and the confirmation replace the form: bring them into view and read them out.
   useEffect(() => {

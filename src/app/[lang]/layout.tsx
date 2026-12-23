@@ -4,6 +4,7 @@ import { InlineScript } from "@/components/InlineScript";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { RouteShell } from "@/components/layout/RouteShell";
+import { VisitCounter } from "@/components/layout/VisitCounter";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteDock } from "@/components/site/QuoteDock";
 import { getSiteCopy } from "@/content/copy";
@@ -89,6 +90,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <main id="main">{children}</main>
           <Footer />
         </RouteShell>
+        <VisitCounter locale={locale} />
         <WhatsAppFloat label={t.common.whatsapp} />
         <QuoteDock
           homeHref={localizeHref(locale, "/")}

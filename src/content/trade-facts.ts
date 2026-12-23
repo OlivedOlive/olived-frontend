@@ -93,6 +93,21 @@ export function landedCost(i: LandedInput) {
   return { parts, total, perKg: i.quantity ? total / i.quantity : 0, withVat: total * (1 + i.vat / 100) };
 }
 
+export type OfferUnit = "kg" | "litre" | "tonne" | "bottle";
+/** "door": delivered to the buyer, with the duty and the clearance still to pay (DAP). */
+export type OfferTerm = PriceBasis | "door";
+export type OfferInput = Omit<LandedInput, "basis" | "quantity" | "vat"> & { unit: OfferUnit; ml: number; term: OfferTerm };
+
+/** One supplier's offer for a quantity in kg, whatever its unit and its delivery term. `density` is the oil's, in kg per litre. */
+export function offerCost({ unit, ml, term, ...offer }: OfferInput, quantity: number, density: number) {
+  const kg = { kg: 1, litre: density, tonne: 1000, bottle: (ml / 1000) * density }[unit];
+  const cost = landedCost({
+    ...offer, quantity, vat: 0, price: offer.price / kg,
+    basis: term === "door" ? "cif" : term, delivery: term === "door" ? 0 : offer.delivery,
+  });
+  return { total: cost.total, goods: cost.parts.goods, extra: cost.total - cost.parts.goods, perKg: cost.perKg, perLitre: cost.perKg * density };
+}
+
 export type BottlingInput = {
   ml: number; bottles: number; oilKg: number; pack: number; fill: number; loss: number; homeFreight: number;
   finished: number; thereFreight: number; duty: number; homeDuty: number;

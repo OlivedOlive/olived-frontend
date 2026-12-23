@@ -174,6 +174,24 @@ test("enquiry: no confirmation when the server refuses, and the same request can
   expect(sent[1]!.requestId).toBe(sent[0]!.requestId);
 });
 
+test("enquiry: what is typed before the page's code arrives is kept", async ({ page }) => {
+  let arrive = () => {};
+  const code = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await code;
+    await route.continue();
+  });
+  await page.goto("/en/contact?interest=bulk", { waitUntil: "commit" });
+  await fillDetails(page);
+  arrive();
+  await page.waitForLoadState("networkidle");
+  for (const [name, value] of [["fullName", "Test Buyer"], ["company", "Test Company"], ["email", "buyer@example.com"], ["country", "Germany"]] as const) {
+    await expect(page.locator(`[name="${name}"]`)).toHaveValue(value);
+  }
+  await review(page);
+  await expect(page.locator(".quote-review .btn-gold")).toBeVisible();
+});
+
 test("enquiry: a double click sends once", async ({ page }) => {
   const sent = await answerEnquiries(page);
   await page.goto("/en/contact?interest=bulk");
@@ -345,7 +363,7 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
     await page.locator(".main-nav .nav-group").nth(4).hover();
     await expect(panel).toBeVisible();
     await expect(groups.nth(0).locator("strong")).toHaveText(["How it works", "Bottles & packaging", "Organic private label", "Label rules by country"]);
-    await expect(groups.nth(1).locator("strong")).toHaveText(["OLIVED Studio", "Your logo on our bottle", "Olive oil label checker", "Bottle in Tunisia or at home?", "EU packaging rules"]);
+    await expect(groups.nth(1).locator("strong")).toHaveText(["OLIVED Studio", "Your logo on our bottle", "Olive oil label checker", "White label or private label?", "Shop price calculator", "Bottle in Tunisia or at home?", "EU packaging rules"]);
     await page.mouse.move(700, 850);
     await expect(panel).toBeHidden();
     const caret = page.locator(".nav-caret").nth(4);
@@ -402,7 +420,7 @@ test("company: each section of the menu opens its part of the page", async ({ pa
 });
 
 test("Arabic reads from right to left without sideways scrolling", async ({ page }) => {
-  for (const path of ["/ar", "/ar/solutions", "/ar/bulk-olive-oil", "/ar/packaged-products", "/ar/private-label", "/ar/quality/certifications", "/ar/quality/documents", "/ar/newsletter", "/ar/market-prices", "/ar/bulk-olive-oil/purchase-specification", "/ar/contact?interest=privateLabel&artwork=have"]) {
+  for (const path of ["/ar", "/ar/solutions", "/ar/bulk-olive-oil", "/ar/packaged-products", "/ar/private-label", "/ar/quality/certifications", "/ar/quality/documents", "/ar/newsletter", "/ar/market-prices", "/ar/bulk-olive-oil/purchase-specification", "/ar/solutions/compare-offers", "/ar/price-alert", "/ar/price-box", "/ar/book-a-call", "/ar/company-presentation", "/ar/contact?interest=privateLabel&artwork=have"]) {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -716,7 +734,9 @@ test("site search finds the buyer tools, the answers and the glossary words", as
   await expect(page.locator(".site-search-hit").first()).toHaveAttribute("href", "/en/bulk-olive-oil/container-planner");
   await search("/en", "tariff");
   await expect(page.locator('.site-search-hit[href="/en/global-export/import-duties"]')).toBeVisible();
-  for (const [words, path] of [["landed cost", "solutions/landed-cost"], ["market price", "market-prices"], ["fsvp", "global-export/import-to-usa"], ["quota", "global-export/duty-free-quotas"], ["ppwr", "private-label/eu-packaging-rules"], ["batch number", "quality/check-a-lot"], ["rfq", "bulk-olive-oil/purchase-specification"]] as const) {
+  for (const [words, path] of [["landed cost", "solutions/landed-cost"], ["market price", "market-prices"], ["fsvp", "global-export/import-to-usa"], ["quota", "global-export/duty-free-quotas"], ["ppwr", "private-label/eu-packaging-rules"], ["batch number", "quality/check-a-lot"], ["rfq", "bulk-olive-oil/purchase-specification"],
+    ["market report", "market-report"], ["tunisia or spain", "global-export/tunisia-or-spain-for-usa"], ["harvest forecast", "harvest-watch"], ["white label", "private-label/white-label-or-private-label"], ["shelf price", "solutions/shop-price"], ["supply plan", "solutions/supply-planner"],
+    ["compare offers", "solutions/compare-offers"], ["price alert", "price-alert"], ["widget", "price-box"], ["appointment", "book-a-call"], ["company profile", "company-presentation"]] as const) {
     await search("/en", words);
     await expect(page.locator(`.site-search-hit[href="/en/${path}"]`)).toBeVisible();
   }
@@ -842,7 +862,7 @@ test("trade facts: prices or a clear message, the US steps, the quotas, organic 
 });
 
 test("information pages: a short header, the list of sections and a closing box, no photo hero", async ({ page }) => {
-  for (const path of ["/en/questions", "/en/glossary", "/en/buyers/hotels", "/en/buyers/cosmetics", "/en/buyers/supermarkets", "/en/buyers/importers", "/en/quality/grade-checker", "/en/bulk-olive-oil/calculator", "/en/harvest-report", "/en/trade-fairs", "/ar/newsletter", "/en/sample-box", "/en/guides", "/en/guides/bulk-formats", "/en/guides/import-documents", "/en/bulk-olive-oil/container-planner", "/en/guides/olive-oil-grades-compared", "/ar/tunisian-olive-oil", "/ar/market-prices", "/de/solutions/landed-cost"]) {
+  for (const path of ["/en/questions", "/en/glossary", "/en/buyers/hotels", "/en/buyers/cosmetics", "/en/buyers/supermarkets", "/en/buyers/importers", "/en/quality/grade-checker", "/en/bulk-olive-oil/calculator", "/en/harvest-report", "/en/trade-fairs", "/ar/newsletter", "/en/sample-box", "/en/guides", "/en/guides/bulk-formats", "/en/guides/import-documents", "/en/bulk-olive-oil/container-planner", "/en/guides/olive-oil-grades-compared", "/ar/tunisian-olive-oil", "/ar/market-prices", "/de/solutions/landed-cost", "/ja/market-report", "/ar/harvest-watch", "/fr/global-export/eu-quota-news", "/ru/global-export/tunisia-or-spain-for-usa", "/ko/solutions/supply-planner", "/en/solutions/compare-offers", "/ar/price-alert", "/de/price-box", "/ja/book-a-call", "/ru/company-presentation"]) {
     await page.goto(path);
     await expect(page.locator(".info-head h1")).toHaveCount(1);
     await expect(page.locator(".ux-hero")).toHaveCount(0);
@@ -864,6 +884,8 @@ test("the logo preview shows the PET bottle and the tin on their own models, wit
   page.on("response", (r) => { if (r.url().endsWith(".glb") && r.ok()) models.push(new URL(r.url()).pathname); });
   await page.goto("/fr/private-label/logo-preview");
   const pack = page.locator(".logo-tool select").first();
+  // A choice made before the page is ready is lost: the first model shows that it is ready.
+  await expect.poll(() => models.length).toBeGreaterThan(0);
   for (const [id, file, name] of [["pet-1000", "pet-1l", "PET · 1 L"], ["tin-5000", "tin-5l", "· 5 L"]] as const) {
     await pack.selectOption(id);
     await expect(pack.locator("option:checked")).toContainText(name);
@@ -872,4 +894,267 @@ test("the logo preview shows the PET bottle and the tin on their own models, wit
     expect((await model.body()).toString("latin1")).not.toMatch(/image\/png|Grove Signature|Orange wrap label/);
   }
   await expect(page.locator(".logo-tool canvas").first()).toBeVisible();
+});
+
+test("Tunisia or Spain for the USA: the duty of each origin is in the cost", async ({ page }) => {
+  await page.goto("/en/global-export/tunisia-or-spain-for-usa");
+  const box = page.locator(".tool-landed");
+  await expect(box.locator(".tool-empty")).toBeVisible();
+  await box.getByLabel("Tunisia: price per kg, USD").fill("4");
+  await box.getByLabel("Tunisia: freight per kg, USD").fill("0.30");
+  await box.getByLabel("Spain: price per kg, USD").fill("4");
+  await box.getByLabel("Spain: freight per kg, USD").fill("0.30");
+  await box.getByLabel("Quantity in kg").fill("20000");
+  // Tunisia: 4 + 0.30 + 0.05. Spain: 4 + 0.30 + 10%, the normal duty inside.
+  await expect(box.locator(".tool-duel strong")).toHaveText(["$4.35", "$4.70"]);
+  await expect(box.locator('.tool-duel [data-best="true"]')).toContainText("Tunisia");
+  await expect(box.locator(".tool-headline")).toContainText("$7,000");
+  // Türkiye pays 12.5% on top of the normal duty; large packs have the lower one.
+  await box.locator("select").first().selectOption("TR");
+  await expect(box.locator(".tool-duel strong").nth(1)).toHaveText("$4.85");
+  await box.locator('label:has(input[value="large"])').first().click();
+  await expect(box.locator(".tool-duel strong").first()).toHaveText("$4.33");
+});
+
+test("shop price: from the cost to the shelf, and back", async ({ page }) => {
+  await page.goto("/en/solutions/shop-price");
+  const box = page.locator(".tool-landed");
+  const typed = box.locator('.calc-fields input[type="text"]');
+  for (const [i, value] of ["4", "20", "50", "10"].entries()) await typed.nth(i).fill(value);
+  // 4 / 0.8 = 5 to the shop, / 0.5 = 10 without VAT, 11 on the shelf.
+  await expect(box.locator(".calc-result strong").nth(0)).toHaveText("€5.00");
+  await expect(box.locator(".calc-result strong").nth(1)).toHaveText("€10.00");
+  await expect(box.locator(".calc-result strong").nth(2)).toHaveText("€11.00");
+  await box.locator('label:has(input[value="cost"])').first().click();
+  await typed.nth(0).fill("11");
+  await expect(box.locator(".calc-result strong").nth(0)).toHaveText("€4.00");
+  await typed.nth(1).fill("100");
+  await expect(box.locator(".tool-empty")).toBeVisible();
+});
+
+test("white label or private label: five answers give a way to start", async ({ page }) => {
+  await page.goto("/en/private-label/white-label-or-private-label");
+  const box = page.locator(".tool-finder");
+  const answer = (question: number, choice: number) => box.locator("fieldset").nth(question).locator("label").nth(choice).click();
+  for (let i = 0; i < 5; i++) await answer(i, 0);
+  await expect(box.locator(".tool-suggest strong")).toHaveText("Start with white label");
+  for (let i = 0; i < 5; i++) await answer(i, 1);
+  await expect(box.locator(".tool-suggest strong")).toHaveText("Choose private label");
+  await expect(box.locator(".tool-suggest a").first()).toBeVisible();
+});
+
+test("supply planner: the year is shared, changed and sent to the form", async ({ page }) => {
+  await page.goto("/en/solutions/supply-planner");
+  const box = page.locator(".tool-supply");
+  await box.locator('.calc-fields input[type="text"]').fill("60000");
+  await expect(box.locator("tbody tr")).toHaveCount(4);
+  await expect(box.locator("tbody input").first()).toHaveValue("15000");
+  await box.locator("tbody input").first().fill("20000");
+  await expect(box.locator(".tool-warn")).toContainText("65,000");
+  await expect(box.locator("tfoot")).toContainText("65,000 kg");
+  const [ics] = await Promise.all([page.waitForEvent("download"), box.locator(".ux-actions button").nth(1).click()]);
+  expect(ics.suggestedFilename()).toBe("olive-oil-supply-plan.ics");
+  await box.locator(".ux-actions button").first().click();
+  await page.waitForURL(/\/en\/contact\?/);
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(/20,000 kg/);
+});
+
+test("market news: the report months, the harvest table and the quota news with their sources", async ({ page }) => {
+  await page.goto("/en/harvest-watch");
+  await expect(page.locator("main table tbody tr")).toHaveCount(8);
+  await page.goto("/en/global-export/eu-quota-news");
+  await expect(page.locator(".news-list > li")).toHaveCount(5);
+  await expect(page.locator('.news-list a[href*="agriculture.ec.europa.eu"]')).toBeVisible();
+  await page.goto("/en/market-report");
+  // Without the answer of Eurostat the page says so.
+  await expect(page.locator("main :is(.price-table, .tool-warn)").first()).toBeVisible();
+  const earlier = page.locator('main a[href^="/en/market-report/20"]').first();
+  if (await earlier.count()) {
+    const href = await earlier.getAttribute("href");
+    await earlier.click();
+    await page.waitForURL(`**${href}`);
+    await expect(page.locator(".price-table").first()).toContainText("Tunisia");
+  }
+});
+
+test("compare offers: different units and delivery terms become one cost per litre", async ({ page }) => {
+  await page.goto("/en/solutions/compare-offers");
+  await page.waitForLoadState("networkidle");
+  const box = page.locator(".tool-offers");
+  await expect(box.locator(".tool-empty")).toBeVisible();
+  await box.getByLabel("Quantity in kg").fill("10000");
+  const offer = (n: number) => box.locator(".offer-list section").nth(n);
+  await offer(0).getByLabel("Supplier").fill("Mill A");
+  await offer(0).getByLabel("Price", { exact: true }).fill("4000");
+  await offer(0).getByLabel("The price is for one").selectOption("tonne");
+  await offer(0).getByLabel("Freight").fill("2000");
+  await offer(1).getByLabel("Supplier").fill("Mill B");
+  await offer(1).getByLabel("Price", { exact: true }).fill("4");
+  await offer(1).getByLabel("The price is for one").selectOption("litre");
+  await offer(1).getByLabel("The price includes").selectOption("door");
+  await expect(offer(1).getByLabel("Freight")).toHaveCount(0);
+  // A: 4.00 + 0.20 a kilo = 3.85 a litre. B: 4.00 a litre, delivered.
+  await expect(box.locator(".tool-duel strong")).toHaveText(["€3.85", "€4.00"]);
+  await expect(box.locator(".tool-headline")).toHaveText("Mill A costs €0.15 less per litre than Mill B.");
+  await expect(box.locator(".tool-ok")).toContainText("€1,668");
+  await expect(box.locator(".tool-warn")).toHaveCount(0);
+  await box.locator(".offer-add").click();
+  await offer(2).getByLabel("Price", { exact: true }).fill("3");
+  await offer(2).getByLabel("The price is for one").selectOption("bottle");
+  await expect(box.locator('.tool-duel [data-best="true"]')).toContainText("Mill A");
+  await expect(box.locator(".tool-warn")).toBeVisible();
+  await offer(2).getByRole("button", { name: "Remove this offer" }).click();
+  await expect(box.locator(".tool-duel li")).toHaveCount(2);
+});
+
+test("price alert: asked for, started and stopped from the links of the email", async ({ page }, info) => {
+  const asked: unknown[] = [];
+  await page.route("**/api/price-alerts", (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    asked.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, headers: CORS, json: { success: true } });
+  });
+  await page.goto("/en/price-alert");
+  await page.waitForLoadState("networkidle");
+  const form = page.locator(".alert-form");
+  await form.locator('[type="submit"]').click();
+  await expect(form.locator('[role="alert"]')).toBeVisible();
+  expect(asked).toHaveLength(0);
+  await form.locator('input[value="down"]').check({ force: true });
+  await form.locator('input[value="10"]').check({ force: true });
+  await form.locator('[name="email"]').fill("buyer@example.com");
+  await form.locator('[type="submit"]').click();
+  await expect(page.locator(".ux-sample-done")).toContainText("Check your inbox");
+  expect(asked[0]).toMatchObject({ email: "buyer@example.com", locale: "en", direction: "down", percent: 10 });
+
+  // The test server has one alert waiting for each browser (e2e-server.ts).
+  const token = info.project.name === "desktop" ? "d".repeat(43) : "p".repeat(43);
+  const done = page.locator(".ux-sample-done");
+  await page.goto("/en");
+  await page.goto(`/en/price-alert#confirm=${token}`);
+  await done.getByRole("button").click();
+  await expect(done).toContainText("Your alert is on");
+  await expect(page).toHaveURL(/\/price-alert$/);
+  // Cancelled at once, then from the link of an email: cancelled twice is cancelled.
+  await done.getByRole("button", { name: "Cancel my alert" }).click();
+  await expect(done).toContainText("Your alert is cancelled");
+  await expect(done.getByRole("button")).toHaveCount(0);
+  await page.goto("/en");
+  await page.goto(`/en/price-alert#stop=${token}`);
+  await done.getByRole("button").click();
+  await expect(done).toContainText("Your alert is cancelled");
+  await page.goto("/en");
+  await page.goto(`/en/price-alert#confirm=${"x".repeat(43)}`);
+  await done.getByRole("button").click();
+  await expect(done.locator('[role="alert"]')).toContainText("no longer valid");
+});
+
+test("price alert: the cancel button sends the link to the buyer's own address", async ({ page }) => {
+  const asked: unknown[] = [];
+  await page.route("**/api/price-alerts/stop-link", (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    asked.push(route.request().postDataJSON());
+    return route.fulfill({ status: 202, headers: CORS, json: { success: true } });
+  });
+  await page.goto("/en/price-alert");
+  await page.waitForLoadState("networkidle");
+  const form = page.locator(".alert-form");
+  await form.getByRole("button", { name: "Cancel my alert" }).click();
+  await expect(form.locator('[role="alert"]')).toBeVisible();
+  await expect(form.locator('[name="email"]')).toBeFocused();
+  expect(asked).toHaveLength(0);
+  await form.locator('[name="email"]').fill("buyer@example.com");
+  await form.getByRole("button", { name: "Cancel my alert" }).click();
+  await expect(page.locator(".ux-sample-done")).toContainText("a link to cancel it");
+  expect(asked).toEqual([{ email: "buyer@example.com", locale: "en" }]);
+});
+
+test("price box: every website may show it, and only it", async ({ page, request }) => {
+  await page.goto("/en/price-box");
+  await page.waitForLoadState("networkidle");
+  const code = page.locator(".box-code");
+  await page.locator(".box-tool select").selectOption("ar");
+  await page.locator('.box-tool input[value="dark"]').check({ force: true });
+  await expect(code).toHaveValue(/olived\.tn\/embed\/olive-oil-price\?lang=ar&amp;theme=dark"/);
+  const box = page.frameLocator(".box-preview");
+  await expect(box.locator('html[lang="ar"][dir="rtl"] h1')).toBeVisible();
+  await expect(box.locator('a[href="https://olived.tn/ar/market-prices"]')).toHaveText("OLIVED");
+  const embed = await request.get("/embed/olive-oil-price?lang=<script>");
+  expect(embed.headers()["x-frame-options"]).toBeUndefined();
+  expect(embed.headers()["content-security-policy"]).toContain("frame-ancestors *");
+  expect(await embed.text()).not.toContain("<script");
+  const home = await request.get("/en");
+  expect(home.headers()["x-frame-options"]).toBe("DENY");
+  expect(home.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+});
+
+test("book a call: a day, an hour and a phone number when one is needed", async ({ page }) => {
+  const sent = await answerEnquiries(page);
+  await page.goto("/en/market-prices");
+  await page.goto("/en/book-a-call");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator('[name="callDay"]')).toHaveCount(10);
+  await fillDetails(page);
+  const submit = page.locator('.ux-lead [type="submit"]');
+  await submit.click();
+  await expect(page.locator(".ux-sample-error").first()).toHaveText("Choose a day and a time");
+  await page.locator('[name="callDay"]').nth(2).check();
+  await page.locator('[name="callTime"]').nth(1).check();
+  await page.locator('.call-vias input[value="WhatsApp"]').check({ force: true });
+  await submit.click();
+  await expect(page.locator(".ux-sample-error")).toHaveText("We need your phone number for this call");
+  expect(sent).toHaveLength(0);
+  await page.locator('[name="phone"]').fill("+49 30 000000");
+  await submit.click();
+  await expect(page.locator(".ux-sample-done")).toBeVisible();
+  expect(sent[0]).toMatchObject({ source: "call", interests: ["call"], phone: "+49 30 000000", page: "/book-a-call", details: { callVia: "WhatsApp", callTopic: "Bulk Olive Oil" } });
+  const details = sent[0]!.details as Record<string, string>;
+  expect(details.callDay).toMatch(/^(Monday|Tuesday|Wednesday|Thursday|Friday),? \d/);
+  expect(details.callTime).toMatch(/^10:00 in Tunisia/);
+});
+
+test("book a call: the test server accepts a video call without a phone number", async ({ page }) => {
+  await page.goto("/fr/book-a-call");
+  await page.waitForLoadState("networkidle");
+  await fillDetails(page);
+  await page.locator('[name="callTime"]').first().check();
+  // Quicker than a person, the form would be taken for a bot.
+  await page.waitForTimeout(3500);
+  await page.locator('.ux-lead [type="submit"]').click();
+  await expect(page.locator(".ux-sample-done")).toBeVisible();
+});
+
+test("company presentation: the slides and a PDF in each language", async ({ page, request }) => {
+  await page.goto("/fr/company-presentation");
+  await expect(page.locator(".deck-slide")).toHaveCount(11);
+  await expect(page.locator(".deck-languages a")).toHaveCount(12);
+  for (const a of await page.locator("a[download]").all()) {
+    const file = await request.get((await a.getAttribute("href"))!);
+    expect(file.ok()).toBe(true);
+    expect((await file.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  }
+});
+
+test("visits: each page is counted once, without a cookie, unless the browser asks not to", async ({ page, browser, baseURL }) => {
+  const seen: Record<string, string>[] = [];
+  const listen = (p: Page) => p.route("**/api/visits", (route) => {
+    if (route.request().method() === "POST") seen.push(route.request().postDataJSON());
+    return route.fulfill({ status: 204, headers: CORS });
+  });
+  await listen(page);
+  await page.goto("/de/quality");
+  await expect.poll(() => seen.length).toBe(1);
+  await page.locator('main a[href="/de/quality/laboratory"], main a[href="/de/quality/certifications"]').first().click();
+  await expect.poll(() => seen.length).toBe(2);
+  expect(seen[0]).toMatchObject({ path: "/quality", locale: "de", referrer: "" });
+  expect(seen[1]!.path).toMatch(/^\/quality\//);
+  expect((await page.context().cookies()).filter((c) => c.name !== "NEXT_LOCALE")).toHaveLength(0);
+  const quiet = await browser.newContext({ baseURL });
+  await quiet.addInitScript(() => Object.defineProperty(Navigator.prototype, "globalPrivacyControl", { get: () => true }));
+  const other = await quiet.newPage();
+  await listen(other);
+  await other.goto("/de/quality");
+  await other.waitForLoadState("networkidle");
+  expect(seen).toHaveLength(2);
+  await quiet.close();
 });

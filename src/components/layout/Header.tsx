@@ -216,7 +216,7 @@ export function Header({
                           <i aria-hidden="true">→</i>
                         </Link>
                         {menu.tools.length > 0 ? (
-                          <div className="nav-panel-groups" data-few={menu.tools.length < 4}>
+                          <div className="nav-panel-groups" data-size={menu.tools.length > 8 ? "many" : menu.tools.length < 4 ? "few" : undefined}>
                             <div>
                               <span className="nav-panel-group-title" id={`${panelId}-main`}>{t.nav[item.key]}</span>
                               <PanelLinks links={menu.links} current={fullPath} labelledBy={`${panelId}-main`} onPick={() => setDropdown(null)} />

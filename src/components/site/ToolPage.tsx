@@ -12,9 +12,11 @@ import { site } from "@/lib/site";
  * The frame of the buyer tools and fact pages: the calm information layout (InfoPage), the quote
  * box at the end and the structured data. `app` marks a tool (WebApplication), otherwise the page is an Article.
  */
-export function ToolPage({ ctx, path, block, anchor, app = false, structuredData = [], children }: {
+export function ToolPage({ ctx, path, block, anchor, app = false, structuredData = [], address, children }: {
   ctx: PageContext;
   path: string;
+  /** The page's own address when it is not `path`: one of a series under it, such as a monthly report. */
+  address?: string;
   block: { eyebrow: string; title: string; lead: string };
   /** The hero's first button: a section of this page. */
   anchor: { href: string; label: string };
@@ -23,7 +25,7 @@ export function ToolPage({ ctx, path, block, anchor, app = false, structuredData
   children: ReactNode;
 }) {
   const { t, copy, href, locale } = ctx;
-  const url = `${site.url}${localizeHref(locale, path)}`;
+  const url = `${site.url}${localizeHref(locale, address ?? path)}`;
   const own = app
     ? {
         "@type": "WebApplication",

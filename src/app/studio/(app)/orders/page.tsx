@@ -5,6 +5,7 @@ import { Loading } from "@/components/studio/Loading";
 import { OrderCard } from "@/components/studio/work/Orders";
 import { apiGet } from "@/lib/studio/api";
 import { countryOptionsFor } from "@/lib/studio/countries";
+import { intlLocale } from "@/lib/studio/i18n/format";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 import type { DesignOrder } from "@/lib/studio/types";
 
@@ -43,5 +44,17 @@ async function OrderList() {
       </div>
     );
   }
-  return <div className="grid gap-3">{orders.map((o) => <OrderCard key={o.id} order={o} countries={names} />)}</div>;
+  const totals = [
+    { label: m.work.totals.sent, n: orders.length },
+    { label: m.work.totals.confirmed, n: orders.filter((o) => o.status === "CONFIRMED").length },
+    { label: m.work.totals.papers, n: orders.reduce((sum, o) => sum + o.documents.length, 0) },
+  ];
+  return (
+    <>
+      <dl className="wk-totals">
+        {totals.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.n.toLocaleString(intlLocale(locale))}</dd></div>)}
+      </dl>
+      <div className="grid gap-3">{orders.map((o) => <OrderCard key={o.id} order={o} countries={names} />)}</div>
+    </>
+  );
 }

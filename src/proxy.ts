@@ -24,8 +24,10 @@ export function proxy(request: NextRequest) {
   const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   // OLIVED Studio (app/studio) has no language prefix: its language is a cookie (lib/studio/i18n).
   const isStudio = pathname === "/studio" || pathname.startsWith("/studio/");
+  // The price box other websites show (app/embed) has its language at the end of its address.
+  const isEmbed = pathname.startsWith("/embed/");
   // Files (favicon.svg, og-image.jpg, robots.txt…) are served as they are.
-  if (hasLocale || isStudio || /\.[a-z0-9]+$/i.test(pathname)) return;
+  if (hasLocale || isStudio || isEmbed || /\.[a-z0-9]+$/i.test(pathname)) return;
 
   const url = request.nextUrl.clone();
   url.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;

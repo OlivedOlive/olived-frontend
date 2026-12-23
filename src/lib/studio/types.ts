@@ -175,6 +175,9 @@ export type SharedDesign = {
 export type OrderStatus = "RECEIVED" | "CONFIRMED" | "CANCELLED";
 
 /** An order request for an approved design. */
+/** A paper of an order, added by the OLIVED team. */
+export type OrderPaper = { id: string; name: string; sizeBytes: number; createdAt: string };
+
 export type DesignOrder = {
   id: string;
   quantity: number;
@@ -190,11 +193,13 @@ export type DesignOrder = {
   design: {
     id: string;
     name: string;
+    status: DesignStatus;
     market: { code: string; name: string };
     template: { name: string; kind: string; variant: { name: string; volumeMl: number; product: { name: string } } };
   };
   version: { number: number };
   createdBy: { name: string; email: string };
+  documents: OrderPaper[];
   organization?: { name: string; country: string | null };
 };
 

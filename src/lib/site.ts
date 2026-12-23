@@ -32,7 +32,7 @@ export const addressLine = `${site.address.street}, ${site.address.city}, ${site
  * (common.nav[key]); hrefs get the language prefix.
  */
 export const navItems = [
-  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: [] },
+  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: ["/company-presentation", "/book-a-call"] },
   {
     href: "/quality",
     key: "quality",
@@ -42,10 +42,11 @@ export const navItems = [
   {
     href: "/bulk-olive-oil",
     key: "bulk",
-    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/bulk-olive-oil/calculator"],
+    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/bulk-olive-oil/calculator", "/market-prices"],
     tools: [
-      "/bulk-olive-oil/container-planner", "/solutions/landed-cost", "/solutions/order-planner", "/bulk-olive-oil/purchase-specification",
-      "/market-prices", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/import-to-usa",
+      "/bulk-olive-oil/container-planner", "/solutions/compare-offers", "/solutions/landed-cost", "/solutions/order-planner", "/solutions/supply-planner", "/bulk-olive-oil/purchase-specification",
+      "/price-alert", "/market-report", "/harvest-watch", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/eu-quota-news",
+      "/global-export/import-to-usa", "/global-export/tunisia-or-spain-for-usa", "/price-box",
     ],
   },
   {
@@ -58,7 +59,7 @@ export const navItems = [
     href: "/private-label",
     key: "label",
     links: ["/private-label/how-it-works", "/private-label/packaging", "/private-label/organic", "/private-label/markets"],
-    tools: ["/private-label/label-design", "/private-label/logo-preview", "/private-label/label-checker", "/private-label/bottle-at-origin", "/private-label/eu-packaging-rules"],
+    tools: ["/private-label/label-design", "/private-label/logo-preview", "/private-label/label-checker", "/private-label/white-label-or-private-label", "/solutions/shop-price", "/private-label/bottle-at-origin", "/private-label/eu-packaging-rules"],
   },
   { href: "/contact", key: "contact", links: [], tools: [] },
 ] as const;
@@ -74,13 +75,14 @@ export const footerItems = [
       "/bulk-olive-oil/calculator", "/bulk-olive-oil/container-planner", "/solutions/packaging-finder", "/solutions/order-planner",
       "/solutions/landed-cost", "/bulk-olive-oil/purchase-specification", "/private-label/bottle-at-origin", "/private-label/organic",
       "/private-label/eu-packaging-rules", "/quality/grade-checker", "/quality/certificate-of-analysis", "/quality/check-a-lot", "/sample-box",
+      "/private-label/white-label-or-private-label", "/solutions/shop-price", "/solutions/supply-planner", "/solutions/compare-offers", "/book-a-call",
     ],
   },
   {
     href: "/global-export",
     key: "export",
     links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/quality/documents#export", "/private-label/markets"],
-    tools: ["/guides", "/questions", "/glossary", "/tunisian-olive-oil", "/market-prices", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/import-to-usa", "/trade-fairs", "/harvest-report", "/newsletter"],
+    tools: ["/guides", "/questions", "/glossary", "/tunisian-olive-oil", "/market-report", "/market-prices", "/price-alert", "/price-box", "/harvest-watch", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/eu-quota-news", "/global-export/import-to-usa", "/global-export/tunisia-or-spain-for-usa", "/company-presentation", "/trade-fairs", "/harvest-report", "/newsletter"],
   },
 ] as const;
 
