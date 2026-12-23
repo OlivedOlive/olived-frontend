@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import studioFront from "@/assets/images/private-label/studio-front.jpg";
 import containerShip from "@/assets/images/site/container-ship.webp";
-import groveAerial from "@/assets/images/site/grove-aerial.webp";
+import homeFilm from "@/assets/images/home-film.webp";
 import millDecanters from "@/assets/images/site/mill-decanters.webp";
 import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
 import privateLabelLogo from "@/assets/images/site/private-label-logo.webp";
@@ -11,11 +12,14 @@ import { Faq, Steps } from "@/components/site/blocks";
 import { ExportFacts } from "@/components/site/ExportFacts";
 import { ProofTable } from "@/components/site/ProofTable";
 import { StartPaths } from "@/components/site/StartPaths";
-import { Band, Button, Hero, Tiles, UxPage } from "@/components/site/ui";
+import { HeroVideo, type VideoSource } from "@/components/site/HeroVideo";
+import { Band, Button, Figures, Tiles, UxPage } from "@/components/site/ui";
 import { fill } from "@/content/copy";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { contactHref, getPageContext } from "@/lib/page-context";
+import { rich } from "@/i18n/rich";
+import { getPageContext } from "@/lib/page-context";
+import { linkName } from "@/lib/route-names";
 import { openGraphDefaults } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,39 +45,65 @@ export async function generateMetadata(): Promise<Metadata> {
  *  6 Start a project: quote first, own artwork, or OLIVED Studio
  *  7 The questions asked before buying, and the quote form (#quote)
  */
+/** The film of the opening (public/videos): the large copy from 1281 px, WebM first where the browser plays it. */
+const FILM: VideoSource[] = [
+  { src: "/videos/home-1080.webm", type: "video/webm", media: "(min-width: 1281px)" },
+  { src: "/videos/home-1080.mp4", type: "video/mp4", media: "(min-width: 1281px)" },
+  { src: "/videos/home-720.webm", type: "video/webm" },
+  { src: "/videos/home-720.mp4", type: "video/mp4" },
+];
+
 export default async function HomePage() {
-  const { locale, t, copy, href } = await getPageContext();
+  const { t, copy, href, names } = await getPageContext();
   const b = copy.business;
   const l = t.home.landing;
   const s = b.solutions;
   const stats = t.home.stats.labels;
-  // The house motto, already translated in every language.
-  const motto = l.hero.title[1]!;
   const questions = copy.homeExtra.faq;
 
   return (
     <UxPage>
-      <Hero
-        image={groveAerial}
-        tag={b.hero.tag}
-        // One phrase of the motto per line.
-        title={(motto.charAt(0).toLocaleUpperCase(locale) + motto.slice(1)).replace(/([.,،、，])\s*(?=\S)/g, "$1\n")}
-        lead={b.hero.lead}
-        scene
-        actions={[
-          { href: "#quote", label: t.common.requestQuote },
-          { href: "#solutions", label: copy.homeExtra.hero.solutions },
-          { href: contactHref(href, { interest: "sample" }), label: t.common.categories.sample },
-        ]}
-        // The labels carry the units ("MT/Day — Extraction Capacity").
-        stats={[
-          { value: "1,500", label: stats[0]! },
-          { value: "180", label: stats[3]! },
-          { value: "3,000", label: stats[1]! },
-          { value: "900", label: stats[2]! },
-        ]}
-        size="main"
-      />
+      {/* The opening, laid out like the Company page, on the film from the grove to the oil. */}
+      <header className="ux-hero ux-hero-home ux-hero-full">
+        <div className="co-hero co-hero-film">
+          {/* The film's first frame shows at once and stays for visitors who get no film. */}
+          <Image src={homeFilm} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
+          <HeroVideo sources={FILM} poster={homeFilm.src} labels={{ pause: copy.ui.pauseFilm, play: copy.ui.playFilm }} />
+          <div className="co-hero-words">
+            <div>
+              {/* The company's commitment, in a strong type, the country in gold. */}
+              <h1 className="co-vision co-vision-strong">{rich(copy.homeExtra.hero.title)}</h1>
+            </div>
+            <div className="co-hero-foot">
+              <p className="co-commitment">{b.hero.lead}</p>
+            </div>
+          </div>
+          <ul className="co-offers co-offers-numbered">
+            {["/bulk-olive-oil", "/packaged-products", "/private-label"].map((path, i) => (
+              <li key={path}>
+                <Link href={href(path)}>
+                  <span>
+                    <small aria-hidden="true">{String(i + 1).padStart(2, "0")}</small>
+                    {linkName(path, names).name}
+                  </span>
+                  <i aria-hidden="true">→</i>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {/* The labels carry the units ("MT/Day — Extraction Capacity"). */}
+        <div className="ux-wrap">
+          <Figures
+            items={[
+              { value: "1,500", label: stats[0]! },
+              { value: "180", label: stats[3]! },
+              { value: "3,000", label: stats[1]! },
+              { value: "900", label: stats[2]! },
+            ]}
+          />
+        </div>
+      </header>
 
       <Band
         id="solutions"
@@ -138,17 +168,21 @@ export default async function HomePage() {
       </Band>
 
       <Band id="start" tag={b.start.label} title={b.start.title}>
-        <div className="ux-feature ux-feature-top">
-          <div className="ux-feature-media">
-            <Image src={studioFront} alt={t.privateLabel.studio.shots[1]!.alt} fill sizes="(max-width: 900px) 100vw, 50vw" placeholder="blur" />
-          </div>
-          <StartPaths />
-        </div>
+        <StartPaths shot={{ src: studioFront, alt: t.privateLabel.studio.shots[1]!.alt }} />
       </Band>
 
       <Band id="questions" tone="card" tag={t.bulk.faq.eyebrow} title={t.bulk.process.title}>
-        <Steps items={t.bulk.process.steps} />
-        <Faq items={[t.bulk.faq.items[0]!, questions.q2, questions.q5, { ...questions.q6, a: fill(questions.q6.a, { response: t.common.response }) }]} />
+        {/* The four steps on one line, then the questions beside a short way to ask another one. */}
+        <div className="home-process">
+          <Steps items={t.bulk.process.steps} />
+        </div>
+        <div className="home-faq">
+          <div className="home-faq-side">
+            <h3>{t.bulk.faq.title}</h3>
+            <Button href={href("/contact")} label={t.common.nav.contact} variant="ghost" />
+          </div>
+          <Faq items={[t.bulk.faq.items[0]!, questions.q2, questions.q5, { ...questions.q6, a: fill(questions.q6.a, { response: t.common.response }) }]} />
+        </div>
       </Band>
 
       <QuoteSection source="home" id="quote" tag={b.quote.label} />

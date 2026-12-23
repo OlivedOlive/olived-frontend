@@ -56,47 +56,17 @@ export function SubPage({
   children: ReactNode;
   structuredData?: object[];
 }) {
-  const { locale, copy, names, href } = ctx;
+  const { copy, names, href } = ctx;
   const route = routeAt(path);
   const crumbs = trail(path);
   const parent = route?.parent ? routeAt(route.parent) : undefined;
   const siblings = parent ? childrenOf(parent.path).filter((r) => r.path !== path) : [];
-  const url = (p: string) => `${site.url}${localizeHref(locale, p)}`;
   const cover = image ?? coverOf(path);
   const closingImage = parent && coverOf(parent.path) !== cover ? coverOf(parent.path) : groves;
 
   return (
     <UxPage className={scene ? "ux-company co-sub" : undefined}>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "WebPage",
-              "@id": `${url(path)}#webpage`,
-              url: url(path),
-              name: title,
-              description: lead,
-              inLanguage: locale,
-              isPartOf: { "@id": `${site.url}/#website` },
-              about: { "@id": `${site.url}/#organization` },
-              breadcrumb: { "@id": `${url(path)}#breadcrumb` },
-              ...(visual ? {} : { primaryImageOfPage: `${site.url}${cover.src}` }),
-            },
-            {
-              "@type": "BreadcrumbList",
-              "@id": `${url(path)}#breadcrumb`,
-              itemListElement: crumbs.map((r, i) => ({
-                "@type": "ListItem",
-                position: i + 1,
-                name: r.path === "/" ? copy.ui.home : routeName(r, names).name,
-                item: url(r.path),
-              })),
-            },
-            ...structuredData,
-          ],
-        }}
-      />
+      <PageLd path={path} ctx={ctx} title={title} lead={lead} image={visual ? undefined : cover} structuredData={structuredData} />
 
       <Hero
         image={visual ? undefined : cover}
@@ -201,5 +171,51 @@ export function SubPage({
         actions={[cta.primary, ...(cta.secondary ? [cta.secondary] : [])]}
       />
     </UxPage>
+  );
+}
+
+/** The page's structured data: WebPage + BreadcrumbList, then the page's own items. */
+export function PageLd({ path, ctx, title, lead, image, structuredData = [] }: {
+  path: string;
+  ctx: PageContext;
+  title: string;
+  lead: string;
+  image?: StaticImageData;
+  structuredData?: object[];
+}) {
+  const { locale, copy, names } = ctx;
+  const crumbs = trail(path);
+  const url = (p: string) => `${site.url}${localizeHref(locale, p)}`;
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": `${url(path)}#webpage`,
+            url: url(path),
+            name: title,
+            description: lead,
+            inLanguage: locale,
+            isPartOf: { "@id": `${site.url}/#website` },
+            about: { "@id": `${site.url}/#organization` },
+            breadcrumb: { "@id": `${url(path)}#breadcrumb` },
+            ...(image ? { primaryImageOfPage: `${site.url}${image.src}` } : {}),
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": `${url(path)}#breadcrumb`,
+            itemListElement: crumbs.map((r, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: r.path === "/" ? copy.ui.home : routeName(r, names).name,
+              item: url(r.path),
+            })),
+          },
+          ...structuredData,
+        ],
+      }}
+    />
   );
 }

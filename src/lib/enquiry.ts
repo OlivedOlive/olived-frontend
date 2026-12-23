@@ -1,11 +1,14 @@
 import { apiUrl } from "./site";
 
-export type EnquirySource = "home" | "contact" | "bulk";
+export type EnquirySource = "home" | "contact" | "bulk" | "harvest" | "newsletter" | "fair";
 export type Interest = "bulk" | "packaged" | "privateLabel" | "distributor" | "sample" | "general";
+/** The one interest of each buyer-lead form (harvest report, newsletter, trade fair meeting). */
+export type LeadInterest = "harvestReport" | "newsletter" | "meeting";
 
 export type DetailKey =
   | "subject" | "products" | "destination" | "port" | "incoterm" | "requiredBy" | "formats" | "businessType"
-  | "capacity" | "artwork" | "territory" | "channels" | "experience" | "companySite" | "purpose" | "futureVolume";
+  | "capacity" | "artwork" | "territory" | "channels" | "experience" | "companySite" | "purpose" | "futureVolume"
+  | "fair" | "meetingDay" | "consent";
 export const DETAIL_MAX = 300;
 
 export interface EnquiryPayload {
@@ -15,7 +18,7 @@ export interface EnquiryPayload {
   email: string;
   phone?: string;
   country: string;
-  interests?: Interest[];
+  interests?: (Interest | LeadInterest)[];
   volume?: string;
   oilCategory?: string;
   organicPreference?: string;

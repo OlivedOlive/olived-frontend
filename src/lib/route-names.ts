@@ -11,7 +11,8 @@ export type NameContext = { t: Dictionary; copy: SiteCopy; locale: Locale };
 /** A country's name in the page's language ("JP" -> "Japan", "Japon", "日本"). */
 export function countryName(code: string, locale: Locale): string {
   try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+    // The short name is "Palestine"; the long one is a description of the territory.
+    return new Intl.DisplayNames([locale], { type: "region", style: code === "PS" ? "short" : "long" }).of(code) ?? code;
   } catch {
     return code;
   }
@@ -26,6 +27,14 @@ export function languageName(code: string, locale: Locale): string {
     return code;
   }
 }
+
+/** In an English sentence some countries take "the" ("for the United States"). */
+const WITH_THE = new Set(["US", "GB", "AE", "NL"]);
+export const withArticle = (code: string, country: string, locale: Locale) => (locale === "en" && WITH_THE.has(code) ? `the ${country}` : country);
+
+/** "Tunisian olive oil for Germany", in the page's language. */
+export const exportTitle = (code: string, copy: SiteCopy, locale: Locale) =>
+  fill(copy.leads.country.title, { country: withArticle(code, countryName(code, locale), locale) });
 
 /** The name and summary of a menu address: a page, or a part of the document library ("/quality/documents#export") or of the company page ("/maison#story"). */
 export function linkName(address: string, names: NameContext): { name: string; description: string } {
@@ -63,6 +72,12 @@ export function routeName(route: Route, { t, copy, locale }: NameContext): { nam
     case "market": {
       const country = countryName(n.code, locale);
       return { name: country, description: fill(copy.market.lead, { country }) };
+    }
+    case "guide":
+      return { name: copy.guides.items[n.key].title, description: copy.guides.items[n.key].lead };
+    case "exportMarket": {
+      const country = countryName(n.code, locale);
+      return { name: exportTitle(n.code, copy, locale), description: fill(copy.leads.country.lead, { country: withArticle(n.code, country, locale) }) };
     }
   }
 }

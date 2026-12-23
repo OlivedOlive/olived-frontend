@@ -16,6 +16,29 @@ export async function ProofTable({ detail = false }: { detail?: boolean }) {
   const { copy } = ctx;
   const { kinds, note } = copy.business.quality;
 
+  // The summary (home page): one card per body, its kind of proof above its name.
+  if (!detail) {
+    return (
+      <div className="proof">
+        <ul className="proof-cards">
+          {evidenceGroups.flatMap((group) =>
+            evidence
+              .filter((e) => e.group === group)
+              .map((e) => (
+                <li key={e.id}>
+                  <span className="proof-card-logo" aria-hidden="true">{e.seal ? <Image src={e.seal} alt="" sizes="64px" /> : e.name}</span>
+                  <span className="proof-card-kind">{kinds[group]}</span>
+                  <strong>{e.name}</strong>
+                  <span className="proof-card-text">{textOf(e, copy)}</span>
+                </li>
+              )),
+          )}
+        </ul>
+        <p className="s-note">{note}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="proof">
       <dl>

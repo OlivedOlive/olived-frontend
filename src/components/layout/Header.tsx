@@ -11,6 +11,7 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { MenuLink, Menus } from "@/lib/menu";
 import type { SearchItem, SearchLabels } from "@/lib/search";
 import { navItems, orzetaSite } from "@/lib/site";
+import { MenuIcon } from "./MenuIcon";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { SiteSearch } from "./SiteSearch";
 import { ThemeToggle } from "./ThemeToggle";
@@ -87,6 +88,7 @@ export function Header({
   const overlayRef = useRef<HTMLDivElement>(null);
 
   const isHome = pathname === "/";
+  const onFilm = isHome || pathname === "/maison";
   const subject = subjectOf(pathname);
   // The open section of the phone menu: the page's own subject, or the solutions, until one is picked.
   const [section, setSection] = useState<{ item: string | null; on: string } | null>(null);
@@ -139,8 +141,10 @@ export function Header({
   };
 
   const headerClass = [
-    // Every page opens on the light page colour, so the header always uses its dark-text variant.
-    "site-header site-header-light",
+    // Pages open on the light page colour, so the header uses its dark-text variant; on the two pages
+    // that open with a full-screen film it lies on the film, in light text, until the page scrolls.
+    "site-header",
+    onFilm ? "is-on-film" : "site-header-light",
     scrolled && "is-scrolled",
     menuOpen && "is-menu-open",
     openItem && "is-dropdown-open",
@@ -203,7 +207,7 @@ export function Header({
                         <path d="M1 1l4 4 4-4" />
                       </svg>
                     </button>
-                    <div className="nav-panel" id={panelId} inert={!open}>
+                    <div className={menu.tools.length > 0 ? "nav-panel is-wide" : "nav-panel"} id={panelId} inert={!open}>
                       <div className="nav-panel-inner">
                         <Link href={menu.overview.href} className="nav-panel-overview" onClick={() => setDropdown(null)}>
                           <span className="nav-panel-chip">{menu.overview.label}</span>
@@ -212,12 +216,12 @@ export function Header({
                           <i aria-hidden="true">→</i>
                         </Link>
                         {menu.tools.length > 0 ? (
-                          <div className="nav-panel-groups">
+                          <div className="nav-panel-groups" data-few={menu.tools.length < 4}>
                             <div>
                               <span className="nav-panel-group-title" id={`${panelId}-main`}>{t.nav[item.key]}</span>
                               <PanelLinks links={menu.links} current={fullPath} labelledBy={`${panelId}-main`} onPick={() => setDropdown(null)} />
                             </div>
-                            <div>
+                            <div className="nav-panel-tools">
                               <span className="nav-panel-group-title" id={`${panelId}-tools`}>{toolsLabel}</span>
                               <PanelLinks links={menu.tools} current={fullPath} labelledBy={`${panelId}-tools`} onPick={() => setDropdown(null)} compact />
                             </div>
@@ -294,6 +298,7 @@ export function Header({
               {links.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} aria-current={fullPath === l.href ? "page" : undefined} onClick={() => closeMenu(false)}>
+                    {compact && <MenuIcon path={l.path} />}
                     {l.name}
                   </Link>
                 </li>
@@ -343,14 +348,16 @@ export function Header({
   );
 }
 
-/** The pages of a menu group; the compact form has no photo and a one-line summary. */
+/** The pages of a menu group; the compact form (the tools) has an icon in place of the photo. */
 function PanelLinks({ links, current, labelledBy, compact, onPick }: { links: MenuLink[]; current: string; labelledBy?: string; compact?: boolean; onPick: () => void }) {
   return (
     <ul className={compact ? "nav-panel-links is-compact" : "nav-panel-links"} aria-labelledby={labelledBy}>
       {links.map((l) => (
         <li key={l.href}>
           <Link href={l.href} aria-current={current === l.href ? "page" : undefined} onClick={onPick}>
-            {!compact && (
+            {compact ? (
+              <MenuIcon path={l.path} />
+            ) : (
               <span className="nav-panel-thumb">
                 <Image src={l.image} alt="" sizes="64px" />
               </span>

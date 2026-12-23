@@ -3,14 +3,14 @@ import Image from "next/image";
 import orzetaPet from "@/assets/images/orzeta-pet.webp";
 import orzetaTin from "@/assets/images/orzeta-tin.webp";
 import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
-import oliveTreeSunset from "@/assets/images/story/olive-tree-sunset.webp";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
 import { tileFor } from "@/components/site/tile-for";
-import { Band, Button, Closing, Hero, Tiles, UxPage } from "@/components/site/ui";
+import { Band, Button, Hero, Tiles, UxPage } from "@/components/site/ui";
 import { OrzetaViewer3D } from "@/components/widgets/OrzetaViewer3D";
 import { signatures } from "@/content/catalog";
 import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { QuoteSection } from "@/components/forms/QuoteSection";
 import { contactHref, getPageContext } from "@/lib/page-context";
 import { routeAt } from "@/lib/routes";
 import { orzetaProductPages, orzetaSite } from "@/lib/site";
@@ -35,7 +35,8 @@ export default async function PackagedProductsPage() {
   const { t, copy, href } = ctx;
   const p = t.packaged;
   const [glass, pet, tin] = p.formats.cards;
-  const quote = contactHref(href, { interest: "packaged" });
+  // The request form is at the foot of this page, for the ORZETA range only.
+  const quote = "#quote";
   const alts = { sun: p.collection.sun.imageAlt, grove: p.collection.grove.imageAlt, organic: p.collection.organic.imageAlt };
 
   return (
@@ -151,14 +152,15 @@ export default async function PackagedProductsPage() {
         />
       </Band>
 
-      <Closing
-        image={oliveTreeSunset}
+      <QuoteSection
+        source="contact"
+        only="packaged"
+        id="quote"
+        n={7}
+        tag={p.cta.primary}
         title={p.cta.title}
         text={p.cta.text}
-        actions={[
-          { href: quote, label: p.cta.primary },
-          { href: href("/packaged-products/distributors"), label: p.cta.secondary },
-        ]}
+        aside={<Button href={href("/packaged-products/distributors")} label={p.cta.secondary} variant="ghost-light" />}
       />
     </UxPage>
   );

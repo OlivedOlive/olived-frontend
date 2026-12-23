@@ -31,6 +31,17 @@ import oilPour from "@/assets/images/company/oil-pour.webp";
 import tanksAisle from "@/assets/images/company/tanks-aisle.webp";
 import tanksHall from "@/assets/images/company/tanks-hall.webp";
 import groveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
+import tastingGlasses from "@/assets/images/quality/tasting-glasses.webp";
+import oilVials from "@/assets/images/quality/oil-vials.webp";
+import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
+import orzetaShelf from "@/assets/images/site/orzeta-shelf.webp";
+import bulkVessel from "@/assets/images/bulk/bulk-vessel.webp";
+import oilWeighing from "@/assets/images/quality/oil-weighing.webp";
+import oilFlow from "@/assets/images/company/oil-flow.webp";
+import roadTanker from "@/assets/images/bulk/road-tanker.webp";
+import acidityTitration from "@/assets/images/quality/acidity-titration.webp";
+import packedPallets from "@/assets/images/quality/packed-pallets.webp";
+import bottling from "@/assets/images/company/bottling.webp";
 
 const covers: Record<string, StaticImageData> = {
   "/bulk-olive-oil": storageTanks,
@@ -54,15 +65,49 @@ const covers: Record<string, StaticImageData> = {
   "/quality/traceability": tankSampling,
   "/quality/documents": lotSamples,
   "/quality/trust-centre": millDecanters,
-  "/bulk-olive-oil/calculator": containerShip,
+  "/bulk-olive-oil/calculator": tanksAisle,
 
   "/solutions": fillingLine,
   "/global-export": exportPort,
   "/buyers/importers": exportPort,
-  "/buyers/supermarkets": bottlingLine,
+  "/buyers/supermarkets": orzetaShelf,
   "/buyers/foodservice": groveCrates,
   "/buyers/food-manufacturers": storageTanks,
   "/buyers/organic": evooOrganic,
+  "/buyers/hotels": orzetaTrio,
+  "/buyers/cosmetics": oilVials,
+  "/sample-box": tastingGlasses,
+  "/guides": harvestArchive,
+  "/guides/bulk-orzeta-or-private-label": oilFlow,
+  "/guides/bulk-formats": roadTanker,
+  "/guides/olive-oil-analysis": acidityTitration,
+  "/guides/import-documents": packedPallets,
+  "/guides/start-private-label": bottling,
+  "/guides/olive-oil-hs-codes": exportPort,
+  "/guides/incoterms-for-olive-oil": bulkVessel,
+  "/glossary": olivesHands,
+  "/quality/grade-checker": oilWeighing,
+  "/quality/certificate-of-analysis": labAnalyst,
+  "/bulk-olive-oil/container-planner": flexitank,
+  "/private-label/label-checker": bottlingLine,
+  "/private-label/logo-preview": orzetaTrio,
+  "/solutions/packaging-finder": packedPallets,
+  "/solutions/order-planner": harvestLadder,
+  "/global-export/import-duties": containerShip,
+  "/tunisian-olive-oil": groveRowsTunisia,
+  "/questions": oliveLeaf,
+  "/solutions/landed-cost": packedPallets,
+  "/market-prices": groves,
+  "/global-export/import-to-usa": exportPort,
+  "/global-export/duty-free-quotas": bulkVessel,
+  "/private-label/bottle-at-origin": bottling,
+  "/private-label/organic": evooOrganic,
+  "/quality/check-a-lot": lotSamples,
+  "/private-label/eu-packaging-rules": fillingLine,
+  "/bulk-olive-oil/purchase-specification": tankSampling,
+  "/guides/olive-oil-grades-compared": labFlask,
+  "/guides/tunisian-vs-spanish-olive-oil": groves,
+  "/guides/chemlali-chetoui-picual": groveTerraces,
 
   "/maison": groveTerraces,
   "/maison#figures": tanksAisle,

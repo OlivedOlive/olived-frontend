@@ -342,13 +342,13 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
   if (info.project.name === "desktop") {
     const panel = page.locator("#nav-panel-label");
     const groups = panel.locator("ul");
-    await page.locator(".main-nav .nav-group").nth(1).hover();
+    await page.locator(".main-nav .nav-group").nth(4).hover();
     await expect(panel).toBeVisible();
-    await expect(groups.nth(0).locator("strong")).toHaveText(["How it works", "Bottles & packaging", "Label rules by country"]);
-    await expect(groups.nth(1).locator("strong")).toHaveText(["OLIVED Studio"]);
+    await expect(groups.nth(0).locator("strong")).toHaveText(["How it works", "Bottles & packaging", "Organic private label", "Label rules by country"]);
+    await expect(groups.nth(1).locator("strong")).toHaveText(["OLIVED Studio", "Your logo on our bottle", "Olive oil label checker", "Bottle in Tunisia or at home?", "EU packaging rules"]);
     await page.mouse.move(700, 850);
     await expect(panel).toBeHidden();
-    const caret = page.locator(".nav-caret").nth(1);
+    const caret = page.locator(".nav-caret").nth(4);
     await caret.focus();
     await page.keyboard.press("Enter");
     await expect(caret).toHaveAttribute("aria-expanded", "true");
@@ -363,12 +363,12 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const sections = page.locator("#mobile-nav-overlay button.mobile-nav-link");
     await expect(sections.first()).toBeFocused();
-    // Our brands are open to start with; opening another subject closes them.
+    // The company is open to start with; opening another subject closes them.
     await expect(sections.nth(0)).toHaveAttribute("aria-expanded", "true");
     await sections.nth(1).click();
     await expect(sections.nth(0)).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator("#mobile-nav-label")).toBeVisible();
-    await expect(page.locator("#mobile-nav-brands")).toBeHidden();
+    await expect(page.locator("#mobile-nav-quality")).toBeVisible();
+    await expect(page.locator("#mobile-nav-maison")).toBeHidden();
     // The focus stays inside the open menu.
     for (let i = 0; i < 30; i++) {
       await page.keyboard.press("Tab");
@@ -377,8 +377,8 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
     await page.keyboard.press("Escape");
     await expect(toggle).toBeFocused();
     await toggle.click();
-    await page.locator("#mobile-nav-label a", { hasText: "Label rules by country" }).click();
-    await expect(page).toHaveURL(/\/en\/private-label\/markets$/);
+    await page.locator('#mobile-nav-quality a[href="/en/quality/traceability"]').click();
+    await expect(page).toHaveURL(/\/en\/quality\/traceability$/);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   }
 });
@@ -402,20 +402,459 @@ test("company: each section of the menu opens its part of the page", async ({ pa
 });
 
 test("Arabic reads from right to left without sideways scrolling", async ({ page }) => {
-  for (const path of ["/ar", "/ar/solutions", "/ar/bulk-olive-oil", "/ar/packaged-products", "/ar/private-label", "/ar/quality/certifications", "/ar/quality/documents", "/ar/contact?interest=privateLabel&artwork=have"]) {
+  for (const path of ["/ar", "/ar/solutions", "/ar/bulk-olive-oil", "/ar/packaged-products", "/ar/private-label", "/ar/quality/certifications", "/ar/quality/documents", "/ar/newsletter", "/ar/market-prices", "/ar/bulk-olive-oil/purchase-specification", "/ar/contact?interest=privateLabel&artwork=have"]) {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   }
 });
 
-test("home: the opening says what OLIVED sells and leads to the three actions", async ({ page }) => {
+test("home: the opening says what OLIVED sells and leads to the three solutions", async ({ page, isMobile }) => {
   await page.goto("/en");
   const hero = page.locator(".ux-hero-home");
-  await expect(hero.locator(".ux-eyebrow")).toHaveText("Tunisian Olive Oil Producer & Exporter");
-  await expect(hero.locator("h1")).toHaveText(/Old Lands\.\s+Infinite Value\.\s+Every Drop\./);
-  await expect(hero.locator(".ux-actions a span")).toHaveText(["Request a Quote", "Explore Our Solutions", "Request a Sample"]);
+  await expect(hero.locator("h1")).toHaveText(/^Rooted in the timeless heritage of TUNISIA and driven by excellence, .* in every drop\.$/);
+  await expect(hero.locator(".co-commitment")).toContainText("Tunisian extra virgin olive oil");
+  await expect(hero.locator(".co-offers a")).toHaveCount(3);
   await expect(page.locator(".ux-statements")).toHaveCount(0);
-  await hero.locator(".ux-actions a").first().click();
-  await expect(page.locator("#quote .quote-types")).toBeInViewport();
+  // On phones the three links are hidden so the opening fits the screen; they are in the menu.
+  if (isMobile) return;
+  await hero.locator(".co-offers a").first().click();
+  await expect(page).toHaveURL(/\/en\/bulk-olive-oil$/);
+});
+
+test("each page has its own request form, and its buttons open it", async ({ page }) => {
+  for (const path of ["/en/packaged-products", "/en/private-label"]) {
+    await page.goto(path);
+    await page.locator(".ux-hero a[href='#quote']:visible").first().click();
+    await expect(page).toHaveURL(new RegExp(`${path}#quote$`));
+    await expect(page.locator("#quote .quote-only:visible")).toBeVisible();
+  }
+  await page.goto("/en/quality");
+  await page.locator(".co-seals-note a:visible").click();
+  await expect(page).toHaveURL(/\/en\/quality#request$/);
+  await expect(page.locator('#request [name="subject"]')).toHaveValue(/Certification dossier/);
+});
+
+test("export: each country has its own page, reached from the export page", async ({ page }) => {
+  await page.goto("/en/global-export");
+  await expect(page.locator(".ux-countries li")).toHaveCount(25);
+  await page.locator(".ux-countries a", { hasText: "Germany" }).click();
+  await expect(page).toHaveURL(/\/en\/global-export\/germany$/);
+  // The page left behind stays hidden in the document, so only the visible title counts.
+  await expect(page.locator("h1:visible")).toHaveText("Tunisian olive oil for Germany");
+  await expect(page.locator("#label")).toContainText("Regulation (EU) 2022/2104");
+  await expect(page.locator('#label a[href="/en/private-label/markets/de"]')).toBeVisible();
+  // Import notes, with the official page they were checked against.
+  await expect(page.locator("#import")).toContainText("56,700 tonnes");
+  await expect(page.locator('#import a[href^="https://eur-lex.europa.eu/"]')).toBeVisible();
+  await page.goto("/en/global-export/united-states");
+  await expect(page.locator("h1")).toHaveText("Tunisian olive oil for the United States");
+  await expect(page.locator("#import")).toContainText("NOP Import Certificate");
+  await page.goto("/en/global-export/saudi-arabia");
+  await expect(page.locator("#import")).toContainText("SFDA");
+  await page.goto("/fr/global-export/japan");
+  await expect(page.locator("h1")).toHaveText("Huile d'olive tunisienne — Japon");
+  // An unknown country: the not-found page, kept out of search engines (its first answer may stream as 200).
+  await page.goto(`/en/global-export/atlantis-${Date.now()}`);
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+});
+
+test("harvest report: the email is sent only with the buyer's consent", async ({ page }) => {
+  const sent = await answerEnquiries(page);
+  await page.goto("/en/harvest-report");
+  await expect(page.locator(".s-callout")).toContainText("is being prepared");
+  await fillDetails(page);
+  await page.locator('.ux-lead [type="submit"]').click();
+  await expect(page.locator('[name="consent"]')).toHaveAttribute("aria-invalid", "true");
+  expect(sent).toHaveLength(0);
+  await page.locator('[name="consent"]').check();
+  await page.locator('.ux-lead [type="submit"]').click();
+  await expect(page.locator(".ux-sample-done")).toBeVisible();
+  expect(sent[0]).toMatchObject({ source: "harvest", interests: ["harvestReport"], details: { consent: "Yes, agreed on the website form" } });
+});
+
+test("trade fairs: a meeting is booked at the chosen fair", async ({ page }) => {
+  const sent = await answerEnquiries(page);
+  await page.goto("/en/trade-fairs");
+  await expect(page.locator(".ux-fairs li")).toHaveCount(3);
+  await fillDetails(page);
+  await page.locator('.ux-lead [type="submit"]').click();
+  await expect(page.locator('[name="fair"]')).toHaveAttribute("aria-invalid", "true");
+  await page.locator('[name="fair"]').selectOption("Gulfood (Dubai)");
+  await page.locator('[name="meetingDay"]').fill("Second day, morning");
+  await page.locator('.ux-lead [type="submit"]').click();
+  await expect(page.locator(".ux-sample-done")).toBeVisible();
+  expect(sent[0]).toMatchObject({ source: "fair", interests: ["meeting"], details: { fair: "Gulfood (Dubai)", meetingDay: "Second day, morning" } });
+});
+
+test("newsletter: the test server accepts a subscription", async ({ page }) => {
+  await page.goto("/en/newsletter");
+  await fillDetails(page);
+  await page.locator('[name="consent"]').check();
+  const answer = page.waitForResponse((r) => r.url().endsWith("/api/enquiries") && r.request().method() === "POST");
+  await page.locator('.ux-lead [type="submit"]').click();
+  expect((await answer).status()).toBe(201);
+  await expect(page.locator(".ux-sample-done")).toBeVisible();
+});
+
+test("sample box: the buyer picks the oils, and the team receives them by name", async ({ page }) => {
+  const sent = await answerEnquiries(page);
+  await page.goto("/en/sample-box");
+  await fillDetails(page);
+  await page.locator('.ux-lead [type="submit"]').click();
+  await expect(page.locator(".ux-box-oils .ux-sample-error")).toHaveText("Choose at least one oil");
+  expect(sent).toHaveLength(0);
+  await page.locator('[name="oil"][value="Bulk, organic EVOO"]').check();
+  await page.locator('[name="oil"][value="ORZETA Sun"]').check();
+  await page.locator('[name="purpose"]').fill("Retail shelf");
+  await page.locator('.ux-lead [type="submit"]').click();
+  await expect(page.locator(".ux-sample-done")).toBeVisible();
+  expect(sent[0]).toMatchObject({
+    source: "contact",
+    interests: ["sample"],
+    details: { products: "Sample box: Bulk, organic EVOO; ORZETA Sun", purpose: "Retail shelf", destination: "Germany" },
+  });
+});
+
+test("sample box: the test server accepts the request", async ({ page }) => {
+  await page.goto("/en/sample-box");
+  await expect(page.locator("#taste li")).toHaveCount(4);
+  await page.locator('[name="oil"]').first().check();
+  await fillDetails(page);
+  const answer = page.waitForResponse((r) => r.url().endsWith("/api/enquiries") && r.request().method() === "POST");
+  await page.locator('.ux-lead [type="submit"]').click();
+  expect((await answer).status()).toBe(201);
+});
+
+test("guides: five guides, each with its answers, its data and an article for search engines", async ({ page }) => {
+  await page.goto("/en/guides");
+  await expect(page.locator("#list li")).toHaveCount(10);
+  await expect(page.locator('#tools a[href="/en/quality/grade-checker"]')).toBeVisible();
+  await page.goto("/en/guides/olive-oil-analysis");
+  await expect(page.locator("h1")).toHaveText("How to read an olive oil analysis");
+  await expect(page.locator("#answers li")).toHaveCount(3);
+  await expect(page.locator("#data table")).toBeVisible();
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join("")).toContain('"@type":"Article"');
+  await expect(page.locator("#tips li")).toHaveCount(3);
+  await page.goto("/de/guides/bulk-formats");
+  await expect(page.locator("#data table tbody tr")).toHaveCount(6);
+  await page.goto("/en/guides/import-documents");
+  await expect(page.locator("#tips li")).toHaveCount(6);
+});
+
+test("buyers: seven kinds of buyer, hotels and cosmetics makers included", async ({ page }) => {
+  await page.goto("/en/solutions");
+  await expect(page.locator("#buyers h2").first()).toHaveText("One mill, seven kinds of buyer");
+  await expect(page.locator('#buyers a[href="/en/buyers/hotels"]')).toBeVisible();
+  await page.goto("/en/buyers/cosmetics");
+  await expect(page.locator("h1")).toHaveText("Olive oil for cosmetics and soap makers");
+  await expect(page.locator("#faq")).toContainText("Olea Europaea (Olive) Fruit Oil");
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join("")).toContain('"@type":"FAQPage"');
+});
+
+test("grade checker: the values of an analysis give the IOC grade", async ({ page }) => {
+  await page.goto("/en/quality/grade-checker");
+  await expect(page.locator(".grade-verdict")).toHaveCount(0);
+  await page.locator('[name="acidity"]').fill("0.3");
+  await page.locator('[name="peroxide"]').fill("8");
+  await page.locator('[name="k268"]').fill("0.15");
+  await expect(page.locator(".grade-verdict strong")).toHaveText("Extra virgin olive oil");
+  await expect(page.locator('.grade-ladder [data-active="true"]')).toHaveAttribute("data-grade", "extraVirgin");
+  await expect(page.locator(".grade-table tbody tr")).toHaveCount(3);
+  await page.locator('[name="acidity"]').fill("1.5");
+  await expect(page.locator(".grade-verdict strong")).toHaveText("Virgin olive oil");
+  await page.locator('[name="acidity"]').fill("4");
+  await expect(page.locator(".grade-verdict strong")).toHaveText("Lampante olive oil");
+  await page.getByRole("button", { name: "Clear the values" }).click();
+  await expect(page.locator(".grade-verdict")).toHaveCount(0);
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join("")).toContain('"@type":"WebApplication"');
+});
+
+test("glossary and the customs guides: terms, HS codes and Incoterms", async ({ page }) => {
+  await page.goto("/en/glossary");
+  await expect(page.locator("#terms dt")).toHaveCount(17);
+  await page.locator('.gloss-az a[href="#letter-K"]').click();
+  await expect(page).toHaveURL(/#letter-K$/);
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join("")).toContain('"@type":"DefinedTermSet"');
+  await page.goto("/en/guides/olive-oil-hs-codes");
+  await expect(page.locator("#data .s-table tbody tr")).toHaveCount(6);
+  await expect(page.locator("#data .s-table tbody tr").first()).toContainText("1509.20");
+  await expect(page.locator(".hs-anatomy li")).toHaveCount(4);
+  await page.goto("/fr/guides/incoterms-for-olive-oil");
+  await expect(page.locator("#data .s-table tbody tr")).toHaveCount(9);
+  await expect(page.locator(".inc-matrix tbody tr")).toHaveCount(9);
+  await expect(page.locator('.inc-matrix tbody tr:last-child [data-seller="true"]')).toHaveCount(3);
+  await expect(page.locator("h1")).toHaveText("Incoterms pour l'huile d'olive : FOB, CIF, DAP et les autres");
+});
+
+test("container planner: 750 ml glass on EUR pallets in a 20 foot container", async ({ page }) => {
+  await page.goto("/en/bulk-olive-oil/container-planner");
+  const results = page.locator(".tool-plan .calc-result strong");
+  await expect(results.nth(0)).toHaveText("11");
+  // 10 cartons of 12 per layer, 5 layers under 1.8 m: 600 bottles per pallet.
+  await expect(results.nth(1)).toHaveText("6,600");
+  await expect(page.locator('.tool-floor-cell[data-level="1"]')).toHaveCount(11);
+  const sizes = page.locator(".tool-dims");
+  await expect(sizes).toContainText("5.90 × 2.35 × 2.39 m");
+  await expect(sizes).toContainText("31.8 × 24.0 × 31.3 cm");
+  await expect(page.locator(".tool-3d-facts")).toContainText("5 layers of 10 cartons: 50 cartons and 600 bottles or tins per pallet");
+  await expect(page.locator(".tool-3d-stage canvas")).toHaveCount(1);
+  await page.locator(".tool-3d .tool-choice", { hasText: "One carton" }).click();
+  await expect(page.locator('.tool-dims > div[data-on="true"] dd')).toHaveText("31.8 × 24.0 × 31.3 cm");
+  await page.getByLabel("Layers of cartons").selectOption("3");
+  await expect(results.nth(1)).toHaveText("3,960");
+  await page.getByLabel("Layers of cartons").selectOption("0");
+  await page.locator(".tool-choice", { hasText: "Two levels" }).click();
+  await expect(results.nth(0)).toHaveText("22");
+  await expect(results.nth(1)).toHaveText("7,920");
+  await expect(page.locator('.tool-floor-cell[data-level="2"]')).toHaveCount(11);
+  await page.locator(".tool-choice", { hasText: "Flexitank" }).click();
+  await expect(page.locator(".tool-floor-tank")).toHaveCount(1);
+  await page.locator(".tool-choice", { hasText: "40′ HC" }).click();
+  await expect(page.locator(".tool-plan .tool-warn")).toBeVisible();
+  await expect(page.locator("#containers .tool-boxes li")).toHaveCount(3);
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(ld.join("")).toContain('"@type":"WebApplication"');
+});
+
+test("label checker: ticking an item counts it, a new country starts again", async ({ page }) => {
+  await page.goto("/en/private-label/label-checker");
+  const country = page.locator('.tool-label [role="combobox"]');
+  const options = page.locator('.tool-label [role="option"]');
+  // Every country is in the list; typing shortens it, and short names and English names work too.
+  await expect(async () => {
+    await country.blur();
+    await country.click();
+    expect(await options.count()).toBeGreaterThan(90);
+  }).toPass();
+  const pick = async (word: string, name: string) => {
+    await country.blur();
+    await country.click();
+    await country.fill(word);
+    await expect(options.first()).toHaveText(name);
+    await country.press("Enter");
+    await expect(country).toHaveValue(name);
+  };
+  await country.fill("zzz");
+  await expect(page.locator('.tool-label [role="status"]')).toBeVisible();
+  await pick("usa", "United States");
+  const boxes = page.locator('.tool-checklist input[type="checkbox"]');
+  const total = await boxes.count();
+  expect(total).toBeGreaterThan(3);
+  await boxes.nth(0).check();
+  await expect(page.locator(".tool-progress")).toContainText(`1 of ${total}`);
+  await pick("ukr", "Ukraine");
+  await pick("uk", "United Kingdom");
+  await expect(page.locator(".tool-progress")).toContainText("0 of");
+  await expect(page.locator(".calc-foot .ux-button-primary")).toHaveAttribute("href", "/studio");
+  // A country without a Studio template: its own items, its source, and a quote instead of the Studio.
+  await pick("india", "India");
+  await expect(page.locator(".tool-checklist")).toContainText("green vegetarian symbol");
+  await expect(page.locator(".tool-facts a")).toHaveAttribute("href", /^https:/);
+  await expect(page.locator(".calc-foot .ux-button-primary")).toHaveAttribute("href", "/en/contact");
+});
+
+test("packaging finder, order planner and duty finder answer the buyer", async ({ page }) => {
+  await page.goto("/en/solutions/packaging-finder");
+  await expect(page.locator(".tool-result .calc-hint")).toBeVisible();
+  await page.locator('.tool-finder input[value="cosmetics"]').check({ force: true });
+  await page.locator('.tool-finder input[value="none"]').check({ force: true });
+  await page.locator('.tool-finder input[value="medium"]').check({ force: true });
+  await expect(page.locator(".tool-result")).toContainText("Bulk oil for your formulas");
+
+  await page.goto("/en/solutions/order-planner");
+  await expect(page.locator(".tool-timeline li")).toHaveCount(6);
+  await expect(page.locator('.tool-timeline li[data-step="artwork"]')).toHaveCount(0);
+  await page.locator('.tool-order input[value="privateLabel"]').check({ force: true });
+  await expect(page.locator('.tool-timeline li[data-step="artwork"]')).toHaveCount(1);
+  await expect(page.locator("#season li")).toHaveCount(12);
+
+  await page.goto("/en/global-export/import-duties");
+  await page.locator(".tool-duty select").selectOption("US");
+  await expect(page.locator('.tool-links a[href*="hts.usitc.gov"]')).toBeVisible();
+  await expect(page.locator(".tool-code strong")).toHaveText("1509.20");
+});
+
+test("certificate reader, Tunisia figures, compare guides and the questions hub", async ({ page }) => {
+  await page.goto("/en/quality/certificate-of-analysis");
+  await expect(page.locator(".cert-panel .cert-limit")).toContainText("0.80");
+  await page.locator(".cert-table button", { hasText: "Waxes" }).click();
+  await expect(page.locator(".cert-panel h3")).toHaveText("Waxes");
+  await expect(page.locator(".cert-panel .cert-limit")).toContainText("150");
+  await page.locator(".cert-verdict button").click();
+  await expect(page.locator(".cert-panel")).toContainText("Check it yourself");
+
+  await page.goto("/en/tunisian-olive-oil");
+  await expect(page.locator(".tn-chart li")).toHaveCount(3);
+  const tn = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(tn.join("")).toContain('"@type":"Dataset"');
+
+  await page.goto("/en/guides/olive-oil-grades-compared");
+  await expect(page.locator("figure.cmp tbody tr")).toHaveCount(7);
+  await page.goto("/ar/guides/chemlali-chetoui-picual");
+  await expect(page.locator("figure.cmp thead th")).toHaveCount(4);
+
+  await page.goto("/en/questions");
+  await expect(page.locator(".qa-list dt")).toHaveCount(24);
+  const qa = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(qa.join("")).toContain('"@type":"FAQPage"');
+  await page.goto("/en/private-label/logo-preview");
+  await expect(page.locator('.logo-tool input[type="file"]')).toHaveCount(1);
+});
+
+test("site search finds the buyer tools, the answers and the glossary words", async ({ page }) => {
+  const search = async (path: string, words: string) => {
+    await page.goto(path);
+    await page.locator(".search-toggle").first().click();
+    await page.locator('.site-search input[role="combobox"]').fill(words);
+  };
+  await search("/en", "how many pallets");
+  await expect(page.locator(".site-search-hit").first()).toHaveAttribute("href", "/en/bulk-olive-oil/container-planner");
+  await search("/en", "tariff");
+  await expect(page.locator('.site-search-hit[href="/en/global-export/import-duties"]')).toBeVisible();
+  for (const [words, path] of [["landed cost", "solutions/landed-cost"], ["market price", "market-prices"], ["fsvp", "global-export/import-to-usa"], ["quota", "global-export/duty-free-quotas"], ["ppwr", "private-label/eu-packaging-rules"], ["batch number", "quality/check-a-lot"], ["rfq", "bulk-olive-oil/purchase-specification"]] as const) {
+    await search("/en", words);
+    await expect(page.locator(`.site-search-hit[href="/en/${path}"]`)).toBeVisible();
+  }
+  await search("/en", "barcode");
+  await expect(page.locator('.site-search-hit[href="/en/questions#group-4"]')).toBeVisible();
+  await search("/ru", "Шетуи");
+  await expect(page.locator('.site-search-hit[href^="/ru/guides/chemlali-chetoui-picual"]')).toBeVisible();
+  await search("/en", "pomace");
+  await expect(page.locator('.site-search-hit[href="/en/glossary#letter-O"], .site-search-hit[href="/en/glossary#letter-P"]').first()).toBeVisible();
+});
+
+test("landed cost: the buyer's own numbers, costs inside the price left out", async ({ page }) => {
+  await page.goto("/en/solutions/landed-cost");
+  const box = page.locator(".tool-landed");
+  await expect(box.locator(".tool-empty")).toBeVisible();
+  await box.getByLabel("Oil price per kg").fill("4");
+  await box.getByLabel("Quantity in kg").fill("10000");
+  await box.getByLabel("Freight", { exact: true }).fill("2000");
+  await box.getByLabel("Import duty, %").fill("10");
+  await box.getByLabel("Import duty per kg").fill("0,05");
+  // (40,000 + 2,000) × 10% + 500 = 4,700 of duty; 46,700 in all.
+  await expect(box.locator(".calc-result strong").nth(0)).toHaveText("€46,700");
+  await expect(box.locator(".calc-result strong").nth(1)).toHaveText("€4.67");
+  await box.locator('input[value="cif"]').first().check({ force: true });
+  await expect(box.getByLabel("Freight", { exact: true })).toHaveCount(0);
+  await expect(box.locator(".calc-result strong").nth(0)).toHaveText("€44,500");
+});
+
+test("bottling and packaging rules answer the buyer", async ({ page }) => {
+  await page.goto("/en/private-label/bottle-at-origin");
+  // A size picked before the page is ready would be lost.
+  await page.waitForLoadState("networkidle");
+  const box = page.locator(".tool-bottling");
+  await box.getByLabel("Bottle size").selectOption("1000");
+  await box.getByLabel("Bulk oil price per kg").fill("5");
+  await box.getByLabel("Bottle, cap, label and carton, each").fill("1");
+  await box.getByLabel("Price of one finished bottle").fill("5");
+  // 0.916 kg × 5 + 1 = 5.58 at home, 5.00 in Tunisia.
+  await expect(box.locator(".tool-ok")).toHaveText("Bottling in Tunisia costs €0.58 less per bottle.");
+  await expect(box.locator('.tool-duel li[data-best="true"]')).toContainText("Bottled in Tunisia");
+
+  await page.goto("/en/private-label/eu-packaging-rules");
+  await expect(page.locator(".tool-rules .co-checks li")).toHaveCount(5);
+  await page.locator('.tool-rules input[value="pet"]').check({ force: true });
+  await expect(page.locator(".tool-rules .co-checks li")).toHaveCount(6);
+  await page.locator('.tool-rules input[value="orzeta"]').check({ force: true });
+  await expect(page.locator(".tool-role")).toContainText("OLIVED is responsible");
+});
+
+test("purchase specification: the sheet follows the choices, prints alone and reaches the form", async ({ page }) => {
+  await page.goto("/en/bulk-olive-oil/purchase-specification");
+  const box = page.locator(".tool-spec");
+  await box.getByLabel("Your company").fill("Test Foods");
+  await box.getByLabel("Quantity in tonnes").fill("20");
+  await box.getByLabel("Port or city of delivery").fill("Hamburg");
+  await box.getByLabel("Free acidity (%)").fill("≤ 0.30");
+  await expect(page.locator(".buy-sheet")).toContainText("≤ 0.30 %");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".buy-sheet")).toBeVisible();
+  await expect(page.locator(".site-header")).toBeHidden();
+  await expect(page.locator(".tool-spec input").first()).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await page.getByRole("button", { name: "Send it to OLIVED" }).click();
+  await page.waitForURL(/\/en\/contact\?/);
+  const message = page.locator('textarea[name="message"]');
+  await expect(message).toHaveValue(/Free acidity: ≤ 0\.30 %/);
+  await expect(message).toHaveValue(/Port or city of delivery: Hamburg/);
+  await expect(page.locator('input[name="company"]')).toHaveValue("Test Foods");
+  await expect(page.locator('input[name="quantity"]')).toHaveValue("20");
+});
+
+test("trade facts: prices or a clear message, the US steps, the quotas, organic and the lot form", async ({ page }) => {
+  await page.goto("/en/market-prices");
+  // The prices come from the Commission's service: without it the page says so and links to the source.
+  await expect(page.locator("#prices :is(.price-table, .tool-warn)")).toBeVisible();
+  await expect(page.locator("#weekly :is(.price-table, .tool-warn)")).toBeVisible();
+  if (await page.locator("#prices .price-table").count()) {
+    await expect(page.locator("#prices tbody tr").first()).toContainText("Tunisia");
+    expect(await page.locator("#prices tbody tr").count()).toBeGreaterThan(8);
+    await page.locator("#chart .price-plot").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator("#chart .price-tip")).toBeVisible();
+    await expect(page.locator('#prices tr[data-code="PS"]')).toContainText("Palestine");
+    await expect(page.locator('tr[data-code="IL"]')).toHaveCount(0);
+    // The currency and the weight change every price, and each table can be downloaded.
+    await expect(page.locator(".price-figures li")).toHaveCount(4);
+    const unit = (name: string) => page.locator(".price-units button", { hasText: name });
+    await expect(page.locator(".price-units div").first().locator("button")).toHaveCount(7);
+    await unit("TND").click();
+    await expect(page.locator('#prices tr[data-code="TN"] td').first()).toHaveText(/^TND\s\d+\.\d\d$/);
+    await expect(page.locator(".price-rate")).toContainText("European Commission");
+    await unit("EUR").click();
+    await unit("per tonne").click();
+    await expect(page.locator('#prices tr[data-code="TN"] td').first()).toHaveText(/^€\d,\d{3}$/);
+    await unit("per kg").click();
+    await expect(page.locator('#prices tr[data-code="TN"] td').first()).toHaveText(/^€\d\.\d\d$/);
+    const [csv] = await Promise.all([page.waitForEvent("download"), page.locator("#prices .price-download").click()]);
+    expect(csv.suggestedFilename()).toBe("olive-oil-prices-producers.csv");
+    // The list of buying countries starts short; the search and the button reach the others.
+    const visible = page.locator("#buyers tbody tr:visible");
+    await expect(visible).toHaveCount(12);
+    await page.locator("#buyers input").fill("japan");
+    await expect(visible).toHaveCount(1);
+    await page.locator("#buyers input").fill("zzz");
+    await expect(page.locator('#buyers [role="status"]')).toBeVisible();
+    await page.locator("#buyers input").fill("");
+    await page.locator("#buyers .ux-button").click();
+    expect(await visible.count()).toBeGreaterThan(60);
+  }
+  await expect(page.locator('#prices a[href*="ec.europa.eu/eurostat"]')).toBeVisible();
+  await expect(page.locator('#weekly a[href*="agriculture.ec.europa.eu"]')).toBeVisible();
+  await page.goto("/en/global-export/import-to-usa");
+  await expect(page.locator("#steps .fact-cards li")).toHaveCount(6);
+  await expect(page.locator('#duty a[href*="hts.usitc.gov"]')).toBeVisible();
+  await page.goto("/en/global-export/duty-free-quotas");
+  await expect(page.locator("#uk .fact-bars li")).toHaveCount(7);
+  await page.goto("/en/private-label/organic");
+  await expect(page.locator('#start a[href*="grade=Organic"]')).toBeVisible();
+  await page.goto("/en/quality/check-a-lot");
+  await page.locator("#check input").fill("OL-TEST-1");
+  await page.locator("#check button").click();
+  await page.waitForURL(/topic=Lot\+verification%3A\+OL-TEST-1/);
+});
+
+test("information pages: a short header, the list of sections and a closing box, no photo hero", async ({ page }) => {
+  for (const path of ["/en/questions", "/en/glossary", "/en/buyers/hotels", "/en/buyers/cosmetics", "/en/bulk-olive-oil/container-planner", "/en/guides/olive-oil-grades-compared", "/ar/tunisian-olive-oil", "/ar/market-prices", "/de/solutions/landed-cost"]) {
+    await page.goto(path);
+    await expect(page.locator(".info-head h1")).toHaveCount(1);
+    await expect(page.locator(".ux-hero")).toHaveCount(0);
+    await expect(page.locator(".info-toc a").first()).toBeVisible();
+    await expect(page.locator(".info-end .ux-button").first()).toBeVisible();
+  }
+  await page.goto("/en/questions");
+  await expect(page.locator(".info-toc a")).toHaveCount(5);
+  await page.locator('.info-toc a[href="#group-3"]').click();
+  await expect(page).toHaveURL(/#group-3$/);
+  await expect(page.locator('.info-toc a[href="#group-3"]')).toHaveAttribute("aria-current", "location");
+  // The other guides keep the photo pages.
+  await page.goto("/en/guides/bulk-formats");
+  await expect(page.locator(".ux-hero")).toHaveCount(1);
 });

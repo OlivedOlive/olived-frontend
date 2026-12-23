@@ -3,9 +3,15 @@ import { Cards, Section, Steps } from "@/components/site/blocks";
 import { ExportFacts } from "@/components/site/ExportFacts";
 import { SubPage } from "@/components/site/SubPage";
 import { Button } from "@/components/site/ui";
-import { bulkFormats } from "@/content/catalog";
+import { bulkFormats, exportSlug, markets } from "@/content/catalog";
 import { documentsIn, libraryHref } from "@/content/evidence";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
+import { countryName, routeName } from "@/lib/route-names";
+import { routeAt } from "@/lib/routes";
+import Link from "next/link";
+
+/** The buyer-lead pages, shown at the end of the export page. */
+const LEADS = ["/trade-fairs", "/harvest-report", "/newsletter"] as const;
 
 const PATH = "/global-export";
 
@@ -16,7 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Export: what OLIVED ships, how, on which terms and with which documents. */
 export default async function GlobalExportPage() {
   const ctx = await getPageContext();
-  const { t, copy, href } = ctx;
+  const { t, copy, href, locale, names } = ctx;
+  const c = copy.leads.country;
+  const countries = markets
+    .map((m) => ({ slug: exportSlug(m.code), name: countryName(m.code, locale) }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
   const b = copy.business;
   const f = t.bulk.formats;
   const docs = copy.qualityDocuments;
@@ -59,8 +69,29 @@ export default async function GlobalExportPage() {
         </div>
       </Section>
 
-      <Section id="process" tone="cream" title={t.bulk.process.title}>
+      <Section id="countries" tone="cream" title={c.listTitle} lead={c.listLead}>
+        <ul className="ux-countries">
+          {countries.map((m) => (
+            <li key={m.slug}>
+              <Link href={href(`/global-export/${m.slug}`)}>
+                {m.name} <span aria-hidden="true">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="process" title={t.bulk.process.title}>
         <Steps items={t.bulk.process.steps} />
+      </Section>
+
+      <Section id="meet" tone="cream">
+        <Cards
+          items={LEADS.map((path) => {
+            const r = routeName(routeAt(path)!, names);
+            return { title: r.name, text: r.description, href: href(path) };
+          })}
+        />
       </Section>
     </SubPage>
   );

@@ -32,6 +32,22 @@ export const addressLine = `${site.address.street}, ${site.address.city}, ${site
  * (common.nav[key]); hrefs get the language prefix.
  */
 export const navItems = [
+  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: [] },
+  {
+    href: "/quality",
+    key: "quality",
+    links: ["/quality/traceability", "/quality/certifications", "/quality/laboratory", "/quality/documents#technical"],
+    tools: ["/quality/grade-checker", "/quality/certificate-of-analysis", "/quality/check-a-lot"],
+  },
+  {
+    href: "/bulk-olive-oil",
+    key: "bulk",
+    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/bulk-olive-oil/calculator"],
+    tools: [
+      "/bulk-olive-oil/container-planner", "/solutions/landed-cost", "/solutions/order-planner", "/bulk-olive-oil/purchase-specification",
+      "/market-prices", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/import-to-usa",
+    ],
+  },
   {
     href: "/packaged-products",
     key: "brands",
@@ -41,22 +57,9 @@ export const navItems = [
   {
     href: "/private-label",
     key: "label",
-    links: ["/private-label/how-it-works", "/private-label/packaging", "/private-label/markets"],
-    tools: ["/private-label/label-design"],
+    links: ["/private-label/how-it-works", "/private-label/packaging", "/private-label/organic", "/private-label/markets"],
+    tools: ["/private-label/label-design", "/private-label/logo-preview", "/private-label/label-checker", "/private-label/bottle-at-origin", "/private-label/eu-packaging-rules"],
   },
-  {
-    href: "/quality",
-    key: "quality",
-    links: ["/quality/traceability", "/quality/certifications", "/quality/laboratory", "/quality/documents#technical"],
-    tools: [],
-  },
-  {
-    href: "/bulk-olive-oil",
-    key: "bulk",
-    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/bulk-olive-oil/calculator"],
-    tools: [],
-  },
-  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: [] },
   { href: "/contact", key: "contact", links: [], tools: [] },
 ] as const;
 
@@ -66,13 +69,18 @@ export const footerItems = [
     href: "/solutions",
     key: "solutions",
     links: ["/bulk-olive-oil", "/packaged-products", "/private-label"],
-    tools: ["/private-label/label-design", "/packaged-products/distributors", "/bulk-olive-oil/calculator"],
+    tools: [
+      "/private-label/label-design", "/private-label/logo-preview", "/private-label/label-checker", "/packaged-products/distributors",
+      "/bulk-olive-oil/calculator", "/bulk-olive-oil/container-planner", "/solutions/packaging-finder", "/solutions/order-planner",
+      "/solutions/landed-cost", "/bulk-olive-oil/purchase-specification", "/private-label/bottle-at-origin", "/private-label/organic",
+      "/private-label/eu-packaging-rules", "/quality/grade-checker", "/quality/certificate-of-analysis", "/quality/check-a-lot", "/sample-box",
+    ],
   },
   {
     href: "/global-export",
     key: "export",
     links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/quality/documents#export", "/private-label/markets"],
-    tools: [],
+    tools: ["/guides", "/questions", "/glossary", "/tunisian-olive-oil", "/market-prices", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/import-to-usa", "/trade-fairs", "/harvest-report", "/newsletter"],
   },
 ] as const;
 

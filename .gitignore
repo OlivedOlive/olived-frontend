@@ -45,3 +45,6 @@ next-env.d.ts
 /.next-e2e/
 /test-results/
 /playwright-report/
+
+# The original, uncompressed film (91 MB); the site uses the compressed copies in public/videos.
+/src/assets/video/

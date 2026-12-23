@@ -46,4 +46,11 @@ export function writeDraft(values: FormValues, file?: File | null) {
   change({ ...base, values: { ...base.values, ...values }, file: file === undefined ? base.file : file });
 }
 
+/** The same for a page about to be opened: what a buyer tool wrote, ready in the form of that address. */
+export function writeDraftFor(search: string, values: FormValues) {
+  const base = fitting(draft, search);
+  const given = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined));
+  change({ ...base, values: { ...base.values, ...given } });
+}
+
 export const clearDraft = () => change(EMPTY);

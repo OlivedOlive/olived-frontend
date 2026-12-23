@@ -1,12 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { writeDraft } from "@/lib/form-draft";
+import { writeDraft, type FormValues } from "@/lib/form-draft";
 
 /** A link to the quote form of the same page that also fills in what the page already knows. */
-export function PrefillLink({ prefill, className, children }: { prefill: { organicPreference?: string; format?: string }; className?: string; children: ReactNode }) {
+export function PrefillLink({ prefill, to = "#quote", className, children }: { prefill: FormValues; to?: string; className?: string; children: ReactNode }) {
   return (
-    <a href="#quote" className={className} onClick={() => writeDraft(prefill)}>
+    <a href={to} className={className} onClick={() => writeDraft(prefill)}>
       {children}
     </a>
   );

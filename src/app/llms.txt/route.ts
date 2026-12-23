@@ -47,6 +47,7 @@ export function GET() {
     ...section("/private-label"),
     ...section("/quality"),
     ...section("/global-export"),
+    ...section("/guides"),
     ...section("/maison"),
     "## Contact",
     "",

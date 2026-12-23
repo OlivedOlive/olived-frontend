@@ -7,7 +7,7 @@ import { linkName, routeName } from "./route-names";
 import { routeAt } from "./routes";
 import { navItems } from "./site";
 
-export type MenuLink = { href: string; name: string; text: string; image: StaticImageData };
+export type MenuLink = { path: string; href: string; name: string; text: string; image: StaticImageData };
 export type Menu = { overview: { href: string; name: string; label: string; text: string }; links: MenuLink[]; tools: MenuLink[] };
 /** The drop-down of each menu item that has pages under it, keyed by the item's path. */
 export type Menus = Record<string, Menu>;
@@ -32,7 +32,7 @@ export async function buildMenus(locale: Locale, t: Dictionary): Promise<Menus> 
   };
   const link = (path: string): MenuLink => {
     const { name, description } = linkName(path, names);
-    return { href: href(path), name, text: short[path] ?? description, image: coverOf(path) };
+    return { path, href: href(path), name, text: short[path] ?? description, image: coverOf(path) };
   };
 
   for (const item of navItems) {
