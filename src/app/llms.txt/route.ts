@@ -52,6 +52,7 @@ export function GET() {
     "## Contact",
     "",
     line("/contact"),
+    ...childrenOf("/contact").map((r) => line(r.path)),
     "",
     "## Languages",
     "",

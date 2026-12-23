@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { InfoSection, Sources, Tips } from "@/components/site/FactBlocks";
 import { PriceChart } from "@/components/site/PriceChart";
@@ -136,6 +137,7 @@ export default async function MarketPricesPage() {
             {series && <span>{fill(c.fromCommission, { date: inDays(series[0]!.points.at(-1)!.week) })}</span>}
             <RateNote />
           </p>
+          <Link className="ux-button ux-button-ghost" href={ctx.href("/price-alert")}><span>{copy.routes.priceAlert.name}</span> <i aria-hidden="true">→</i></Link>
         </div>
       </div>
 
@@ -189,7 +191,7 @@ export default async function MarketPricesPage() {
         <LeadForm kind="newsletter" t={t.form} l={copy.leads.form} submit={news.submit} done={news.done} />
       </InfoSection>
 
-      <NextPages ctx={ctx} n={++n} pages={["/solutions/landed-cost", "/harvest-report", "/tunisian-olive-oil"]} />
+      <NextPages ctx={ctx} n={++n} pages={["/price-alert", "/solutions/compare-offers", "/price-box", "/harvest-report"]} />
     </ToolPage>
   );
 }

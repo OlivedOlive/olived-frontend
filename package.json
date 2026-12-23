@@ -11,7 +11,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "spec-sheets": "node scripts/spec-sheets.mjs"
+    "spec-sheets": "node scripts/spec-sheets.mjs",
+    "presentation": "node scripts/presentation.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/ara": "^1.0.0",

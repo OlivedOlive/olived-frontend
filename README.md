@@ -11,6 +11,7 @@ The OLIVED website: Next.js 16 (App Router), TypeScript and Tailwind CSS 4. All 
 | `npm run lint` | ESLint |
 | `npm run check:i18n` | Checks that the 13 languages hold the same texts |
 | `npm run typecheck` | TypeScript check |
+| `npm run presentation` | Prints the company presentation (PDF, 13 languages) again, with the site running. Do it after a change of text or figures |
 
 Set `NEXT_PUBLIC_API_URL` in `.env.local` (see [`.env.example`](.env.example)) to the olived-backend URL.
 It is fixed at build time, so set it before `npm run build`.
@@ -21,6 +22,9 @@ It is fixed at build time, so set it before `npm run build`.
 
 Security headers, including the Content-Security-Policy, are set in [`next.config.ts`](next.config.ts). If you add
 a third-party script, image or video, allow its origin there.
+
+`/embed/olive-oil-price` is the price box that other websites show in a frame (`?lang=de&theme=dark`). It has its own
+headers in `next.config.ts`; every other page still refuses to be framed.
 
 ## Structure
 

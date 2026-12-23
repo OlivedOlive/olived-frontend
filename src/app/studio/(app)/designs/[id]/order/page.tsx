@@ -17,17 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.work.orderTitle };
 }
 
-export default async function OrderPage({ params }: PageProps<"/studio/designs/[id]/order">) {
+type Props = PageProps<"/studio/designs/[id]/order">;
+
+export default async function OrderPage({ params, searchParams }: Props) {
   const { m } = await getStudioI18n();
   return (
     <Suspense fallback={<Loading label={m.common.loading} lines={4} />}>
-      <Order params={params} />
+      <Order params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Order({ params }: { params: PageProps<"/studio/designs/[id]/order">["params"] }) {
-  const { id } = await params;
+async function Order({ params, searchParams }: Pick<Props, "params" | "searchParams">) {
+  const [{ id }, { again }] = await Promise.all([params, searchParams]);
   const path = `/designs/${encodeURIComponent(id)}`;
   const [{ design }, { orders }, { m, locale }] = await Promise.all([
     apiGet<{ design: DesignDetail }>(path),
@@ -53,7 +55,7 @@ async function Order({ params }: { params: PageProps<"/studio/designs/[id]/order
         <div className="wk-order-layout">
           <section className="card grid content-start gap-4">
             {approved ? (
-              <OrderForm designId={design.id} defaultCountry={design.market.code} countries={options} />
+              <OrderForm key={String(again)} again={orders.find((o) => o.id === again)} designId={design.id} defaultCountry={design.market.code} countries={options} />
             ) : (
               <p className="studio-auth-alert">{w.notApproved}</p>
             )}

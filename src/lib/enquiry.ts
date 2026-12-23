@@ -1,14 +1,15 @@
 import { apiUrl } from "./site";
+import { currentVisit } from "./visit";
 
-export type EnquirySource = "home" | "contact" | "bulk" | "harvest" | "newsletter" | "fair";
+export type EnquirySource = "home" | "contact" | "bulk" | "harvest" | "newsletter" | "fair" | "call";
 export type Interest = "bulk" | "packaged" | "privateLabel" | "distributor" | "sample" | "general";
-/** The one interest of each buyer-lead form (harvest report, newsletter, trade fair meeting). */
-export type LeadInterest = "harvestReport" | "newsletter" | "meeting";
+/** The one interest of each buyer-lead form (harvest report, newsletter, trade fair meeting, call). */
+export type LeadInterest = "harvestReport" | "newsletter" | "meeting" | "call";
 
 export type DetailKey =
   | "subject" | "products" | "destination" | "port" | "incoterm" | "requiredBy" | "formats" | "businessType"
   | "capacity" | "artwork" | "territory" | "channels" | "experience" | "companySite" | "purpose" | "futureVolume"
-  | "fair" | "meetingDay" | "consent";
+  | "fair" | "meetingDay" | "consent" | "callDay" | "callTime" | "callVia" | "callTopic";
 export const DETAIL_MAX = 300;
 
 export interface EnquiryPayload {
@@ -48,7 +49,8 @@ export async function submitEnquiry(payload: EnquiryPayload): Promise<SubmitResu
     res = await fetch(`${apiUrl}/api/enquiries`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      // The page the request is sent from, and where the visit began.
+      body: JSON.stringify({ ...payload, ...currentVisit() }),
     });
   } catch {
     return { ok: false, fields: {}, rateLimited: false };

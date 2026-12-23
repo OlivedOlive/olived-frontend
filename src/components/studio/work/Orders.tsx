@@ -7,6 +7,7 @@ import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { fmt, intlLocale, plur } from "@/lib/studio/i18n/format";
 import { postJson } from "@/lib/studio/post";
 import { INCOTERMS, type DesignOrder, type OrderStatus } from "@/lib/studio/types";
+import { AddOrderPaper, OrderPapers } from "./OrderPapers";
 
 const TONE: Record<OrderStatus, string> = { RECEIVED: "wk-pill-gold", CONFIRMED: "wk-pill-ok", CANCELLED: "wk-pill-off" };
 
@@ -17,14 +18,16 @@ export function OrderStatusPill({ status }: { status: OrderStatus }) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** The order request form of an approved design. */
+/** The order request form of an approved design, filled in from an earlier order when the client orders `again`. */
 /** `countries` comes from countryOptionsFor on the server, so server and browser render the same names. */
-export function OrderForm({ designId, defaultCountry, countries }: { designId: string; defaultCountry: string; countries: { code: string; name: string }[] }) {
-  const { m } = useStudioI18n();
+export function OrderForm({ designId, defaultCountry, countries, again }: { designId: string; defaultCountry: string; countries: { code: string; name: string }[]; again?: DesignOrder }) {
+  const { m, locale } = useStudioI18n();
   const w = m.work;
   const router = useRouter();
   const [values, setValues] = useState({
-    quantity: "", country: countries.some((c) => c.code === defaultCountry) ? defaultCountry : "", city: "", address: "", incoterm: "", wantedBy: "", notes: "",
+    quantity: again ? String(again.quantity) : "",
+    country: again?.country ?? (countries.some((c) => c.code === defaultCountry) ? defaultCountry : ""),
+    city: again?.city ?? "", address: again?.address ?? "", incoterm: again?.incoterm ?? "", wantedBy: "", notes: again?.notes ?? "",
   });
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -58,6 +61,7 @@ export function OrderForm({ designId, defaultCountry, countries }: { designId: s
 
   return (
     <form onSubmit={send} className="grid gap-4">
+      {again && <p className="wk-again">{fmt(w.againFrom, { date: new Date(again.createdAt).toLocaleDateString(intlLocale(locale), { day: "numeric", month: "long", year: "numeric" }) })}</p>}
       <div className="studio-form-grid">
         {field("quantity", w.quantity, <input type="number" inputMode="numeric" min={1} max={10000000} step={1} required value={values.quantity} onChange={set("quantity")} />)}
         {field("incoterm", w.incoterm, (
@@ -119,6 +123,11 @@ export function OrderCard({ order, countries, showDesign = true, admin = false }
         <div className="wk-order-reply"><strong>{w.oliveNote}</strong><p>{order.staffNote}</p></div>
       )}
       <p className="text-xs text-mid">{fmt(w.requested, { date: date(order.createdAt) })} · {fmt(w.by, { name: order.createdBy.name })}{admin ? ` · ${order.createdBy.email}` : ""}</p>
+      {(admin || order.documents.length > 0 || order.status === "CONFIRMED") && <OrderPapers order={order} admin={admin} />}
+      {admin && <AddOrderPaper orderId={order.id} />}
+      {!admin && (order.design.status === "APPROVED"
+        ? <Link href={`/studio/designs/${order.design.id}/order?again=${order.id}`} className="btn btn-outline min-h-9 justify-self-start px-4 text-sm">{w.orderAgain}</Link>
+        : <p className="text-xs text-mid">{w.orderLocked}</p>)}
       {admin && <AdminOrderControls order={order} />}
     </article>
   );

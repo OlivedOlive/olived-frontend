@@ -20,7 +20,9 @@ export type CopyRouteKey =
   | "buyersHotels" | "buyersCosmetics" | "sampleBox" | "guides" | "gradeChecker" | "glossary"
   | "containerPlanner" | "labelChecker" | "logoPreview" | "packagingFinder" | "orderPlanner" | "importDuties"
   | "tunisianOliveOil" | "certificateReader" | "questions"
-  | "landedCost" | "marketPrices" | "usaImport" | "quotas" | "bottling" | "organicLabel" | "lotCheck" | "packagingRules" | "purchaseSpec";
+  | "landedCost" | "marketPrices" | "usaImport" | "quotas" | "bottling" | "organicLabel" | "lotCheck" | "packagingRules" | "purchaseSpec"
+  | "marketReport" | "usaCompare" | "harvestWatch" | "quotaNews" | "labelChoice" | "shopPrice" | "supplyPlanner"
+  | "compareOffers" | "priceAlert" | "priceBox" | "bookCall" | "companyPresentation";
 
 /** Keys of common.nav in the dictionary: the menu pages. */
 export type NavKey = "home" | "maison" | "quality" | "bulk" | "packaged" | "privateLabel" | "contact";
@@ -72,6 +74,7 @@ export const routes: Route[] = [
   page("/private-label/label-checker", "/private-label", "labelChecker"),
   page("/private-label/logo-preview", "/private-label", "logoPreview"),
   page("/private-label/bottle-at-origin", "/private-label", "bottling"),
+  page("/private-label/white-label-or-private-label", "/private-label", "labelChoice"),
   page("/private-label/organic", "/private-label", "organicLabel"),
   page("/private-label/eu-packaging-rules", "/private-label", "packagingRules"),
   ...markets.map((m): Route => ({
@@ -88,7 +91,13 @@ export const routes: Route[] = [
   page("/global-export/import-duties", "/global-export", "importDuties"),
   page("/global-export/duty-free-quotas", "/global-export", "quotas"),
   page("/global-export/import-to-usa", "/global-export", "usaImport"),
+  page("/global-export/tunisia-or-spain-for-usa", "/global-export", "usaCompare"),
+  page("/global-export/eu-quota-news", "/global-export", "quotaNews"),
   page("/market-prices", "/global-export", "marketPrices"),
+  page("/price-alert", "/global-export", "priceAlert"),
+  page("/price-box", "/global-export", "priceBox"),
+  page("/market-report", "/global-export", "marketReport"),
+  page("/harvest-watch", "/global-export", "harvestWatch"),
 
   nav("/quality", "quality"),
   page("/quality/certifications", "/quality", "qualityCertifications"),
@@ -111,6 +120,9 @@ export const routes: Route[] = [
   page("/solutions/packaging-finder", "/solutions", "packagingFinder"),
   page("/solutions/order-planner", "/solutions", "orderPlanner"),
   page("/solutions/landed-cost", "/solutions", "landedCost"),
+  page("/solutions/compare-offers", "/solutions", "compareOffers"),
+  page("/solutions/shop-price", "/solutions", "shopPrice"),
+  page("/solutions/supply-planner", "/solutions", "supplyPlanner"),
 
   page("/guides", "/", "guides"),
   page("/glossary", "/guides", "glossary"),
@@ -121,8 +133,10 @@ export const routes: Route[] = [
   nav("/maison", "maison"),
   page("/maison/history", "/maison", "maisonHistory"),
   page("/maison/groves-and-mill", "/maison", "maisonGroves"),
+  page("/company-presentation", "/maison", "companyPresentation"),
 
   nav("/contact", "contact"),
+  page("/book-a-call", "/contact", "bookCall"),
 ];
 
 const byPath = new Map(routes.map((r) => [r.path, r]));

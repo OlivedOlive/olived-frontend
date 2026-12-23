@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import olivesHandCrate from "@/assets/images/story/olives-hand-crate.webp";
 import { QuoteSection } from "@/components/forms/QuoteSection";
 import { Band, Button, Tiles, UxPage } from "@/components/site/ui";
@@ -50,6 +51,12 @@ export default async function ContactPage() {
                 <a href={site.phoneHref} dir="ltr">
                   {site.phoneDisplay}
                 </a>
+              </dd>
+            </div>
+            <div>
+              <dt>{copy.routes.bookCall.name}</dt>
+              <dd>
+                <Link href={href("/book-a-call")}>{copy.bookCall.formTitle} →</Link>
               </dd>
             </div>
             <div>

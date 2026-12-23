@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { SiteCopy } from "@/content/copy";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { newRequestId, submitEnquiry, validateEnquiry, type EnquiryPayload, type FieldErrors } from "@/lib/enquiry";
@@ -8,15 +8,16 @@ import { newRequestId, submitEnquiry, validateEnquiry, type EnquiryPayload, type
 type FormText = Dictionary["form"];
 type LeadText = SiteCopy["leads"]["form"];
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
-type Errors = FieldErrors & { consent?: string; fair?: string; meetingDay?: string };
+type Errors = FieldErrors & { consent?: string; fair?: string; meetingDay?: string; callDay?: string; callTime?: string };
 
-const INTEREST = { harvest: "harvestReport", newsletter: "newsletter", fair: "meeting" } as const;
+const INTEREST = { harvest: "harvestReport", newsletter: "newsletter", fair: "meeting", call: "call" } as const;
 
 /**
- * The short form of the buyer-lead pages: the harvest report, the buyer newsletter and a meeting at
- * a trade fair. Name, company, email and country, then the consent to receive emails (report,
- * newsletter) or the fair and the preferred day (meeting). It reaches the sales team as an enquiry
- * (olived-backend enquiry-schema.ts: sources harvest, newsletter and fair).
+ * The short form of the buyer-lead pages: the harvest report, the buyer newsletter, a meeting at
+ * a trade fair and a call. Name, company, email and country, then the consent to receive emails (report,
+ * newsletter) or the fair and the preferred day (meeting), or the day, the time and the
+ * phone number (call: the choices are `children`, radio buttons named like the details). It reaches the sales team as an enquiry
+ * (olived-backend enquiry-schema.ts: sources harvest, newsletter, fair and call).
  */
 export function LeadForm({
   kind,
@@ -25,6 +26,8 @@ export function LeadForm({
   submit,
   done,
   fairs = [],
+  callErrors,
+  children,
 }: {
   kind: keyof typeof INTEREST;
   t: FormText;
@@ -34,6 +37,9 @@ export function LeadForm({
   done: string;
   /** The fairs to choose from (kind "fair"): the value is the English name the team reads. */
   fairs?: { value: string; label: string }[];
+  /** Kind "call": what is said when the time or the phone number is missing. */
+  callErrors?: { time: string; phone: string };
+  children?: ReactNode;
 }) {
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
@@ -60,10 +66,13 @@ export function LeadForm({
       fullName: str("fullName"),
       company: str("company"),
       email: str("email"),
+      ...(kind === "call" && { phone: str("phone") }),
       country: str("country"),
       details:
         kind === "fair"
           ? { ...(fair && { fair }), ...(meetingDay && { meetingDay }) }
+          : kind === "call"
+            ? Object.fromEntries((["callDay", "callTime", "callVia", "callTopic"] as const).map((k) => [k, str(k)] as const).filter(([, v]) => v))
           : consent ? { consent: "Yes, agreed on the website form" } : {},
       requestId: requestId.current,
       website: str("hp_ref_x7"),
@@ -71,7 +80,12 @@ export function LeadForm({
     };
     const clientErrors: Errors = validateEnquiry(payload, t.errors);
     if (kind === "fair" && !fair) clientErrors.fair = l.fairError;
-    if (kind !== "fair" && !consent) clientErrors.consent = l.consentError;
+    if (kind === "call" && callErrors) {
+      if (!str("callTime")) clientErrors.callTime = callErrors.time;
+      if (!str("callDay")) clientErrors.callDay = callErrors.time;
+      if (!str("phone") && str("callVia") !== "Video call") clientErrors.phone = callErrors.phone;
+    }
+    if ((kind === "harvest" || kind === "newsletter") && !consent) clientErrors.consent = l.consentError;
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
       form.querySelector<HTMLElement>(`[name="${Object.keys(clientErrors)[0]}"]`)?.focus();
@@ -86,7 +100,7 @@ export function LeadForm({
       setStatus({ kind: "sent" });
       return;
     }
-    const own: Record<string, string> = { consent: l.consentError, fair: l.fairError };
+    const own: Record<string, string> = { consent: l.consentError, fair: l.fairError, ...(callErrors && { callDay: callErrors.time, callTime: callErrors.time, phone: callErrors.phone }) };
     const translated: Errors = {};
     for (const key of Object.keys(result.fields) as (keyof Errors)[]) {
       translated[key] = own[key] ?? (key in t.errors ? t.errors[key as keyof FormText["errors"]] : result.fields[key as keyof FieldErrors]);
@@ -124,6 +138,12 @@ export function LeadForm({
 
   return (
     <form className="ux-sample ux-lead" onSubmit={onSubmit} noValidate>
+      {children && (
+        <div className="ux-lead-wide">
+          {children}
+          {error("callDay") || error("callTime")}
+        </div>
+      )}
       {kind === "fair" && (
         <div className="ux-sample-field">
           <label htmlFor={id("fair")}>{l.fair}</label>
@@ -145,7 +165,8 @@ export function LeadForm({
       {field("email", t.email, { type: "email", placeholder: t.emailPlaceholder, autoComplete: "email" })}
       {field("country", t.country, { placeholder: t.countryPlaceholder, autoComplete: "country-name" })}
       {kind === "fair" && <div className="ux-lead-wide">{field("meetingDay", l.meetingDay, { placeholder: l.meetingDayPlaceholder, maxLength: 120 })}</div>}
-      {kind !== "fair" && (
+      {kind === "call" && field("phone", t.phone, { type: "tel", placeholder: t.phonePlaceholder, autoComplete: "tel" })}
+      {(kind === "harvest" || kind === "newsletter") && (
         <div className="ux-lead-consent">
           <label>
             <input type="checkbox" name="consent" value="yes" {...described("consent")} /> <span>{l.consent}</span>
