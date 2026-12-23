@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
 import type { SiteCopy } from "@/content/copy";
+import { packLabel, PREVIEW_PACKS, type PreviewPackId } from "@/lib/studio/bottle-models";
 import en, { type EditorMessages } from "@/lib/studio/i18n/editor/en";
 import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
 import { FACES, LABEL_SIZE, WRAP_PANEL_WIDTH } from "@/lib/studio/label-artwork";
@@ -13,13 +14,10 @@ const BottleScene = dynamic(() => import("@/components/studio/BottleScene").then
   loading: () => <div className="studio-model-canvas" aria-hidden="true" />,
 });
 
-/** The bottles of the private label range that have a supplier-size 3D model. */
-const BOTTLES = [
-  { id: "marasca-750", format: "Marasca glass", name: "Marasca", volume: 750 },
-  { id: "marasca-1000", format: "Marasca glass", name: "Marasca", volume: 1000 },
-  { id: "dorica-500", format: "Dorica glass", name: "Dorica", volume: 500 },
-  { id: "dorica-750", format: "Dorica glass", name: "Dorica", volume: 750 },
-] as const;
+/** Packs whose front is wider than the narrow panel of a glass bottle: its width for its height. */
+const WIDE_FRONT: Record<string, number> = { Tin: 0.72, PET: 0.88 };
+/** The words follow the width of a bottle label; a wide front has room for smaller ones. */
+const MAX_EM = { withLogo: LABEL_SIZE * 0.43, alone: LABEL_SIZE * 0.6 };
 const COLOURS = {
   cream: { paper: "#f3ead6", ink: "#2f3b22", line: "#b08a3e" },
   green: { paper: "#3f5f2f", ink: "#fff8e6", line: "#d9c07a" },
@@ -47,13 +45,13 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, max: n
 }
 
 /** The six faces of the label: the front carries the logo and the words, the others the colour. */
-function drawFaces(colour: Colour, logo: HTMLImageElement | null, brand: string, product: string, volume: number) {
+function drawFaces(colour: Colour, logo: HTMLImageElement | null, brand: string, product: string, volume: number, format: string) {
   const { paper, ink, line } = COLOURS[colour];
   const faces: Partial<Record<PanelFace, HTMLCanvasElement>> = {};
   for (const face of FACES) {
     const canvas = document.createElement("canvas");
     const wide = face === "top" || face === "bottom";
-    canvas.width = wide ? LABEL_SIZE : WRAP_PANEL_WIDTH;
+    canvas.width = wide ? LABEL_SIZE : face === "front" && WIDE_FRONT[format] ? Math.round(LABEL_SIZE * WIDE_FRONT[format]) : WRAP_PANEL_WIDTH;
     canvas.height = LABEL_SIZE;
     const ctx = canvas.getContext("2d");
     faces[face] = canvas;
@@ -63,6 +61,7 @@ function drawFaces(colour: Colour, logo: HTMLImageElement | null, brand: string,
     if (face !== "front") continue;
     const w = canvas.width;
     const h = canvas.height;
+    const em = Math.min(w, logo ? MAX_EM.withLogo : MAX_EM.alone);
     ctx.strokeStyle = line;
     ctx.lineWidth = 2;
     ctx.strokeRect(10, 10, w - 20, h - 20);
@@ -83,21 +82,21 @@ function drawFaces(colour: Colour, logo: HTMLImageElement | null, brand: string,
     ctx.fillStyle = ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.font = `bold ${w * 0.2}px Georgia, serif`;
+    ctx.font = `bold ${em * 0.2}px Georgia, serif`;
     for (const text of wrap(ctx, brand.trim(), w * 0.84, 2)) {
       ctx.fillText(text, w / 2, y);
-      y += w * 0.23;
+      y += em * 0.23;
     }
     ctx.fillStyle = line;
     ctx.fillRect(w * 0.3, y + 6, w * 0.4, 2);
     y += 22;
     ctx.fillStyle = ink;
-    ctx.font = `italic ${w * 0.11}px Georgia, serif`;
+    ctx.font = `italic ${em * 0.11}px Georgia, serif`;
     for (const text of wrap(ctx, product.trim(), w * 0.84, 3)) {
       ctx.fillText(text, w / 2, y);
-      y += w * 0.14;
+      y += em * 0.14;
     }
-    ctx.font = `bold ${w * 0.14}px Georgia, serif`;
+    ctx.font = `bold ${em * 0.14}px Georgia, serif`;
     ctx.fillText(sizeLabel(volume), w / 2, h * 0.86);
   }
   return faces;
@@ -107,8 +106,9 @@ function drawFaces(colour: Colour, logo: HTMLImageElement | null, brand: string,
  * The buyer's logo and brand name on a private label bottle, in the Studio's 3D viewer. The logo
  * file is read in the browser only: it is never uploaded.
  */
-export function LogoPreview({ l, preview, studioHref, quoteHref }: {
+export function LogoPreview({ l, materials, preview, studioHref, quoteHref }: {
   l: SiteCopy["logoPreview"];
+  materials: { pet: string; tin: string };
   preview: EditorMessages["preview"];
   studioHref: string;
   quoteHref: string;
@@ -119,21 +119,21 @@ export function LogoPreview({ l, preview, studioHref, quoteHref }: {
   const [error, setError] = useState(false);
   const [brand, setBrand] = useState("");
   const [product, setProduct] = useState(l.productDefault);
-  const [bottle, setBottle] = useState<(typeof BOTTLES)[number]["id"]>("marasca-750");
+  const [bottle, setBottle] = useState<PreviewPackId>("marasca-750");
   const [colour, setColour] = useState<Colour>("cream");
   const [artwork, setArtwork] = useState<Partial<Record<PanelFace, HTMLCanvasElement>>>({});
-  const model = BOTTLES.find((b) => b.id === bottle)!;
+  const model = PREVIEW_PACKS.find((b) => b.id === bottle)!;
 
   useEffect(() => {
     // Fonts first, so the label is not drawn in a fallback face.
     let live = true;
     void document.fonts.ready.then(() => {
-      if (live) setArtwork(drawFaces(colour, logo, brand || l.brandPlaceholder, product, model.volume));
+      if (live) setArtwork(drawFaces(colour, logo, brand || l.brandPlaceholder, product, model.volume, model.format));
     });
     return () => {
       live = false;
     };
-  }, [colour, logo, brand, product, model.volume, l.brandPlaceholder]);
+  }, [colour, logo, brand, product, model.volume, model.format, l.brandPlaceholder]);
 
   useEffect(() => () => {
     if (logoUrl) URL.revokeObjectURL(logoUrl);
@@ -193,9 +193,9 @@ export function LogoPreview({ l, preview, studioHref, quoteHref }: {
           </div>
           <div className="calc-field">
             <label className="form-label" htmlFor={`${id}-bottle`}>{l.bottle}</label>
-            <select id={`${id}-bottle`} className="form-control" value={bottle} onChange={(e) => setBottle(e.target.value as typeof bottle)}>
-              {BOTTLES.map((b) => (
-                <option key={b.id} value={b.id}>{`${b.name} · ${sizeLabel(b.volume)}`}</option>
+            <select id={`${id}-bottle`} className="form-control" value={bottle} onChange={(e) => setBottle(e.target.value as PreviewPackId)}>
+              {PREVIEW_PACKS.map((b) => (
+                <option key={b.id} value={b.id}>{packLabel(b, materials)}</option>
               ))}
             </select>
           </div>

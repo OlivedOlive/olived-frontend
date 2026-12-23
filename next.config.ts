@@ -7,7 +7,8 @@ const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").repl
 // No nonces: they are incompatible with the prerendered pages, so inline scripts stay allowed.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // wasm-unsafe-eval: the text recognition that reads an uploaded label is WebAssembly, served from this site.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DesignEditor } from "@/components/studio/DesignEditor";
 import { Loading } from "@/components/studio/Loading";
+import { ReadyLabelProject } from "@/components/studio/ReadyLabelProject";
 import { StatusBadge } from "@/components/studio/StatusBadge";
 import { DesignTools } from "@/components/studio/work/DesignTools";
 import { apiGet } from "@/lib/studio/api";
@@ -48,7 +49,7 @@ async function Design({ params }: { params: PageProps<"/studio/designs/[id]">["p
             {design.market.name}
           </p>
         </div>
-        <DesignEditor design={design} />
+        {design.versions[0]?.content.artwork?.ready ? <ReadyLabelProject key={design.id} design={design} /> : <DesignEditor design={design} />}
       </div>
     </EditorI18nProvider>
   );

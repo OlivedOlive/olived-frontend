@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Steps } from "@/components/site/blocks";
 import { LogoPreview } from "@/components/site/LogoPreview";
+import { BottleTool, ReadyLabelPreview } from "@/components/site/ReadyLabelPreview";
 import { NextPages, ToolPage } from "@/components/site/ToolPage";
 import { Heading, Tag } from "@/components/site/ui";
 import { fill } from "@/content/copy";
@@ -10,6 +11,7 @@ import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-con
 
 const PATH = "/private-label/logo-preview";
 const STUDIO = "/studio";
+const READY = "/studio/designs/new?label=ready";
 
 export async function generateMetadata(): Promise<Metadata> {
   return sectionPageMetadata(PATH);
@@ -32,7 +34,11 @@ export default async function LogoPreviewPage() {
             <Heading id="preview-title">{c.title}</Heading>
           </div>
         </div>
-        <LogoPreview l={c} preview={preview} studioHref={STUDIO} quoteHref={quote} />
+        <BottleTool
+          l={c.ready}
+          logo={<LogoPreview l={c} materials={copy.containerPlanner.materials} preview={preview} studioHref={STUDIO} quoteHref={quote} />}
+          label={<ReadyLabelPreview l={c.ready} materials={copy.containerPlanner.materials} preview={preview} studioHref={READY} />}
+        />
       </section>
 
       <section id="steps" className="co-section co-fit co-tinted" aria-labelledby="steps-title">

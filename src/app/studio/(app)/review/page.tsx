@@ -26,6 +26,7 @@ async function ReviewQueue() {
 
   return designs.map((design) => {
     const version = design.versions[0];
+    const points = version?.validationResults[0]?.issues ?? [];
     return (
       <article key={design.id} className="card grid gap-6 md:grid-cols-2">
         <div className="grid content-start gap-4">
@@ -35,6 +36,16 @@ async function ReviewQueue() {
               {design.organization.name}, {design.template.name}, {design.market.name}
             </p>
           </div>
+          {points.length > 0 && (
+            <section className="grid gap-2">
+              <h3 className="font-semibold">Points to check before you approve</h3>
+              <ul className="admin-issues">
+                {points.map((point, n) => (
+                  <li key={n} data-tone="warn"><span aria-hidden="true">!</span>{point.message}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {version && <ReviewActions designId={design.id} versionId={version.id} />}
         </div>
         {version && (

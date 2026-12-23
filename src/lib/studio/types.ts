@@ -66,6 +66,23 @@ export type DesignContent = {
 export type PackagePart = "unit" | "retail" | "case";
 export type PanelFace = "front" | "back" | "left" | "right" | "top" | "bottom";
 export type Panel = { text: string; x: number; y: number; size: number };
+/** One file of a label designed elsewhere. `src` is the picture shown; `original` the file to print, when it is another. */
+export type ReadyFile = {
+  place: "wrap" | "front" | "back";
+  name: string;
+  src: string;
+  original?: string;
+  widthPx: number;
+  heightPx: number;
+  /** The finished label, after cutting. */
+  widthMm: number;
+  heightMm: number;
+  bleedMm: number;
+  /** A PDF or SVG: texts and lines have no resolution. */
+  vector: boolean;
+};
+/** An uploaded label: its files, the words read on it, and the items the client says are there. */
+export type ReadyLabel = { files: ReadyFile[]; text: string; read: "file" | "ocr" | "none"; confirmed: string[] };
 export type Artwork = {
   font: "serif" | "sans" | "mono";
   logo?: string;
@@ -74,6 +91,8 @@ export type Artwork = {
   panels: Partial<Record<PackagePart, Partial<Record<PanelFace, Panel>>>>;
   /** The client's own arrangement of the unit label (see layout.ts). Without it, the market template's. */
   layout?: { unit?: import("./layout").Layout };
+  /** Set when the label was designed elsewhere and uploaded; the layout then holds its picture. */
+  ready?: ReadyLabel;
 };
 
 /** A check message as an id and its values, so the Studio can show it in the reader's language. */
@@ -88,7 +107,7 @@ export type CheckResult = {
   /** The check is named after this field (or is a layout check: "fold", "margin"). */
   labelKey?: string;
   /** "notPlaced": the field has its text but no block on the label. "textSize": blocks too small. */
-  code?: "notPlaced" | "textSize";
+  code?: "notPlaced" | "textSize" | "readyMissing" | "readyConfirmed";
   /** For "textSize": the point size each field's block needs in its typeface. */
   sizes?: Record<string, number>;
 };
