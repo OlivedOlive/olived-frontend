@@ -1,5 +1,6 @@
 import { getPackaging } from "./label-artwork";
 import { labelSize, layoutOf, prepare, renderLabel } from "./layout";
+import { readyTemplate } from "./ready-label";
 import type { DesignContent, Template } from "./types";
 
 type SnapshotTemplate = Template & { variant?: { volumeMl: number; product: { slug: string } } };
@@ -13,8 +14,9 @@ const WIDTH_PX = 1200;
  */
 export async function labelSnapshot(content: DesignContent, template: SnapshotTemplate): Promise<Blob | null> {
   try {
-    const size = labelSize(template);
-    const layout = layoutOf(content, template, getPackaging(template).line);
+    const own = readyTemplate(template, content);
+    const size = labelSize(own);
+    const layout = layoutOf(content, own, getPackaging(template).line);
     const loaded = await prepare(layout);
     const drawn = renderLabel(document.createElement("canvas"), content, layout, size, Math.min(10, WIDTH_PX / size.width), loaded);
     // JPEG has no transparency: put the label on white.

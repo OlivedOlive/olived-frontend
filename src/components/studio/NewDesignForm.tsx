@@ -1,18 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import orzeta from "@/assets/images/orzeta-grove.webp";
 import oussoul from "@/assets/images/studio/oussoul.webp";
 import privateLabel from "@/assets/images/studio/private-label-bottle.webp";
+import { LabelNeeds, LabelUpload } from "@/components/studio/LabelUpload";
 import { PackagingPreview } from "@/components/studio/PackagingPreview";
-import { Steps } from "@/components/studio/Steps";
+import { labelArea } from "@/components/studio/ReadyLabelProject";
+import { READY_STEPS, Steps } from "@/components/studio/Steps";
+import { packModelFor } from "@/lib/studio/bottle-models";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
-import { fillCopy } from "@/lib/studio/label-artwork";
+import { fillCopy, getPackaging } from "@/lib/studio/label-artwork";
 import { postJson } from "@/lib/studio/post";
-import type { DesignContent, Market, PanelFace, Product } from "@/lib/studio/types";
+import { emptyLabel, forgetLabel, keptLabel, withReadyLabel } from "@/lib/studio/ready-label";
+import type { DesignContent, Market, PanelFace, Product, ReadyFile, ReadyLabel } from "@/lib/studio/types";
 
 /** The brand paths; their titles and descriptions are in the editor catalog. */
 const PATHS = [
@@ -41,7 +45,16 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
   const [marketId, setMarketId] = useState(markets[0]?.id ?? "");
   const [packagingId, setPackagingId] = useState("");
   const [face, setFace] = useState<PanelFace>("front");
-  const [step, setStep] = useState<"product" | "details">("product");
+  const [step, setStep] = useState<"product" | "details" | "label">("product");
+  // "Upload a ready label" opens this page with that choice made; a label tried on the website is taken along.
+  const [ready, setReady] = useState(useSearchParams().get("label") === "ready");
+  const [kept, setKept] = useState<File | undefined>();
+  const [shown, setShown] = useState<DesignContent | null>(null);
+  useEffect(() => {
+    let live = true;
+    void keptLabel().then((file) => { if (live && file) { setKept(file); setReady(true); } });
+    return () => { live = false; };
+  }, []);
   const [name, setName] = useState("");
   const [saleLocation, setSaleLocation] = useState("");
   const [salesChannel, setSalesChannel] = useState("");
@@ -67,43 +80,111 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
     artwork: { font: "serif", panels: {} },
   };
 
+  const area = template ? labelArea(template) : null;
+  const packaging = template && variant && product ? getPackaging({ ...template, variant: { ...variant, product } }) : null;
+  const model = packaging && packModelFor(packaging.format);
+
+  /** Saves the project and opens it; answers with a message when it could not. */
+  async function create(next: DesignContent): Promise<string | void> {
+    if (!product || !template || !market) return t.noCatalog;
+    const result = await postJson<{ design: { id: string } }>("/designs", {
+      name: name.trim() || `${(next.artwork?.ready && next.fields.brandName) || product.name} · ${market.name}`, templateId: template.id, marketId, content: next,
+    });
+    if (!result.ok) return Object.values(result.fields)[0] ?? result.error;
+    router.push("/studio/designs/" + encodeURIComponent(result.data.design.id));
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const templateId = template?.id;
-    if (!product || !variant || !templateId || !market) return;
-    setBusy(true);
-    setError("");
-    const result = await postJson<{ design: { id: string } }>("/designs", {
-      name: name.trim() || `${product.name} · ${market.name}`,
-      templateId,
-      marketId,
-      content: {
-        ...content,
-        fields: {
-          ...content.fields,
-          saleLocation,
-          salesChannel,
-        },
-      },
-    });
-    if (result.ok) {
-      router.push("/studio/designs/" + encodeURIComponent(result.data.design.id));
+    if (ready) {
+      setStep("label");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    setError(Object.values(result.fields)[0] ?? result.error);
+    setBusy(true);
+    setError("");
+    const failed = await create({ ...content, fields: { ...content.fields, saleLocation, salesChannel } });
+    if (!failed) return;
+    setError(failed);
     setBusy(false);
   }
+
+  /** An uploaded label prints its own words: the project keeps only what is about the sale. */
+  async function saveReady(label: ReadyLabel, brandName: string) {
+    const { destinationCountry } = marketCopy;
+    const failed = await create(withReadyLabel({
+      fields: { brandName, saleLocation, salesChannel, ...(destinationCountry ? { destinationCountry } : {}) }, colors: content.colors,
+    }, label));
+    if (!failed) void forgetLabel();
+    return failed;
+  }
+  const showFiles = (next: ReadyFile[] | null) => setShown(next && withReadyLabel({ fields: {}, colors: { primary: "#ffffff", secondary: "#1c1a16" } }, { files: next, text: "", read: "none", confirmed: [] }));
+  const bottle = template && variant && product ? { ...template, variant: { ...variant, product } } : null;
+
+  function saveEmptyLabel() {
+    if (!area || !packaging) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([emptyLabel(area)], { type: "image/svg+xml" }));
+    link.download = `olived-label-${packaging.format.split(" ")[0]!.toLowerCase()}-${packaging.volume}ml-${area.width}x${area.height}mm.svg`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  }
+
+  const bottleInfo = packaging && variant && (
+    <section className="ready-bottle">
+      <h3>{t.bottleInfo}</h3>
+      <dl>
+        <div><dt>{t.format}</dt><dd>{variant.name}</dd></div>
+        <div><dt>{t.capacity}</dt><dd>{packaging.volume >= 1000 ? `${packaging.volume / 1000} L` : `${packaging.volume} ml`}</dd></div>
+        <div><dt>{t.labelArea}</dt><dd>{area ? `${area.width} × ${area.height} mm` : t.sizeOpen}</dd></div>
+        <div><dt>{t.bottleSize}</dt><dd>{model?.size && model.volume === packaging.volume ? fmt(t.sizeAbout, { w: model.size.widthMm, h: model.size.heightMm }) : t.sizeOpen}</dd></div>
+        {template?.zones?.caseCount ? <div><dt>{t.perCase}</dt><dd>{template.zones.caseCount}</dd></div> : null}
+      </dl>
+    </section>
+  );
 
   const preview = template && variant && product && (
     <PackagingPreview key={template.id} content={content} template={{ ...template, variant: { ...variant, product } }}
       part="unit" face={face} onFace={setFace} marketCode={market?.code} initialView="3d" initialYaw={-35} />
   );
 
+  const bar = (
+    <div className="card studio-steps-bar">
+      {ready || step === "label"
+        ? <Steps steps={READY_STEPS} current={step} onSelect={(next) => next !== "result" && setStep(next)} available={step === "label" ? ["product", "details"] : ["product"]} />
+        : <Steps current={step} onSelect={(next) => next === "product" && setStep("product")} available={["product"]} />}
+    </div>
+  );
+
+  if (step === "label" && market && bottle) {
+    return (
+      <div className="grid gap-6">
+        {bar}
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_1fr]">
+          <div className="grid gap-6">
+          <div className="card grid gap-5">
+            <h2 className="text-3xl">{text.ready.title}</h2>
+            <p className="text-sm text-mid">{fmt(text.ready.lead, { market: market.name })}</p>
+            <LabelUpload area={area} languages={market.languages} brand={content.fields.brandName ?? ""} firstFile={kept}
+              onPreview={showFiles} onSave={saveReady} onBack={() => setStep("details")} backLabel={t.back} />
+          </div>
+          <div className="card grid gap-4">
+            <LabelNeeds market={market.name} languages={market.languages} />
+            {area && <button type="button" className="btn btn-outline justify-self-start" onClick={saveEmptyLabel}>{text.ready.template}</button>}
+          </div>
+          </div>
+          <div className="grid gap-6">
+            {shown && <PackagingPreview key={bottle.id} content={shown} template={bottle} part="unit" face={face} onFace={setFace} initialView="3d" initialYaw={-20} />}
+            <div className="card">{bottleInfo}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={submit} className="grid gap-6">
-      <div className="card studio-steps-bar">
-        <Steps current={step} onSelect={(next) => next === "product" && setStep("product")} available={["product"]} />
-      </div>
+      {bar}
       {step === "product" && (<>
         <fieldset className="grid gap-3 sm:grid-cols-3">
           <legend className="mb-3 text-sm font-semibold">{t.chooseBrand}</legend>
@@ -140,6 +221,7 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
               </select>
             </label>
             {product?.description && <p className="text-sm text-mid">{product.description}</p>}
+            {bottleInfo}
             <button type="button" className="btn justify-self-start" disabled={!variant || !template} onClick={() => setStep("details")}>
               {t.nextDetails}
             </button>
@@ -171,10 +253,19 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={160}
                 placeholder={product && market ? `${product.name} · ${market.name}` : t.projectExample} />
             </label>
+            <fieldset className="ready-choice">
+              <legend>{t.haveLabel}</legend>
+              {([true, false] as const).map((value) => (
+                <label key={String(value)}>
+                  <input type="radio" name="have-label" checked={ready === value} onChange={() => setReady(value)} />
+                  <span><strong>{(value ? t.ready : t.design).title}</strong>{(value ? t.ready : t.design).description}</span>
+                </label>
+              ))}
+            </fieldset>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <div className="flex flex-wrap gap-3">
               <button type="button" className="btn btn-outline" onClick={() => setStep("product")}>{t.back}</button>
-              <button type="submit" className="btn" disabled={busy || !variant}>{busy ? t.creating : t.nextFront}</button>
+              <button type="submit" className="btn" disabled={busy || !variant}>{busy ? t.creating : ready ? t.nextReady : t.nextFront}</button>
             </div>
           </div>
           {preview}

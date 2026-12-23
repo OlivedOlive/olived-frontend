@@ -4,16 +4,17 @@ import dynamic from "next/dynamic";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { setPins, usePins } from "@/lib/studio/pins";
 import Image from "next/image";
-import { Component, type ReactNode, useEffect, useRef, useState } from "react";
+import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import sun from "@/assets/images/orzeta-sun.webp";
 import grove from "@/assets/images/orzeta-grove.webp";
 import organic from "@/assets/images/orzeta-organic.webp";
 import oussoul from "@/assets/images/studio/oussoul.webp";
-import { glassModelFor } from "@/lib/studio/bottle-models";
+import { packModelFor } from "@/lib/studio/bottle-models";
 import { clearLabelCheck } from "@/lib/studio/clear-label";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
-import { labelSize, layoutOf, prepare, renderLabel, renderWrapFaces } from "@/lib/studio/layout";
+import { labelSize, layoutOf, loadImage, prepare, renderLabel, renderWrapFaces } from "@/lib/studio/layout";
+import { pairFaces, readyTemplate, screenCopy, type BottleLabel } from "@/lib/studio/ready-label";
 import { drawLabel, FACES, getArtworkLogo, getLabelReference, getPackaging, loadArtworkLogo, LABEL_SIZE, WRAP_PANEL_WIDTH } from "@/lib/studio/label-artwork";
 import { checkPrint, printPdf, withBleed, type PrintReport } from "@/lib/studio/print-check";
 import type { DesignContent, PackagePart, PanelFace } from "@/lib/studio/types";
@@ -274,7 +275,7 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
 }
 
 export function PackagingPreview({
-  content, template, part, face, onFace, marketCode, initialView = "flat", initialYaw = -13, title,
+  content, template: bottle, part, face, onFace, marketCode, initialView = "flat", initialYaw = -13, title,
 }: {
   /** The angle the 3D view starts at: 0 faces the front, 90 the left side, -90 the right side. */
   initialYaw?: number;
@@ -287,6 +288,9 @@ export function PackagingPreview({
   marketCode?: string;
   initialView?: PreviewView;
 }) {
+  // An uploaded label is drawn at its own size, and stands in for OLIVED's own artwork and photos.
+  const ready = part === "unit" ? content.artwork?.ready : undefined;
+  const template = useMemo(() => readyTemplate(bottle, content), [bottle, content]);
   const text = useEditorText();
   const t = text.preview;
   const faceNames = text.editor.faces;
@@ -303,19 +307,20 @@ export function PackagingPreview({
   const [zoom, setZoom] = useState(100);
   const [showOriginal, setShowOriginal] = useState(initialView === "3d");
   const [artwork, setArtwork] = useState<ArtworkCanvases>({});
+  const [labels, setLabels] = useState<BottleLabel[] | undefined>();
   const { slug, format, volume, line } = getPackaging(template);
   const logo = getArtworkLogo(content, line, slug);
-  const ref = part === "unit" ? getLabelReference(line, marketCode) : null;
+  const ref = part === "unit" && !ready ? getLabelReference(line, marketCode) : null;
   const photoKey = line || slug;
-  const photo = part === "unit" && Object.hasOwn(PHOTOS, photoKey) ? PHOTOS[photoKey as keyof typeof PHOTOS] : null;
+  const photo = part === "unit" && !ready && Object.hasOwn(PHOTOS, photoKey) ? PHOTOS[photoKey as keyof typeof PHOTOS] : null;
   const activeView = (view === "reference" && !ref) || (view === "photo" && !photo) ? "flat" : view;
   const matchingReference = ref?.exact && format.startsWith("Marasca") && volume === 750;
-  // Marasca and Dorica glass are shown on the supplier-size models. The photo-based Sun bottle is
+  // Every pack but the Oussoul bottle has its own 3D model. The photo-based Sun bottle is
   // kept only to show the printed ORZETA Sun label on the 1 L Marasca.
-  const glass = part === "unit" ? glassModelFor(format) : null;
-  const hasOriginalArtwork = part === "unit" && line === "sun" && format.startsWith("Marasca") && volume === 1000;
+  const pack = part === "unit" ? packModelFor(format) : null;
+  const hasOriginalArtwork = part === "unit" && !ready && line === "sun" && format.startsWith("Marasca") && volume === 1000;
   const showReference = hasOriginalArtwork && showOriginal;
-  const modelKey = showReference ? "reference" : glass ? glass.url : "procedural";
+  const modelKey = showReference ? "reference" : pack ? pack.url : "procedural";
 
   // The unit label's wrap is drawn from its element layout, exactly as in the editor. Designs that still
   // carry text panels from before the editor keep them until they are arranged in the editor.
@@ -328,7 +333,7 @@ export function PackagingPreview({
     return renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, await prepare(layout), "none");
   };
   // A clear label: the bottle shows through it, and text too close to its colour is hard to read.
-  const clear = part === "unit" && !legacyPanels ? clearLabelCheck(layoutOf(content, template, line), size, format) : null;
+  const clear = part === "unit" && !ready && !legacyPanels ? clearLabelCheck(layoutOf(content, template, line), size, format) : null;
   const inspectPrint = async () => {
     const layout = layoutOf(content, template, line);
     return checkPrint(content, layout, size, await prepare(layout));
@@ -339,11 +344,22 @@ export function PackagingPreview({
       void loadArtworkLogo(logo).then(async (image) => {
         const faces: ArtworkCanvases = Object.fromEntries(FACES.map((side) => [side, drawLabel(content, part, side, image, line)]));
         if (part === "unit" && !legacyPanels) Object.assign(faces, await renderWrapFaces(content, layoutOf(content, template, line), labelSize(template)));
-        if (current) setArtwork(faces);
+        let own: BottleLabel[] | undefined;
+        if (ready && part === "unit") {
+          own = (await Promise.all(ready.files.map(async (file) => {
+            const picture = await loadImage(file.src);
+            return picture && { canvas: screenCopy(picture), widthMm: file.widthMm, heightMm: file.heightMm, back: file.place === "back" };
+          }))).filter((label) => label !== null);
+          const front = own.find((label) => !label.back);
+          if (front && ready.files[0]!.place === "front") Object.assign(faces, pairFaces(front.canvas, own.find((label) => label.back)?.canvas));
+        }
+        if (!current) return;
+        setLabels(own);
+        setArtwork(faces);
       });
     }, 120);
     return () => { current = false; clearTimeout(timer); };
-  }, [content, part, line, logo, template, legacyPanels]);
+  }, [content, part, line, logo, template, legacyPanels, ready]);
 
   return (
     <section className="studio-preview card grid gap-4">
@@ -364,7 +380,7 @@ export function PackagingPreview({
         )}
         {activeView === "3d" && (
           <ModelPreviewBoundary key={modelKey} onShowArtwork={() => setView("flat")} text={{ failed: t.failed3d, showFlat: t.showFlat }}>
-          <BottleScene format={format} volume={volume} part={part} artwork={artwork}
+          <BottleScene format={format} volume={volume} part={part} artwork={artwork} labels={labels}
             offset={content.artwork?.labelFit?.offset ?? 7} labelHeight={content.artwork?.labelFit?.height ?? 84}
             yaw={yaw} pitch={pitch} zoom={zoom} referenceModel={showReference} useOriginalArtwork={showReference}
             onRotate={(horizontal, vertical) => { setYaw(horizontal); setPitch(vertical); }}
@@ -411,10 +427,10 @@ export function PackagingPreview({
             : fmt(t.noteBrand, { market: ref.market ? " · " + ref.market : "" })
           : activeView === "photo"
             ? t.notePhoto
-            : activeView === "3d" && glass && !showReference
-              ? volume === glass.volume
-                ? fmt(t.noteModel, { name: glass.name, volume })
-                : fmt(t.noteScaled, { name: glass.name, model: glass.volume, volume })
+            : activeView === "3d" && pack?.size && !showReference
+              ? volume === pack.volume
+                ? fmt(t.noteModel, { name: pack.name, volume })
+                : fmt(t.noteScaled, { name: pack.name, model: pack.volume, volume })
               : t.noteConcept}
         {part === "case" && template.zones?.caseCount ? fmt(t.packCount, { n: template.zones.caseCount }) : ""}
       </p>
@@ -449,14 +465,19 @@ export function ReviewPreview({ content, template, marketCode }: { content: Desi
 
   return (
     <div className="grid content-start gap-3">
-      <div className="studio-segment flex-wrap" aria-label={t.editor.packagingComponent}>
+      {/* An uploaded label has no retail box or shipping case of its own. */}
+      {!content.artwork?.ready && <div className="studio-segment flex-wrap" aria-label={t.editor.packagingComponent}>
         {PARTS.map((item) => (
           <button key={item} type="button" aria-pressed={part === item} onClick={() => { setPart(item); setFace("front"); }}>
             {t.preview.parts[item]}
           </button>
         ))}
-      </div>
+      </div>}
       <PackagingPreview content={content} template={template} part={part} face={face} onFace={setFace} marketCode={marketCode} />
+      {/* The print file of an uploaded label, for its company and the OLIVED team; a share link has none. */}
+      {content.artwork?.ready?.files.filter((file) => file.name).map((file) => (
+        <a key={file.place} className="btn btn-outline justify-self-start" href={file.original ?? file.src} download={file.name}>{t.ready.download}: {file.name}</a>
+      ))}
     </div>
   );
 }

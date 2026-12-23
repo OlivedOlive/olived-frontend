@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { getPackaging } from "@/lib/studio/label-artwork";
 import { labelSize, layoutOf, prepare, renderLabel } from "@/lib/studio/layout";
+import { readyTemplate } from "@/lib/studio/ready-label";
 import type { DesignContent, Template } from "@/lib/studio/types";
 
 type ThumbTemplate = Template & { variant?: { volumeMl: number; product: { slug: string } } };
@@ -18,7 +19,7 @@ export function LabelThumb({ content, template, label }: { content: DesignConten
   const canvas = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
-  const size = useMemo(() => labelSize(template), [template]);
+  const size = useMemo(() => labelSize(readyTemplate(template, content)), [template, content]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -38,12 +39,12 @@ export function LabelThumb({ content, template, label }: { content: DesignConten
     if (!visible || !element) return;
     let current = true;
     const { line } = getPackaging(template);
-    const layout = layoutOf(content, template, line);
+    const layout = layoutOf(content, readyTemplate(template, content), line);
     void prepare(layout).then((loaded) => {
       if (!current) return;
       const shown = element.getBoundingClientRect().width || 320;
       const pxPerMm = Math.min(12, (shown * (window.devicePixelRatio || 1)) / size.width);
-      const drawn = renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, loaded);
+      const drawn = renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, loaded, content.artwork?.ready ? "none" : "checker");
       element.width = drawn.width;
       element.height = drawn.height;
       element.getContext("2d")?.drawImage(drawn, 0, 0);

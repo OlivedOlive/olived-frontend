@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { glassModelFor } from "@/lib/studio/bottle-models";
+import { packModelFor } from "@/lib/studio/bottle-models";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
 import { FACES, LABEL_SIZE } from "@/lib/studio/label-artwork";
+import type { BottleLabel } from "@/lib/studio/ready-label";
 import type { PackagePart, PanelFace } from "@/lib/studio/types";
 
 type Properties = {
@@ -14,6 +15,8 @@ type Properties = {
   volume: number;
   part: PackagePart;
   artwork: Partial<Record<PanelFace, HTMLCanvasElement>>;
+  /** An uploaded label, shown at its real size on the glass models in place of `artwork`. */
+  labels?: BottleLabel[];
   offset: number;
   labelHeight: number;
   yaw: number;
@@ -128,7 +131,9 @@ const LABEL_GAP = .0004;
 
 type GlassBody =
   | { shape: "round"; radius: number; bottom: number; top: number; height: number }
-  | { shape: "square"; half: number; corner: number; bottom: number; top: number; height: number };
+  | { shape: "square"; half: number; corner: number; bottom: number; top: number; height: number }
+  /** A tin: `half` of its width and of its `depth`. */
+  | { shape: "box"; half: number; depth: number; corner: number; bottom: number; top: number; height: number };
 
 /** Each model file is downloaded once; every preview parses its own copy, so disposing one never breaks another. */
 const glassFiles = new Map<string, Promise<ArrayBuffer>>();
@@ -149,10 +154,11 @@ async function loadGlass(url: string) {
 }
 
 /**
- * Measures the glass body of a supplier model: round or square, its size, and the straight part of
- * the wall where a label can sit. Read from the mesh itself, so a corrected model needs no code change.
+ * Measures the body of a pack's model: round, square or a rectangular tin, its size, and the straight part of
+ * the wall where a label can sit (`labelZone` in millimetres overrides it). Read from the mesh itself, so a
+ * corrected model needs no code change. The body is the mesh whose material is named "glass" or "body".
  */
-function measureGlass(scene: THREE.Group): GlassBody {
+function measureGlass(scene: THREE.Group, labelZone?: [number, number]): GlassBody {
   scene.updateMatrixWorld(true);
   let body: THREE.Mesh | null = null;
   let most = 0;
@@ -160,7 +166,7 @@ function measureGlass(scene: THREE.Group): GlassBody {
     if (!(item instanceof THREE.Mesh)) return;
     const name = [item.material].flat().map((material) => material.name).join(" ");
     const count = item.geometry.getAttribute("position").count;
-    if (/glass/i.test(name) && count > most) {
+    if (/glass|body/i.test(name) && count > most) {
       body = item;
       most = count;
     }
@@ -178,8 +184,15 @@ function measureGlass(scene: THREE.Group): GlassBody {
   const half = Math.max(...points.map(extent));
   // The straight wall: everything within 0.6 mm of the widest point, less 4 mm of margin at each end.
   const wall = points.filter((point) => extent(point) > half - .0006);
-  const bottom = Math.min(...wall.map((point) => point.y)) + .004;
-  const top = Math.max(...wall.map((point) => point.y)) - .004;
+  const bottom = labelZone ? labelZone[0] / 1000 : Math.min(...wall.map((point) => point.y)) + .004;
+  const top = labelZone ? labelZone[1] / 1000 : Math.max(...wall.map((point) => point.y)) - .004;
+  const width = Math.max(...points.map((point) => Math.abs(point.x)));
+  const depth = Math.max(...points.map((point) => Math.abs(point.z)));
+  if (depth < width * .9) {
+    // The side wall is straight up to where the rounded corner begins.
+    const straight = Math.max(...points.filter((point) => Math.abs(point.x) > width - .0001).map((point) => Math.abs(point.z)));
+    return { shape: "box", half: width, depth, corner: THREE.MathUtils.clamp(depth - straight, .001, depth), bottom, top, height };
+  }
   const radius = Math.max(...points.filter((point) => point.y >= bottom && point.y <= top).map((point) => Math.hypot(point.x, point.z)));
   // A round body reaches the same distance in every direction; a square one reaches further at its corners.
   if (radius < half * 1.12) return { shape: "round", radius: half, bottom, top, height };
@@ -187,55 +200,100 @@ function measureGlass(scene: THREE.Group): GlassBody {
   return { shape: "square", half, corner, bottom, top, height };
 }
 
+type Outline = [number, number][];
+
 /**
- * The outline of the label around the body: from the back of the left side, across the front, to the back
- * of the right side. The back of the bottle has no label.
+ * The outline of the body seen from above. As a wrap it runs from the back of the left side, across the
+ * front, to the back of the right side; as a loop it goes all the way round, from the middle of the back.
  */
-function glassOutline(body: GlassBody, gap: number) {
-  const points: [number, number][] = [];
+function bodyOutline(body: GlassBody, gap: number, loop = false): Outline {
+  const points: Outline = [];
   const q = Math.PI / 2;
   if (body.shape === "round") {
     // A quarter of the circumference per panel, centred on the left, the front and the right.
     const radius = body.radius + gap;
-    for (let n = 0; n <= 120; n++) {
-      const angle = -1.5 * q + n / 120 * 3 * q;
+    const end = loop ? 2 * q : 1.5 * q;
+    for (let n = 0; n <= 160; n++) {
+      const angle = end * (n / 80 - 1);
       points.push([Math.sin(angle) * radius, Math.cos(angle) * radius]);
     }
     return points;
   }
   const half = body.half + gap;
+  const depth = (body.shape === "box" ? body.depth : body.half) + gap;
   const corner = body.corner + gap;
-  const flat = half - corner;
-  const arc = (x: number, z: number, from: number, to: number) => {
+  const x = half - corner;
+  const z = depth - corner;
+  const arc = (cx: number, cz: number, from: number) => {
     for (let n = 0; n <= 12; n++) {
-      const angle = from + (to - from) * n / 12;
-      points.push([x + Math.sin(angle) * corner, z + Math.cos(angle) * corner]);
+      const angle = from + q * n / 12;
+      points.push([cx + Math.sin(angle) * corner, cz + Math.cos(angle) * corner]);
     }
   };
   const side = (x0: number, z0: number, x1: number, z1: number) => {
     for (let n = 1; n < 16; n++) points.push([x0 + (x1 - x0) * n / 16, z0 + (z1 - z0) * n / 16]);
   };
-  points.push([-half, -flat]);
-  side(-half, -flat, -half, flat);
-  arc(-flat, flat, -q, 0);
-  side(-flat, half, flat, half);
-  arc(flat, flat, 0, q);
-  side(half, flat, half, -flat);
-  points.push([half, -flat]);
+  if (loop) {
+    points.push([0, -depth]);
+    side(0, -depth, -x, -depth);
+    arc(-x, -z, -2 * q);
+  } else points.push([-half, -z]);
+  side(-half, -z, -half, z);
+  arc(-x, z, -q);
+  side(-x, depth, x, depth);
+  arc(x, z, 0);
+  side(half, z, half, -z);
+  if (loop) {
+    arc(x, -z, q);
+    side(x, -depth, 0, -depth);
+    points.push([0, -depth]);
+  } else points.push([half, -z]);
   return points;
 }
 
-/** A label band around the glass between two heights, with the artwork mapped by arc length. */
-function labelBand(outline: [number, number][], lower: number, upper: number) {
+/** The distance from the start of an outline to each of its points. */
+function lengthsOf(outline: Outline) {
   const lengths = [0];
   outline.slice(1).forEach(([x, z], n) => lengths.push(lengths[n] + Math.hypot(x - outline[n][0], z - outline[n][1])));
+  return lengths;
+}
+
+/** The middle part of an outline, `length` metres long. */
+function middleOf(outline: Outline, length: number): Outline {
+  const lengths = lengthsOf(outline);
   const total = lengths[lengths.length - 1];
+  const from = Math.max(0, (total - length) / 2);
+  const to = total - from;
+  const at = (distance: number): [number, number] => {
+    const n = Math.min(outline.length - 1, Math.max(1, lengths.findIndex((l) => l >= distance)));
+    const t = (distance - lengths[n - 1]) / (lengths[n] - lengths[n - 1] || 1);
+    return [THREE.MathUtils.lerp(outline[n - 1][0], outline[n][0], t), THREE.MathUtils.lerp(outline[n - 1][1], outline[n][1], t)];
+  };
+  return [at(from), ...outline.filter((_, n) => lengths[n] > from + 1e-7 && lengths[n] < to - 1e-7), at(to)];
+}
+
+/**
+ * A label band around the body between two heights, with the artwork mapped by arc length. `cells` are the
+ * lengths that each take an equal share of the artwork: the faces of a tin, which are not equally wide.
+ */
+function labelBand(outline: Outline, lower: number, upper: number, cells?: number[]) {
+  const lengths = lengthsOf(outline);
+  const total = lengths[lengths.length - 1];
+  const share = (length: number) => {
+    if (!cells) return length / total;
+    let start = 0;
+    for (let n = 0; n < cells.length; n++) {
+      if (length <= start + cells[n] || n === cells.length - 1) return (n + Math.min(1, (length - start) / cells[n])) / cells.length;
+      start += cells[n];
+    }
+    return 1;
+  };
   const vertices: number[] = [];
   const uv: number[] = [];
   const indices: number[] = [];
   outline.forEach(([x, z], n) => {
     vertices.push(x, lower, z, x, upper, z);
-    uv.push(lengths[n] / total, 0, lengths[n] / total, 1);
+    uv.push(share(lengths[n]), 0, share(lengths[n]), 1);
     if (n) {
       const a = (n - 1) * 2;
       indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
@@ -252,9 +310,10 @@ function labelBand(outline: [number, number][], lower: number, upper: number) {
 /**
  * Lays the label panels side by side in the order they go round the bottle, each sized to its share of
  * the band so the artwork keeps its proportions, with a light print shading. A null panel is plain paper
- * in the label's colour.
+ * in the label's colour. A panel fills at least `minimum` of its face: slightly stretched on a bottle, but
+ * never on a tin or on the low label of a PET bottle, where the label's colour fills the sides.
  */
-function paintWrap(artwork: Properties["artwork"], labelHeight: number, faceWidth: (index: number) => number, order: (PanelFace | null)[]) {
+function paintWrap(artwork: Properties["artwork"], labelHeight: number, faceWidth: (index: number) => number, order: (PanelFace | null)[], minimum = .94) {
   const wrap = document.createElement("canvas");
   wrap.width = LABEL_SIZE * order.length;
   wrap.height = LABEL_SIZE;
@@ -270,7 +329,6 @@ function paintWrap(artwork: Properties["artwork"], labelHeight: number, faceWidt
       ctx.fillRect(LABEL_SIZE * index, 0, LABEL_SIZE, LABEL_SIZE);
     }
     if (!panel) return;
-    const minimum = .94;
     const width = Math.min(LABEL_SIZE, Math.max(LABEL_SIZE * minimum, Math.round(panel.width * labelHeight / faceWidth(index))));
     ctx.drawImage(panel, LABEL_SIZE * index + (LABEL_SIZE - width) / 2, 0, width, LABEL_SIZE);
     const left = LABEL_SIZE * index;
@@ -462,11 +520,12 @@ export function BottleScene(props: Properties) {
   const referenceLabel = useRef<THREE.Mesh | null>(null);
   const referenceBottle = useRef<THREE.Group | null>(null);
   const [referenceReady, setReferenceReady] = useState(false);
-  const { artwork, format, volume, part, offset, labelHeight, yaw, pitch, zoom, referenceModel, useOriginalArtwork } = props;
-  // Marasca and Dorica glass use the supplier-size models; PET, tin and the boxes stay procedural.
-  const glass = part === "unit" && !referenceModel ? glassModelFor(format) : null;
+  const { artwork, labels, format, volume, part, offset, labelHeight, yaw, pitch, zoom, referenceModel, useOriginalArtwork } = props;
+  // The packs have their own models; the Oussoul bottle and the boxes stay procedural.
+  const glass = part === "unit" && !referenceModel ? packModelFor(format) : null;
   const glassUrl = glass?.url;
   const glassVolume = glass?.volume ?? 0;
+  const glassZone = glass?.labelZone;
   const [glassFailed, setGlassFailed] = useState<string | null>(null);
   const [glassReady, setGlassReady] = useState<string | null>(null);
   const glassScene = useRef<{ scene: THREE.Group; body: GlassBody; band: THREE.Group | null } | null>(null);
@@ -639,7 +698,7 @@ export function BottleScene(props: Properties) {
         return;
       }
       disposeModel(view.model);
-      glassScene.current = { scene, body: measureGlass(scene), band: null };
+      glassScene.current = { scene, body: measureGlass(scene, glassZone), band: null };
       view.model.add(scene);
       setGlassReady(glassUrl);
     }).catch(() => { if (!cancelled) setGlassFailed(glassUrl); });
@@ -653,19 +712,24 @@ export function BottleScene(props: Properties) {
       }
       setGlassReady(null);
     };
-  }, [glassUrl, usingGlass]);
+  }, [glassUrl, glassZone, usingGlass]);
 
   // Size it for the selected volume, standing on the shadow.
   useEffect(() => {
     const view = instance.current;
     const loaded = glassScene.current;
     if (!view || !loaded || glassReady !== glassUrl) return;
-    const scale = Math.cbrt(volume / glassVolume) * UNITS_PER_METRE;
+    // The large packs are brought back to what the view can hold; a tin's near corner needs more room.
+    const tallest = (loaded.body.shape === "box" ? 2.7 : 3.1) / loaded.body.height;
+    const scale = Math.min(tallest, Math.cbrt(volume / glassVolume) * UNITS_PER_METRE);
     loaded.scene.scale.setScalar(scale);
     loaded.scene.position.y = -loaded.body.height * scale / 2;
     view.shadow.position.y = loaded.scene.position.y - .018;
     const width = (loaded.body.shape === "round" ? loaded.body.radius : loaded.body.half) * 2 * scale;
-    view.shadow.scale.set(Math.max(.65, width * .9), Math.max(.65, width * .9), 1);
+    const deep = loaded.body.shape === "box" ? loaded.body.depth * 2 * scale : width;
+    view.shadow.scale.set(Math.max(.65, width * .9), Math.max(.65, deep * .9), 1);
+    // A small tin has no carry handle.
+    if (loaded.body.shape === "box") loaded.scene.traverse((item) => { if (/handle/i.test(item.name)) item.visible = volume >= 3000; });
     view.renderer.render(view.scene, view.camera);
   }, [glassReady, glassUrl, glassVolume, volume]);
 
@@ -673,21 +737,48 @@ export function BottleScene(props: Properties) {
   useEffect(() => {
     const view = instance.current;
     const loaded = glassScene.current;
-    if (!view || !loaded || glassReady !== glassUrl || !FACES.every((side) => artwork[side])) return;
+    if (!view || !loaded || glassReady !== glassUrl || (!labels && !FACES.every((side) => artwork[side]))) return;
     const { body } = loaded;
     const zone = body.top - body.bottom;
-    const upper = body.top - zone * offset / 100;
-    const lower = Math.max(body.bottom, upper - zone * labelHeight / 100);
-    const { geometry, perimeter } = labelBand(glassOutline(body, LABEL_GAP), lower, upper);
-    const wrap = paintWrap(artwork, upper - lower, () => perimeter / GLASS_ORDER.length, GLASS_ORDER);
-    const texture = createTexture(wrap);
     const band = new THREE.Group();
-    band.add(
-      // Clear parts of the label are see-through: the glass and the oil show where nothing is printed.
-      new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, transparent: true, alphaTest: .02 })),
-      // The inside of the label, seen through the glass: plain paper where it is printed, not mirrored artwork.
-      new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: "#efe9dc", roughness: .9, side: THREE.BackSide, alphaMap: createTexture(paperMask(wrap)), alphaTest: .5 })),
-    );
+    const stick = (geometry: THREE.BufferGeometry, wrap: HTMLCanvasElement, turn = 0) => {
+      const paper = new THREE.Group();
+      paper.rotation.y = turn;
+      paper.add(
+        // Clear parts of the label are see-through: the glass and the oil show where nothing is printed.
+        new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map: createTexture(wrap), toneMapped: false, transparent: true, alphaTest: .02 })),
+        // The inside of the label, seen through the glass: plain paper where it is printed, not mirrored artwork.
+        new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: "#efe9dc", roughness: .9, side: THREE.BackSide, alphaMap: createTexture(paperMask(wrap)), alphaTest: .5 })),
+      );
+      band.add(paper);
+    };
+    if (labels) {
+      // An uploaded label keeps its real size on the pack, in the middle of the straight wall. One that is
+      // too high for the wall, or longer than once around, is shown smaller in its own proportions.
+      const scale = Math.cbrt(volume / glassVolume);
+      for (const label of labels) {
+        const loop = bodyOutline(body, LABEL_GAP, true);
+        const wide = label.widthMm / 1000 / scale;
+        const high = label.heightMm / 1000 / scale;
+        const fit = Math.min(1, zone / high, lengthsOf(loop).at(-1)! / wide);
+        const lower = body.bottom + (zone - high * fit) / 2;
+        stick(labelBand(middleOf(loop, wide * fit), lower, lower + high * fit).geometry, label.canvas, label.back ? Math.PI : 0);
+      }
+    } else {
+      const upper = body.top - zone * offset / 100;
+      const lower = Math.max(body.bottom, upper - zone * labelHeight / 100);
+      if (body.shape === "box") {
+        // One panel per face of the tin, turning at the middle of its corners.
+        const bend = Math.PI / 2 * (body.corner + LABEL_GAP);
+        const side = 2 * (body.depth - body.corner) + bend / 2;
+        const cells = [side, 2 * (body.half - body.corner) + bend, side];
+        const { geometry } = labelBand(bodyOutline(body, LABEL_GAP), lower, upper, cells);
+        stick(geometry, paintWrap(artwork, upper - lower, (index) => cells[index], GLASS_ORDER, 0));
+      } else {
+        const { geometry, perimeter } = labelBand(bodyOutline(body, LABEL_GAP), lower, upper);
+        stick(geometry, paintWrap(artwork, upper - lower, () => perimeter / GLASS_ORDER.length, GLASS_ORDER, glassZone ? 0 : undefined));
+      }
+    }
     if (loaded.band) {
       loaded.scene.remove(loaded.band);
       disposeModel(loaded.band);
@@ -695,7 +786,7 @@ export function BottleScene(props: Properties) {
     loaded.band = band;
     loaded.scene.add(band);
     view.renderer.render(view.scene, view.camera);
-  }, [artwork, glassReady, glassUrl, offset, labelHeight]);
+  }, [artwork, labels, glassReady, glassUrl, glassVolume, glassZone, volume, offset, labelHeight]);
 
   /** Puts the camera where `current` says and draws one frame. */
   function apply() {

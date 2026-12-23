@@ -740,7 +740,7 @@ test("landed cost: the buyer's own numbers, costs inside the price left out", as
   // (40,000 + 2,000) × 10% + 500 = 4,700 of duty; 46,700 in all.
   await expect(box.locator(".calc-result strong").nth(0)).toHaveText("€46,700");
   await expect(box.locator(".calc-result strong").nth(1)).toHaveText("€4.67");
-  await box.locator('input[value="cif"]').first().check({ force: true });
+  await box.locator('label:has(input[value="cif"])').first().click();
   await expect(box.getByLabel("Freight", { exact: true })).toHaveCount(0);
   await expect(box.locator(".calc-result strong").nth(0)).toHaveText("€44,500");
 });
@@ -857,4 +857,19 @@ test("information pages: a short header, the list of sections and a closing box,
   // Supermarkets keeps the ORZETA shelf photo, inside the page.
   await page.goto("/en/buyers/supermarkets");
   await expect(page.locator(".info-photo img")).toBeVisible();
+});
+
+test("the logo preview shows the PET bottle and the tin on their own models, without a brand", async ({ page }) => {
+  const models: string[] = [];
+  page.on("response", (r) => { if (r.url().endsWith(".glb") && r.ok()) models.push(new URL(r.url()).pathname); });
+  await page.goto("/fr/private-label/logo-preview");
+  const pack = page.locator(".logo-tool select").first();
+  for (const [id, file, name] of [["pet-1000", "pet-1l", "PET · 1 L"], ["tin-5000", "tin-5l", "· 5 L"]] as const) {
+    await pack.selectOption(id);
+    await expect(pack.locator("option:checked")).toContainText(name);
+    await expect.poll(() => models).toContain(`/studio/models/${file}.glb`);
+    const model = await page.request.get(`/studio/models/${file}.glb`);
+    expect((await model.body()).toString("latin1")).not.toMatch(/image\/png|Grove Signature|Orange wrap label/);
+  }
+  await expect(page.locator(".logo-tool canvas").first()).toBeVisible();
 });

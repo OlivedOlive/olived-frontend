@@ -43,6 +43,9 @@ export default async function HomePage() {
               <Link href="/studio/login" className="studio-cta-outline">{t.login}</Link>
             </div>
             <p className="studio-hero-quote">
+              <a href={localizeHref(locale, "/private-label/logo-preview?label=ready#preview")}>↑ {t.uploadLabel}</a>
+            </p>
+            <p className="studio-hero-quote">
               {t.quoteNote} <a href={`${localizeHref(locale, "/contact")}?interest=privateLabel#enquiry`}>{t.quoteLink} <span className="studio-arrow" aria-hidden="true">→</span></a>
             </p>
             <ul className="studio-hero-points">

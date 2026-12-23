@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DesignCardActions } from "@/components/studio/DesignCardActions";
+import { KeptLabel } from "@/components/studio/KeptLabel";
 import { LabelThumb } from "@/components/studio/LabelThumb";
 import { Loading } from "@/components/studio/Loading";
 import { apiGet } from "@/lib/studio/api";
@@ -63,8 +64,13 @@ async function DesignList() {
             </p>
           )}
         </div>
-        <Link href="/studio/designs/new" className="btn bg-paper text-ink">＋ {t.newDesign}</Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/studio/designs/new" className="btn bg-paper text-ink">＋ {t.newDesign}</Link>
+          <Link href="/studio/designs/new?label=ready" className="btn ready-launch">↑ {t.uploadLabel}</Link>
+        </div>
       </div>
+
+      <KeptLabel text={t.waitingLabel} action={t.waitingAction} drop={t.waitingDrop} />
 
       {designs.length === 0 ? (
         <Link href="/studio/designs/new" className="studio-project-new studio-project-empty">
@@ -79,6 +85,13 @@ async function DesignList() {
               <span className="studio-project-plus" aria-hidden="true">＋</span>
               <span className="font-semibold">{t.newDesign}</span>
               <span className="text-xs text-mid">{t.newCardText}</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/studio/designs/new?label=ready" className="studio-project-new">
+              <span className="studio-project-plus" aria-hidden="true">↑</span>
+              <span className="font-semibold">{t.uploadLabel}</span>
+              <span className="text-xs text-mid">{t.uploadText}</span>
             </Link>
           </li>
           {designs.map((design) => {
