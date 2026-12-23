@@ -34,6 +34,17 @@ export function Tips({ items }: { items: readonly string[] }) {
   );
 }
 
+/** Short points, one box each. */
+export function FactPoints({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="fact-points">
+      {items.map((x) => (
+        <li key={x}>{x}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** Cards with a title and a text, numbered when they are steps; `source` links each to its official page. */
 export function FactCards({ items, numbered = false }: { items: readonly { title: string; text: string; source?: { name: string; url: string } }[]; numbered?: boolean }) {
   return (

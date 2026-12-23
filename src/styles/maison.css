@@ -26,7 +26,7 @@
 .mz-title {
   font-family: var(--font-display);
   font-size: clamp(38px, 4.4vw, 66px);
-  font-weight: 400;
+  font-weight: var(--display-weight);
   line-height: 1.02;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -77,7 +77,7 @@
   font-family: var(--font-body);
   font-style: normal;
   font-size: clamp(16px, 1.45vw, 22px);
-  font-weight: 400;
+  font-weight: var(--display-weight);
   line-height: 1.4;
   letter-spacing: 0.01em;
   color: rgba(246, 241, 232, 0.82);
@@ -110,7 +110,7 @@
 }
 .mz-cover-figs dd {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: var(--display-weight);
   font-size: clamp(30px, 2.8vw, 44px);
   line-height: 1;
   color: var(--on-dark);
@@ -200,7 +200,7 @@
   color: #fff;
   box-shadow: 0 16px 40px rgba(138, 109, 61, 0.4);
 }
-.mz-badge-num { font-family: var(--font-display); font-size: clamp(28px, 2.6vw, 38px); line-height: 1; }
+.mz-badge-num { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(28px, 2.6vw, 38px); line-height: 1; }
 .mz-badge-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; opacity: 0.9; }
 
 /* ---------- Heritage ---------- */
@@ -257,14 +257,14 @@
   position: absolute;
   inset-block-start: -18px;
   inset-inline-end: 22px;
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: var(--display-weight);
   font-size: 110px;
   line-height: 1;
   color: var(--gd);
   opacity: 0.35;
 }
 .mz-poem p {
-  font-family: var(--font-display);
+  font-family: var(--font-display); font-weight: var(--display-weight);
   font-style: italic;
   font-size: clamp(20px, 1.7vw, 26px);
   line-height: 1.5;
@@ -308,7 +308,7 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .mz-fact:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgba(20, 24, 16, 0.1); border-color: var(--gd); }
-.mz-fact-n { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--gd); }
+.mz-fact-n { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 30px; line-height: 1; color: var(--gd); }
 .mz-fact p { font-size: 15px; line-height: 1.6; color: var(--tx-mid); }
 .mz-fact strong { color: var(--ink); font-weight: 600; }
 
@@ -365,7 +365,7 @@
   font-size: 12px;
   font-weight: 600;
 }
-.mz-step h3 { font-family: var(--font-display); font-size: 26px; font-weight: 400; color: var(--ink); line-height: 1.1; margin-top: 4px; }
+.mz-step h3 { font-family: var(--font-display); font-size: 26px; font-weight: var(--display-weight); color: var(--ink); line-height: 1.1; margin-top: 4px; }
 .mz-step p { font-size: 14.5px; line-height: 1.6; color: var(--tx-mid); }
 
 /* ---------- Philosophy (existing band, a little softer edges) ---------- */
@@ -404,7 +404,7 @@
 .mz-final-title {
   font-family: var(--font-display);
   font-size: clamp(44px, 5.6vw, 88px);
-  font-weight: 400;
+  font-weight: var(--display-weight);
   line-height: 0.98;
   letter-spacing: -0.02em;
   color: var(--on-dark);
@@ -428,7 +428,7 @@
   transition: background 0.3s ease, border-color 0.3s ease;
 }
 .mz-fstat:hover { background: rgba(246, 241, 232, 0.12); border-color: rgba(210, 179, 108, 0.5); }
-.mz-fstat-num { font-family: var(--font-display); font-size: clamp(40px, 3.6vw, 58px); line-height: 1; color: var(--gd-lt); }
+.mz-fstat-num { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(40px, 3.6vw, 58px); line-height: 1; color: var(--gd-lt); }
 .mz-fstat-label { font-size: 14px; color: rgba(246, 241, 232, 0.78); text-align: end; }
 
 /* ---------- Dark theme touches ---------- */

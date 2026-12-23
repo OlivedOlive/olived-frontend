@@ -103,7 +103,7 @@ export function VolumeCalculator({ l, locale, formats, quoteHref }: { l: Calcula
   );
 
   return (
-    <div className="calc">
+    <div className="calc tool-volume">
       <section className="calc-card" aria-labelledby={`${id}-s1`}>
         <h3 id={`${id}-s1`}>{l.s1Title}</h3>
         <div className="calc-fields">
@@ -175,8 +175,9 @@ export function VolumeCalculator({ l, locale, formats, quoteHref }: { l: Calcula
 
       <div className="calc-foot">
         <p>{l.note}</p>
-        <a className="btn btn-primary" href={quoteHref}>
-          {l.quote} <span aria-hidden="true">→</span>
+        <a className="ux-button ux-button-primary" href={quoteHref}>
+          <span>{l.quote}</span>
+          <i aria-hidden="true">→</i>
         </a>
       </div>
     </div>

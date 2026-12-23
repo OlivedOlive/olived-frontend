@@ -211,7 +211,7 @@ h1 em, h2 em, .hero-title em { color: var(--gold); }
 .home-hero { min-height: calc(100svh - 2 * var(--inset)); align-items: flex-end; }
 .home-hero > .container { width: 100%; }
 .home-hero .hero-content { max-width: 1180px; padding: 150px 0 150px; }
-.hero-title { font-size: clamp(56px, 7.4vw, 124px); font-weight: 400; line-height: 0.98; letter-spacing: -0.022em; }
+.hero-title { font-size: clamp(56px, 7.4vw, 124px); font-weight: var(--display-weight); line-height: 0.98; letter-spacing: -0.022em; }
 .hero-subtitle { font-size: 19px; max-width: 620px; }
 .hero-micro-proof { font-size: 14px; }
 .hero-fact dt { font-size: 14px; color: var(--leaf); }
@@ -268,14 +268,14 @@ h1 em, h2 em, .hero-title em { color: var(--gold); }
 .bento-photo > :is(.bento-number, .bento-label) { position: relative; z-index: 1; color: var(--on-dark); }
 
 /* ---- Traceability ---- */
-.journey-step h3 { font-size: 16px; font-weight: 500; }
+.journey-step h3 { font-size: 16px; font-weight: var(--display-weight); }
 .journey-num { font-size: 13px; }
 .journey-fact { font-size: clamp(34px, 3.2vw, 50px); }
 
 /* ---- Packaged: the gold cards become deep olive, with readable text ---- */
 .orzeta-product-card-dark,
 .orzeta-format-card-olive { background: var(--night); }
-.orzeta-title { font-weight: 400; }
+.orzeta-title { font-weight: var(--display-weight); }
 
 /* ---- ORZETA bottles ---- */
 .orzeta-trio {
@@ -346,7 +346,7 @@ h1 em, h2 em, .hero-title em { color: var(--gold); }
 }
 
 /* ---- Footer ---- */
-.footer-col-title { font-size: 15px; font-weight: 500; }
+.footer-col-title { font-size: 15px; font-weight: var(--display-weight); }
 
 @media (max-width: 1024px) {
   .home-hero .hero-content { padding-bottom: 230px; }

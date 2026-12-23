@@ -2105,7 +2105,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "Aceite de oliva virgen extra tunecino para importadores, distribuidores y marcas internacionales. Disponible a granel, con nuestra marca ORZETA o fabricado con su marca propia.",
     },
     solutions: {
-      title: "Tres formas de comprar a OLIVED",
+      title: "Un solo socio estratégico.\nTres soluciones sólidas.",
       bulk: {
         who: "Para importadores, envasadores e industria alimentaria",
         points: [

@@ -85,19 +85,28 @@ export function NextPages({ ctx, pages, n }: { ctx: PageContext; pages: readonly
 /** Pages as a plain list: the name, the summary and an arrow. */
 export function PageLinks({ ctx: { href, names }, pages }: { ctx: PageContext; pages: readonly string[] }) {
   return (
-    <ul className="info-links">
-      {pages.map((p) => {
+    <LinkList
+      items={pages.map((p) => {
         const r = routeName(routeAt(p)!, names);
-        return (
-          <li key={p}>
-            <Link href={href(p)}>
-              <strong>{r.name}</strong>
-              <span>{r.description}</span>
-              <i aria-hidden="true">→</i>
-            </Link>
-          </li>
-        );
+        return { title: r.name, text: r.description, href: href(p) };
       })}
+    />
+  );
+}
+
+/** Links as a plain list, one per line. */
+export function LinkList({ items }: { items: readonly { title: string; text: string; href: string }[] }) {
+  return (
+    <ul className="info-links">
+      {items.map((x) => (
+        <li key={x.title}>
+          <Link href={x.href}>
+            <strong>{x.title}</strong>
+            <span>{x.text}</span>
+            <i aria-hidden="true">→</i>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

@@ -2105,7 +2105,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "Azeite virgem extra tunisino para importadores, distribuidores e marcas internacionais. Disponível a granel, com a nossa marca ORZETA ou produzido com a sua marca própria.",
     },
     solutions: {
-      title: "Três formas de comprar à OLIVED",
+      title: "Um único parceiro estratégico.\nTrês soluções sólidas.",
       bulk: {
         who: "Para importadores, engarrafadores e indústria alimentar",
         points: [

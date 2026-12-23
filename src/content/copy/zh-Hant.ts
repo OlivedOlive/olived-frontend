@@ -2105,7 +2105,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "為國際進口商、經銷商與品牌供應突尼西亞特級初榨橄欖油。可選散裝、自有品牌 ORZETA，或以您的品牌代工。",
     },
     solutions: {
-      title: "向 OLIVED 採購的三種方式",
+      title: "一個策略夥伴，\n三種強大方案。",
       bulk: {
         who: "適合進口商、裝瓶廠與食品製造商",
         points: [

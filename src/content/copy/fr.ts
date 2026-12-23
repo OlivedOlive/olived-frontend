@@ -2105,7 +2105,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "Huile d'olive extra vierge tunisienne pour importateurs, distributeurs et marques du monde entier. Disponible en vrac, sous notre marque ORZETA ou fabriquée sous votre propre marque.",
     },
     solutions: {
-      title: "Trois façons d'acheter chez OLIVED",
+      title: "Un seul partenaire stratégique.\nTrois solutions performantes.",
       bulk: {
         who: "Pour importateurs, embouteilleurs et industriels",
         points: [

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { LeadForm } from "@/components/forms/LeadForm";
-import { Section, Ticks } from "@/components/site/blocks";
-import { SubPage } from "@/components/site/SubPage";
+import { FactPoints, InfoSection } from "@/components/site/FactBlocks";
+import { InfoPage } from "@/components/site/InfoPage";
+import { NextPages } from "@/components/site/ToolPage";
 import { getPageContext, sectionPageMetadata } from "@/lib/page-context";
 
 const PATH = "/newsletter";
@@ -17,32 +18,31 @@ export default async function NewsletterPage() {
   const n = copy.leads.newsletter;
 
   return (
-    <SubPage
+    <InfoPage
       path={PATH}
       ctx={ctx}
       eyebrow={n.eyebrow}
       title={n.title}
       lead={n.lead}
       actions={{ primary: { href: "#subscribe", label: n.submit }, secondary: { href: href("/harvest-report"), label: copy.routes.harvestReport.name } }}
-      cta={{
+      end={{
         title: copy.leads.fairs.title,
         text: copy.leads.fairs.lead,
         primary: { href: href("/trade-fairs"), label: copy.leads.fairs.submit },
         secondary: { href: href("/harvest-report"), label: copy.routes.harvestReport.name },
       }}
     >
-      <Section id="subscribe">
-        <div className="ux-sample-grid ux-lead-grid">
-          <div>
-            <h2 className="s-h3">{n.getsTitle}</h2>
-            <Ticks items={n.gets} />
-          </div>
-          <div>
-            <h2 className="s-h3">{n.formTitle}</h2>
-            <LeadForm kind="newsletter" t={t.form} l={copy.leads.form} submit={n.submit} done={n.done} />
-          </div>
+      <InfoSection id="gets" n={1} eyebrow={n.eyebrow} title={n.getsTitle}>
+        <FactPoints items={n.gets} />
+      </InfoSection>
+
+      <InfoSection id="subscribe" n={2} eyebrow={n.eyebrow} title={n.formTitle}>
+        <div className="info-form">
+          <LeadForm kind="newsletter" t={t.form} l={copy.leads.form} submit={n.submit} done={n.done} />
         </div>
-      </Section>
-    </SubPage>
+      </InfoSection>
+
+      <NextPages ctx={ctx} n={3} pages={["/harvest-report", "/market-prices", "/bulk-olive-oil"]} />
+    </InfoPage>
   );
 }

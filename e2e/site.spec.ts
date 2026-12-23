@@ -462,7 +462,7 @@ test("export: each country has its own page, reached from the export page", asyn
 test("harvest report: the email is sent only with the buyer's consent", async ({ page }) => {
   const sent = await answerEnquiries(page);
   await page.goto("/en/harvest-report");
-  await expect(page.locator(".s-callout")).toContainText("is being prepared");
+  await expect(page.locator("#get")).toContainText("is being prepared");
   await fillDetails(page);
   await page.locator('.ux-lead [type="submit"]').click();
   await expect(page.locator('[name="consent"]')).toHaveAttribute("aria-invalid", "true");
@@ -842,7 +842,7 @@ test("trade facts: prices or a clear message, the US steps, the quotas, organic 
 });
 
 test("information pages: a short header, the list of sections and a closing box, no photo hero", async ({ page }) => {
-  for (const path of ["/en/questions", "/en/glossary", "/en/buyers/hotels", "/en/buyers/cosmetics", "/en/bulk-olive-oil/container-planner", "/en/guides/olive-oil-grades-compared", "/ar/tunisian-olive-oil", "/ar/market-prices", "/de/solutions/landed-cost"]) {
+  for (const path of ["/en/questions", "/en/glossary", "/en/buyers/hotels", "/en/buyers/cosmetics", "/en/buyers/supermarkets", "/en/buyers/importers", "/en/quality/grade-checker", "/en/bulk-olive-oil/calculator", "/en/harvest-report", "/en/trade-fairs", "/ar/newsletter", "/en/sample-box", "/en/guides", "/en/guides/bulk-formats", "/en/guides/import-documents", "/en/bulk-olive-oil/container-planner", "/en/guides/olive-oil-grades-compared", "/ar/tunisian-olive-oil", "/ar/market-prices", "/de/solutions/landed-cost"]) {
     await page.goto(path);
     await expect(page.locator(".info-head h1")).toHaveCount(1);
     await expect(page.locator(".ux-hero")).toHaveCount(0);
@@ -854,7 +854,7 @@ test("information pages: a short header, the list of sections and a closing box,
   await page.locator('.info-toc a[href="#group-3"]').click();
   await expect(page).toHaveURL(/#group-3$/);
   await expect(page.locator('.info-toc a[href="#group-3"]')).toHaveAttribute("aria-current", "location");
-  // The other guides keep the photo pages.
-  await page.goto("/en/guides/bulk-formats");
-  await expect(page.locator(".ux-hero")).toHaveCount(1);
+  // Supermarkets keeps the ORZETA shelf photo, inside the page.
+  await page.goto("/en/buyers/supermarkets");
+  await expect(page.locator(".info-photo img")).toBeVisible();
 });

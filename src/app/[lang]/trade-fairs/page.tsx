@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { LeadForm } from "@/components/forms/LeadForm";
-import { Section } from "@/components/site/blocks";
-import { SubPage } from "@/components/site/SubPage";
+import { InfoSection } from "@/components/site/FactBlocks";
+import { InfoPage } from "@/components/site/InfoPage";
+import { NextPages } from "@/components/site/ToolPage";
 import { tradeFairs } from "@/content/catalog";
 import { getPageContext, sectionPageMetadata } from "@/lib/page-context";
 import { countryName } from "@/lib/route-names";
@@ -25,26 +26,26 @@ export default async function TradeFairsPage() {
   const f = copy.leads.fairs;
 
   return (
-    <SubPage
+    <InfoPage
       path={PATH}
       ctx={ctx}
       eyebrow={f.eyebrow}
       title={f.title}
       lead={f.lead}
       actions={{ primary: { href: "#book", label: f.submit }, secondary: { href: href("/newsletter"), label: copy.routes.newsletter.name } }}
-      cta={{
+      end={{
         title: copy.leads.harvest.title,
         text: copy.leads.harvest.lead,
         primary: { href: href("/harvest-report"), label: copy.leads.harvest.submit },
         secondary: { href: href("/newsletter"), label: copy.routes.newsletter.name },
       }}
     >
-      <Section id="fairs">
+      <InfoSection id="fairs" n={1} eyebrow={f.eyebrow} title={copy.routes.tradeFairs.name} lead={f.note}>
         <ol className="ux-fairs">
           {tradeFairs.map((fair, i) => (
             <li key={fair.key}>
               <span className="ux-fairs-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-              <h2>{fair.name}</h2>
+              <h3>{fair.name}</h3>
               <p className="ux-fairs-place">{f[fair.city]}, {countryName(fair.country, locale)}</p>
               <p className="ux-fairs-rhythm">{f[fair.rhythm]}</p>
               <a href={fair.site} target="_blank" rel="noopener noreferrer" className="ux-fairs-site">
@@ -54,15 +55,10 @@ export default async function TradeFairsPage() {
             </li>
           ))}
         </ol>
-        <p className="s-callout" role="note">{f.note}</p>
-      </Section>
+      </InfoSection>
 
-      <Section id="book" tone="cream">
-        <div className="ux-sample-grid ux-lead-grid">
-          <div>
-            <h2 className="s-h3 ux-lead-title">{f.formTitle}</h2>
-            <p className="ux-lead-text">{f.lead}</p>
-          </div>
+      <InfoSection id="book" n={2} eyebrow={f.eyebrow} title={f.formTitle} lead={f.lead}>
+        <div className="info-form">
           <LeadForm
             kind="fair"
             t={t.form}
@@ -72,7 +68,9 @@ export default async function TradeFairsPage() {
             fairs={tradeFairs.map((fair) => ({ value: `${fair.name} (${EN_CITY[fair.city]})`, label: `${fair.name} · ${f[fair.city]}` }))}
           />
         </div>
-      </Section>
-    </SubPage>
+      </InfoSection>
+
+      <NextPages ctx={ctx} n={3} pages={["/sample-box", "/solutions", "/packaged-products/distributors"]} />
+    </InfoPage>
   );
 }

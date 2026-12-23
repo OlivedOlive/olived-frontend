@@ -2105,7 +2105,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "Tunesische extra vierge olijfolie voor internationale importeurs, distributeurs en merken. Verkrijgbaar in bulk, onder ons merk ORZETA of geproduceerd onder uw eigen private label.",
     },
     solutions: {
-      title: "Drie manieren om bij OLIVED te kopen",
+      title: "Eén strategische partner.\nDrie sterke oplossingen.",
       bulk: {
         who: "Voor importeurs, bottelaars en voedingsproducenten",
         points: [

@@ -15,7 +15,7 @@ import pt from "@/i18n/dictionaries/pt";
 import ru from "@/i18n/dictionaries/ru";
 import tr from "@/i18n/dictionaries/tr";
 import zhHant from "@/i18n/dictionaries/zh-Hant";
-import { sans, serif } from "@/lib/fonts";
+import { sans } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = { title: "404 | OLIVED" };
@@ -26,7 +26,7 @@ const dictionaries = { en, fr, de, es, it, pt, nl, tr, ar, ja, ru, "zh-Hant": zh
 // language is unknown: the page speaks every language and links to each home page.
 export default function GlobalNotFound() {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en" className={sans.variable}>
       <body>
         <PageHero
           image={grovesHarvest}

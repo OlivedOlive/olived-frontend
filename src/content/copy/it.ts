@@ -2105,7 +2105,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "Olio extravergine di oliva tunisino per importatori, distributori e marchi internazionali. Disponibile sfuso, con il nostro marchio ORZETA o prodotto con il vostro marchio privato.",
     },
     solutions: {
-      title: "Tre modi per acquistare da OLIVED",
+      title: "Un unico partner strategico.\nTre soluzioni di valore.",
       bulk: {
         who: "Per importatori, imbottigliatori e industria alimentare",
         points: [

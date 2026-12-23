@@ -2105,7 +2105,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "Natives Olivenöl extra aus Tunesien für internationale Importeure, Händler und Marken. Erhältlich als lose Ware, unter unserer Marke ORZETA oder als Produktion unter Ihrer Eigenmarke.",
     },
     solutions: {
-      title: "Drei Wege, bei OLIVED zu kaufen",
+      title: "Ein strategischer Partner.\nDrei starke Lösungen.",
       bulk: {
         who: "Für Importeure, Abfüller und Lebensmittelhersteller",
         points: [

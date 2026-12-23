@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { LeadForm } from "@/components/forms/LeadForm";
-import { Section, Ticks } from "@/components/site/blocks";
-import { SubPage } from "@/components/site/SubPage";
+import { FactPoints, InfoSection } from "@/components/site/FactBlocks";
+import { InfoPage } from "@/components/site/InfoPage";
+import { NextPages } from "@/components/site/ToolPage";
 import { harvestReport } from "@/content/catalog";
 import { fill } from "@/content/copy";
 import { getPageContext, sectionPageMetadata } from "@/lib/page-context";
@@ -23,33 +24,31 @@ export default async function HarvestReportPage() {
   const { season } = harvestReport;
 
   return (
-    <SubPage
+    <InfoPage
       path={PATH}
       ctx={ctx}
       eyebrow={fill(h.eyebrow, { season })}
       title={h.title}
       lead={h.lead}
       actions={{ primary: { href: "#get", label: h.formTitle }, secondary: { href: href("/newsletter"), label: copy.routes.newsletter.name } }}
-      cta={{
+      end={{
         title: copy.leads.newsletter.title,
         text: copy.leads.newsletter.lead,
         primary: { href: href("/newsletter"), label: copy.leads.newsletter.submit },
         secondary: { href: href("/trade-fairs"), label: copy.routes.tradeFairs.name },
       }}
     >
-      <Section id="get">
-        <div className="ux-sample-grid ux-lead-grid">
-          <div>
-            <h2 className="s-h3">{h.coversTitle}</h2>
-            <Ticks items={h.covers} />
-            <p className="s-callout" role="note">{fill(h.status, { season })}</p>
-          </div>
-          <div>
-            <h2 className="s-h3">{h.formTitle}</h2>
-            <LeadForm kind="harvest" t={t.form} l={copy.leads.form} submit={h.submit} done={fill(h.done, { season })} />
-          </div>
+      <InfoSection id="covers" n={1} eyebrow={h.formTitle} title={h.coversTitle}>
+        <FactPoints items={h.covers} />
+      </InfoSection>
+
+      <InfoSection id="get" n={2} eyebrow={h.formTitle} title={h.formTitle} lead={fill(h.status, { season })}>
+        <div className="info-form">
+          <LeadForm kind="harvest" t={t.form} l={copy.leads.form} submit={h.submit} done={fill(h.done, { season })} />
         </div>
-      </Section>
-    </SubPage>
+      </InfoSection>
+
+      <NextPages ctx={ctx} n={3} pages={["/market-prices", "/tunisian-olive-oil", "/trade-fairs"]} />
+    </InfoPage>
   );
 }

@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CompanyPhoto } from "@/components/site/CompanyPhoto";
 import { GradeChecker } from "@/components/site/GradeChecker";
-import { SubPage } from "@/components/site/SubPage";
+import { NextPages, ToolPage } from "@/components/site/ToolPage";
 import { Button, Heading, Tag } from "@/components/site/ui";
 import { fill } from "@/content/copy";
-import { coverOf } from "@/content/covers";
 import { IOC_STANDARD } from "@/content/ioc-limits";
-import { localizeHref } from "@/i18n/config";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
-import { routeName } from "@/lib/route-names";
-import { routeAt } from "@/lib/routes";
-import { site } from "@/lib/site";
 
 const PATH = "/quality/grade-checker";
 const GRADES = ["extraVirgin", "virgin", "ordinary", "lampante"] as const;
@@ -29,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function GradeCheckerPage() {
   const ctx = await getPageContext();
-  const { t, copy, href, names, locale } = ctx;
+  const { copy, href } = ctx;
   const c = copy.gradeChecker;
   const lab = copy.qualityLaboratory.limits;
   const quote = contactHref(href, { interest: "bulk", topic: fill(copy.contactTopics.quote, { product: c.title }) });
@@ -45,29 +38,7 @@ export default async function GradeCheckerPage() {
   };
 
   return (
-    <SubPage
-      path={PATH}
-      ctx={ctx}
-      scene
-      eyebrow={c.eyebrow}
-      title={c.title}
-      lead={c.lead}
-      actions={{ primary: { href: "#checker", label: c.checkTitle }, secondary: { href: "#grades", label: c.gradesTitle } }}
-      cta={{ title: t.bulk.cta.title, text: t.bulk.cta.text, primary: { href: quote, label: t.common.requestQuote } }}
-      structuredData={[
-        {
-          "@type": "WebApplication",
-          name: c.title,
-          description: c.lead,
-          url: `${site.url}${localizeHref(locale, PATH)}`,
-          applicationCategory: "BusinessApplication",
-          operatingSystem: "Any",
-          isAccessibleForFree: true,
-          inLanguage: locale,
-          publisher: { "@id": `${site.url}/#organization` },
-        },
-      ]}
-    >
+    <ToolPage ctx={ctx} path={PATH} block={c} anchor={{ href: "#checker", label: c.checkTitle }} app>
       <section id="checker" className="co-section co-fit" aria-labelledby="checker-title">
         <div className="co-head">
           <div>
@@ -107,28 +78,7 @@ export default async function GradeCheckerPage() {
         </ol>
       </section>
 
-      <section id="next" className="co-section co-fit" aria-labelledby="next-title">
-        <div className="co-head">
-          <div>
-            <Tag n={3}>{c.eyebrow}</Tag>
-            <Heading id="next-title">{copy.guides.nextTitle}</Heading>
-          </div>
-        </div>
-        <ul className="co-cards co-making co-three">
-          {NEXT.map((p) => {
-            const r = routeName(routeAt(p)!, names);
-            return (
-              <li key={p}>
-                <CompanyPhoto src={coverOf(p)} sizes="(max-width: 900px) 100vw, 32vw" />
-                <h3>
-                  <Link href={href(p)}>{r.name} <i aria-hidden="true">→</i></Link>
-                </h3>
-                <p className="co-text">{r.description}</p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    </SubPage>
+      <NextPages ctx={ctx} n={3} pages={NEXT} />
+    </ToolPage>
   );
 }

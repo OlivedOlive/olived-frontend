@@ -2105,7 +2105,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "Uluslararası ithalatçılar, distribütörler ve markalar için Tunus natürel sızma zeytinyağı. Dökme olarak, ORZETA markamızla veya kendi özel markanızla üretilmiş olarak sunulur.",
     },
     solutions: {
-      title: "OLIVED'den almanın üç yolu",
+      title: "Tek stratejik ortak.\nÜç güçlü çözüm.",
       bulk: {
         who: "İthalatçılar, şişeleyiciler ve gıda üreticileri için",
         points: [

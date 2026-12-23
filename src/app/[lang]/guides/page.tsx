@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CompanyPhoto } from "@/components/site/CompanyPhoto";
-import { SubPage } from "@/components/site/SubPage";
-import { Heading, Tag } from "@/components/site/ui";
-import { coverOf } from "@/content/covers";
+import { InfoSection } from "@/components/site/FactBlocks";
+import { InfoPage } from "@/components/site/InfoPage";
+import { LinkList, PageLinks } from "@/components/site/ToolPage";
 import { guides } from "@/content/guides";
 import { getPageContext, sectionPageMetadata } from "@/lib/page-context";
-import { routeName } from "@/lib/route-names";
-import { routeAt } from "@/lib/routes";
 
 const PATH = "/guides";
 /** The buyer tools: answers worked out from the buyer's own figures. */
@@ -17,66 +13,29 @@ export async function generateMetadata(): Promise<Metadata> {
   return sectionPageMetadata(PATH);
 }
 
-/** The buyer guides, one photo card each, then the buyer tools. */
+/** The buyer guides, one line each, then the buyer tools. */
 export default async function GuidesPage() {
   const ctx = await getPageContext();
-  const { t, copy, href, names } = ctx;
+  const { t, copy, href } = ctx;
   const g = copy.guides;
 
   return (
-    <SubPage
+    <InfoPage
       path={PATH}
       ctx={ctx}
-      scene
       eyebrow={g.eyebrow}
       title={g.title}
       lead={g.lead}
       actions={{ primary: { href: "#list", label: g.allGuides }, secondary: { href: "#tools", label: copy.calculator.eyebrow } }}
-      cta={{ title: copy.business.quote.title, text: copy.business.quote.text, primary: { href: href("/contact"), label: t.common.requestQuote } }}
+      end={{ title: copy.business.quote.title, text: copy.business.quote.text, primary: { href: href("/contact"), label: t.common.requestQuote } }}
     >
-      <section id="list" className="co-section co-fit" aria-labelledby="list-title">
-        <div className="co-head">
-          <div>
-            <Tag n={1}>{g.eyebrow}</Tag>
-            <Heading id="list-title">{g.allGuides}</Heading>
-          </div>
-          <p className="co-lead">{g.lead}</p>
-        </div>
-        <ol className="co-cards co-making co-four">
-          {guides.map((x) => (
-            <li key={x.slug}>
-              <CompanyPhoto src={coverOf(`/guides/${x.slug}`)} sizes="(max-width: 900px) 45vw, 24vw" />
-              <h3>
-                <Link href={href(`/guides/${x.slug}`)}>{g.items[x.key].title} <i aria-hidden="true">→</i></Link>
-              </h3>
-              <p className="co-text">{g.items[x.key].lead}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <InfoSection id="list" n={1} eyebrow={g.eyebrow} title={g.allGuides}>
+        <LinkList items={guides.map((x) => ({ title: g.items[x.key].title, text: g.items[x.key].lead, href: href(`/guides/${x.slug}`) }))} />
+      </InfoSection>
 
-      <section id="tools" className="co-section co-fit co-tinted" aria-labelledby="tools-title">
-        <div className="co-head">
-          <div>
-            <Tag n={2}>{copy.calculator.eyebrow}</Tag>
-            <Heading id="tools-title">{copy.calculator.eyebrow}</Heading>
-          </div>
-        </div>
-        <ul className="co-cards co-making co-three">
-          {TOOLS.map((p) => {
-            const r = routeName(routeAt(p)!, names);
-            return (
-              <li key={p}>
-                <CompanyPhoto src={coverOf(p)} sizes="(max-width: 900px) 100vw, 32vw" />
-                <h3>
-                  <Link href={href(p)}>{r.name} <i aria-hidden="true">→</i></Link>
-                </h3>
-                <p className="co-text">{r.description}</p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    </SubPage>
+      <InfoSection id="tools" n={2} eyebrow={g.eyebrow} title={copy.calculator.eyebrow}>
+        <PageLinks ctx={ctx} pages={TOOLS} />
+      </InfoSection>
+    </InfoPage>
   );
 }

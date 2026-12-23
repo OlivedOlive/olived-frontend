@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { Cards, Steps, Table } from "@/components/site/blocks";
-import { CompanyPhoto } from "@/components/site/CompanyPhoto";
+import { Steps, Table } from "@/components/site/blocks";
 import { InfoPage } from "@/components/site/InfoPage";
-import { SubPage } from "@/components/site/SubPage";
-import { NextPages } from "@/components/site/ToolPage";
+import { LinkList, NextPages, PageLinks } from "@/components/site/ToolPage";
 import { Button, Heading, Tag } from "@/components/site/ui";
-import { coverOf } from "@/content/covers";
 import { EVOO_LIMITS } from "@/content/catalog";
 import { HS_CODES, HS_SOURCE, INCOTERMS, INCOTERMS_SOURCE } from "@/content/ioc-limits";
 import { documentsIn, libraryHref } from "@/content/evidence";
 import { guideBySlug, guides } from "@/content/guides";
 import { localizeHref } from "@/i18n/config";
 import { getPageContext, sectionPageMetadata } from "@/lib/page-context";
-import { routeName } from "@/lib/route-names";
-import { routeAt } from "@/lib/routes";
 import { site } from "@/lib/site";
 
 const OFFERS = ["/bulk-olive-oil", "/packaged-products", "/private-label"] as const;
@@ -43,20 +37,16 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[g
   if (!guide) notFound();
 
   const ctx = await getPageContext();
-  const { t, copy, href, names, locale } = ctx;
+  const { t, copy, href, locale } = ctx;
   const g = copy.guides;
   const item = g.items[guide.key];
   const path = `/guides/${guide.slug}`;
-  const card = (p: string) => {
-    const r = routeName(routeAt(p)!, names);
-    return { title: r.name, text: r.description, href: href(p) };
-  };
   const f = t.bulk.formats;
   const docs = copy.qualityDocuments;
   const lab = copy.qualityLaboratory;
 
   const data = {
-    offers: { title: copy.routes.solutions.name, body: <Cards items={OFFERS.map(card)} /> },
+    offers: { title: copy.routes.solutions.name, body: <PageLinks ctx={ctx} pages={OFFERS} /> },
     formats: {
       title: f.title,
       body: (
@@ -86,7 +76,7 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[g
       title: docs.categories.export.name,
       body: (
         <>
-          <Cards items={[...documentsIn("technical"), ...documentsIn("export")].map((d) => ({ title: docs.items[d.key].name, text: docs.items[d.key].text, href: href(libraryHref(d.category)) }))} />
+          <LinkList items={[...documentsIn("technical"), ...documentsIn("export")].map((d) => ({ title: docs.items[d.key].name, text: docs.items[d.key].text, href: href(libraryHref(d.category)) }))} />
           <div className="ux-actions">
             <Button href={`${href("/global-export")}#countries`} label={copy.leads.country.listTitle} variant="ghost" />
           </div>
@@ -225,80 +215,15 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[g
     publisher: { "@id": `${site.url}/#organization` },
   };
 
-  // The comparisons are reference pages: the calm information layout, the table first.
-  if (guide.data === "compare") {
-    return (
-      <InfoPage
-        path={path}
-        ctx={ctx}
-        eyebrow={g.eyebrow}
-        title={item.title}
-        lead={item.lead}
-        actions={{ primary: { href: "#data", label: data.title }, secondary: { href: href("/guides"), label: g.allGuides } }}
-        end={{
-          title: copy.business.quote.title,
-          text: copy.business.quote.text,
-          primary: { href: href("/contact"), label: t.common.requestQuote },
-          secondary: { href: href("/guides"), label: g.allGuides },
-        }}
-        structuredData={[article]}
-      >
-        <section id="answers" className="co-section co-fit" aria-labelledby="answers-title">
-          <div className="co-head">
-            <div>
-              <Tag n={1}>{g.eyebrow}</Tag>
-              <Heading id="answers-title">{copy.ui.keyPoints}</Heading>
-            </div>
-          </div>
-          <ol className="info-points">
-            {item.sections.map((s) => (
-              <li key={s.title}>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section id="data" className="co-section co-fit" aria-labelledby="data-title">
-          <div className="co-head">
-            <div>
-              <Tag n={2}>{g.eyebrow}</Tag>
-              <Heading id="data-title">{data.title}</Heading>
-            </div>
-          </div>
-          {data.body}
-        </section>
-
-        <section id="tips" className="co-section co-fit" aria-labelledby="tips-title">
-          <div className="co-head">
-            <div>
-              <Tag n={3}>{g.eyebrow}</Tag>
-              <Heading id="tips-title">{g.tipsTitle}</Heading>
-            </div>
-          </div>
-          <ol className="co-checks co-tips">
-            {item.tips.map((tip) => (
-              <li key={tip}>{tip}</li>
-            ))}
-          </ol>
-        </section>
-
-        <NextPages ctx={ctx} n={4} pages={guide.next} />
-      </InfoPage>
-    );
-  }
-
   return (
-    <SubPage
+    <InfoPage
       path={path}
       ctx={ctx}
-      scene
       eyebrow={g.eyebrow}
       title={item.title}
       lead={item.lead}
-      actions={{ primary: { href: href("/contact"), label: t.common.requestQuote }, secondary: { href: href("/guides"), label: g.allGuides } }}
-      cta={{
+      actions={{ primary: { href: "#data", label: data.title }, secondary: { href: href("/guides"), label: g.allGuides } }}
+      end={{
         title: copy.business.quote.title,
         text: copy.business.quote.text,
         primary: { href: href("/contact"), label: t.common.requestQuote },
@@ -306,25 +231,27 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[g
       }}
       structuredData={[article]}
     >
-      <section id="answers" className="co-section co-fit" aria-label={item.title}>
-        <div className="co-commit">
-          <CompanyPhoto src={guide.photo} sizes="(max-width: 900px) 100vw, 40vw" />
-          <ol className="co-answers">
-            {item.sections.map((s, i) => (
-              <li key={s.title}>
-                <span className="co-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <h2>{s.title}</h2>
-                <p className="co-text">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="data" className="co-section co-fit co-tinted" aria-labelledby="data-title">
+      <section id="answers" className="co-section co-fit" aria-labelledby="answers-title">
         <div className="co-head">
           <div>
             <Tag n={1}>{g.eyebrow}</Tag>
+            <Heading id="answers-title">{copy.ui.keyPoints}</Heading>
+          </div>
+        </div>
+        <ol className="info-points">
+          {item.sections.map((s) => (
+            <li key={s.title}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="data" className="co-section co-fit" aria-labelledby="data-title">
+        <div className="co-head">
+          <div>
+            <Tag n={2}>{g.eyebrow}</Tag>
             <Heading id="data-title">{data.title}</Heading>
           </div>
         </div>
@@ -334,7 +261,7 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[g
       <section id="tips" className="co-section co-fit" aria-labelledby="tips-title">
         <div className="co-head">
           <div>
-            <Tag n={2}>{g.eyebrow}</Tag>
+            <Tag n={3}>{g.eyebrow}</Tag>
             <Heading id="tips-title">{g.tipsTitle}</Heading>
           </div>
         </div>
@@ -345,28 +272,7 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[g
         </ol>
       </section>
 
-      <section id="next" className="co-section co-fit co-tinted" aria-labelledby="next-title">
-        <div className="co-head">
-          <div>
-            <Tag n={3}>{g.eyebrow}</Tag>
-            <Heading id="next-title">{g.nextTitle}</Heading>
-          </div>
-        </div>
-        <ul className="co-cards co-making co-three">
-          {guide.next.map((p) => {
-            const r = routeName(routeAt(p)!, names);
-            return (
-              <li key={p}>
-                <CompanyPhoto src={coverOf(p)} sizes="(max-width: 900px) 100vw, 32vw" />
-                <h3>
-                  <Link href={href(p)}>{r.name} <i aria-hidden="true">→</i></Link>
-                </h3>
-                <p className="co-text">{r.description}</p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    </SubPage>
+      <NextPages ctx={ctx} n={4} pages={guide.next} />
+    </InfoPage>
   );
 }

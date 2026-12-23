@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Cards, Section } from "@/components/site/blocks";
-import { SubPage } from "@/components/site/SubPage";
+import { InfoSection } from "@/components/site/FactBlocks";
+import { NextPages, ToolPage } from "@/components/site/ToolPage";
 import { VolumeCalculator } from "@/components/site/VolumeCalculator";
 import { fill } from "@/content/copy";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
@@ -19,27 +19,12 @@ export default async function BulkCalculatorPage() {
   const quote = contactHref(href, { interest: "bulk", topic: fill(copy.contactTopics.quote, { product: c.title }) });
 
   return (
-    <SubPage
-      path={PATH}
-      ctx={ctx}
-      eyebrow={c.eyebrow}
-      title={c.title}
-      lead={c.lead}
-      cta={{ title: t.bulk.cta.title, text: t.bulk.cta.text, primary: { href: quote, label: t.common.requestQuote } }}
-    >
-      <Section id="calculator">
+    <ToolPage ctx={ctx} path={PATH} block={c} anchor={{ href: "#calculator", label: copy.routes.bulkCalculator.name }} app>
+      <InfoSection id="calculator" n={1} eyebrow={c.eyebrow} title={copy.routes.bulkCalculator.name}>
         <VolumeCalculator l={c} locale={locale} formats={t.bulk.formats.items.map((f) => f.name)} quoteHref={quote} />
-      </Section>
+      </InfoSection>
 
-      <Section id="more" tone="cream" title={c.s2Title}>
-        <Cards
-          columns={2}
-          items={[
-            { title: copy.routes.bulkFormats.name, text: copy.routes.bulkFormats.description, href: href("/bulk-olive-oil/formats") },
-            { title: copy.routes.bulkBuying.name, text: copy.routes.bulkBuying.description, href: href("/bulk-olive-oil/how-to-buy") },
-          ]}
-        />
-      </Section>
-    </SubPage>
+      <NextPages ctx={ctx} n={2} pages={["/bulk-olive-oil/container-planner", "/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy"]} />
+    </ToolPage>
   );
 }

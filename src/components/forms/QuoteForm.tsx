@@ -389,7 +389,7 @@ export function QuoteForm({
   if (status.kind === "sent") {
     return (
       <div ref={panelRef} tabIndex={-1} role="status" className="quote-done scroll-mt-[120px] outline-none">
-        <p className="font-serif text-h4">{t.thanks}</p>
+        <p className="font-serif font-bold text-h4">{t.thanks}</p>
         {status.reference && (
           <p className="quote-ref">
             <span>{q.reference}</span>
@@ -600,7 +600,7 @@ export function QuoteForm({
 
       {!editing && type && (
         <div ref={panelRef} tabIndex={-1} role="group" aria-labelledby={id("review")} aria-busy={sending} className="quote-review scroll-mt-[120px] outline-none">
-          <p id={id("review")} className="font-serif text-h4">
+          <p id={id("review")} className="font-serif font-bold text-h4">
             {categories[type]}
           </p>
           <p className="quote-done-text">{q.reviewLead}</p>

@@ -2175,7 +2175,7 @@ const en = {
       lead: "Tunisian extra virgin olive oil for international importers, distributors and brands. Available in bulk, under our ORZETA brand, or manufactured under your own private label.",
     },
     solutions: {
-      title: "Three ways to buy from OLIVED",
+      title: "One strategic partner.\nThree powerful solutions.",
       bulk: {
         who: "For importers, bottlers and food manufacturers",
         points: [

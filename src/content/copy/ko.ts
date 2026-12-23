@@ -2106,7 +2106,7 @@ const copy: DeepPartial<SiteCopy> = {
       lead: "전 세계 수입업체, 유통업체, 브랜드를 위한 튀니지산 엑스트라 버진 올리브오일. 벌크, 당사 브랜드 ORZETA, 또는 귀사 자체 브랜드 생산으로 공급합니다.",
     },
     solutions: {
-      title: "OLIVED에서 구매하는 세 가지 방법",
+      title: "하나의 전략적 파트너.\n세 가지 강력한 솔루션.",
       bulk: {
         who: "수입업체, 병입업체, 식품 제조업체용",
         points: [
