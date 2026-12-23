@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     globalNotFound: true,
+    // The saved dev cache kept serving old styles after site.css changed; always read the files.
+    turbopackFileSystemCacheForDev: false,
   },
   turbopack: {
     rules: {

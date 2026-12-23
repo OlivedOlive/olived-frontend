@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { InlineScript } from "@/components/InlineScript";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -11,25 +11,15 @@ import { buildSearchIndex } from "@/lib/search";
 import { SiteJsonLd } from "@/components/site/SiteJsonLd";
 import { localeDir, locales, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { sans, serif, serifItalic } from "@/lib/fonts";
+import { cyrillic, sans } from "@/lib/fonts";
 import { buildMenus } from "@/lib/menu";
 import { openGraphDefaults, site } from "@/lib/site";
 import "../globals.css";
 
-// Arabic faces: a classic Naskh serif for headings, a clean sans for text.
-// Not preloaded, so English and French pages don't download them.
-const amiri = Amiri({
-  subsets: ["arabic"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-amiri",
-  display: "swap",
-  preload: false,
-});
-
+// The Arabic face, for headings and text. Not preloaded, so the other pages don't download it.
 const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["300", "400", "500"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-plex-arabic",
   display: "swap",
   preload: false,
@@ -71,7 +61,7 @@ const themeScript = `(function(){var d=document.documentElement,t;try{t=localSto
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale, t } = await getDictionary();
   const copy = await getSiteCopy(locale);
-  const fonts = [serif.variable, serifItalic.variable, sans.variable, amiri.variable, plexArabic.variable].join(" ");
+  const fonts = [sans.variable, cyrillic.variable, plexArabic.variable].join(" ");
 
   return (
     <html lang={locale} dir={localeDir[locale]} className={fonts} data-scroll-behavior="smooth" suppressHydrationWarning>

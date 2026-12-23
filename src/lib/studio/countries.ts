@@ -14,7 +14,7 @@ export const COUNTRIES: Record<string, string> = {
   ET: "Ethiopia", FI: "Finland", FJ: "Fiji", FM: "Micronesia", FR: "France", GA: "Gabon", GB: "United Kingdom",
   GD: "Grenada", GE: "Georgia", GH: "Ghana", GM: "Gambia", GN: "Guinea", GQ: "Equatorial Guinea", GR: "Greece",
   GT: "Guatemala", GW: "Guinea-Bissau", GY: "Guyana", HK: "Hong Kong", HN: "Honduras", HR: "Croatia", HT: "Haiti",
-  HU: "Hungary", ID: "Indonesia", IE: "Ireland", IL: "Israel", IN: "India", IQ: "Iraq", IR: "Iran", IS: "Iceland",
+  HU: "Hungary", ID: "Indonesia", IE: "Ireland", IN: "India", IQ: "Iraq", IR: "Iran", IS: "Iceland",
   IT: "Italy", JM: "Jamaica", JO: "Jordan", JP: "Japan", KE: "Kenya", KG: "Kyrgyzstan", KH: "Cambodia", KI: "Kiribati",
   KM: "Comoros", KN: "Saint Kitts and Nevis", KP: "North Korea", KR: "South Korea", KW: "Kuwait", KZ: "Kazakhstan",
   LA: "Laos", LB: "Lebanon", LC: "Saint Lucia", LI: "Liechtenstein", LK: "Sri Lanka", LR: "Liberia", LS: "Lesotho",
@@ -50,14 +50,18 @@ export const COUNTRY_OPTIONS = Object.entries(COUNTRIES)
  */
 export function countryOptionsFor(locale: string): { code: string; name: string }[] {
   if (locale === "en") return COUNTRY_OPTIONS;
+  const tag = locale === "ar" ? "ar-u-nu-latn" : locale;
   let names: Intl.DisplayNames;
+  let short: Intl.DisplayNames;
   try {
-    names = new Intl.DisplayNames([locale === "ar" ? "ar-u-nu-latn" : locale], { type: "region", fallback: "none" });
+    names = new Intl.DisplayNames([tag], { type: "region", fallback: "none" });
+    // Only the short name is "Palestine"; the long one describes the territory.
+    short = new Intl.DisplayNames([tag], { type: "region", style: "short", fallback: "none" });
   } catch {
     return COUNTRY_OPTIONS;
   }
   const collator = new Intl.Collator(locale);
   return Object.entries(COUNTRIES)
-    .map(([code, english]) => ({ code, name: names.of(code) ?? english }))
+    .map(([code, english]) => ({ code, name: (code === "PS" ? short : names).of(code) ?? english }))
     .sort((a, b) => collator.compare(a.name, b.name));
 }

@@ -124,7 +124,9 @@ export const laboratories = [
  * `extra` lists the label fields a market adds to the common ones; `draft` templates have no
  * supplied artwork yet and must be checked with the importer.
  */
-export type MarketExtra = "category" | "frenchName" | "arabicName" | "productionDate" | "eacMark" | "foodType" | "gluten";
+export type MarketExtra = "category" | "frenchName" | "arabicName" | "productionDate" | "eacMark" | "foodType" | "gluten"
+  // Only in the label checker (label-countries.ts)
+  | "eac" | "plantNumber" | "vegetarian" | "maxPrice" | "halal" | "frontLabel" | "regNumber";
 export type Market = {
   code: string;
   region: "europe" | "americas" | "gulf" | "asia" | "oceania";
@@ -180,6 +182,58 @@ export const commonLabelFields = [
 ] as const;
 
 export const marketSlug = (code: string) => code.toLowerCase();
+
+/** The address of each country's export page, from its English name (/global-export/germany). */
+const EXPORT_SLUGS: Record<string, string> = {
+  FR: "france", DE: "germany", ES: "spain", IT: "italy", PT: "portugal", NL: "netherlands", BE: "belgium", AT: "austria",
+  GB: "united-kingdom", CH: "switzerland", TR: "turkiye", RU: "russia", US: "united-states", CA: "canada", BR: "brazil",
+  SA: "saudi-arabia", AE: "united-arab-emirates", KW: "kuwait", QA: "qatar", OM: "oman", BH: "bahrain",
+  JP: "japan", KR: "south-korea", TW: "taiwan", AU: "australia",
+};
+export const exportSlug = (code: string) => EXPORT_SLUGS[code] ?? marketSlug(code);
+export const marketByExportSlug = (slug: string) => markets.find((m) => exportSlug(m.code) === slug);
+
+/**
+ * The import note on each export page (copy.leads.country.imports) and the official page it was
+ * checked against. General information only: the team should recheck it each year.
+ */
+export type ImportNote = "eu" | "gb" | "ch" | "tr" | "ru" | "us" | "ca" | "br" | "gulf" | "jp" | "kr" | "tw" | "au";
+const IMPORT_SOURCES: Record<ImportNote, string | null> = {
+  eu: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006R1918",
+  gb: "https://www.gov.uk/guidance/summary-of-the-uk-tunisia-association-agreement",
+  ch: "https://www.blw.admin.ch/en/free-trade-agreements",
+  tr: null,
+  ru: "https://eec.eaeunion.org/comission/department/deptexreg/tr/",
+  us: "https://www.ams.usda.gov/rules-regulations/strengthening-organic-enforcement",
+  ca: "https://inspection.canada.ca/en/food-licences",
+  br: "https://www.gov.br/agricultura/pt-br",
+  gulf: "https://www.sfda.gov.sa/en/imported-food",
+  jp: "https://www.mhlw.go.jp/english/topics/importedfoods/index.html",
+  kr: "https://www.mfds.go.kr/eng/wpge/m_11/de011002l001.do",
+  tw: "https://www.fda.gov.tw/ENG/",
+  au: "https://www.agriculture.gov.au/biosecurity-trade/import/goods/food/type/plant-oil",
+};
+export function importNoteOf(market: Market): { key: ImportNote; source: string | null } {
+  const own: Partial<Record<string, ImportNote>> = { GB: "gb", CH: "ch", TR: "tr", RU: "ru", US: "us", CA: "ca", BR: "br", JP: "jp", KR: "kr", TW: "tw", AU: "au" };
+  const key = own[market.code] ?? (market.region === "gulf" ? "gulf" : "eu");
+  return { key, source: IMPORT_SOURCES[key] };
+}
+
+/**
+ * The harvest season of the yearly buyer report. Change it each autumn; while `ready` is false the
+ * page says the report is being prepared (the PDF itself is written and sent by the OLIVED team).
+ */
+export const harvestReport = { season: "2026/27", ready: false } as const;
+
+/**
+ * The trade fairs on the fair page. No dates or stand numbers here: the team confirms them to each
+ * buyer who books. To be confirmed by OLIVED management before the page is announced.
+ */
+export const tradeFairs = [
+  { key: "sial", name: "SIAL Paris", city: "paris", country: "FR", rhythm: "everyTwoYears", site: "https://www.sialparis.com/" },
+  { key: "anuga", name: "Anuga", city: "cologne", country: "DE", rhythm: "everyTwoYears", site: "https://www.anuga.com/" },
+  { key: "gulfood", name: "Gulfood", city: "dubai", country: "AE", rhythm: "everyYear", site: "https://www.gulfood.com/" },
+] as const;
 export const marketBySlug = (slug: string) => markets.find((m) => marketSlug(m.code) === slug);
 
 // --- Photography used on the section pages ----------------------------------------------------------

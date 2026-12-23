@@ -276,7 +276,6 @@ export function SiteSearch({ items, labels, suggested }: { items: SearchItem[]; 
           <path d="M20 20l-3.5-3.5" />
         </svg>
         <span className="search-toggle-label">{labels.button}</span>
-        <kbd className="search-toggle-kbd">Ctrl K</kbd>
       </button>
       {open && createPortal(dialog, document.body)}
     </>

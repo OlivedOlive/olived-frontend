@@ -23,7 +23,8 @@ import { fill } from "@/content/copy";
 import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { rich } from "@/i18n/rich";
-import { contactHref, getPageContext } from "@/lib/page-context";
+import { PrefillLink } from "@/components/forms/QuotePrefill";
+import { getPageContext } from "@/lib/page-context";
 import { linkName } from "@/lib/route-names";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -74,7 +75,8 @@ export default async function QualityPage() {
     { ...storing!, photo: tankSampling },
     { title: shipping.step, text: shipping.text, photo: exportPort },
   ];
-  const request = (document: string) => contactHref(href, { interest: "general", topic: fill(copy.contactTopics.document, { document }) });
+  // A document request fills in the subject of the form at the foot of this page.
+  const request = (document: string) => fill(copy.contactTopics.document, { document });
 
   return (
     <UxPage className="ux-company">
@@ -186,9 +188,9 @@ export default async function QualityPage() {
         </div>
         <p className="co-seals-note">
           {note}{" "}
-          <a href={request(docs.dossier.name)} className="co-ask">
+          <PrefillLink to="#request" prefill={{ subject: request(docs.dossier.name) }} className="co-ask">
             {copy.ui.requestDocument} <span aria-hidden="true">→</span>
-          </a>
+          </PrefillLink>
         </p>
       </section>
 
@@ -220,10 +222,10 @@ export default async function QualityPage() {
         </ul>
       </section>
 
-      {/* The backend knows the sources home, contact and bulk. */}
+      {/* A document request only; the backend knows the sources home, contact and bulk. */}
       <QuoteSection
         source="contact"
-        type="general"
+        only="general"
         topic={q.cta.title}
         id="request"
         n={5}
@@ -235,8 +237,13 @@ export default async function QualityPage() {
           <ul className="co-docs">
             {DOCUMENTS.map((key) => (
               <li key={key}>
-                <strong>{docs[key].name}</strong>
-                {docs[key].text}
+                {/* Choosing a document writes it in the subject of the form beside. */}
+                <PrefillLink to="#request" prefill={{ subject: request(docs[key].name) }}>
+                  <strong>
+                    {docs[key].name} <span aria-hidden="true">→</span>
+                  </strong>
+                  {docs[key].text}
+                </PrefillLink>
               </li>
             ))}
           </ul>

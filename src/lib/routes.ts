@@ -5,7 +5,8 @@
  *
  * The menu (lib/site.ts navItems) picks its pages from this tree.
  */
-import { grades, markets, marketSlug, signatures } from "@/content/catalog";
+import { exportSlug, grades, markets, marketSlug, signatures } from "@/content/catalog";
+import { guides } from "@/content/guides";
 
 /** Keys of copy.routes, for pages whose name and summary live in the site copy. */
 export type CopyRouteKey =
@@ -14,7 +15,12 @@ export type CopyRouteKey =
   | "bulkFormats" | "bulkBuying" | "bulkCalculator"
   | "packagedDistributors"
   | "solutions" | "globalExport" | "buyersImporters" | "buyersRetail" | "buyersFoodservice" | "buyersIndustry" | "buyersOrganic"
-  | "privateLabelHow" | "privateLabelPackaging" | "privateLabelStudio" | "privateLabelMarkets";
+  | "privateLabelHow" | "privateLabelPackaging" | "privateLabelStudio" | "privateLabelMarkets"
+  | "harvestReport" | "tradeFairs" | "newsletter"
+  | "buyersHotels" | "buyersCosmetics" | "sampleBox" | "guides" | "gradeChecker" | "glossary"
+  | "containerPlanner" | "labelChecker" | "logoPreview" | "packagingFinder" | "orderPlanner" | "importDuties"
+  | "tunisianOliveOil" | "certificateReader" | "questions"
+  | "landedCost" | "marketPrices" | "usaImport" | "quotas" | "bottling" | "organicLabel" | "lotCheck" | "packagingRules" | "purchaseSpec";
 
 /** Keys of common.nav in the dictionary: the menu pages. */
 export type NavKey = "home" | "maison" | "quality" | "bulk" | "packaged" | "privateLabel" | "contact";
@@ -24,7 +30,9 @@ export type RouteName =
   | { kind: "copy"; key: CopyRouteKey }
   | { kind: "grade"; key: (typeof grades)[number]["key"] }
   | { kind: "signature"; key: (typeof signatures)[number]["key"] }
-  | { kind: "market"; code: string };
+  | { kind: "market"; code: string }
+  | { kind: "exportMarket"; code: string }
+  | { kind: "guide"; key: (typeof guides)[number]["key"] };
 
 export type Route = {
   path: string;
@@ -49,6 +57,8 @@ export const routes: Route[] = [
   page("/bulk-olive-oil/formats", "/bulk-olive-oil", "bulkFormats"),
   page("/bulk-olive-oil/how-to-buy", "/bulk-olive-oil", "bulkBuying"),
   unlisted("/bulk-olive-oil/calculator", "/bulk-olive-oil", "bulkCalculator"),
+  page("/bulk-olive-oil/container-planner", "/bulk-olive-oil", "containerPlanner"),
+  page("/bulk-olive-oil/purchase-specification", "/bulk-olive-oil", "purchaseSpec"),
 
   nav("/packaged-products", "packaged", "/solutions"),
   ...signatures.map((s): Route => ({ path: `/packaged-products/${s.slug}`, parent: "/packaged-products", name: { kind: "signature", key: s.key }, listed: true })),
@@ -59,17 +69,35 @@ export const routes: Route[] = [
   page("/private-label/packaging", "/private-label", "privateLabelPackaging"),
   page("/private-label/label-design", "/private-label", "privateLabelStudio"),
   page("/private-label/markets", "/private-label", "privateLabelMarkets"),
+  page("/private-label/label-checker", "/private-label", "labelChecker"),
+  page("/private-label/logo-preview", "/private-label", "logoPreview"),
+  page("/private-label/bottle-at-origin", "/private-label", "bottling"),
+  page("/private-label/organic", "/private-label", "organicLabel"),
+  page("/private-label/eu-packaging-rules", "/private-label", "packagingRules"),
   ...markets.map((m): Route => ({
     path: `/private-label/markets/${marketSlug(m.code)}`, parent: "/private-label/markets", name: { kind: "market", code: m.code }, listed: false,
   })),
 
   page("/global-export", "/", "globalExport"),
+  ...markets.map((m): Route => ({
+    path: `/global-export/${exportSlug(m.code)}`, parent: "/global-export", name: { kind: "exportMarket", code: m.code }, listed: false,
+  })),
+  page("/trade-fairs", "/global-export", "tradeFairs"),
+  page("/harvest-report", "/global-export", "harvestReport"),
+  page("/newsletter", "/global-export", "newsletter"),
+  page("/global-export/import-duties", "/global-export", "importDuties"),
+  page("/global-export/duty-free-quotas", "/global-export", "quotas"),
+  page("/global-export/import-to-usa", "/global-export", "usaImport"),
+  page("/market-prices", "/global-export", "marketPrices"),
 
   nav("/quality", "quality"),
   page("/quality/certifications", "/quality", "qualityCertifications"),
   page("/quality/laboratory", "/quality", "qualityLaboratory"),
   page("/quality/traceability", "/quality", "qualityTraceability"),
   page("/quality/documents", "/quality", "qualityDocuments"),
+  page("/quality/grade-checker", "/quality", "gradeChecker"),
+  page("/quality/certificate-of-analysis", "/quality", "certificateReader"),
+  page("/quality/check-a-lot", "/quality", "lotCheck"),
   unlisted("/quality/trust-centre", "/quality", "qualityTrust"),
 
   unlisted("/buyers/importers", "/solutions", "buyersImporters"),
@@ -77,6 +105,18 @@ export const routes: Route[] = [
   unlisted("/buyers/foodservice", "/solutions", "buyersFoodservice"),
   unlisted("/buyers/food-manufacturers", "/solutions", "buyersIndustry"),
   unlisted("/buyers/organic", "/solutions", "buyersOrganic"),
+  unlisted("/buyers/hotels", "/solutions", "buyersHotels"),
+  unlisted("/buyers/cosmetics", "/solutions", "buyersCosmetics"),
+  page("/sample-box", "/solutions", "sampleBox"),
+  page("/solutions/packaging-finder", "/solutions", "packagingFinder"),
+  page("/solutions/order-planner", "/solutions", "orderPlanner"),
+  page("/solutions/landed-cost", "/solutions", "landedCost"),
+
+  page("/guides", "/", "guides"),
+  page("/glossary", "/guides", "glossary"),
+  page("/questions", "/guides", "questions"),
+  page("/tunisian-olive-oil", "/guides", "tunisianOliveOil"),
+  ...guides.map((g): Route => ({ path: `/guides/${g.slug}`, parent: "/guides", name: { kind: "guide", key: g.key }, listed: true })),
 
   nav("/maison", "maison"),
   page("/maison/history", "/maison", "maisonHistory"),

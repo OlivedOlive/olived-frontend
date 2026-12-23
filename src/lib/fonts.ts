@@ -1,29 +1,22 @@
-import { Manrope, Playfair_Display } from "next/font/google";
+import { Manrope, Mukta } from "next/font/google";
 
 /**
- * The site's two faces: Playfair Display for headings, Manrope for text. Both are variable fonts
- * with Latin, extended Latin and Cyrillic, so Russian and Turkish use them too. Only the two
- * upright Latin files are preloaded; the browser fetches the others (italic, extended Latin,
- * Cyrillic) when a page needs them, so they never hold back the first photo.
- * Playfair's default figures are old-style; globals.css asks for lining ones.
+ * The site's face: Mukta, for headings (bold) and text. It has Latin and extended Latin, so Turkish
+ * uses it too. No adjusted fallback: that is Arial under another name, whose Cyrillic and Arabic
+ * letters would come before the faces chosen for those languages in styles/theme.css.
  */
-export const serif = Playfair_Display({
+export const sans = Mukta({
   subsets: ["latin"],
-  variable: "--font-serif-face",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mukta",
   display: "swap",
+  adjustFontFallback: false,
 });
 
-/** The same family in italic: it has no name of its own in the CSS, loading its file is enough. */
-export const serifItalic = Playfair_Display({
-  subsets: ["latin"],
-  style: "italic",
-  variable: "--font-serif-italic-face",
+/** Russian: Mukta has no Cyrillic. Not preloaded, so only the Russian pages download it. */
+export const cyrillic = Manrope({
+  subsets: ["cyrillic"],
+  variable: "--font-manrope",
   display: "swap",
   preload: false,
-});
-
-export const sans = Manrope({
-  subsets: ["latin"],
-  variable: "--font-sans-face",
-  display: "swap",
 });

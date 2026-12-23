@@ -56,6 +56,7 @@ export default async function SolutionsPage() {
 
       <Section id="buyers" tone="cream" eyebrow={copy.buyers.eyebrow} title={copy.buyers.title} lead={copy.buyers.lead}>
         <Cards
+          columns={4}
           items={buyerSegments.map((x) => {
             const path = `/buyers/${x.slug}`;
             return { title: copy.routes[x.route].name, text: copy.routes[x.route].description, href: href(path), image: coverOf(path) };

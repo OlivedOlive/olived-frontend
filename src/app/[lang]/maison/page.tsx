@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { StaticImageData } from "next/image";
+import companyFilm from "@/assets/images/company-film.webp";
 import containerShip from "@/assets/images/site/container-ship.webp";
 import groveRows from "@/assets/images/company/grove-rows.webp";
 import groveRowsTunisia from "@/assets/images/story/grove-rows-tunisia.webp";
@@ -22,9 +23,9 @@ import Link from "next/link";
 import { QuoteSection } from "@/components/forms/QuoteSection";
 import { CompanyPhoto } from "@/components/site/CompanyPhoto";
 import { CountUp } from "@/components/site/CountUp";
+import { HeroVideo, type VideoSource } from "@/components/site/HeroVideo";
 import { Button, Heading, Tag, UxPage } from "@/components/site/ui";
 import { figures } from "@/content/catalog";
-import { coverOf } from "@/content/covers";
 import { rich } from "@/i18n/rich";
 import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -50,6 +51,14 @@ const storyPhotos = [harvestArchive, millTeam, olivesHands];
  * The company in four sections: key figures, groves and mill, story, and the request form.
  * The menu links to them by their ids (lib/site.ts navItems).
  */
+/** The film of the opening (public/videos): the large copy from 1281 px, WebM first where the browser plays it. */
+const FILM: VideoSource[] = [
+  { src: "/videos/company-1080.webm", type: "video/webm", media: "(min-width: 1281px)" },
+  { src: "/videos/company-1080.mp4", type: "video/mp4", media: "(min-width: 1281px)" },
+  { src: "/videos/company-720.webm", type: "video/webm" },
+  { src: "/videos/company-720.mp4", type: "video/mp4" },
+];
+
 export default async function CompanyPage() {
   const { t, copy, names, href, locale } = await getPageContext();
   const c = copy.company;
@@ -78,9 +87,11 @@ export default async function CompanyPage() {
 
   return (
     <UxPage className="ux-company">
-      <header className="ux-hero ux-hero-home">
+      <header className="ux-hero ux-hero-home ux-hero-full">
         <div className="co-hero">
-          <Image src={coverOf("/maison")} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
+          {/* The film's first frame shows at once and stays for visitors who get no film. */}
+          <Image src={companyFilm} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
+          <HeroVideo sources={FILM} poster={companyFilm.src} labels={{ pause: copy.ui.pauseFilm, play: copy.ui.playFilm }} />
           <div className="co-hero-words">
             <div>
               <h1 className="ux-eyebrow">{t.common.nav.maison}</h1>

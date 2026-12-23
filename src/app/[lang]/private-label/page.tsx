@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import millennialTrees from "@/assets/images/millennial-trees.jpg";
 import shotFront from "@/assets/images/private-label/studio-front.jpg";
 import shotProduct from "@/assets/images/private-label/studio-product.jpg";
 import shotProjects from "@/assets/images/private-label/studio-projects.jpg";
@@ -9,10 +8,11 @@ import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
 import { StudioShowcase } from "@/components/landing/StudioShowcase";
 import { StartPaths } from "@/components/site/StartPaths";
 import { SectionIndex } from "@/components/site/SectionIndex";
-import { Band, Button, Closing, Hero, PhotoBand, Tiles, UxPage } from "@/components/site/ui";
+import { Band, Button, Hero, PhotoBand, Tiles, UxPage } from "@/components/site/ui";
 import { markets, type Market } from "@/content/catalog";
 import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { QuoteSection } from "@/components/forms/QuoteSection";
 import { contactHref, getPageContext } from "@/lib/page-context";
 import { countryName } from "@/lib/route-names";
 
@@ -41,7 +41,8 @@ export default async function PrivateLabelPage() {
   const ctx = await getPageContext();
   const { locale, t, copy, href } = ctx;
   const p = t.privateLabel;
-  const quote = contactHref(href, { interest: "privateLabel" });
+  // The request form is at the foot of this page, for private label only.
+  const quote = "#quote";
   const collator = new Intl.Collator(locale);
 
   return (
@@ -141,14 +142,15 @@ export default async function PrivateLabelPage() {
 
       <SectionIndex path="/private-label" n={6} />
 
-      <Closing
-        image={millennialTrees}
+      <QuoteSection
+        source="contact"
+        only="privateLabel"
+        id="quote"
+        n={7}
+        tag={p.cta.quote}
         title={p.cta.title}
         text={p.cta.text}
-        actions={[
-          { href: quote, label: p.cta.quote },
-          { href: STUDIO_URL, label: p.cta.studio },
-        ]}
+        aside={<Button href={STUDIO_URL} label={p.cta.studio} variant="ghost-light" />}
       />
     </UxPage>
   );

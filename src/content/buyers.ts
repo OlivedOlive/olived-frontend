@@ -10,9 +10,11 @@ export const buyerSegments = [
   { slug: "foodservice", key: "foodservice", route: "buyersFoodservice", interest: "packaged", next: ["/packaged-products", "/private-label/packaging", "/bulk-olive-oil/how-to-buy", "/quality/laboratory"] },
   { slug: "food-manufacturers", key: "industry", route: "buyersIndustry", interest: "bulk", next: ["/bulk-olive-oil", "/bulk-olive-oil/calculator", "/quality/laboratory", "/quality/trust-centre"] },
   { slug: "organic", key: "organic", route: "buyersOrganic", interest: "bulk", next: ["/bulk-olive-oil/organic-extra-virgin", "/quality/certifications", "/private-label", "/packaged-products"] },
+  { slug: "hotels", key: "hotels", route: "buyersHotels", interest: "packaged", next: ["/packaged-products", "/private-label/packaging", "/sample-box", "/private-label"] },
+  { slug: "cosmetics", key: "cosmetics", route: "buyersCosmetics", interest: "bulk", next: ["/bulk-olive-oil", "/bulk-olive-oil/formats", "/quality/laboratory", "/guides/olive-oil-analysis"] },
 ] as const satisfies readonly {
   slug: string;
-  key: "importers" | "retail" | "foodservice" | "industry" | "organic";
+  key: "importers" | "retail" | "foodservice" | "industry" | "organic" | "hotels" | "cosmetics";
   route: CopyRouteKey;
   interest: "bulk" | "packaged" | "privateLabel" | "distributor";
   next: readonly string[];

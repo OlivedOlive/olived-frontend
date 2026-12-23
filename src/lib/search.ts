@@ -4,6 +4,7 @@ import { library, libraryHref } from "@/content/evidence";
 import { localizeHref, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { categoryLabels } from "./categories";
+import { glossaryLetter } from "./glossary";
 import { routeName } from "./route-names";
 import { routeAt, routes } from "./routes";
 
@@ -20,6 +21,30 @@ export type SearchItem = {
   keywords?: string;
   /** A file: opened as a download, not as a page. */
   file?: boolean;
+};
+
+/** Words buyers type for the buyer tools, not shown; the translated name and text find them too. */
+const TOOL_KEYWORDS: Record<string, string> = {
+  "/bulk-olive-oil/container-planner": "calculator how many pallets fit load loading 20ft 40ft hc container ibc drums flexitank weight tonnes litres",
+  "/private-label/label-checker": "label labelling rules requirements mandatory checklist country language legal",
+  "/private-label/logo-preview": "logo mockup 3d bottle preview brand design upload",
+  "/solutions/packaging-finder": "packaging pack format which bottle tin pet bulk choose recommend",
+  "/solutions/order-planner": "lead time timeline when order delivery date schedule weeks harvest season",
+  "/global-export/import-duties": "duty duties tariff customs tax import hs code 1509 taric eur.1",
+  "/tunisian-olive-oil": "tunisia statistics production exports figures harvest data usda sfax chemlali chetoui",
+  "/quality/certificate-of-analysis": "coa certificate analysis lab report acidity peroxide k232 k270 waxes read",
+  "/quality/grade-checker": "grade check acidity peroxide values analysis extra virgin calculator",
+  "/solutions/landed-cost": "landed cost calculator total price per kg litre bottle freight insurance duty fees margin import cif fob exw",
+  "/market-prices": "price prices market today per kg tunisia spain italy greece portugal morocco egypt argentina chile turkey croatia country countries import export eurostat chart trend jaen quotation",
+  "/global-export/import-to-usa": "usa united states america fda fsvp prior notice duty tariff nop organic import us",
+  "/global-export/duty-free-quotas": "quota quotas duty free tariff eu uk 56700 licence license 09.4032 05.4032 eur.1 zero duty",
+  "/private-label/bottle-at-origin": "bottling cost compare bulk bottled origin co-packing copacker cost per bottle",
+  "/private-label/organic": "organic bio private label own brand coi traces nop certified",
+  "/quality/check-a-lot": "lot batch number verify verification trace traceability fraud authenticity check",
+  "/private-label/eu-packaging-rules": "ppwr packaging regulation 2025/40 pfas declaration of conformity recycled recyclable eu",
+  "/bulk-olive-oil/purchase-specification": "purchase specification rfq tender request pdf template buying sheet",
+  "/questions": "faq questions answers help",
+  "/glossary": "glossary words terms meaning definition",
 };
 
 export type SearchLabels = Awaited<ReturnType<typeof getSiteCopy>>["ui"]["search"];
@@ -41,7 +66,21 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
     const { name, description } = routeName(route, names);
     const parent = route.parent && route.parent !== "/" ? routeAt(route.parent) : undefined;
     const where = parent ? routeName(parent, names).name : undefined;
-    items.push({ href: href(route.path), title: name, text: description, group: "pages", where, keywords: route.path.replaceAll("-", " ") });
+    const extra = TOOL_KEYWORDS[route.path];
+    items.push({ href: href(route.path), title: name, text: description, group: "pages", where, keywords: `${route.path.replaceAll("-", " ")}${extra ? ` ${extra}` : ""}` });
+  }
+
+  // The answers of the questions hub, each leading to its group.
+  const qaWhere = routeName(routeAt("/questions")!, names).name;
+  copy.questions.groups.forEach((g, gi) => {
+    for (const x of g.items) items.push({ href: `${href("/questions")}#group-${gi + 1}`, title: x.q, text: x.a, group: "questions", where: `${qaWhere} · ${g.title}` });
+  });
+
+  // The words of the glossary, each leading to its letter.
+  const glossaryWhere = routeName(routeAt("/glossary")!, names).name;
+  for (const x of copy.glossary.terms) {
+    const letter = glossaryLetter(x.term, locale);
+    items.push({ href: `${href("/glossary")}${letter ? `#letter-${letter}` : "#terms"}`, title: x.term, text: x.text, group: "questions", where: glossaryWhere, keywords: "meaning definition what is" });
   }
 
   // The sections of the home page.

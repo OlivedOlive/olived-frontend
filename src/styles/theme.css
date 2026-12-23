@@ -192,22 +192,22 @@
 
 /* ===================== JAPANESE, CHINESE, KOREAN & RUSSIAN ===================== */
 
-/* The site's Latin faces have no CJK or Cyrillic letters: use the system's best faces for them. */
+/* Mukta has no CJK or Cyrillic letters: the system's best faces for CJK, Manrope for Russian. */
 html[lang="ja"] {
-  --font-display: var(--font-serif-face), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-  --font-body: var(--font-sans-face), "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+  --font-display: var(--font-mukta), "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+  --font-body: var(--font-mukta), "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
 }
 html[lang="zh-Hant"] {
-  --font-display: var(--font-serif-face), "Songti TC", "PMingLiU", "Noto Serif TC", serif;
-  --font-body: var(--font-sans-face), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  --font-display: var(--font-mukta), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  --font-body: var(--font-mukta), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
 }
 html[lang="ko"] {
-  --font-display: var(--font-serif-face), "AppleMyungjo", "Batang", "Noto Serif KR", serif;
-  --font-body: var(--font-sans-face), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-display: var(--font-mukta), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-body: var(--font-mukta), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
 }
 html[lang="ru"] {
-  --font-display: var(--font-serif-face), Georgia, "Times New Roman", serif;
-  --font-body: var(--font-sans-face), "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-manrope), "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-manrope), "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 /* CJK has no italics or letter spacing, and needs more line height */
 html:is([lang="ja"], [lang="zh-Hant"], [lang="ko"]) body,
@@ -226,8 +226,8 @@ html:is([lang="de"], [lang="ru"]) :is(h1, h2, h3, .hero-title, .mn-hero-title, .
 /* ===================== ARABIC & RIGHT-TO-LEFT ===================== */
 
 html[lang="ar"] {
-  --font-display: var(--font-amiri), "Amiri", Georgia, serif;
-  --font-body: var(--font-plex-arabic), "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: var(--font-plex-arabic), var(--font-mukta), system-ui, sans-serif;
+  --font-body: var(--font-plex-arabic), var(--font-mukta), system-ui, sans-serif;
 }
 /* Letter-spacing breaks the joins between Arabic letters */
 html[lang="ar"] body,
