@@ -11,11 +11,13 @@ import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { fmt, rich } from "@/lib/studio/i18n/format";
 import { digits, useLinkedCode } from "@/lib/studio/linked-code";
 import { postJson } from "@/lib/studio/post";
+import { useSubmitType } from "@/lib/use-ready";
 
 const RESEND_SECONDS = 60;
 
 /** Forgotten password: ask for a code by email, then set a new password with it. */
 export function ForgotPasswordForm() {
+  const submitType = useSubmitType();
   const params = useSearchParams();
   const { m } = useStudioI18n();
   const t = m.forgot;
@@ -120,7 +122,7 @@ export function ForgotPasswordForm() {
                   {fields.email && <span className="studio-auth-error">{fields.email}</span>}
                 </label>
                 {error && <p role="alert" className="studio-auth-alert">{error}</p>}
-                <button type="submit" className="studio-cta studio-auth-submit" disabled={busy}>
+                <button type={submitType} className="studio-cta studio-auth-submit" disabled={busy}>
                   {busy ? <><span className="studio-spinner" aria-hidden="true" />{t.sendBusy}</> : <>{t.send} <span className="studio-arrow" aria-hidden="true">→</span></>}
                 </button>
               </form>
@@ -160,7 +162,7 @@ export function ForgotPasswordForm() {
                     : confirm && <span className="studio-auth-hint" data-ok={confirm === password}>{confirm === password ? m.common.same : m.common.notSame}</span>}
                 </label>
                 {error && <p role="alert" className="studio-auth-alert">{error}</p>}
-                <button type="submit" className="studio-cta studio-auth-submit" disabled={busy || code.length !== 6}>
+                <button type={submitType} className="studio-cta studio-auth-submit" disabled={busy || code.length !== 6}>
                   {busy ? <><span className="studio-spinner" aria-hidden="true" />{m.common.saving}</> : <>{t.submit} <span className="studio-arrow" aria-hidden="true">→</span></>}
                 </button>
               </form>

@@ -10,6 +10,7 @@ import { afterLogin } from "@/lib/studio/after-login";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import type { Messages } from "@/lib/studio/i18n/messages/en";
 import { postJson } from "@/lib/studio/post";
+import { useSubmitType } from "@/lib/use-ready";
 
 type Input = { name: string; label: string; type: string; autoComplete: string; placeholder: string; hint?: string };
 
@@ -33,6 +34,7 @@ const never = () => () => {};
 const useTo = () => useSyncExternalStore(never, () => new URLSearchParams(window.location.search).get("to"), () => null);
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
+  const submitType = useSubmitType();
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -122,7 +124,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               );
             })}
             {error && <p role="alert" className="studio-auth-alert">{error}</p>}
-            <button type="submit" className="studio-cta studio-auth-submit" disabled={busy}>
+            <button type={submitType} className="studio-cta studio-auth-submit" disabled={busy}>
               {busy ? <><span className="studio-spinner" aria-hidden="true" />{copy.busy}</> : <>{copy.submit} <span className="studio-arrow" aria-hidden="true">→</span></>}
             </button>
           </form>

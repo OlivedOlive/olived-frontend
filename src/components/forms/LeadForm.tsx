@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import type { SiteCopy } from "@/content/copy";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { newRequestId, submitEnquiry, validateEnquiry, type EnquiryPayload, type FieldErrors } from "@/lib/enquiry";
+import { useSubmitType } from "@/lib/use-ready";
 
 type FormText = Dictionary["form"];
 type LeadText = SiteCopy["leads"]["form"];
@@ -41,6 +42,7 @@ export function LeadForm({
   callErrors?: { time: string; phone: string };
   children?: ReactNode;
 }) {
+  const submitType = useSubmitType();
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
   const [errors, setErrors] = useState<Errors>({});
@@ -177,7 +179,7 @@ export function LeadForm({
       {/* Left empty by people; bots fill it. */}
       <input type="text" name="hp_ref_x7" tabIndex={-1} autoComplete="off" aria-hidden="true" className="ux-sample-trap" />
       <div className="ux-sample-actions">
-        <button type="submit" className="ux-button ux-button-primary" disabled={status.kind === "sending"}>
+        <button type={submitType} className="ux-button ux-button-primary" disabled={status.kind === "sending"}>
           {status.kind === "sending" ? t.sending : submit} <span aria-hidden="true">→</span>
         </button>
         <p className="ux-lead-privacy">{l.privacy}</p>

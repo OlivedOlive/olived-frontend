@@ -2897,3 +2897,23 @@ html[data-theme="dark"] .ux .tender-form input[type="date"] { color-scheme: dark
 @media (max-width: 700px) { .kit-photos li:nth-child(n) { grid-column: span 30; } .kit-photos li:nth-child(n+11) { grid-column: 1 / -1; } .kit-photos li:nth-child(11) .kit-photo { aspect-ratio: 4 / 3; } .kit-texts { grid-template-columns: minmax(0, 1fr); } }
 #contains .fact-points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { #contains .fact-points { grid-template-columns: minmax(0, 1fr); } }
+/* ----- Scroll movement (with ScrollMotion.tsx) ----- */
+/* Photos settle into their frame as they come up, and the opening stays a little behind when the page leaves it.
+   The browser moves them by itself, without JavaScript. Frames clip instead of hide: a hidden frame would be the one watched. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ux :is(.co-photo, .ux-tile-media:not(.ux-tile-stage), .ux-feature-media, .ux-photo-media, .ux-start-shot) { overflow: clip; }
+    .ux :is(.co-photo, .ux-tile-media:not(.ux-tile-stage), .ux-feature-media, .ux-photo-media, .ux-start-shot) > img {
+      animation: photo-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+    .co-hero > :is(img, video) { animation: hero-behind linear both; animation-timeline: scroll(root block); animation-range: 0 100vh; }
+    @media (min-width: 901px) {
+      .co-hero-words { animation: words-leave linear both; animation-timeline: scroll(root block); animation-range: 38vh 95vh; }
+    }
+  }
+}
+@keyframes photo-settle { from { scale: 1.16; } to { scale: 1; } }
+@keyframes hero-behind { to { translate: 0 14%; } }
+@keyframes words-leave { to { opacity: 0.1; translate: 0 -48px; } }

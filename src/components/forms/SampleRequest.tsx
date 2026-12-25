@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { newRequestId, submitEnquiry, validateEnquiry, type EnquiryPayload, type FieldErrors } from "@/lib/enquiry";
+import { useSubmitType } from "@/lib/use-ready";
 
 type FormText = Dictionary["form"];
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; mailed: boolean } | { kind: "error"; message: string };
@@ -25,6 +26,7 @@ export function SampleRequest({
   response: string;
   labels: { quantity: string; quantityPlaceholder: string; submit: string };
 }) {
+  const submitType = useSubmitType();
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -121,7 +123,7 @@ export function SampleRequest({
       {/* Left empty by people; bots fill it. */}
       <input type="text" name="hp_ref_x7" tabIndex={-1} autoComplete="off" aria-hidden="true" className="ux-sample-trap" />
       <div className="ux-sample-actions">
-        <button type="submit" className="ux-button ux-button-primary" disabled={status.kind === "sending"}>
+        <button type={submitType} className="ux-button ux-button-primary" disabled={status.kind === "sending"}>
           {status.kind === "sending" ? t.sending : labels.submit} <span aria-hidden="true">→</span>
         </button>
         {status.kind === "error" && (

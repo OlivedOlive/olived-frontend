@@ -5,6 +5,7 @@ import { Choices } from "@/components/site/ContainerPlanner";
 import type { SiteCopy } from "@/content/copy";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { askAlert, askStopLink, confirmAlert, stopAlert, type AlertDirection } from "@/lib/price-alerts";
+import { useSubmitType } from "@/lib/use-ready";
 
 const LIMITS = ["3", "5", "10"] as const;
 const onHash = (run: () => void) => {
@@ -17,6 +18,7 @@ const onHash = (run: () => void) => {
  * click, because mail programs open links by themselves to check them.
  */
 export function PriceAlertForm({ l, t, locale }: { l: SiteCopy["priceAlert"]; t: Dictionary["form"]; locale: string }) {
+  const submitType = useSubmitType();
   const id = useId();
   const hash = useSyncExternalStore(onHash, () => window.location.hash, () => "");
   const link = /^#(confirm|stop)=([\w-]{43})$/.exec(hash);
@@ -101,7 +103,7 @@ export function PriceAlertForm({ l, t, locale }: { l: SiteCopy["priceAlert"]; t:
       {/* Left empty by people; bots fill it. */}
       <input type="text" name="hp_ref_x7" tabIndex={-1} autoComplete="off" aria-hidden="true" className="ux-sample-trap" />
       <div className="ux-sample-actions">
-        <button type="submit" className="ux-button ux-button-primary" disabled={busy}>
+        <button type={submitType} className="ux-button ux-button-primary" disabled={busy}>
           {busy ? t.sending : l.submit} <span aria-hidden="true">→</span>
         </button>
         <button type="button" className="ux-button ux-button-secondary" disabled={busy} onClick={() => send()}>
