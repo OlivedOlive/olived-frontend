@@ -5,6 +5,7 @@ import { MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { getPageContext } from "@/lib/page-context";
 import { linkName, routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
+import { listedPages } from "@/lib/site-pages";
 import { footerItems, navItems, orzetaSite, site } from "@/lib/site";
 import { CopyrightYear } from "./CopyrightYear";
 
@@ -15,6 +16,7 @@ const FOOTER_SECTIONS = ["/solutions", "/global-export", "/quality", "/maison"];
 // (the static site linked them to "#"). Add them here once real URLs are available.
 export async function Footer() {
   const { t, names, href } = await getPageContext();
+  const listed = await listedPages();
 
   return (
     <footer className="site-footer">
@@ -27,7 +29,7 @@ export async function Footer() {
             <p className="footer-brand-desc">{t.footer.tagline}</p>
           </div>
 
-          {FOOTER_SECTIONS.map((path) => {
+          {FOOTER_SECTIONS.filter(listed).map((path) => {
             const section = routeAt(path)!;
             const item = [...footerItems, ...navItems].find((i) => i.href === path)!;
             return (
@@ -36,7 +38,7 @@ export async function Footer() {
                   <Link href={href(path)}>{routeName(section, names).name}</Link>
                 </h2>
                 <div className="footer-links">
-                  {[...item.links, ...item.tools].map((p) => (
+                  {[...item.links, ...item.tools].filter(listed).map((p) => (
                     <Link key={p} href={href(p)}>{linkName(p, names).name}</Link>
                   ))}
                   {path === "/solutions" && (

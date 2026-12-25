@@ -1,6 +1,7 @@
 import { getPageContext } from "@/lib/page-context";
 import { routeName } from "@/lib/route-names";
 import { childrenOf, routeAt } from "@/lib/routes";
+import { listedPages } from "@/lib/site-pages";
 import { tileFor } from "./tile-for";
 import { Band, Tiles } from "./ui";
 
@@ -12,7 +13,8 @@ export async function SectionIndex({ path, n, title }: { path: string; n?: numbe
   const ctx = await getPageContext();
   const { copy, names } = ctx;
   const route = routeAt(path);
-  const pages = childrenOf(path);
+  const listed = await listedPages();
+  const pages = childrenOf(path).filter((r) => listed(r.path));
   if (!route || pages.length === 0) return null;
 
   return (

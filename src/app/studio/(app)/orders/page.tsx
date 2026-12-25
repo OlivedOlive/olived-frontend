@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/studio/Loading";
+import { StudioGate } from "@/components/studio/StudioGate";
 import { ConfirmEmail, RequestCard } from "@/components/studio/work/MyRequests";
 import { OrderCard } from "@/components/studio/work/Orders";
 import { localizeHref } from "@/i18n/config";
@@ -21,6 +22,7 @@ export default async function OrdersPage() {
   const { m, locale } = await getStudioI18n();
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6">
+      <Suspense><StudioGate page="/studio/orders" /></Suspense>
       <div className="wk-mine-head">
         <div>
           <h1 className="text-5xl">{m.work.ordersNav}</h1>

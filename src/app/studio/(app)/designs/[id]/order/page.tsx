@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LabelThumb } from "@/components/studio/LabelThumb";
 import { Loading } from "@/components/studio/Loading";
+import { StudioGate } from "@/components/studio/StudioGate";
 import { OrderCard, OrderForm } from "@/components/studio/work/Orders";
 import { apiGet } from "@/lib/studio/api";
 import { countryOptionsFor } from "@/lib/studio/countries";
@@ -23,6 +24,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const { m } = await getStudioI18n();
   return (
     <Suspense fallback={<Loading label={m.common.loading} lines={4} />}>
+      <StudioGate page="/studio/orders" />
       <Order params={params} searchParams={searchParams} />
     </Suspense>
   );

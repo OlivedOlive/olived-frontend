@@ -5,12 +5,14 @@ import t from "@/i18n/dictionaries/en";
 import { countryName, routeName } from "@/lib/route-names";
 import { childrenOf, routeAt } from "@/lib/routes";
 import { orzetaSite, site } from "@/lib/site";
+import { listedPages } from "@/lib/site-pages";
 
 /**
  * /llms.txt: a plain-text guide to the site for AI assistants (llmstxt.org), in English, built
  * from the same route tree and catalogue as the pages, so it can never disagree with them.
  */
-export function GET() {
+export async function GET() {
+  const listed = await listedPages();
   const names = { t, copy, locale: "en" as const };
   const url = (path: string) => `${site.url}${localizeHref("en", path)}`;
   const line = (path: string) => {
@@ -18,7 +20,8 @@ export function GET() {
     const { name, description } = routeName(r, names);
     return `- [${name}](${url(path)}): ${description}`;
   };
-  const section = (path: string) => [`## ${routeName(routeAt(path)!, names).name}`, "", line(path), ...childrenOf(path).map((r) => line(r.path)), ""];
+  const under = (path: string) => childrenOf(path).filter((r) => listed(r.path)).map((r) => line(r.path));
+  const section = (path: string) => (listed(path) ? [`## ${routeName(routeAt(path)!, names).name}`, "", line(path), ...under(path), ""] : []);
 
   const body = [
     `# ${site.name}`,
@@ -52,7 +55,7 @@ export function GET() {
     "## Contact",
     "",
     line("/contact"),
-    ...childrenOf("/contact").map((r) => line(r.path)),
+    ...under("/contact"),
     "",
     "## Languages",
     "",

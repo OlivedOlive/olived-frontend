@@ -8,6 +8,7 @@ import { coverOf } from "@/content/covers";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
 import { routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
+import { listedPages } from "@/lib/site-pages";
 
 const PATH = "/solutions/packaging-finder";
 const photo = (id: string) => bulkFormats.find((f) => f.id === id)!.photo;
@@ -40,13 +41,14 @@ export default async function PackagingFinderPage() {
     industry: copy.routes.buyersIndustry.name,
     cosmetics: copy.routes.buyersCosmetics.name,
   };
+  const listed = await listedPages();
   const targets = Object.fromEntries(
     Object.entries(SUGGESTIONS).map(([key, s]) => [
       key,
       {
         photo: s.photo,
         quote: contactHref(href, { interest: s.interest, topic: fill(copy.contactTopics.quote, { product: c.results[key as FinderResult].title }) }),
-        links: s.pages.map((p) => ({ href: href(p), name: routeName(routeAt(p)!, names).name })),
+        links: s.pages.filter(listed).map((p) => ({ href: href(p), name: routeName(routeAt(p)!, names).name })),
       },
     ]),
   ) as Record<FinderResult, FinderTarget>;

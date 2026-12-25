@@ -2,6 +2,7 @@ import { AdminDeleteAction } from "@/components/studio/AdminDeleteAction";
 import { ShowMore, shownCount } from "@/components/studio/ShowMore";
 import { StatusBadge } from "@/components/studio/StatusBadge";
 import { apiGet } from "@/lib/studio/api";
+import { isAdminRole } from "@/lib/studio/staff-role";
 import type { DesignStatus, Role } from "@/lib/studio/types";
 
 type AdminUser = {
@@ -31,7 +32,7 @@ export async function AdminUsers({ searchParams }: { searchParams: Promise<Query
 }
 
 function UserCard({ user }: { user: AdminUser }) {
-  const staff = user.memberships.some(({ role }) => role === "OLIVED_ADMIN" || role === "OLIVED_REVIEWER");
+  const staff = user.memberships.some(({ role }) => isAdminRole(role) || role === "OLIVED_REVIEWER");
   const linked = Object.values(user._count).some(Boolean);
   return (
     <details className="card">
@@ -46,7 +47,7 @@ function UserCard({ user }: { user: AdminUser }) {
           <ul className="grid gap-2">
             {user.designsCreated.map((design) => (
               <li key={design.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sand p-3 text-sm">
-                <a href={"#design-" + design.id} className="underline">{design.name} · {design.market.name}</a>
+                <a href={`/studio/admin/designs/${design.id}`} className="underline">{design.name} · {design.market.name}</a>
                 <StatusBadge status={design.status} />
               </li>
             ))}

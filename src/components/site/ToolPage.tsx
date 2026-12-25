@@ -6,6 +6,7 @@ import { localizeHref } from "@/i18n/config";
 import type { PageContext } from "@/lib/page-context";
 import { routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
+import { listedPages } from "@/lib/site-pages";
 import { site } from "@/lib/site";
 
 /**
@@ -85,10 +86,11 @@ export function NextPages({ ctx, pages, n }: { ctx: PageContext; pages: readonly
 }
 
 /** Pages as a plain list: the name, the summary and an arrow. */
-export function PageLinks({ ctx: { href, names }, pages }: { ctx: PageContext; pages: readonly string[] }) {
+export async function PageLinks({ ctx: { href, names }, pages }: { ctx: PageContext; pages: readonly string[] }) {
+  const listed = await listedPages();
   return (
     <LinkList
-      items={pages.map((p) => {
+      items={pages.filter(listed).map((p) => {
         const r = routeName(routeAt(p)!, names);
         return { title: r.name, text: r.description, href: href(p) };
       })}

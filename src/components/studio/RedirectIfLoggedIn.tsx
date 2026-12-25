@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { afterLogin } from "@/lib/studio/after-login";
 import { getMe } from "@/lib/studio/api";
+import { homeOf } from "@/lib/studio/staff-role";
 
 /**
  * Sends someone who is already logged in straight to their designs, so "Get Started" and the
@@ -9,6 +10,6 @@ import { getMe } from "@/lib/studio/api";
  */
 export async function RedirectIfLoggedIn({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await getMe();
-  if (me) redirect(me.role === "OLIVED_ADMIN" ? "/studio/admin" : afterLogin((await searchParams)?.to) ?? "/studio/designs");
+  if (me) redirect(homeOf(me.role) ?? afterLogin((await searchParams)?.to) ?? "/studio/designs");
   return null;
 }

@@ -21,6 +21,7 @@ import { alternates, localizeHref } from "@/i18n/config";
 import { contactHref, getPageContext } from "@/lib/page-context";
 import { countryName, exportTitle, languageName, routeName, withArticle } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
+import { listedPages } from "@/lib/site-pages";
 import { openGraphDefaults } from "@/lib/site";
 
 const OFFERS = ["/bulk-olive-oil", "/packaged-products", "/private-label"] as const;
@@ -71,6 +72,7 @@ export default async function ExportCountryPage({ params }: PageProps<"/[lang]/g
   if (!market) notFound();
 
   const ctx = await getPageContext();
+  const listed = await listedPages();
   const { t, copy, href, locale, names } = ctx;
   const c = copy.leads.country;
   const name = countryName(market.code, locale);
@@ -107,7 +109,7 @@ export default async function ExportCountryPage({ params }: PageProps<"/[lang]/g
           <p className="co-lead">{c.packaged}</p>
         </div>
         <ul className="co-cards co-making co-three">
-          {OFFERS.map((path) => {
+          {OFFERS.filter(listed).map((path) => {
             const r = routeName(routeAt(path)!, names);
             return (
               <li key={path}>
@@ -195,7 +197,7 @@ export default async function ExportCountryPage({ params }: PageProps<"/[lang]/g
             <p className="co-text co-small-note">{c.checked}</p>
             {(guide || note.source) && (
               <div className="ux-actions">
-                {guide && <Button href={href(guide)} label={routeName(routeAt(guide)!, names).name} />}
+                {guide && listed(guide) && <Button href={href(guide)} label={routeName(routeAt(guide)!, names).name} />}
                 {note.source && <Button href={note.source} label={copy.ui.officialSource} variant="ghost" external />}
               </div>
             )}

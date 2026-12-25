@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DesignCardActions } from "@/components/studio/DesignCardActions";
@@ -46,7 +47,8 @@ export default async function DesignsPage() {
 async function DesignList() {
   // "Updated 3 days ago" depends on today's date, so this list is rendered when the page is opened.
   await connection();
-  const [{ user }, { designs }, { locale, m }] = await Promise.all([apiGet<Me>("/auth/me"), apiGet<{ designs: Project[] }>("/designs"), getStudioI18n()]);
+  const [{ user, role }, { designs }, { locale, m }] = await Promise.all([apiGet<Me>("/auth/me"), apiGet<{ designs: Project[] }>("/designs"), getStudioI18n()]);
+  if (role === "OLIVED_DIRECTOR") redirect("/studio/director");
   const t = m.designs;
   const count = (status: DesignStatus) => designs.filter((d) => d.status === status).length;
 

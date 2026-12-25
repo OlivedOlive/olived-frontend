@@ -8,6 +8,7 @@ import { documentsIn, libraryHref } from "@/content/evidence";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
 import { countryName, routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
+import { listedPages } from "@/lib/site-pages";
 import Link from "next/link";
 
 /** The buyer-lead pages, shown at the end of the export page. */
@@ -25,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Export: what OLIVED ships, how, on which terms and with which documents. */
 export default async function GlobalExportPage() {
   const ctx = await getPageContext();
+  const listed = await listedPages();
   const { t, copy, href, locale, names } = ctx;
   const c = copy.leads.country;
   const countries = markets
@@ -83,7 +85,7 @@ export default async function GlobalExportPage() {
           ))}
         </ul>
         <div className="ux-actions">
-          {GUIDES.map((path) => (
+          {GUIDES.filter(listed).map((path) => (
             <Button key={path} href={href(path)} label={routeName(routeAt(path)!, names).name} variant="ghost" />
           ))}
         </div>
@@ -95,7 +97,7 @@ export default async function GlobalExportPage() {
 
       <Section id="meet" tone="cream">
         <Cards
-          items={LEADS.map((path) => {
+          items={LEADS.filter(listed).map((path) => {
             const r = routeName(routeAt(path)!, names);
             return { title: r.name, text: r.description, href: href(path) };
           })}

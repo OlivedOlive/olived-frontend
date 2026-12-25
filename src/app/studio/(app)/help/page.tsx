@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Loading } from "@/components/studio/Loading";
+import { StudioGate } from "@/components/studio/StudioGate";
 import { SupportForm } from "@/components/studio/SupportForm";
 import { apiGet } from "@/lib/studio/api";
 import { HELP } from "@/lib/studio/i18n/help";
@@ -54,6 +55,7 @@ export default async function HelpPage() {
   const steps = h.steps;
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-5">
+      <Suspense><StudioGate page="/studio/help" /></Suspense>
       <div className="help-hero">
         <p className="ws-section-title">{h.kicker}</p>
         <h1 className="text-5xl">{h.title}</h1>

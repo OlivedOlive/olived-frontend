@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { KeepSession } from "@/components/studio/KeepSession";
 import { LanguageSwitcher } from "@/components/studio/LanguageSwitcher";
+import { ClosedStudioLinks } from "@/components/studio/StudioGate";
 import { LogoutButton } from "@/components/studio/LogoutButton";
 import { NotificationBell } from "@/components/studio/NotificationBell";
 import { StudioMark } from "@/components/studio/StudioMark";
@@ -10,7 +11,7 @@ import { localizeHref } from "@/i18n/config";
 import { apiGet } from "@/lib/studio/api";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 import type { Messages } from "@/lib/studio/i18n/messages/en";
-import { staffRole } from "@/lib/studio/staff-role";
+import { isAdminRole, staffRole } from "@/lib/studio/staff-role";
 import type { Me } from "@/lib/studio/types";
 
 const designsItem = (m: Messages): NavItem => ({ href: "/studio/designs", label: m.frame.designs, icon: "designs" });
@@ -54,6 +55,9 @@ export default async function StudioLayout({ children }: { children: React.React
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
+      <Suspense>
+        <ClosedStudioLinks />
+      </Suspense>
       <KeepSession />
     </div>
   );
@@ -63,12 +67,14 @@ export default async function StudioLayout({ children }: { children: React.React
 // components below share a single /auth/me request.
 async function Navigation() {
   const [me, { m }] = await Promise.all([apiGet<Me>("/auth/me"), getStudioI18n()]);
-  const items = [designsItem(m)];
+  // The director manages the Studio and makes no designs.
+  const items: NavItem[] = me.role === "OLIVED_DIRECTOR" ? [{ href: "/studio/director", label: "Director", icon: "director" }] : [designsItem(m)];
   if (me.role === "CLIENT_ADMIN" || me.role === "CLIENT_MEMBER") items.push({ href: "/studio/orders", label: m.work.ordersNav, icon: "orders" });
   if (me.role === "OLIVED_REVIEWER") items.push({ href: "/studio/review", label: m.frame.review, icon: "review" });
-  if (me.role === "OLIVED_ADMIN") {
+  if (isAdminRole(me.role)) {
     items.push({ href: "/studio/admin", label: m.frame.admin, icon: "admin" });
     items.push({ href: "/studio/admin/orders", label: m.work.adminOrders, icon: "orders" });
+    if (me.closed.includes("admin:orders")) items.pop();
   }
   items.push(helpItem(m));
   return <StudioNav label={m.frame.nav} items={items} />;

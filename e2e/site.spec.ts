@@ -964,9 +964,14 @@ test("shop price: from the cost to the shelf, and back", async ({ page }) => {
   await page.goto("/en/solutions/shop-price");
   const box = page.locator(".tool-landed");
   const typed = box.locator('.calc-fields input[type="text"]');
-  for (const [i, value] of ["4", "20", "50", "10"].entries()) await typed.nth(i).fill(value);
-  // 4 / 0.8 = 5 to the shop, / 0.5 = 10 without VAT, 11 on the shelf.
-  await expect(box.locator(".calc-result strong").nth(0)).toHaveText("€5.00");
+  // 4 / 0.8 = 5 to the shop, / 0.5 = 10 without VAT, 11 on the shelf. Typed again if the page was not ready yet.
+  await expect(async () => {
+    for (const [i, value] of ["4", "20", "50", "10"].entries()) {
+      await typed.nth(i).fill("");
+      await typed.nth(i).fill(value);
+    }
+    await expect(box.locator(".calc-result strong").nth(0)).toHaveText("€5.00", { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await expect(box.locator(".calc-result strong").nth(1)).toHaveText("€10.00");
   await expect(box.locator(".calc-result strong").nth(2)).toHaveText("€11.00");
   await box.locator('label:has(input[value="cost"])').first().click();

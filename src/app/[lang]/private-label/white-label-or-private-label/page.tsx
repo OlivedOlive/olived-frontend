@@ -5,6 +5,7 @@ import { NextPages, ToolPage } from "@/components/site/ToolPage";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
 import { routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
+import { listedPages } from "@/lib/site-pages";
 
 const PATH = "/private-label/white-label-or-private-label";
 const PAGES: Record<LabelResult, string[]> = {
@@ -23,7 +24,8 @@ export default async function LabelChoicePage() {
   const { copy, href, names } = ctx;
   const c = copy.labelChoice;
   const eyebrow = copy.orderPlanner.eyebrow;
-  const links = Object.fromEntries(Object.entries(PAGES).map(([k, pages]) => [k, pages.map((p) => ({ href: href(p), name: routeName(routeAt(p)!, names).name }))])) as Record<LabelResult, { href: string; name: string }[]>;
+  const listed = await listedPages();
+  const links = Object.fromEntries(Object.entries(PAGES).map(([k, pages]) => [k, pages.filter(listed).map((p) => ({ href: href(p), name: routeName(routeAt(p)!, names).name }))])) as Record<LabelResult, { href: string; name: string }[]>;
   return (
     <ToolPage ctx={ctx} path={PATH} block={{ ...c, eyebrow }} anchor={{ href: "#questions", label: c.questionsTitle }} app>
       <InfoSection id="compare" n={1} eyebrow={eyebrow} title={c.compareTitle}>

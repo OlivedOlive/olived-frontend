@@ -7,6 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { linkName, routeName } from "./route-names";
 import { routeAt } from "./routes";
 import { navItems } from "./site";
+import { listedPages } from "./site-pages";
 
 export type MenuLink = { path: string; href: string; name: string; text: string; image: StaticImageData };
 export type Menu = { overview: { href: string; name: string; label: string; text: string }; links: MenuLink[]; tools: MenuLink[] };
@@ -24,16 +25,17 @@ export async function buildMenus(locale: Locale, t: Dictionary): Promise<Menus> 
   const href = (path: string) => localizeHref(locale, path);
   const menus: Menus = {};
   const lines = menuLines[locale];
+  const listed = await listedPages();
   const link = (path: MenuPath): MenuLink => ({ path, href: href(path), name: linkName(path, names).name, text: lines[path], image: coverOf(path) });
 
   for (const item of navItems) {
     const route = routeAt(item.href);
-    if (!route || item.href === "/contact") continue;
+    if (!route || item.href === "/contact" || !listed(item.href)) continue;
     const section = routeName(route, names);
     menus[item.href] = {
       overview: { href: href(route.path), name: section.name, label: copy.ui.overview, text: lines[item.href] },
-      links: item.links.map(link),
-      tools: item.tools.map(link),
+      links: item.links.filter(listed).map(link),
+      tools: item.tools.filter(listed).map(link),
     };
   }
   return menus;

@@ -3,12 +3,13 @@ import { commercial } from "@/content/commercial";
 import { fill, getSiteCopy } from "@/content/copy";
 import { library, libraryHref } from "@/content/evidence";
 import { orzetaPacks } from "@/content/orzeta-packs";
-import { localizeHref, type Locale } from "@/i18n/config";
+import { localizeHref, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { categoryLabels } from "./categories";
 import { glossaryLetter } from "./glossary";
 import { routeName } from "./route-names";
 import { routeAt, routes } from "./routes";
+import { listedPages } from "./site-pages";
 
 export type SearchGroup = "pages" | "sections" | "downloads" | "questions" | "actions";
 
@@ -171,5 +172,6 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
   items.push({ href: contact({ interest: "general" }), title: categories.general, text: b.form.generalText, group: "actions", keywords: "question contact" });
   items.push({ href: contact({ interest: "sample" }), title: categories.sample, text: copy.commercial.sampleLead, group: "actions", keywords: "sample samples test" });
 
-  return items;
+  const listed = await listedPages();
+  return items.filter((item) => listed(stripLocale(item.href.split(/[?#]/)[0]!)));
 }

@@ -3,6 +3,7 @@ import { localizeHref, locales, type Locale } from "@/i18n/config";
 import { reportMonths } from "@/lib/market-prices";
 import { routes } from "@/lib/routes";
 import { site } from "@/lib/site";
+import { listedPages } from "@/lib/site-pages";
 
 /** Every page of the route tree and every earlier market report in every language, each listing its translations. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -11,7 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The newest report is /market-report itself.
   const reports = (await reportMonths()).slice(1).map((month) => `/market-report/${month}`);
 
-  return [...routes.map((r) => r.path), ...reports].flatMap((path) =>
+  const listed = await listedPages();
+  return [...routes.map((r) => r.path), ...reports].filter(listed).flatMap((path) =>
     locales.map((locale) => ({
       url: url(locale, path),
       // The main pages first: home, then the menu pages, then the section pages.
