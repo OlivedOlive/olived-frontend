@@ -13,7 +13,7 @@ import { PAGE_MAX, ShowMore, shownCount } from "@/components/studio/ShowMore";
 import { StatusBadge } from "@/components/studio/StatusBadge";
 import { apiGet } from "@/lib/studio/api";
 import { DESIGN_VIEWS, type DesignView } from "@/lib/studio/design-views";
-import type { DesignStatus, Role } from "@/lib/studio/types";
+import type { DesignStatus, Me, Role } from "@/lib/studio/types";
 
 type AdminDesign = AdminDesignFull;
 type Query = Awaited<PageProps<"/studio/admin">["searchParams"]>;
@@ -87,7 +87,9 @@ export default function AdminPage({ searchParams }: PageProps<"/studio/admin">) 
 
 async function Dashboard({ searchParams }: { searchParams: Promise<Query> }) {
   const query = await searchParams;
-  const tab: Tab = TABS.includes(query.tab as Tab) ? (query.tab as Tab) : "designs";
+  const { closed } = await apiGet<Me>("/auth/me");
+  const isOpen = (id: Tab) => !closed.includes(`admin:${id}`);
+  const tab: Tab = TABS.includes(query.tab as Tab) && isOpen(query.tab as Tab) ? (query.tab as Tab) : "designs";
   // The enquiries count is optional: before `npm run db:deploy` creates their table, the rest still works.
   const [overview, enquiries, visits] = await Promise.all([
     apiGet<Overview>("/admin/overview"),
@@ -116,7 +118,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Query> }) {
   return (
     <>
       <nav className="admin-tabs" aria-label="Admin sections">
-        {cards.map((card) => (
+        {cards.filter((card) => isOpen(card.id)).map((card) => (
           <Link key={card.id} href={href(card.id)} scroll={false} className="admin-tab" aria-current={tab === card.id ? "page" : undefined}
             data-alert={(card.id === "system" && problems > 0) || (card.id === "enquiries" && Boolean(enquiries?.waiting)) ? "true" : undefined}>
             <span className="admin-tab-label"><span aria-hidden="true">{card.icon}</span>{card.label}</span>

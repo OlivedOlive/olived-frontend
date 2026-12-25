@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loading } from "@/components/studio/Loading";
 import { NewDesignForm } from "@/components/studio/NewDesignForm";
+import { StudioGate } from "@/components/studio/StudioGate";
 import { apiGet } from "@/lib/studio/api";
 import { EDITOR } from "@/lib/studio/i18n/editor";
 import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
@@ -18,6 +19,7 @@ export default async function NewDesignPage() {
   const t = EDITOR[locale].pages;
   return (
     <div className="grid gap-6">
+      <Suspense><StudioGate page="/studio/designs/new" /></Suspense>
       <h1 className="text-5xl">{t.newTitle}</h1>
       <Suspense fallback={<Loading label={t.loadingCatalog} />}>
         <CatalogForm />

@@ -5,6 +5,7 @@ import { Heading, Tag } from "@/components/site/ui";
 import { getPageContext, sectionPageMetadata } from "@/lib/page-context";
 import { routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
+import { listedPages } from "@/lib/site-pages";
 
 const PATH = "/questions";
 /** The page that goes further, for some answers: [group, question] → page. */
@@ -31,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Olive oil questions and answers, in four groups, with FAQPage structured data. */
 export default async function QuestionsPage() {
   const ctx = await getPageContext();
+  const listed = await listedPages();
   const { copy, href, names } = ctx;
   const c = copy.questions;
 
@@ -63,7 +65,7 @@ export default async function QuestionsPage() {
                   <dt>{item.q}</dt>
                   <dd>
                     {item.a}
-                    {more && (
+                    {more && listed(more) && (
                       <Link className="qa-more" href={href(more)}>
                         {routeName(routeAt(more)!, names).name} <i aria-hidden="true">→</i>
                       </Link>

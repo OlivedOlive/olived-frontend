@@ -1,4 +1,4 @@
-export type Role = "CLIENT_MEMBER" | "CLIENT_ADMIN" | "OLIVED_REVIEWER" | "OLIVED_ADMIN";
+export type Role = "CLIENT_MEMBER" | "CLIENT_ADMIN" | "OLIVED_REVIEWER" | "OLIVED_ADMIN" | "OLIVED_DIRECTOR";
 export type DesignStatus = "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED";
 
 export type BusinessType = "IMPORTER" | "DISTRIBUTOR" | "RETAILER" | "BRAND_OWNER" | "FOOD_SERVICE" | "OTHER";
@@ -33,6 +33,8 @@ export type Me = {
   user: StudioUser;
   organization: Company;
   role: Role;
+  /** Studio pages and sections of the admin dashboard the director closed; always empty for the director. */
+  closed: string[];
 };
 
 export type Template = {

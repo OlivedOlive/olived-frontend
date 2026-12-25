@@ -8,6 +8,7 @@ import type { PageContext } from "@/lib/page-context";
 import { routeName } from "@/lib/route-names";
 import { childrenOf, routeAt, trail } from "@/lib/routes";
 import { site } from "@/lib/site";
+import { listedPages } from "@/lib/site-pages";
 import { JsonLd, type Action } from "./blocks";
 import { CompanyPhoto } from "./CompanyPhoto";
 import { OtherPages } from "./OtherPages";
@@ -22,7 +23,7 @@ type Cta = { title: string; text: string; primary: Action; secondary?: Action };
  * Also writes the page's structured data (WebPage + BreadcrumbList), so search engines and AI
  * assistants read the same structure the visitor sees.
  */
-export function SubPage({
+export async function SubPage({
   path,
   ctx,
   eyebrow,
@@ -60,7 +61,8 @@ export function SubPage({
   const route = routeAt(path);
   const crumbs = trail(path);
   const parent = route?.parent ? routeAt(route.parent) : undefined;
-  const siblings = parent ? childrenOf(parent.path).filter((r) => r.path !== path) : [];
+  const listed = await listedPages();
+  const siblings = parent ? childrenOf(parent.path).filter((r) => r.path !== path && listed(r.path)) : [];
   const cover = image ?? coverOf(path);
   const closingImage = parent && coverOf(parent.path) !== cover ? coverOf(parent.path) : groves;
 

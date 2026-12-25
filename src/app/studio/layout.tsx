@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Montserrat } from "next/font/google";
 import { Suspense } from "react";
+import { ClosedLinks } from "@/components/ClosedLinks";
 import { InlineScript } from "@/components/InlineScript";
 import { ConfirmHost } from "@/components/studio/ConfirmDialog";
 import { PreferencesSync } from "@/components/studio/PreferencesSync";
@@ -41,6 +42,7 @@ export default function StudioRootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${cormorant.variable} ${montserrat.variable}`} suppressHydrationWarning>
       <head>
         <InlineScript html={PREFERENCES_SCRIPT} />
+        <ClosedLinks />
       </head>
       {/* Browser extensions (ColorZilla, Grammarly…) add attributes to <body> before React loads.
           This ignores attribute differences on this tag only, like the website's root layout. */}

@@ -397,3 +397,121 @@ test("My OLIVED: the emailed code opens the website requests, and the client fol
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: info.outputPath("my-olived.png"), fullPage: true });
 });
+
+test("director: an own dashboard, hidden from admins, that blocks and deletes people and hides and deletes pages", async ({ page, browser, request }, info) => {
+  const phone = info.project.name === "phone";
+  // Each screen size changes its own pages, and no other test opens these: the runs share one website.
+  const hide = { path: phone ? "/buyers/food-manufacturers" : "/quality/trust-centre" };
+  const close = phone ? "/maison/history" : "/maison/groves-and-mill";
+  const name = `Leaving ${info.project.name}`;
+  const email = `e2e-leaving-${Date.now()}@example.com`;
+  expect((await request.post("/api/studio/auth/register", { data: { name, company: name, email, password: PASSWORD } })).ok()).toBe(true);
+
+  await logIn(page, "e2e-director@example.com");
+  await expect(page).toHaveURL(/\/studio\/director$/);
+  await expect(page.locator(".admin-list").first()).toContainText("Test Director");
+  await page.screenshot({ path: info.outputPath("director.png"), fullPage: true });
+
+  // People: block, unblock, delete.
+  await page.goto(`/studio/director?tab=people&q=${encodeURIComponent(email)}`);
+  const row = page.locator(".dir-person");
+  await expect(row).toHaveCount(1);
+  await row.getByRole("button", { name: "Block" }).click();
+  await page.locator(".studio-confirm").getByRole("button", { name: "Block" }).click();
+  await expect(row).toContainText("Blocked");
+  expect((await request.get("/api/studio/auth/me")).status()).toBe(401);
+  expect((await request.post("/api/studio/auth/login", { data: { login: email, password: PASSWORD } })).status()).toBe(423);
+  await row.getByRole("button", { name: "Unblock" }).click();
+  await expect(row).not.toContainText("Blocked");
+  await page.goto("/studio/director?tab=people");
+  await expect(row.first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath("director-people.png"), fullPage: true });
+  await page.goto(`/studio/director?tab=people&q=${encodeURIComponent(email)}`);
+  await expect(row).toHaveCount(1);
+  await row.getByRole("button", { name: "Delete" }).click();
+  await row.getByRole("button", { name: "Delete account" }).click();
+  await expect(row).toHaveCount(0);
+
+  // A new reviewer gets a first password.
+  await page.goto("/studio/director?tab=people");
+  await expect(row.first()).toBeVisible();
+  await page.getByText("Add someone to the OLIVED team").click();
+  await page.locator('.dir-add input[name="name"]').fill("New Reviewer");
+  await page.locator('.dir-add input[name="email"]').fill(`e2e-reviewer-${Date.now()}@example.com`);
+  await page.locator(".dir-add button").click();
+  await expect(page.locator(".dir-password")).toHaveText(/^[\w-]{16}$/);
+
+  // Pages: one hidden, one deleted.
+  await page.goto("/studio/director?tab=pages");
+  // Not "networkidle": from the second page on, the browser keeps the links it already has in its cache as open requests.
+  const choose = async (path: string, to: string) => {
+    const line = page.locator(".dir-page", { hasText: path });
+    await expect(async () => {
+      await page.getByLabel("Find a page").fill("");
+      await page.getByLabel("Find a page").fill(path);
+      await expect(line).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
+    await line.getByRole("button", { name: to }).click();
+    await expect(page.locator(".dir-toast")).toContainText("Saved");
+    await expect(line.getByRole("button", { name: to })).toHaveAttribute("aria-pressed", "true");
+  };
+  try {
+    await choose(hide.path, "Hidden");
+    await choose(close, "Deleted");
+    await page.getByLabel("Find a page").fill("");
+    await page.screenshot({ path: info.outputPath("director-pages.png"), fullPage: true });
+
+    const site = await browser.newContext({ baseURL: info.project.use.baseURL });
+    const visitor = await site.newPage();
+    await expect(async () => {
+      expect((await site.request.get(`/en${close}`, { maxRedirects: 0 })).status()).toBe(307);
+    }).toPass({ timeout: 15_000 });
+    await visitor.goto(`/en${close}`);
+    await expect(visitor).toHaveURL(/\/en\/maison$/);
+    // Pages are renewed behind the visitors: the next visits get the new menus.
+    // Gone from the menu, the footer and the sitemap, and no button inside a page leads there.
+    const gone = [hide.path, close].map((path) => `a[href="/en${path}"]`).join(",");
+    await expect(async () => {
+      await visitor.goto("/en");
+      expect(await visitor.locator("header, footer").locator(gone).count()).toBe(0);
+      expect(await (await site.request.get("/sitemap.xml")).text()).not.toContain(`/en${close}<`);
+    }).toPass({ timeout: 20_000 });
+    for (const path of ["/en", "/en/maison"]) {
+      await visitor.goto(path);
+      await expect(visitor.locator("main").locator(gone).filter({ visible: true })).toHaveCount(0);
+    }
+    // The hidden page still opens, for people only.
+    const hidden = await site.request.get(`/en${hide.path}`);
+    expect(hidden.status()).toBe(200);
+    expect(hidden.headers()["x-robots-tag"]).toBe("noindex");
+    const sitemap = await (await site.request.get("/sitemap.xml")).text();
+    expect(sitemap).not.toContain(`/en${hide.path}<`);
+    expect(sitemap).not.toContain(`/en${close}<`);
+    expect(sitemap).toContain("/en/quality/laboratory<");
+    await site.close();
+  } finally {
+    await choose(hide.path, "Shown");
+    await choose(close, "Shown");
+  }
+  await expect(async () => {
+    expect((await request.get(`/en${close}`, { maxRedirects: 0 })).status()).toBe(200);
+  }).toPass({ timeout: 15_000 });
+  await expect(async () => {
+    expect(await (await request.get("/en")).text()).toContain(`href="/en${close}"`);
+  }).toPass({ timeout: 20_000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+  // An admin finds no trace of it.
+  const office = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const admin = await office.newPage();
+  await logIn(admin, "e2e-admin@example.com");
+  await expect(admin).toHaveURL(/\/studio\/admin$/);
+  // The whole list, not only its first twenty.
+  await admin.goto("/studio/admin?tab=users&users=100");
+  await expect(admin.locator("#users")).toContainText("e2e-admin@example.com");
+  await expect(admin.locator("body")).not.toContainText(/director/i);
+  await admin.goto("/studio/director");
+  await expect(admin.locator(".admin-tabs")).toHaveCount(0);
+  await expect(admin.locator("body")).toContainText("404");
+  await office.close();
+});

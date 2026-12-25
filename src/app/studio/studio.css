@@ -460,6 +460,8 @@
 
 /* Admin dashboard: four section cards, the open one points into the panel below. */
 .admin-tabs { display: grid; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* An odd last card fills its row, so no empty space stays beside it. */
+@media (max-width: 899.98px) { .admin-tab:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 900px) { .admin-tabs { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); } }
 .admin-tab {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .4rem; row-gap: 0; padding: .5rem .75rem; border: 1px solid var(--color-line); border-radius: .75rem;
@@ -522,7 +524,9 @@ a.admin-bar:hover { background: var(--dk-b-eef0e0, #eef0e0); }
 .admin-facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem .9rem; font-size: .8rem; }
 .admin-facts dt { color: var(--color-mid); }
 .admin-timeline { display: grid; gap: 0; border-left: 2px solid var(--color-line); margin-left: .4rem; }
-.admin-timeline li { position: relative; display: grid; grid-template-columns: 9rem 1fr; gap: .8rem; padding: .45rem 0 .45rem 1rem; font-size: .82rem; }
+.admin-timeline li { position: relative; display: grid; gap: .1rem .8rem; padding: .45rem 0 .45rem 1rem; font-size: .82rem; }
+@media (min-width: 640px) { .admin-timeline li { grid-template-columns: 9rem minmax(0, 1fr); } }
+.admin-timeline li > span { min-width: 0; overflow-wrap: anywhere; }
 .admin-timeline li::before { content: ""; position: absolute; left: -.38rem; top: .75rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--color-leaf); box-shadow: 0 0 0 3px var(--dk-b-fffdf7, #fffdf7); }
 .admin-timeline time { color: var(--color-mid); font-variant-numeric: tabular-nums; }
 .admin-org { border: 1px solid var(--color-line); border-radius: .8rem; background: var(--dk-b-fffdf7, #fffdf7); padding: .7rem .9rem; }
@@ -1926,3 +1930,45 @@ html[data-theme="dark"] .ready-confirm:hover { color: #fff; }
 .admin-day:hover::after { content: attr(data-tip); position: absolute; z-index: 2; bottom: calc(100% - 1rem); left: 0; padding: .3rem .55rem; border-radius: .5rem; background: #24382b; color: #fff; font-size: .72rem; white-space: nowrap; pointer-events: none; }
 .admin-day[data-side="end"]:hover::after { left: auto; right: 0; }
 .admin-days-axis { display: flex; justify-content: space-between; margin: 0; font-size: .7rem; color: var(--color-mid); }
+
+/* The director's dashboard */
+.dir-dot { display: inline-block; width: .55rem; height: .55rem; margin-inline-end: .45rem; border-radius: 50%; background: #4f9a3a; box-shadow: 0 0 0 3px #4f9a3a2e; }
+.dir-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.dir-chip { padding-inline: .9rem; }
+.dir-search { display: flex; flex: 1 1 18rem; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.dir-search .input { flex: 1 1 11rem; max-width: 22rem; }
+.dir-find { flex: 1 1 11rem; max-width: 20rem; }
+.dir-person { display: grid; align-items: center; gap: .5rem 1rem; padding: .65rem .9rem; border: 1px solid var(--color-line); border-radius: .9rem; background: var(--dk-b-fffdf7, #fffdf7); }
+@media (min-width: 1100px) { .dir-person { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, 2fr); } }
+.dir-person[data-blocked] { background: var(--dk-b-fbf7ee, #fbf7ee); border-style: dashed; }
+.dir-who { display: grid; min-width: 0; }
+.dir-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+@media (min-width: 1100px) { .dir-actions, .dir-you { justify-content: flex-end; justify-self: end; } }
+.dir-you { justify-self: start; }
+.dir-role { width: auto; min-height: 2.25rem; padding-block: .2rem; font-size: .8rem; }
+.dir-button { min-height: 2.25rem; padding: 0 .8rem; border: 1px solid var(--color-line); border-radius: .6rem; background: var(--dk-b-fffdf7, #fffdf7); font-size: .8rem; font-weight: 600; color: var(--color-olive); cursor: pointer; }
+.dir-button:hover:not(:disabled) { border-color: var(--color-leaf); }
+.dir-button.is-danger { color: var(--color-danger); }
+.dir-button:disabled { opacity: .55; cursor: default; }
+.dir-confirm { display: grid; flex-basis: 100%; gap: .6rem; padding: .75rem .85rem; border: 1px solid var(--color-danger); border-radius: .8rem; font-size: .85rem; }
+.dir-confirm > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dir-error { flex-basis: 100%; font-size: .82rem; color: var(--color-danger); }
+.dir-add { display: grid; gap: .5rem; padding-top: .7rem; }
+@media (min-width: 900px) { .dir-add { grid-template-columns: 1fr 1.3fr .8fr auto; } }
+.dir-password { padding: .35rem .7rem; border-radius: .5rem; background: var(--dk-b-fffdf7, #fffdf7); font-size: .95rem; user-select: all; }
+.dir-pages { display: grid; align-items: start; gap: 1rem 1.5rem; }
+@media (min-width: 1100px) { .dir-pages { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .dir-side-title { display: flex; align-items: center; min-height: 2.5rem; } }
+.dir-legend { font-size: .8rem; line-height: 1.5; color: var(--color-mid); }
+.dir-legend b { color: var(--color-ink); }
+.dir-list { display: grid; gap: .3rem; }
+.admin-org > .dir-list { padding-top: .6rem; }
+.dir-page { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; padding: .4rem .6rem; border: 1px solid var(--color-line); border-radius: .7rem; background: var(--dk-b-fffdf7, #fffdf7); }
+.dir-page > span:first-child { flex: 1 1 11rem; }
+.dir-switch { display: inline-flex; flex: none; padding: .15rem; border-radius: .6rem; background: var(--dk-b-efe7d6, #efe7d6); }
+.dir-switch button { min-height: 1.9rem; padding: 0 .7rem; border-radius: .45rem; font-size: .75rem; font-weight: 600; color: var(--color-mid); cursor: pointer; }
+.dir-switch button:disabled { cursor: progress; }
+.dir-switch button[aria-pressed="true"] { background: var(--color-olive); color: #fff; }
+.dir-switch button[aria-pressed="true"][data-to="HIDDEN"] { background: #7a5a22; }
+.dir-switch button[aria-pressed="true"][data-to="REMOVED"] { background: #8a3221; }
+.dir-toast { position: fixed; inset-inline-end: 1.25rem; bottom: 1.25rem; z-index: 40; max-width: 24rem; padding: .7rem 1rem; border-radius: .8rem; background: #243b2b; color: #fff; font-size: .85rem; box-shadow: 0 14px 30px #2a281a4d; }
+.dir-toast.is-bad { background: #8a3221; }

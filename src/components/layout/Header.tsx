@@ -39,6 +39,8 @@ export function Header({
   toolsLabel: string;
   search: { items: SearchItem[]; labels: SearchLabels; suggested: string[] };
 }) {
+  // A main page the director hid or closed has no menu.
+  const items = navItems.filter((item) => item.href === "/contact" || menus[item.href]);
   const fullPath = usePathname();
   // Menu state is keyed on the full path, so switching language also closes it.
   const pathname = stripLocale(fullPath);
@@ -92,7 +94,7 @@ export function Header({
   const subject = subjectOf(pathname);
   // The open section of the phone menu: the page's own subject, or the solutions, until one is picked.
   const [section, setSection] = useState<{ item: string | null; on: string } | null>(null);
-  const openSection = section?.on === fullPath ? section.item : subject && menus[subject] ? subject : navItems[0].href;
+  const openSection = section?.on === fullPath ? section.item : subject && menus[subject] ? subject : items[0]!.href;
   // On the home page the quote form is on the page itself.
   const quoteHref = isHome ? "#quote" : href("/contact");
 
@@ -163,7 +165,7 @@ export function Header({
             </Link>
 
             <nav className="main-nav" aria-label={t.mainNavigation} ref={navRef}>
-              {navItems.map((item) => {
+              {items.map((item) => {
                 const current = pathname === item.href;
                 // A subject's pages keep its menu item highlighted.
                 const active = subject === item.href;
@@ -275,7 +277,7 @@ export function Header({
         inert={!menuOpen}
         onKeyDown={onOverlayKeyDown}
       >
-        {navItems.map((item) => {
+        {items.map((item) => {
           const menu = menus[item.href];
           if (!menu) {
             return (

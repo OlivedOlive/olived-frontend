@@ -7,7 +7,7 @@ import { ProfileForm } from "@/components/studio/ProfileForm";
 import { TeamSection, type Team } from "@/components/studio/TeamSection";
 import { apiGet } from "@/lib/studio/api";
 import { countryOptionsFor } from "@/lib/studio/countries";
-import { staffRole } from "@/lib/studio/staff-role";
+import { isAdminRole, staffRole } from "@/lib/studio/staff-role";
 import type { Me } from "@/lib/studio/types";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 
@@ -52,7 +52,7 @@ async function Account() {
         <h2 className="admin-section-title">{t.company}</h2>
         <p className="text-sm text-mid">{t.companyLead}</p>
         <CompanyForm key={me.organization.id} company={me.organization} countries={countryOptionsFor(locale)}
-          canEdit={me.role === "CLIENT_ADMIN" || me.role === "OLIVED_ADMIN"} />
+          canEdit={me.role === "CLIENT_ADMIN" || isAdminRole(me.role)} />
       </section>
       {team && (
         <section className="admin-section" id="team">

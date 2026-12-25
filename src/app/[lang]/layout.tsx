@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { ClosedLinks } from "@/components/ClosedLinks";
 import { InlineScript } from "@/components/InlineScript";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Footer } from "@/components/layout/Footer";
@@ -17,6 +18,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { cyrillic, sans } from "@/lib/fonts";
 import { buildMenus } from "@/lib/menu";
 import { openGraphDefaults, site } from "@/lib/site";
+import { listedPages } from "@/lib/site-pages";
 import "../globals.css";
 
 // The Arabic face, for headings and text. Not preloaded, so the other pages don't download it.
@@ -64,12 +66,14 @@ const themeScript = `(function(){var d=document.documentElement,t;try{t=localSto
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale, t } = await getDictionary();
   const copy = await getSiteCopy(locale);
+  const listed = await listedPages();
   const fonts = [sans.variable, cyrillic.variable, plexArabic.variable].join(" ");
 
   return (
     <html lang={locale} dir={localeDir[locale]} className={fonts} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <InlineScript html={themeScript} />
+        <ClosedLinks locale={locale} />
       </head>
       <body suppressHydrationWarning>
         <SiteJsonLd locale={locale} description={t.meta.siteDescription} />
@@ -84,7 +88,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
               labels: copy.ui.search,
               suggested: [
                 `${localizeHref(locale, "/")}#quote`,
-                ...["/bulk-olive-oil", "/packaged-products", "/private-label", "/global-export", "/quality"].map((p) => localizeHref(locale, p)),
+                ...["/bulk-olive-oil", "/packaged-products", "/private-label", "/global-export", "/quality"].filter(listed).map((p) => localizeHref(locale, p)),
                 `${localizeHref(locale, "/quality/certifications")}#catalogue`,
               ],
             }}
