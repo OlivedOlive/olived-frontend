@@ -23,6 +23,7 @@ import {
   type Interest,
 } from "@/lib/enquiry";
 import { clearDraft, useFormDraft, writeDraft, type FormValues } from "@/lib/form-draft";
+import { useSubmitType } from "@/lib/use-ready";
 
 type FormText = Dictionary["form"];
 type QuoteText = SiteCopy["quote"];
@@ -104,6 +105,7 @@ export function QuoteForm({
   products: Choice[];
   samples: Choice[];
 }) {
+  const submitType = useSubmitType();
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
   // The address and the page's own links choose for the buyer until they choose themselves.
@@ -600,7 +602,7 @@ export function QuoteForm({
             {details.map(question)}
             <div className="form-full">
               {editing && alert}
-              <button type="submit" className="btn btn-gold w-full justify-center">
+              <button type={submitType} className="btn btn-gold w-full justify-center">
                 {q.review}
                 <ArrowRight />
               </button>

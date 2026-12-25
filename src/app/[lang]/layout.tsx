@@ -5,6 +5,7 @@ import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { RouteShell } from "@/components/layout/RouteShell";
+import { ScrollMotion } from "@/components/layout/ScrollMotion";
 import { VisitCounter } from "@/components/layout/VisitCounter";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteDock } from "@/components/site/QuoteDock";
@@ -91,6 +92,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <main id="main">{children}</main>
           <Footer />
         </RouteShell>
+        <ScrollMotion />
         <VisitCounter locale={locale} />
         <CookieBanner
           l={{ title: copy.cookies.title, ask: copy.cookies.ask, accept: copy.cookies.accept, refuse: copy.cookies.refuse }}

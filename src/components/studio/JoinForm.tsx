@@ -10,6 +10,7 @@ import { StudioMark } from "@/components/studio/StudioMark";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { rich } from "@/lib/studio/i18n/format";
 import { postJson } from "@/lib/studio/post";
+import { useSubmitType } from "@/lib/use-ready";
 
 type Invitation = { email: string; company: string; role: "CLIENT_ADMIN" | "CLIENT_MEMBER"; existingAccount: boolean };
 
@@ -18,6 +19,7 @@ type Invitation = { email: string; company: string; role: "CLIENT_ADMIN" | "CLIE
  * bodies only, and taken out of the address bar once read, so it does not stay in the browser history.
  */
 export function JoinForm() {
+  const submitType = useSubmitType();
   const params = useSearchParams();
   const { m } = useStudioI18n();
   const t = m.join;
@@ -139,7 +141,7 @@ export function JoinForm() {
                 {/* The login is the invited email; a password manager saves it with the password. */}
                 <input type="email" name="email" autoComplete="username" value={invitation.email} readOnly hidden />
                 {error && <p role="alert" className="studio-auth-alert">{error}</p>}
-                <button type="submit" className="studio-cta studio-auth-submit" disabled={busy}>
+                <button type={submitType} className="studio-cta studio-auth-submit" disabled={busy}>
                   {busy ? <><span className="studio-spinner" aria-hidden="true" />{t.busy}</> : <>{t.submit} <span className="studio-arrow" aria-hidden="true">→</span></>}
                 </button>
               </form>

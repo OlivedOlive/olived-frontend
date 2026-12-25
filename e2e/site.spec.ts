@@ -988,7 +988,7 @@ test("white label or private label: five answers give a way to start", async ({ 
 });
 
 test("supply planner: the year is shared, changed and sent to the form", async ({ page }) => {
-  await page.goto("/en/solutions/supply-planner");
+  await page.goto("/en/solutions/supply-planner", { waitUntil: "networkidle" });
   const box = page.locator(".tool-supply");
   await box.locator('.calc-fields input[type="text"]').fill("60000");
   await expect(box.locator("tbody tr")).toHaveCount(4);
@@ -1494,4 +1494,36 @@ test("My OLIVED: the public page opens the client login", async ({ page }) => {
   await page.locator('.track-example a[href="/studio/login?to=orders"]').click();
   await expect(page).toHaveURL(/\/studio\/login\?to=orders/);
   await expect(page.locator('input[name="password"]')).toBeVisible();
+});
+
+test("scroll movement: the wheel glides, parts rise when they enter, and nothing moves for visitors who ask for less motion", async ({ page }, info) => {
+  await page.goto("/en", { waitUntil: "networkidle" });
+  const below = page.locator("#export .ux-head-main");
+  // Before its turn a part is still there for search engines and printing.
+  await expect(below).toHaveCSS("opacity", "1");
+  if (info.project.name === "desktop") {
+    await expect(page.locator("html")).toHaveClass(/lenis/);
+    await page.mouse.move(700, 500);
+    await page.mouse.wheel(0, 500);
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(480);
+    // The page stays still behind the open search.
+    await page.keyboard.press("Control+k");
+    await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+    const y = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(500);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - y)).toBeLessThan(3);
+    await page.keyboard.press("Escape");
+  }
+  await below.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect.poll(() => below.evaluate((el) => el.getAnimations().length)).toBe(1);
+  await expect.poll(() => below.evaluate((el) => el.getAnimations().length)).toBe(0);
+  await expect(below).toHaveCSS("opacity", "1");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en", { waitUntil: "networkidle" });
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  await below.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(150);
+  expect(await below.evaluate((el) => el.getAnimations().length)).toBe(0);
 });
