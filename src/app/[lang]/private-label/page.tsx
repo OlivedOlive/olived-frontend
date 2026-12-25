@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import shotFront from "@/assets/images/private-label/studio-front.jpg";
-import shotProduct from "@/assets/images/private-label/studio-product.jpg";
-import shotProjects from "@/assets/images/private-label/studio-projects.jpg";
-import shotSides from "@/assets/images/private-label/studio-sides.jpg";
+import shotFront from "@/assets/images/private-label/studio-front.webp";
+import shotProduct from "@/assets/images/private-label/studio-product.webp";
+import shotProjects from "@/assets/images/private-label/studio-projects.webp";
+import shotSides from "@/assets/images/private-label/studio-sides.webp";
 import oliveBranchSea from "@/assets/images/story/olive-branch-sea.webp";
 import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
 import { StudioShowcase } from "@/components/landing/StudioShowcase";

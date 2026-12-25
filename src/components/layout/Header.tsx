@@ -88,7 +88,7 @@ export function Header({
   const overlayRef = useRef<HTMLDivElement>(null);
 
   const isHome = pathname === "/";
-  const onFilm = isHome || pathname === "/maison";
+  const onFilm = pathname === "/maison";
   const subject = subjectOf(pathname);
   // The open section of the phone menu: the page's own subject, or the solutions, until one is picked.
   const [section, setSection] = useState<{ item: string | null; on: string } | null>(null);
@@ -141,8 +141,8 @@ export function Header({
   };
 
   const headerClass = [
-    // Pages open on the light page colour, so the header uses its dark-text variant; on the two pages
-    // that open with a full-screen film it lies on the film, in light text, until the page scrolls.
+    // Pages open on the light page colour, so the header uses its dark-text variant; on the Company page,
+    // which opens with a full-screen photo, it lies on the photo, in light text, until the page scrolls.
     "site-header",
     onFilm ? "is-on-film" : "site-header-light",
     scrolled && "is-scrolled",

@@ -50,7 +50,7 @@ export const labelCountries: LabelCountry[] = [
   { code: "AZ", languages: ["az"], rules: null, source: "https://www.trade.gov/country-commercial-guides/azerbaijan-labeling-and-marking-requirements", extra: [] },
   { code: "GE", languages: ["ka"], rules: null, source: "https://www.trade.gov/country-commercial-guides/georgia-labeling-and-marking-requirements", extra: [] },
   // Asia and Oceania
-  { code: "CN", languages: ["zh-Hans"], rules: "GB 7718 · GACC Decrees 248 and 249", source: "https://www.trade.gov/knowledge-product/china-labelingmarking-requirements", extra: ["productionDate", "plantNumber"] },
+  { code: "CN", languages: ["zh-Hans"], rules: "GB 7718 · GACC Decree 280", source: "https://www.trade.gov/knowledge-product/china-labelingmarking-requirements", extra: ["productionDate", "plantNumber"] },
   { code: "HK", languages: ["en", "zh-Hant"], rules: "Food and Drugs (Composition and Labelling) Regulations, Cap. 132W", source: "https://www.cfs.gov.hk/english/food_leg/food_leg_lgfa.html", extra: [] },
   { code: "SG", languages: ["en"], rules: "Singapore Food Regulations", source: "https://www.sfa.gov.sg/regulatory-standards-frameworks-guidelines/food-labelling-packaging-guidelines/labelling-requirements-for-food", extra: [] },
   { code: "IN", languages: ["en", "hi"], rules: "FSSAI food labelling regulations", source: "https://www.trade.gov/country-commercial-guides/india-labelingmarking-requirements", extra: ["productionDate", "vegetarian", "maxPrice"] },

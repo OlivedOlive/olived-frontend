@@ -1,6 +1,7 @@
+import { filmSources } from "@/content/films";
 import type { Metadata } from "next";
 import type { StaticImageData } from "next/image";
-import companyFilm from "@/assets/images/company-film.webp";
+import harvestFilm from "@/assets/images/home-film.webp";
 import containerShip from "@/assets/images/site/container-ship.webp";
 import groveRows from "@/assets/images/company/grove-rows.webp";
 import groveRowsTunisia from "@/assets/images/story/grove-rows-tunisia.webp";
@@ -15,7 +16,6 @@ import olivesHandCrate from "@/assets/images/story/olives-hand-crate.webp";
 import olivesHands from "@/assets/images/company/olives-hands.webp";
 import olivesWashing from "@/assets/images/company/olives-washing.webp";
 import tanksAisle from "@/assets/images/company/tanks-aisle.webp";
-import tanksHall from "@/assets/images/company/tanks-hall.webp";
 import tanksPolished from "@/assets/images/company/tanks-polished.webp";
 import tanksSteel from "@/assets/images/company/tanks-steel.webp";
 import Image from "next/image";
@@ -23,7 +23,8 @@ import Link from "next/link";
 import { QuoteSection } from "@/components/forms/QuoteSection";
 import { CompanyPhoto } from "@/components/site/CompanyPhoto";
 import { CountUp } from "@/components/site/CountUp";
-import { HeroVideo, type VideoSource } from "@/components/site/HeroVideo";
+import { HeroVideo } from "@/components/site/HeroVideo";
+import { StorageFilm } from "@/components/site/StorageFilm";
 import { Button, Heading, Tag, UxPage } from "@/components/site/ui";
 import { figures } from "@/content/catalog";
 import { rich } from "@/i18n/rich";
@@ -51,18 +52,13 @@ const storyPhotos = [harvestArchive, millTeam, olivesHands];
  * The company in four sections: key figures, groves and mill, story, and the request form.
  * The menu links to them by their ids (lib/site.ts navItems).
  */
-/** The film of the opening (public/videos): the large copy from 1281 px, WebM first where the browser plays it. */
-const FILM: VideoSource[] = [
-  { src: "/videos/company-1080.webm", type: "video/webm", media: "(min-width: 1281px)" },
-  { src: "/videos/company-1080.mp4", type: "video/mp4", media: "(min-width: 1281px)" },
-  { src: "/videos/company-720.webm", type: "video/webm" },
-  { src: "/videos/company-720.mp4", type: "video/mp4" },
-];
+const FILM = filmSources("harvest");
 
 export default async function CompanyPage() {
   const { t, copy, names, href, locale } = await getPageContext();
   const c = copy.company;
   const g = copy.maisonGroves;
+  const film = { pause: copy.ui.pauseFilm, play: copy.ui.playFilm };
   const n = (v: number) => v.toLocaleString(locale === "ar" ? "en-US" : locale);
   const varieties = t.maison.heritage.varieties.split("·").map((v) => v.trim());
 
@@ -79,10 +75,10 @@ export default async function CompanyPage() {
     { value: String(figures.exportingSince), ...c.story.items.founded },
     { value: String(figures.generations), ...c.story.items.generations },
   ];
-  const land: { title: string; value: string; label: string; text: string; photos: StaticImageData[]; varieties?: string[] }[] = [
+  const land: { title: string; value: string; label: string; text: string; photos: StaticImageData[]; filmed?: boolean; varieties?: string[] }[] = [
     { title: g.grovesTitle, value: String(varieties.length), ...c.groves.items.groves, photos: [groveRowsTunisia, olivePicking, olivesHandCrate], varieties },
     { title: g.millTitle, value: `${figures.maxMillingCelsius} °C`, ...c.groves.items.mill, photos: [millKneadingLine, millDecanter, oilSeparator] },
-    { title: g.storageTitle, ...c.groves.items.storage, photos: [tanksHall, tanksSteel, tanksPolished] },
+    { title: g.storageTitle, ...c.groves.items.storage, photos: [tanksSteel, tanksPolished], filmed: true },
   ];
 
   return (
@@ -90,8 +86,8 @@ export default async function CompanyPage() {
       <header className="ux-hero ux-hero-home ux-hero-full">
         <div className="co-hero">
           {/* The film's first frame shows at once and stays for visitors who get no film. */}
-          <Image src={companyFilm} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
-          <HeroVideo sources={FILM} poster={companyFilm.src} labels={{ pause: copy.ui.pauseFilm, play: copy.ui.playFilm }} />
+          <Image src={harvestFilm} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
+          <HeroVideo sources={FILM} labels={film} />
           <div className="co-hero-words">
             <div>
               <h1 className="ux-eyebrow">{t.common.nav.maison}</h1>
@@ -154,8 +150,9 @@ export default async function CompanyPage() {
           {land.map((part) => (
             <li key={part.title}>
               <div className="co-mosaic">
+                {part.filmed && <StorageFilm small labels={film} sizes="(max-width: 900px) 66vw, 22vw" />}
                 {part.photos.map((photo, i) => (
-                  <CompanyPhoto key={photo.src} src={photo} sizes={i ? "(max-width: 900px) 33vw, 12vw" : "(max-width: 900px) 66vw, 22vw"} />
+                  <CompanyPhoto key={photo.src} src={photo} sizes={i || part.filmed ? "(max-width: 900px) 33vw, 12vw" : "(max-width: 900px) 66vw, 22vw"} />
                 ))}
               </div>
               <h3>{part.title}</h3>

@@ -7,13 +7,14 @@
  */
 import { exportSlug, grades, markets, marketSlug, signatures } from "@/content/catalog";
 import { guides } from "@/content/guides";
+import type { TopicsCopy } from "@/content/topics/en";
 
 /** Keys of copy.routes, for pages whose name and summary live in the site copy. */
 export type CopyRouteKey =
   | "maisonHistory" | "maisonGroves"
   | "qualityCertifications" | "qualityLaboratory" | "qualityTraceability" | "qualityDocuments" | "qualityTrust"
   | "bulkFormats" | "bulkBuying" | "bulkCalculator"
-  | "packagedDistributors"
+  | "packagedTins" | "packagedPet" | "packagedDistributors"
   | "solutions" | "globalExport" | "buyersImporters" | "buyersRetail" | "buyersFoodservice" | "buyersIndustry" | "buyersOrganic"
   | "privateLabelHow" | "privateLabelPackaging" | "privateLabelStudio" | "privateLabelMarkets"
   | "harvestReport" | "tradeFairs" | "newsletter"
@@ -22,12 +23,16 @@ export type CopyRouteKey =
   | "tunisianOliveOil" | "certificateReader" | "questions"
   | "landedCost" | "marketPrices" | "usaImport" | "quotas" | "bottling" | "organicLabel" | "lotCheck" | "packagingRules" | "purchaseSpec"
   | "marketReport" | "usaCompare" | "harvestWatch" | "quotaNews" | "labelChoice" | "shopPrice" | "supplyPlanner"
-  | "compareOffers" | "priceAlert" | "priceBox" | "bookCall" | "companyPresentation";
+  | "compareOffers" | "priceAlert" | "priceBox" | "bookCall" | "companyPresentation" | "cookies";
 
 /** Keys of common.nav in the dictionary: the menu pages. */
 export type NavKey = "home" | "maison" | "quality" | "bulk" | "packaged" | "privateLabel" | "contact";
 
+/** The buyer topic pages, whose texts live in content/topics. */
+export type TopicKey = Exclude<keyof TopicsCopy, "questions" | "checked">;
+
 export type RouteName =
+  | { kind: "topic"; key: TopicKey }
   | { kind: "nav"; key: NavKey }
   | { kind: "copy"; key: CopyRouteKey }
   | { kind: "grade"; key: (typeof grades)[number]["key"] }
@@ -46,6 +51,7 @@ export type Route = {
 
 const nav = (path: string, key: NavKey, parent: string | null = "/"): Route => ({ path, parent, name: { kind: "nav", key }, listed: true });
 const page = (path: string, parent: string, key: CopyRouteKey): Route => ({ path, parent, name: { kind: "copy", key }, listed: true });
+const topic = (path: string, parent: string, key: TopicKey): Route => ({ path, parent, name: { kind: "topic", key }, listed: true });
 /** A page reached from other pages and the search, but not listed in its section's index and the footer. */
 const unlisted = (path: string, parent: string, key: CopyRouteKey): Route => ({ ...page(path, parent, key), listed: false });
 
@@ -64,7 +70,10 @@ export const routes: Route[] = [
 
   nav("/packaged-products", "packaged", "/solutions"),
   ...signatures.map((s): Route => ({ path: `/packaged-products/${s.slug}`, parent: "/packaged-products", name: { kind: "signature", key: s.key }, listed: true })),
+  page("/packaged-products/tins", "/packaged-products", "packagedTins"),
+  page("/packaged-products/pet", "/packaged-products", "packagedPet"),
   page("/packaged-products/distributors", "/packaged-products", "packagedDistributors"),
+  topic("/packaged-products/sales-kit", "/packaged-products", "salesKit"),
 
   nav("/private-label", "privateLabel", "/solutions"),
   page("/private-label/how-it-works", "/private-label", "privateLabelHow"),
@@ -98,6 +107,14 @@ export const routes: Route[] = [
   page("/price-box", "/global-export", "priceBox"),
   page("/market-report", "/global-export", "marketReport"),
   page("/harvest-watch", "/global-export", "harvestWatch"),
+  topic("/global-export/shipping-times", "/global-export", "arrival"),
+  topic("/global-export/import-to-china", "/global-export", "china"),
+  topic("/global-export/import-to-brazil", "/global-export", "brazil"),
+  topic("/global-export/import-to-uk", "/global-export", "importUk"),
+  topic("/global-export/import-to-canada", "/global-export", "importCanada"),
+  topic("/global-export/import-to-japan", "/global-export", "importJapan"),
+  topic("/global-export/import-to-germany", "/global-export", "importGermany"),
+  topic("/global-export/import-to-saudi-arabia", "/global-export", "importSaudi"),
 
   nav("/quality", "quality"),
   page("/quality/certifications", "/quality", "qualityCertifications"),
@@ -107,6 +124,10 @@ export const routes: Route[] = [
   page("/quality/grade-checker", "/quality", "gradeChecker"),
   page("/quality/certificate-of-analysis", "/quality", "certificateReader"),
   page("/quality/check-a-lot", "/quality", "lotCheck"),
+  topic("/quality/mineral-oil-moah", "/quality", "moah"),
+  topic("/quality/supplier-file", "/quality", "supplierFile"),
+  topic("/quality/storage-and-shelf-life", "/quality", "storage"),
+  topic("/quality/carbon-footprint", "/quality", "carbon"),
   unlisted("/quality/trust-centre", "/quality", "qualityTrust"),
 
   unlisted("/buyers/importers", "/solutions", "buyersImporters"),
@@ -123,20 +144,27 @@ export const routes: Route[] = [
   page("/solutions/compare-offers", "/solutions", "compareOffers"),
   page("/solutions/shop-price", "/solutions", "shopPrice"),
   page("/solutions/supply-planner", "/solutions", "supplyPlanner"),
+  topic("/solutions/reserve-your-oil", "/solutions", "reserve"),
 
   page("/guides", "/", "guides"),
   page("/glossary", "/guides", "glossary"),
   page("/questions", "/guides", "questions"),
   page("/tunisian-olive-oil", "/guides", "tunisianOliveOil"),
+  topic("/tunisian-olive-oil/data", "/guides", "data"),
+  topic("/guides/avoid-fake-olive-oil", "/guides", "fake"),
   ...guides.map((g): Route => ({ path: `/guides/${g.slug}`, parent: "/guides", name: { kind: "guide", key: g.key }, listed: true })),
 
   nav("/maison", "maison"),
   page("/maison/history", "/maison", "maisonHistory"),
   page("/maison/groves-and-mill", "/maison", "maisonGroves"),
   page("/company-presentation", "/maison", "companyPresentation"),
+  topic("/maison/film", "/maison", "films"),
+  topic("/my-olived", "/maison", "account"),
 
   nav("/contact", "contact"),
   page("/book-a-call", "/contact", "bookCall"),
+  topic("/tender", "/contact", "tender"),
+  unlisted("/cookies", "/", "cookies"),
 ];
 
 const byPath = new Map(routes.map((r) => [r.path, r]));

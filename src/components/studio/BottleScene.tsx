@@ -193,9 +193,11 @@ function measureGlass(scene: THREE.Group, labelZone?: [number, number]): GlassBo
     const straight = Math.max(...points.filter((point) => Math.abs(point.x) > width - .0001).map((point) => Math.abs(point.z)));
     return { shape: "box", half: width, depth, corner: THREE.MathUtils.clamp(depth - straight, .001, depth), bottom, top, height };
   }
-  const radius = Math.max(...points.filter((point) => point.y >= bottom && point.y <= top).map((point) => Math.hypot(point.x, point.z)));
+  const zone = points.filter((point) => point.y >= bottom && point.y <= top);
+  // A plain wall can have points only at its ends, outside the label zone: then the whole body counts.
+  const radius = Math.max(...(zone.length ? zone : points).map((point) => Math.hypot(point.x, point.z)));
   // A round body reaches the same distance in every direction; a square one reaches further at its corners.
-  if (radius < half * 1.12) return { shape: "round", radius: half, bottom, top, height };
+  if (radius < half * 1.12) return { shape: "round", radius: labelZone ? Math.min(half, radius) : half, bottom, top, height };
   const corner = THREE.MathUtils.clamp((half * Math.SQRT2 - radius) / (Math.SQRT2 - 1), .001, half);
   return { shape: "square", half, corner, bottom, top, height };
 }
@@ -329,8 +331,11 @@ function paintWrap(artwork: Properties["artwork"], labelHeight: number, faceWidt
       ctx.fillRect(LABEL_SIZE * index, 0, LABEL_SIZE, LABEL_SIZE);
     }
     if (!panel) return;
-    const width = Math.min(LABEL_SIZE, Math.max(LABEL_SIZE * minimum, Math.round(panel.width * labelHeight / faceWidth(index))));
-    ctx.drawImage(panel, LABEL_SIZE * index + (LABEL_SIZE - width) / 2, 0, width, LABEL_SIZE);
+    const natural = Math.round(panel.width * labelHeight / faceWidth(index));
+    const width = Math.min(LABEL_SIZE, Math.max(LABEL_SIZE * minimum, natural));
+    // Wider than a narrow tin's face: shown whole in its own proportions, with paper above and below.
+    const height = !minimum && natural > LABEL_SIZE ? LABEL_SIZE * LABEL_SIZE / natural : LABEL_SIZE;
+    ctx.drawImage(panel, LABEL_SIZE * index + (LABEL_SIZE - width) / 2, (LABEL_SIZE - height) / 2, width, height);
     const left = LABEL_SIZE * index;
     const shading = ctx.createLinearGradient(left, 0, left + LABEL_SIZE, 0);
     shading.addColorStop(0, "rgba(25,20,12,.14)");
@@ -522,7 +527,7 @@ export function BottleScene(props: Properties) {
   const [referenceReady, setReferenceReady] = useState(false);
   const { artwork, labels, format, volume, part, offset, labelHeight, yaw, pitch, zoom, referenceModel, useOriginalArtwork } = props;
   // The packs have their own models; the Oussoul bottle and the boxes stay procedural.
-  const glass = part === "unit" && !referenceModel ? packModelFor(format) : null;
+  const glass = part === "unit" && !referenceModel ? packModelFor(format, volume) : null;
   const glassUrl = glass?.url;
   const glassVolume = glass?.volume ?? 0;
   const glassZone = glass?.labelZone;
@@ -721,15 +726,15 @@ export function BottleScene(props: Properties) {
     if (!view || !loaded || glassReady !== glassUrl) return;
     // The large packs are brought back to what the view can hold; a tin's near corner needs more room.
     const tallest = (loaded.body.shape === "box" ? 2.7 : 3.1) / loaded.body.height;
-    const scale = Math.min(tallest, Math.cbrt(volume / glassVolume) * UNITS_PER_METRE);
+    // The small packs are brought closer, so their label can be read; the label is sized on the pack itself.
+    const smallest = 2.3 / loaded.body.height;
+    const scale = Math.min(tallest, Math.max(smallest, Math.cbrt(volume / glassVolume) * UNITS_PER_METRE));
     loaded.scene.scale.setScalar(scale);
     loaded.scene.position.y = -loaded.body.height * scale / 2;
     view.shadow.position.y = loaded.scene.position.y - .018;
     const width = (loaded.body.shape === "round" ? loaded.body.radius : loaded.body.half) * 2 * scale;
     const deep = loaded.body.shape === "box" ? loaded.body.depth * 2 * scale : width;
     view.shadow.scale.set(Math.max(.65, width * .9), Math.max(.65, deep * .9), 1);
-    // A small tin has no carry handle.
-    if (loaded.body.shape === "box") loaded.scene.traverse((item) => { if (/handle/i.test(item.name)) item.visible = volume >= 3000; });
     view.renderer.render(view.scene, view.camera);
   }, [glassReady, glassUrl, glassVolume, volume]);
 

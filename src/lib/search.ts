@@ -1,6 +1,8 @@
+import { formatSize } from "@/content/catalog";
 import { commercial } from "@/content/commercial";
-import { getSiteCopy } from "@/content/copy";
+import { fill, getSiteCopy } from "@/content/copy";
 import { library, libraryHref } from "@/content/evidence";
+import { orzetaPacks } from "@/content/orzeta-packs";
 import { localizeHref, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { categoryLabels } from "./categories";
@@ -25,6 +27,8 @@ export type SearchItem = {
 
 /** Words buyers type for the buyer tools, not shown; the translated name and text find them too. */
 const TOOL_KEYWORDS: Record<string, string> = {
+  "/packaged-products/tins": "tin tins can cans metal tinplate canister 250ml 500ml 750ml 1l 2l 3l 5l orzeta packaging format",
+  "/packaged-products/pet": "pet plastic bottle bottles jug 1l 3l 5l orzeta packaging format",
   "/bulk-olive-oil/container-planner": "calculator how many pallets fit load loading 20ft 40ft hc container ibc drums flexitank weight tonnes litres",
   "/private-label/label-checker": "label labelling rules requirements mandatory checklist country language legal",
   "/private-label/logo-preview": "logo mockup 3d bottle preview brand design upload",
@@ -52,9 +56,29 @@ const TOOL_KEYWORDS: Record<string, string> = {
   "/solutions/supply-planner": "yearly annual contract supply plan deliveries schedule reorder calendar",
   "/solutions/compare-offers": "compare offers quotes suppliers quotation comparison price per litre fob cif exw dap cheapest",
   "/price-alert": "price alert notification email notify me when price changes drop rise",
+  "/cookies": "cookie privacy tracking consent data gdpr",
   "/price-box": "widget embed iframe price box website blog code",
   "/book-a-call": "call meeting appointment video phone whatsapp talk schedule zoom",
   "/company-presentation": "company profile presentation brochure pdf about olived deck",
+  "/quality/mineral-oil-moah": "moah mosh mineral oil hydrocarbons limit contaminant 2026/2695 regulation eu 2027 2028",
+  "/quality/supplier-file": "supplier file approval onboarding documents questionnaire audit haccp allergen recall specification vendor",
+  "/quality/storage-and-shelf-life": "storage shelf life best before keep fresh light heat temperature rancid oxidation expiry",
+  "/quality/carbon-footprint": "carbon footprint co2 co2e climate sustainability emissions scope 3 lca",
+  "/guides/avoid-fake-olive-oil": "fake fraud adulterated scam authentic genuine supplier check trust",
+  "/solutions/reserve-your-oil": "reserve booking harvest contract forward season 2026/27 volume annual",
+  "/global-export/import-to-china": "china chinese 中国 中國 zero tariff gacc 280 gb 7718 import duty 15092000",
+  "/global-export/import-to-brazil": "brazil brasil mapa anvisa ncm 1509.20.00 import duty mercosur",
+  "/global-export/import-to-uk": "uk united kingdom britain england gb quota licence rpa 05.4032 import duty apha vat",
+  "/global-export/import-to-canada": "canada canadian cfia sfc licence bilingual french label import duty toronto montreal vancouver",
+  "/global-export/import-to-japan": "japan 日本 tokyo quarantine notification mhlw import duty japanese label",
+  "/global-export/import-to-germany": "germany deutschland eu quota 09.4032 lucid packaging register zoll einfuhr ble eur.1 german label",
+  "/global-export/import-to-saudi-arabia": "saudi arabia ksa السعودية sfda ghad fasah gulf arabic label riyadh jeddah import duty",
+  "/tender": "tender rfq rfp rfi call for bids specification upload send file offer quotation supermarket private label buyer appel d'offres ausschreibung licitacion gara",
+  "/packaged-products/sales-kit": "sales kit media photos pictures images download press product texts sheet pdf distributor reseller marketing catalogue orzeta zip",
+  "/tunisian-olive-oil/data": "open data csv download statistics press journalist figures",
+  "/global-export/shipping-times": "shipping time transit days sea freight port arrival delivery date eta ramadan christmas suez cape vessel rotterdam new york jeddah shanghai",
+  "/my-olived": "my olived account login log in order tracking track status documents invoice client space sign in",
+  "/maison/film": "film video movie watch mill harvest how olive oil is made",
   "/questions": "faq questions answers help",
   "/glossary": "glossary words terms meaning definition",
 };
@@ -80,6 +104,20 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
     const where = parent ? routeName(parent, names).name : undefined;
     const extra = TOOL_KEYWORDS[route.path];
     items.push({ href: href(route.path), title: name, text: description, group: "pages", where, keywords: `${route.path.replaceAll("-", " ")}${extra ? ` ${extra}` : ""}` });
+  }
+
+  // Each ORZETA tin and PET size, opened in 3D on its page.
+  for (const pack of orzetaPacks) {
+    const path = `/packaged-products/${pack.page}`;
+    const size = formatSize(pack.ml);
+    items.push({
+      href: `${href(path)}#pack-${pack.key}`,
+      title: `ORZETA · ${copy.containerPlanner.materials[pack.material]} · ${size}`,
+      text: t.packaged.packs.texts[pack.text],
+      group: "pages",
+      where: routeName(routeAt(path)!, names).name,
+      keywords: `${pack.page} ${size.replace(" ", "")} orzeta 3d ${fill(t.packaged.packs.view, { name: size })}`,
+    });
   }
 
   // The answers of the questions hub, each leading to its group.

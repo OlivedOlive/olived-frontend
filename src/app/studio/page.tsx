@@ -36,7 +36,7 @@ export default async function HomePage() {
         <section className="studio-hero">
           <div className="studio-hero-text">
             <p className="studio-eyebrow"><span aria-hidden="true" />{t.eyebrow}</p>
-            <h1>{t.titleStart}{locale === "ja" || locale === "zh-Hant" ? "" : " "}<em>{t.titleEnd}</em></h1>
+            <h1>{t.titleStart}{locale === "ja" || locale.startsWith("zh") ? "" : " "}<em>{t.titleEnd}</em></h1>
             <p className="studio-hero-lead">{t.lead}</p>
             <div className="flex flex-wrap gap-3">
               <Link href="/studio/register" className="studio-cta">{t.register} <span className="studio-arrow" aria-hidden="true">→</span></Link>

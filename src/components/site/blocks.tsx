@@ -118,7 +118,7 @@ export function Table({ caption, head, rows, note }: { caption: string; head: st
         <table>
           <caption>{caption}</caption>
           <thead>
-            <tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr>
+            <tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((row, i) => (

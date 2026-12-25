@@ -175,7 +175,7 @@ export async function saveLabelFile(opened: OpenedLabel, place: ReadyFile["place
 
 /** The recognition language of each label language. */
 const OCR: Record<string, string> = {
-  en: "eng", fr: "fra", de: "deu", es: "spa", it: "ita", pt: "por", nl: "nld", tr: "tur", ar: "ara", ru: "rus", ja: "jpn", ko: "kor", "zh-Hant": "chi_tra",
+  en: "eng", fr: "fra", de: "deu", es: "spa", it: "ita", pt: "por", nl: "nld", tr: "tur", ar: "ara", ru: "rus", ja: "jpn", ko: "kor", "zh-Hant": "chi_tra", "zh-Hans": "chi_sim",
 };
 /** A PDF with fewer letters than this has its texts drawn as shapes. */
 const ENOUGH_TEXT = 60;
@@ -338,7 +338,27 @@ function store<T>(mode: IDBTransactionMode, run: (files: IDBObjectStore) => IDBR
   });
 }
 
+/** Removes the kept label: it was saved, dropped, or its owner logs out. */
+export const forgetLabel = () => store("readwrite", (files) => files.clear()).catch(() => undefined);
+
 /** A label tried on the website, kept in this browser until its owner saves it in the Studio. */
-export const keepLabel = (file: File) => store("readwrite", (files) => files.put(file, "label")).catch(() => undefined);
-export const keptLabel = () => store<File | undefined>("readonly", (files) => files.get("label")).catch(() => undefined);
-export const forgetLabel = () => store("readwrite", (files) => files.delete("label")).catch(() => undefined);
+export async function keepLabel(file: File) {
+  await forgetLabel();
+  await store("readwrite", (files) => files.put(file, "label")).catch(() => undefined);
+}
+
+/**
+ * The kept label, for the account that is logged in. It belongs to the first account that sees it: on a shared
+ * computer another account never gets it, and it is removed instead.
+ */
+export async function keptLabel(userId: string): Promise<File | undefined> {
+  const file = await store<File | undefined>("readonly", (files) => files.get("label")).catch(() => undefined);
+  if (!file) return undefined;
+  const owner = await store<string | undefined>("readonly", (files) => files.get("owner")).catch(() => undefined);
+  if (owner && owner !== userId) {
+    await forgetLabel();
+    return undefined;
+  }
+  if (!owner) await store("readwrite", (files) => files.put(userId, "owner")).catch(() => undefined);
+  return file;
+}

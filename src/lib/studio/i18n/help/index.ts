@@ -11,7 +11,8 @@ import fr from "./fr";
 import ja from "./ja";
 import ko from "./ko";
 import ru from "./ru";
+import zhHans from "./zh-Hans";
 import zhHant from "./zh-Hant";
 
 /** The Help page in every Studio language. Server only: the page is a Server Component. */
-export const HELP: Record<StudioLocale, HelpMessages> = { en, fr, de, es, it, pt, nl, tr, ar, ja, ru, "zh-Hant": zhHant, ko };
+export const HELP: Record<StudioLocale, HelpMessages> = { en, fr, de, es, it, pt, nl, tr, ar, ja, ru, "zh-Hant": zhHant, "zh-Hans": zhHans, ko };

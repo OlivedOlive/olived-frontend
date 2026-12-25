@@ -6,6 +6,7 @@ import { LogoutButton } from "@/components/studio/LogoutButton";
 import { NotificationBell } from "@/components/studio/NotificationBell";
 import { StudioMark } from "@/components/studio/StudioMark";
 import { StudioNav, type NavItem } from "@/components/studio/StudioNav";
+import { localizeHref } from "@/i18n/config";
 import { apiGet } from "@/lib/studio/api";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 import type { Messages } from "@/lib/studio/i18n/messages/en";
@@ -18,7 +19,7 @@ const helpItem = (m: Messages): NavItem => ({ href: "/studio/help", label: m.fra
 // The header frame is static, so it shows at once; only the parts that depend on who is
 // logged in wait for the API. Each page puts its own data behind a Suspense boundary too.
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
-  const { m } = await getStudioI18n();
+  const { m, locale } = await getStudioI18n();
   return (
     <div className="studio-shell min-h-screen">
       <header className="studio-topbar">
@@ -31,6 +32,10 @@ export default async function StudioLayout({ children }: { children: React.React
             <Navigation />
           </Suspense>
           <div className="studio-topbar-end">
+            <Link href={localizeHref(locale, "/")} className="studio-topbar-site" aria-label={m.common.backToWebsite} title={m.common.backToWebsite}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6M4 12h16" /></svg>
+              <span>{m.common.website}</span>
+            </Link>
             <Link href="/studio/designs/new" className="studio-topbar-new">
               <span aria-hidden="true">＋</span> {m.frame.newDesign}
             </Link>

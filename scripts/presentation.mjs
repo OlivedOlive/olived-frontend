@@ -1,7 +1,8 @@
 /**
- * Prints the company presentation in the 13 languages to public/downloads/presentation, and writes the
+ * Prints the company presentation in the 14 languages to public/downloads/presentation, and writes the
  * size of each file to src/content/presentation.ts. Run it again when a text or a figure of the site changes.
  * Run with the site running: `npm run dev` in one terminal, then `npm run presentation`.
+ * Some languages only: npm run presentation -- fr de
  * Another address: SITE_URL=http://localhost:4000 npm run presentation
  */
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
@@ -9,14 +10,14 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const base = process.env.SITE_URL ?? "http://localhost:3000";
-const locales = ["en", "fr", "de", "es", "it", "pt", "nl", "tr", "ar", "ja", "ru", "zh-Hant", "ko"];
+const locales = ["en", "fr", "de", "es", "it", "pt", "nl", "tr", "ar", "ja", "ru", "zh-Hant", "zh-Hans", "ko"];
 const out = new URL("../public/downloads/presentation/", import.meta.url);
 const list = new URL("../src/content/presentation.ts", import.meta.url);
 
 await mkdir(out, { recursive: true });
 // The bundled Chromium if installed (npx playwright install chromium), otherwise Microsoft Edge.
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: "msedge" }));
-const sizes = {};
+const sizes = Object.fromEntries([...(await readFile(list, "utf8")).matchAll(/"?([\w-]+)"?: "([\d.]+ MB)"/g)].map((m) => [m[1], m[2]]));
 async function print(locale) {
   const page = await browser.newPage();
   // Photos as JPEG: a PDF keeps those as they are, and stores WebP and AVIF several times larger. The
@@ -39,7 +40,8 @@ async function print(locale) {
   await page.close();
 }
 // Three at a time: quick, and light on the computer.
-const queue = [...locales];
+const asked = process.argv.slice(2);
+const queue = locales.filter((l) => asked.length === 0 || asked.includes(l));
 await Promise.all([1, 2, 3].map(async () => { while (queue.length) await print(queue.shift()); }));
 await browser.close();
 

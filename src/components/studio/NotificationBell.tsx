@@ -27,8 +27,9 @@ const ICON: Record<string, React.ReactNode> = {
   "design.approved": <path d="M5 12.5l4.2 4.2L19 7" />,
   "design.changes": <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   "design.message": <path d="M4 5h16v11H9l-5 4z" />,
+  "enquiry.waiting": <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.500l3 2" />,
 };
-const TONE: Record<string, string> = { "design.submitted": "review", "design.approved": "approved", "design.changes": "changes", "design.message": "message" };
+const TONE: Record<string, string> = { "design.submitted": "review", "design.approved": "approved", "design.changes": "changes", "design.message": "message", "enquiry.waiting": "changes" };
 
 /** "3 min ago", "yesterday", or the date, in the reader's language. Shown only once loaded in the browser. */
 export function useAgo() {

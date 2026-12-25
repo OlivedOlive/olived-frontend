@@ -10,7 +10,7 @@ import { apiGet } from "@/lib/studio/api";
 import { intlLocale, plur } from "@/lib/studio/i18n/format";
 import type { Messages } from "@/lib/studio/i18n/messages/en";
 import type { StudioLocale } from "@/lib/studio/i18n/config";
-import type { DesignContent, DesignStatus, DesignSummary } from "@/lib/studio/types";
+import type { Me, DesignContent, DesignStatus, DesignSummary } from "@/lib/studio/types";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,7 +46,7 @@ export default async function DesignsPage() {
 async function DesignList() {
   // "Updated 3 days ago" depends on today's date, so this list is rendered when the page is opened.
   await connection();
-  const [{ designs }, { locale, m }] = await Promise.all([apiGet<{ designs: Project[] }>("/designs"), getStudioI18n()]);
+  const [{ user }, { designs }, { locale, m }] = await Promise.all([apiGet<Me>("/auth/me"), apiGet<{ designs: Project[] }>("/designs"), getStudioI18n()]);
   const t = m.designs;
   const count = (status: DesignStatus) => designs.filter((d) => d.status === status).length;
 
@@ -70,7 +70,7 @@ async function DesignList() {
         </div>
       </div>
 
-      <KeptLabel text={t.waitingLabel} action={t.waitingAction} drop={t.waitingDrop} />
+      <KeptLabel userId={user.id} text={t.waitingLabel} action={t.waitingAction} drop={t.waitingDrop} />
 
       {designs.length === 0 ? (
         <Link href="/studio/designs/new" className="studio-project-new studio-project-empty">

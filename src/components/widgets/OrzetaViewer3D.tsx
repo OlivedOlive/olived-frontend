@@ -23,10 +23,19 @@ type Labels = {
   shapes: Record<Shape, string>;
 };
 
-type Item = { key: Signature; title: string; kicker: string; text: string; alt: string; poster: StaticImageData };
+type Item = {
+  key: string;
+  signature: Signature;
+  title: string;
+  kicker: string;
+  text: string;
+  alt: string;
+  poster: StaticImageData;
+  /** A pack with one model of its own (tins, PET). Without it, the signature's bottle in the chosen shape. */
+  model?: string;
+};
 
 const SHAPES: Shape[] = ["marasca", "dorica"];
-const SIGNATURES: Signature[] = ["sun", "grove", "organic"];
 const modelUrl = (shape: Shape, sig: Signature) => `/models/orzeta/${shape}-${sig}.glb`;
 /** Oil fill level per bottle, in metres from the base: just below where the neck starts. */
 const FILL_TOP: Record<Shape, number> = { marasca: 0.236, dorica: 0.224 };
@@ -109,6 +118,11 @@ function within<T>(promise: Promise<T>, ms: number) {
   return Promise.race([promise, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
 }
 
+/** What the camera has to show: the height that fills the view, and the point it looks at. */
+type Framing = { height: number; focus: number; shadow: number };
+const BOTTLE: Framing = { height: 0.31, focus: 0.31 * 0.44, shadow: 1 };
+type Loaded = { model: THREE_NS.Object3D; framing: Framing };
+
 type View = { yaw: number; pitch: number; zoom: number };
 const START: View = { yaw: -28, pitch: 7, zoom: 1 };
 
@@ -119,18 +133,19 @@ type Stage = {
   scene: THREE_NS.Scene;
   camera: THREE_NS.PerspectiveCamera;
   turntable: THREE_NS.Group;
-  load: (shape: Shape, sig: Signature) => Promise<THREE_NS.Object3D>;
+  load: (item: Item, shape: Shape) => Promise<Loaded>;
+  show: (loaded: Loaded) => void;
   wake: () => void;
   dispose: () => void;
 };
 
 /**
- * The three ORZETA bottles in 3D. Visitors drag (or use the arrow keys) to turn the bottle, zoom with
- * the buttons, and pick a signature from the list. Three.js and the models only load once the
- * viewer comes near the screen; until then, and if WebGL is missing, the bottle photo shows.
+ * The ORZETA packs in 3D: the three signatures in a glass bottle, or the tins and the PET bottle. Visitors drag (or use the arrow keys) to turn the bottle, zoom with
+ * the buttons, and pick a signature or a pack from the list (a link to #pack-<key> picks it too). Three.js and the models only load once the
+ * viewer comes near the screen; until then, and if WebGL is missing, the photo shows.
  */
 export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Labels }) {
-  const [active, setActive] = useState<Signature>(items[0]!.key);
+  const [active, setActive] = useState(items[0]!.key);
   const [shape, setShape] = useState<Shape>("marasca");
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [playing, setPlaying] = useState(true);
@@ -146,6 +161,21 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
   /** Set when something changed that the next frame must show (model, background, size). */
   const dirty = useRef(true);
   const item = items.find((i) => i.key === active)!;
+  const bottles = !item.model;
+
+  // The photos of the packs link to #pack-<key>.
+  useEffect(() => {
+    const pick = () => {
+      const chosen = items.find((i) => window.location.hash === `#pack-${i.key}`);
+      if (!chosen) return;
+      setActive(chosen.key);
+      // The browser went to the name in the list: bring the 3D view itself on screen.
+      boxRef.current?.scrollIntoView({ block: "start" });
+    };
+    pick();
+    window.addEventListener("hashchange", pick);
+    return () => window.removeEventListener("hashchange", pick);
+  }, [items]);
 
   useEffect(() => {
     playingRef.current = playing;
@@ -246,22 +276,35 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
       scene.add(shadow);
 
       const loader = new GLTFLoader();
-      const cache = new Map<string, Promise<THREE_NS.Object3D>>();
+      const cache = new Map<string, Promise<Loaded>>();
       const models: THREE_NS.Object3D[] = [];
-      const load = (sh: Shape, sig: Signature) => {
-        const k = `${sh}-${sig}`;
+      let framing = BOTTLE;
+      const show = (loaded: Loaded) => {
+        turntable.clear();
+        turntable.add(loaded.model);
+        framing = loaded.framing;
+        shadow.scale.setScalar(framing.shadow);
+      };
+      const load = (it: Item, sh: Shape) => {
+        const k = it.model ?? modelUrl(sh, it.signature);
         let p = cache.get(k);
         if (!p) {
-          p = retry(() => loader.loadAsync(modelUrl(sh, sig))).then(({ scene: model }) => {
+          p = retry(() => loader.loadAsync(k)).then(({ scene: model }) => {
             // Centre it on the turntable, standing on the floor.
             const box = new THREE.Box3().setFromObject(model);
             const centre = box.getCenter(new THREE.Vector3());
             model.position.x -= centre.x;
             model.position.z -= centre.z;
             model.position.y -= box.min.y;
-            finish(model, THREE, maxAnisotropy, FILL_TOP[sh]);
             models.push(model);
-            return model;
+            if (!it.model) {
+              finish(model, THREE, maxAnisotropy, FILL_TOP[sh]);
+              return { model, framing: BOTTLE };
+            }
+            finishPack(model, maxAnisotropy);
+            const size = box.getSize(new THREE.Vector3());
+            const height = Math.max(size.y, size.x * 1.3) * 1.06;
+            return { model, framing: { height, focus: size.y / 2 - height * 0.05, shadow: Math.max(size.x, size.z) / 0.08 } };
           });
           // A failed download is forgotten, so choosing the bottle again tries again.
           p.catch(() => cache.delete(k));
@@ -356,12 +399,11 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         v.zoom += (t.zoom - v.zoom) * ease;
         turntable.rotation.y = (v.yaw * Math.PI) / 180;
         // Orbit the camera up and down around the middle of the bottle.
-        const height = 0.31;
-        const fit = (height * 0.66) / Math.tan(((FOV / 2) * Math.PI) / 180);
+        const fit = (framing.height * 0.66) / Math.tan(((FOV / 2) * Math.PI) / 180);
         const distance = fit / v.zoom;
         const pitch = (v.pitch * Math.PI) / 180;
         // Aimed a little below the middle, so the bottle sits above the toolbar; zooming moves towards the label.
-        const focusY = height * 0.44 + (v.zoom - 1) * 0.012;
+        const focusY = framing.focus + (v.zoom - 1) * 0.012;
         camera.position.set(0, focusY + Math.sin(pitch) * distance, Math.cos(pitch) * distance);
         camera.lookAt(0, focusY, 0);
         renderer.render(scene, camera);
@@ -389,6 +431,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         camera,
         turntable,
         load,
+        show,
         wake,
         dispose: () => {
           ro.disconnect();
@@ -441,20 +484,20 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
     let cancelled = false;
     let prefetch = 0;
     const slow = window.setTimeout(() => !cancelled && setStatus((st) => (st === "ready" ? st : "loading")), 0);
-    s.load(shape, active)
-        .then((model) => {
+    s.load(item, shape)
+        .then((loaded) => {
           if (cancelled) return;
-          s.turntable.clear();
-          s.turntable.add(model);
+          s.show(loaded);
           const old = s.scene.background as THREE_NS.Texture | null;
-          s.scene.background = backdrop(s.THREE, GLOWS[active], document.documentElement.dataset.theme === "dark");
+          s.scene.background = backdrop(s.THREE, GLOWS[item.signature], document.documentElement.dataset.theme === "dark");
           old?.dispose?.();
           view.current.yaw = target.current.yaw - 70;
           s.wake();
           setStatus("ready");
           // Fetch the other signatures in this bottle once the page is quiet, so switching is instant.
+          if (!bottles) return;
           prefetch = window.setTimeout(() => {
-            for (const k of SIGNATURES) if (k !== active) void s.load(shape, k).catch(() => {});
+            for (const other of items) if (other !== item) void s.load(other, shape).catch(() => {});
           }, 2500);
         })
         .catch(() => !cancelled && setStatus("error"));
@@ -463,7 +506,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
       window.clearTimeout(slow);
       window.clearTimeout(prefetch);
     };
-  }, [active, shape, stageOn]);
+  }, [item, items, bottles, shape, stageOn]);
 
   /* ---- Controls ---- */
   const turn = (deg: number) => {
@@ -518,7 +561,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
 
   return (
     <div className="o3d" ref={boxRef}>
-      <div className={`o3d-stage o3d-stage-${active}`}>
+      <div className={`o3d-stage o3d-stage-${item.signature}`}>
         <div className={`o3d-poster${status === "ready" ? " is-hidden" : ""}`} aria-hidden={status === "ready"}>
           <Image src={item.poster} alt={status === "ready" ? "" : item.alt} sizes="(min-width: 900px) 30vw, 60vw" loading="eager" />
         </div>
@@ -527,7 +570,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
           className={`o3d-canvas${status === "ready" ? " is-ready" : ""}`}
           tabIndex={0}
           role="img"
-          aria-label={labels.canvas.replace("{name}", `${item.title}, ${labels.shapes[shape]}`)}
+          aria-label={labels.canvas.replace("{name}", bottles ? `${item.title}, ${labels.shapes[shape]}` : item.title)}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -542,7 +585,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
           </p>
         )}
         {status === "error" && <p className="o3d-status" role="status">{labels.error}</p>}
-        <div className="o3d-shapes" role="radiogroup" aria-label={labels.shape}>
+        {bottles && <div className="o3d-shapes" role="radiogroup" aria-label={labels.shape}>
           {SHAPES.map((sh) => (
             <button
               key={sh}
@@ -556,7 +599,7 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
               {labels.shapes[sh]}
             </button>
           ))}
-        </div>
+        </div>}
         {status === "ready" && (
           <>
             <p className="o3d-hint" aria-hidden="true">
@@ -581,18 +624,24 @@ export function OrzetaViewer3D({ items, labels }: { items: Item[]; labels: Label
         {items.map((i) => (
           <button
             key={i.key}
+            id={i.model ? `pack-${i.key}` : undefined}
             type="button"
             role="tab"
             aria-selected={i.key === active}
             className={`o3d-tab${i.key === active ? " is-on" : ""}`}
-            onClick={() => setActive(i.key)}
+            onClick={() => {
+              setActive(i.key);
+              // Another pack than the address says: forget it, so the same photo can be chosen again.
+              if (window.location.hash.startsWith("#pack-")) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            }}
           >
-            <span className="o3d-dot" style={{ background: DOTS[i.key] }} aria-hidden="true" />
+            <span className="o3d-dot" style={{ background: DOTS[i.signature] }} aria-hidden="true" />
             <span className="o3d-tab-copy">
               <span className="o3d-kicker">{i.kicker}</span>
               <span className="o3d-title">{i.title}</span>
               <span className="o3d-text">{i.text}</span>
             </span>
+            {i.model && <Image src={i.poster} alt="" sizes="130px" className="o3d-thumb" />}
           </button>
         ))}
       </div>
@@ -663,4 +712,28 @@ function finish(model: THREE_NS.Object3D, THREE: typeof THREE_NS, maxAnisotropy:
   oil.position.y += 0.003;
   // Shares the glass geometry; disposing it twice is harmless.
   body.parent?.add(oil);
+}
+
+/** The printed label of a tin or PET bottle keeps its own colours: the tone mapping of the scene would wash them out. */
+function finishPack(model: THREE_NS.Object3D, maxAnisotropy: number) {
+  model.traverse((o) => {
+    const material = (o as THREE_NS.Mesh).material as THREE_NS.MeshStandardMaterial | undefined;
+    if ((material as THREE_NS.MeshPhysicalMaterial | undefined)?.transmission) {
+      // The 1 L PET bottle: a clear shell over solid golden oil, lighter to draw than real refraction.
+      const physical = material as THREE_NS.MeshPhysicalMaterial;
+      const oil = /oil/i.test(physical.name);
+      physical.transmission = 0;
+      if (oil) physical.color.setRGB(0.46, 0.25, 0.01);
+      else physical.color.setRGB(0.62, 0.66, 0.55);
+      physical.transparent = !oil;
+      physical.opacity = oil ? 1 : 0.2;
+      physical.needsUpdate = true;
+    }
+    if (!material?.map) return;
+    material.map.anisotropy = maxAnisotropy;
+    material.toneMapped = false;
+    material.color.setScalar(0.7);
+    material.envMapIntensity = 0.6;
+    material.needsUpdate = true;
+  });
 }

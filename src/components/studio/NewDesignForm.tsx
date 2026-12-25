@@ -35,7 +35,7 @@ const PALETTES: Record<string, { primary: string; secondary: string }> = {
   oussoul: { primary: "#191817", secondary: "#d8b461" },
 };
 
-export function NewDesignForm({ products, markets }: { products: Product[]; markets: Market[] }) {
+export function NewDesignForm({ userId, products, markets }: { userId: string; products: Product[]; markets: Market[] }) {
   const text = useEditorText();
   const t = text.newDesign;
   const router = useRouter();
@@ -52,9 +52,9 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
   const [shown, setShown] = useState<DesignContent | null>(null);
   useEffect(() => {
     let live = true;
-    void keptLabel().then((file) => { if (live && file) { setKept(file); setReady(true); } });
+    void keptLabel(userId).then((file) => { if (live && file) { setKept(file); setReady(true); } });
     return () => { live = false; };
-  }, []);
+  }, [userId]);
   const [name, setName] = useState("");
   const [saleLocation, setSaleLocation] = useState("");
   const [salesChannel, setSalesChannel] = useState("");
@@ -82,7 +82,7 @@ export function NewDesignForm({ products, markets }: { products: Product[]; mark
 
   const area = template ? labelArea(template) : null;
   const packaging = template && variant && product ? getPackaging({ ...template, variant: { ...variant, product } }) : null;
-  const model = packaging && packModelFor(packaging.format);
+  const model = packaging && packModelFor(packaging.format, packaging.volume);
 
   /** Saves the project and opens it; answers with a message when it could not. */
   async function create(next: DesignContent): Promise<string | void> {

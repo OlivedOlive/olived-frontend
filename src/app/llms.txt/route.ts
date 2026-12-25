@@ -1,5 +1,5 @@
 import { EVOO_LIMITS, figures, markets } from "@/content/catalog";
-import copy from "@/content/copy/en";
+import { englishCopy as copy } from "@/content/copy";
 import { localizeHref, locales } from "@/i18n/config";
 import t from "@/i18n/dictionaries/en";
 import { countryName, routeName } from "@/lib/route-names";

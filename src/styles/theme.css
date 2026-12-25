@@ -201,6 +201,10 @@ html[lang="zh-Hant"] {
   --font-display: var(--font-mukta), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
   --font-body: var(--font-mukta), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
 }
+html[lang="zh-Hans"] {
+  --font-display: var(--font-mukta), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-body: var(--font-mukta), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
 html[lang="ko"] {
   --font-display: var(--font-mukta), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --font-body: var(--font-mukta), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
@@ -210,16 +214,18 @@ html[lang="ru"] {
   --font-body: var(--font-manrope), "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 /* CJK has no italics or letter spacing, and needs more line height */
-html:is([lang="ja"], [lang="zh-Hant"], [lang="ko"]) body,
-html:is([lang="ja"], [lang="zh-Hant"], [lang="ko"]) body * { letter-spacing: normal !important; }
-html:is([lang="ja"], [lang="zh-Hant"], [lang="ko"]) body { line-height: 1.85; }
-html:is([lang="ja"], [lang="zh-Hant"], [lang="ko"]) em { font-style: normal; }
-html:is([lang="ja"], [lang="zh-Hant"], [lang="ko"]) :is(h1, h2, h3, h4, .hero-title, .mn-hero-title, .orzeta-title, .bento-hero-label, .journey-fact) {
+html:is([lang="ja"], [lang="zh-Hant"], [lang="zh-Hans"], [lang="ko"]) body,
+html:is([lang="ja"], [lang="zh-Hant"], [lang="zh-Hans"], [lang="ko"]) body * { letter-spacing: normal !important; }
+html:is([lang="ja"], [lang="zh-Hant"], [lang="zh-Hans"], [lang="ko"]) body { line-height: 1.85; }
+html:is([lang="ja"], [lang="zh-Hant"], [lang="zh-Hans"], [lang="ko"]) em { font-style: normal; }
+html:is([lang="ja"], [lang="zh-Hant"], [lang="zh-Hans"], [lang="ko"]) :is(h1, h2, h3, h4, .hero-title, .mn-hero-title, .orzeta-title, .bento-hero-label, .journey-fact) {
   line-height: 1.3;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-html:is([lang="ja"], [lang="zh-Hant"], [lang="ko"]) .hero-title { font-size: clamp(40px, 5vw, 84px); line-height: 1.2; }
+html:is([lang="ja"], [lang="zh-Hant"], [lang="zh-Hans"], [lang="ko"]) .hero-title { font-size: clamp(40px, 5vw, 84px); line-height: 1.2; }
+/* Chinese has no spaces: the normal rule breaks between characters, and never puts a comma at the start of a line. */
+html:is([lang="zh-Hant"], [lang="zh-Hans"]) :is(h1, h2, h3, h4, .hero-title, .mn-hero-title, .orzeta-title) { word-break: normal; overflow-wrap: break-word; }
 /* German and Russian words run long: let headings break inside a word rather than overflow */
 html:is([lang="de"], [lang="ru"]) :is(h1, h2, h3, .hero-title, .mn-hero-title, .orzeta-title) { hyphens: auto; overflow-wrap: break-word; }
 

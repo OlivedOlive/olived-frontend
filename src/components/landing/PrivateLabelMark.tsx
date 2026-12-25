@@ -13,6 +13,7 @@ const LABEL: Record<Locale, string> = {
   ja: "プライベートブランド",
   ru: "ЧАСТНАЯ МАРКА",
   "zh-Hant": "自有品牌",
+  "zh-Hans": "自有品牌",
   ko: "자체 브랜드",
 };
 
@@ -26,7 +27,7 @@ const BOTTLE =
 export function PrivateLabelMark({ locale, id, title }: { locale: Locale; id: string; title: string }) {
   const g = (name: string) => `${id}-${name}`;
   // Arabic and the East Asian scripts are set without letter spacing, a little larger.
-  const isArabic = locale === "ar" || locale === "ja" || locale === "zh-Hant" || locale === "ko";
+  const isArabic = locale === "ar" || locale === "ja" || locale.startsWith("zh") || locale === "ko";
 
   return (
     <svg viewBox="0 0 360 200" role="img" aria-label={title} direction="ltr" style={{ display: "block", width: "100%", height: "auto" }}>

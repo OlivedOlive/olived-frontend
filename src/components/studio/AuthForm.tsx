@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import groves from "@/assets/images/studio/groves.jpg";
 import { LanguageSwitcher } from "@/components/studio/LanguageSwitcher";
 import { StudioMark } from "@/components/studio/StudioMark";
+import { afterLogin } from "@/lib/studio/after-login";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import type { Messages } from "@/lib/studio/i18n/messages/en";
 import { postJson } from "@/lib/studio/post";
@@ -27,6 +28,10 @@ function inputsFor(mode: "login" | "register", m: Messages): Input[] {
     ];
 }
 
+const never = () => () => {};
+/** The page asked for in the link (?to=orders). Read in the browser, so the page itself stays static. */
+const useTo = () => useSyncExternalStore(never, () => new URLSearchParams(window.location.search).get("to"), () => null);
+
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -36,6 +41,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const { m } = useStudioI18n();
   const isLogin = mode === "login";
   const copy = m.auth[mode];
+  const to = useTo();
+  const page = afterLogin(to);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,7 +52,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     if (result.ok) {
       // A full page load with the new login cookie, so nothing from another account is reused.
       // /studio sends each person to their own start page.
-      window.location.assign(isLogin ? "/studio" : "/studio/designs");
+      // With ?to=orders, the login page itself forwards: it knows the role, and an admin has no "My OLIVED".
+      window.location.assign(page ? `/studio/login?to=${to}` : isLogin ? "/studio" : "/studio/designs");
       return;
     }
     // 403 on login: the password was right, but the account has no company any more.
@@ -120,7 +128,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </form>
 
           <p className="studio-auth-switch">
-            {copy.switchText} <Link href={isLogin ? "/studio/register" : "/studio/login"}>{copy.switchLink}</Link>
+            {copy.switchText} <Link href={`${isLogin ? "/studio/register" : "/studio/login"}${page ? `?to=${to}` : ""}`}>{copy.switchLink}</Link>
           </p>
         </div>
 

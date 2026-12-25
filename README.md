@@ -9,9 +9,9 @@ The OLIVED website: Next.js 16 (App Router), TypeScript and Tailwind CSS 4. All 
 | `npm run dev` | Dev server on http://localhost:3000 |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` | ESLint |
-| `npm run check:i18n` | Checks that the 13 languages hold the same texts |
+| `npm run check:i18n` | Checks that the 14 languages hold the same texts |
 | `npm run typecheck` | TypeScript check |
-| `npm run presentation` | Prints the company presentation (PDF, 13 languages) again, with the site running. Do it after a change of text or figures |
+| `npm run presentation` | Prints the company presentation (PDF, 14 languages) again, with the site running. Do it after a change of text or figures |
 
 Set `NEXT_PUBLIC_API_URL` in `.env.local` (see [`.env.example`](.env.example)) to the olived-backend URL.
 It is fixed at build time, so set it before `npm run build`.
@@ -47,7 +47,7 @@ src/
       (app)/              pages behind login: /studio/designs, /studio/review
     global-not-found.tsx  404 page, in every language
     robots.ts, sitemap.ts
-  i18n/                   languages, dictionaries (13 languages) and helpers
+  i18n/                   languages, dictionaries (14 languages) and helpers
   components/
     layout/               Header, Footer, search, WhatsApp button
     forms/                QuoteForm (the one enquiry form), QuoteSection, QuotePrefill

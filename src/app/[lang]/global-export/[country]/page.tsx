@@ -16,6 +16,7 @@ import shipAtSea from "@/assets/images/quality/container-ship-sea.webp";
 import packedPallets from "@/assets/images/quality/packed-pallets.webp";
 import { fill } from "@/content/copy";
 import { documentsIn, libraryHref } from "@/content/evidence";
+import { IMPORT_GUIDE_OF } from "@/content/topic-facts";
 import { alternates, localizeHref } from "@/i18n/config";
 import { contactHref, getPageContext } from "@/lib/page-context";
 import { countryName, exportTitle, languageName, routeName, withArticle } from "@/lib/route-names";
@@ -78,6 +79,7 @@ export default async function ExportCountryPage({ params }: PageProps<"/[lang]/g
   const docs = copy.qualityDocuments;
   const quote = contactHref(href, { interest: "bulk", destination: name });
   const note = importNoteOf(market);
+  const guide = IMPORT_GUIDE_OF[market.code];
 
   return (
     <SubPage
@@ -191,9 +193,10 @@ export default async function ExportCountryPage({ params }: PageProps<"/[lang]/g
             <Heading id="import-title">{fill(c.importTitle, { country: name })}</Heading>
             <p className="co-lead co-lead-wide" dir="auto">{c.imports[note.key]}</p>
             <p className="co-text co-small-note">{c.checked}</p>
-            {note.source && (
+            {(guide || note.source) && (
               <div className="ux-actions">
-                <Button href={note.source} label={copy.ui.officialSource} variant="ghost" external />
+                {guide && <Button href={href(guide)} label={routeName(routeAt(guide)!, names).name} />}
+                {note.source && <Button href={note.source} label={copy.ui.officialSource} variant="ghost" external />}
               </div>
             )}
           </div>

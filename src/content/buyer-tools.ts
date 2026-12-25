@@ -88,7 +88,8 @@ export type Size = { length: number; width: number; height: number };
 export type UnitShape = "square" | "round" | "jug" | "tin";
 
 export const PACKS = packaging.flatMap((p) =>
-  [...new Set(p.shapes.flatMap((s) => s.sizes))].map((ml) => {
+  // A size without a known weight and carton (the newer tins) waits until OLIVED confirms them.
+  [...new Set<number>(p.shapes.flatMap((s) => [...s.sizes]))].filter((ml) => TARE[p.id]?.[ml]).map((ml) => {
     const perCarton = PER_CARTON(ml);
     const unit = UNIT_SIZE[p.id]?.[ml] ?? { width: 0.08, depth: 0.08, height: 0.3 };
     const grid = CARTON_GRID[perCarton] ?? { cols: perCarton, rows: 1 };

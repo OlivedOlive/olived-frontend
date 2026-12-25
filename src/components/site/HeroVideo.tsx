@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 export type VideoSource = { src: string; type: string; media?: string };
 
 /**
- * The film behind the home page opening. The photo under it (its first frame) shows at once; the
- * film starts loading when the page has loaded, or after 1.5 s at the latest, fades in when it
- * plays, and pauses while it is scrolled out of view. A button pauses and plays it. Visitors who
+ * A silent film over its photo (its first frame), which shows at once. At the top of a page the
+ * film starts loading when the page has loaded, or after 1.5 s at the latest; further down
+ * (`later`) only when it comes near the screen. It fades in when it plays, and pauses while it is
+ * scrolled out of view. A button pauses and plays it. Visitors who
  * ask for less motion or for saving data get the photo, and the button to start the film themselves.
  */
-export function HeroVideo({ sources, poster, labels }: { sources: VideoSource[]; poster: string; labels: { pause: string; play: string } }) {
+export function HeroVideo({ sources, labels, later = false }: { sources: VideoSource[]; labels: { pause: string; play: string }; later?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -28,6 +29,17 @@ export function HeroVideo({ sources, poster, labels }: { sources: VideoSource[];
       const id = window.setTimeout(() => setWanted(false), 0);
       return () => window.clearTimeout(id);
     }
+    if (later) {
+      const video = ref.current;
+      if (!video) return;
+      const near = new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) return;
+        near.disconnect();
+        setLoad(true);
+      }, { rootMargin: "300px 0px" });
+      near.observe(video);
+      return () => near.disconnect();
+    }
     // Never before the page itself, so the film does not slow the first paint; never later than 1.5 s.
     const start = () => setLoad(true);
     if (document.readyState === "complete") {
@@ -40,7 +52,7 @@ export function HeroVideo({ sources, poster, labels }: { sources: VideoSource[];
       window.clearTimeout(id);
       window.removeEventListener("load", start);
     };
-  }, []);
+  }, [later]);
 
   useEffect(() => {
     const video = ref.current;
@@ -81,7 +93,6 @@ export function HeroVideo({ sources, poster, labels }: { sources: VideoSource[];
       <video
         ref={ref}
         className={shown ? "ux-hero-video is-playing" : "ux-hero-video"}
-        poster={poster}
         muted
         loop
         playsInline

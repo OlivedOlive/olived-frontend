@@ -9,7 +9,7 @@ import { join } from "node:path";
 const root = join(import.meta.dirname, "..");
 const modules = join(root, "node_modules");
 const out = join(root, "public", "label-tools");
-const LANGUAGES = ["eng", "fra", "deu", "spa", "ita", "por", "nld", "tur", "ara", "rus", "jpn", "kor", "chi_tra"];
+const LANGUAGES = ["eng", "fra", "deu", "spa", "ita", "por", "nld", "tur", "ara", "rus", "jpn", "kor", "chi_tra", "chi_sim"];
 
 function copy(from, to) {
   const source = join(modules, from);

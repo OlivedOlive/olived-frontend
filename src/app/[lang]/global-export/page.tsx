@@ -13,6 +13,9 @@ import Link from "next/link";
 /** The buyer-lead pages, shown at the end of the export page. */
 const LEADS = ["/trade-fairs", "/harvest-report", "/newsletter"] as const;
 
+/** The sea time to each port, and the countries with a full import guide of their own, under the list of countries. */
+const GUIDES = ["/global-export/shipping-times", "/global-export/import-to-usa", "/global-export/import-to-china", "/global-export/import-to-brazil", "/global-export/import-to-uk", "/global-export/import-to-canada", "/global-export/import-to-japan", "/global-export/import-to-germany", "/global-export/import-to-saudi-arabia"] as const;
+
 const PATH = "/global-export";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -79,6 +82,11 @@ export default async function GlobalExportPage() {
             </li>
           ))}
         </ul>
+        <div className="ux-actions">
+          {GUIDES.map((path) => (
+            <Button key={path} href={href(path)} label={routeName(routeAt(path)!, names).name} variant="ghost" />
+          ))}
+        </div>
       </Section>
 
       <Section id="process" title={t.bulk.process.title}>

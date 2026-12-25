@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import orzetaPet from "@/assets/images/orzeta-pet.webp";
-import orzetaTin from "@/assets/images/orzeta-tin.webp";
+import orzetaPet from "@/assets/images/site/orzeta-pet-5l.webp";
+import orzetaTins from "@/assets/images/site/orzeta-tin-750ml.webp";
 import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
 import { orzetaBottles, OrzetaBottles } from "@/components/OrzetaBottles";
-import { tileFor } from "@/components/site/tile-for";
 import { Band, Button, Hero, Tiles, UxPage } from "@/components/site/ui";
 import { OrzetaViewer3D } from "@/components/widgets/OrzetaViewer3D";
 import { signatures } from "@/content/catalog";
@@ -12,7 +11,6 @@ import { alternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { QuoteSection } from "@/components/forms/QuoteSection";
 import { contactHref, getPageContext } from "@/lib/page-context";
-import { routeAt } from "@/lib/routes";
 import { orzetaProductPages, orzetaSite } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,16 +23,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Packaged: OLIVED's own brand, ORZETA. The three Signatures, the 3D bottles (unchanged widget),
- * the brand, the formats, the brand's own website, then the section's
- * detail pages and the call to action. Buying the range (wholesale) and representing it in a
+ * Packaged: OLIVED's own brand, ORZETA. The three Signatures, the 3D bottles,
+ * the brand, the formats (tins and PET have their own pages), the brand's own website, then the request form. Buying the range (wholesale) and representing it in a
  * territory (distribution partnership) are two different requests.
  */
 export default async function PackagedProductsPage() {
   const ctx = await getPageContext();
   const { t, copy, href } = ctx;
   const p = t.packaged;
-  const [glass, pet, tin] = p.formats.cards;
+  /** Where each format of p.formats.cards leads: glass to the 3D bottles above, PET and tin to their own pages. */
+  const formats = [
+    { href: "#bottles-3d", image: orzetaTrio, cta: p.packs.seeGlass },
+    { href: href("/packaged-products/pet"), image: orzetaPet, cta: p.packs.seePet },
+    { href: href("/packaged-products/tins"), image: orzetaTins, cta: p.packs.seeTins },
+  ];
   // The request form is at the foot of this page, for the ORZETA range only.
   const quote = "#quote";
   const alts = { sun: p.collection.sun.imageAlt, grove: p.collection.grove.imageAlt, organic: p.collection.organic.imageAlt };
@@ -86,6 +88,7 @@ export default async function PackagedProductsPage() {
             labels={p.viewer3d.labels}
             items={signatures.map((s) => ({
               key: s.key,
+              signature: s.key,
               title: p.collection[s.key].title,
               kicker: p.collection[s.key].kicker,
               text: p.collection[s.key].text,
@@ -101,7 +104,7 @@ export default async function PackagedProductsPage() {
         <Tiles columns={4} numbered items={p.editorial.notes.map((note) => ({ title: note.title, text: note.text }))} />
       </Band>
 
-      {/* 04 — formats */}
+      {/* 04 — formats: each opens its own bottles or tins */}
       <Band
         id="foodservice"
         n={4}
@@ -110,7 +113,7 @@ export default async function PackagedProductsPage() {
         lead={p.formats.lead}
         side={<Button href={href("/packaged-products/distributors")} label={copy.routes.packagedDistributors.name} variant="ghost" />}
       >
-        <Tiles columns={3} items={p.formats.cards.map((c) => ({ kicker: c.kicker, title: c.title, text: c.text, items: c.items }))} />
+        <Tiles columns={3} items={p.formats.cards.map((c, i) => ({ ...formats[i]!, kicker: c.kicker, title: c.title, text: c.text, items: c.items }))} />
       </Band>
 
       {/* 05 — the brand's own website */}
@@ -138,25 +141,11 @@ export default async function PackagedProductsPage() {
         </div>
       </Band>
 
-      {/* 06 — in this section: the three bottles together, the PET bottle and the tin (catalogue photos), and the partnership */}
-      <Band id="explore" n={6} tag={t.common.nav.packaged} title={copy.ui.inThisSection} tone="card">
-        <Tiles
-          columns={4}
-          numbered
-          items={[
-            { href: href("/packaged-products#retail"), kicker: glass!.kicker, title: p.collection.title, text: p.collection.lead, image: orzetaTrio },
-            { href: href("/packaged-products#foodservice"), kicker: pet!.kicker, title: pet!.title, text: pet!.text, stage: "ux-stage-pet", visual: <Image src={orzetaPet} alt="" sizes="(max-width: 900px) 100vw, 25vw" className="ux-tile-whole" /> },
-            { href: href("/packaged-products#foodservice"), kicker: tin!.kicker, title: tin!.title, text: tin!.text, stage: "ux-stage-tin", visual: <Image src={orzetaTin} alt="" sizes="(max-width: 900px) 100vw, 25vw" className="ux-tile-whole" /> },
-            tileFor(routeAt("/packaged-products/distributors")!, ctx),
-          ]}
-        />
-      </Band>
-
       <QuoteSection
         source="contact"
         only="packaged"
         id="quote"
-        n={7}
+        n={6}
         tag={p.cta.primary}
         title={p.cta.title}
         text={p.cta.text}

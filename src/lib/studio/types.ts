@@ -200,7 +200,41 @@ export type DesignOrder = {
   version: { number: number };
   createdBy: { name: string; email: string };
   documents: OrderPaper[];
+  track: Track | null;
   organization?: { name: string; country: string | null };
 };
+
+/** The steps of an order, in order (olived-backend: tracking.ts). A sample is only prepared, sent and received. */
+export const TRACK_STEPS = ["CONFIRMED", "PRODUCTION", "LAB", "SHIPPED", "DELIVERED"] as const;
+export const SAMPLE_STEPS = ["CONFIRMED", "SHIPPED", "DELIVERED"] as const;
+export type TrackStep = (typeof TRACK_STEPS)[number];
+
+/** How far an order is: `at` holds the day of each step reached. */
+export type Track = {
+  step: TrackStep | null;
+  at: Partial<Record<TrackStep, string>>;
+  container: string;
+  eta: string | null;
+  note: string | null;
+  documents: OrderPaper[];
+};
+
+type RequestBase = {
+  id: string;
+  reference: string;
+  receivedAt: string;
+  interests: unknown;
+  volume: string;
+  oilCategory: string;
+  format: string;
+  message: string;
+  /** For samples only, not for an order. */
+  sample: boolean;
+  track: Track | null;
+};
+/** A request sent from the website, as its buyer sees it. */
+export type MyRequest = RequestBase & { organicPreference: string; state: "RECEIVED" | "ANSWERED" | "ORDER" | "CLOSED" };
+/** The same request, as the OLIVED team sees it. */
+export type AdminRequest = RequestBase & { fullName: string; company: string; email: string; country: string; status: string; account: boolean };
 
 export const INCOTERMS = ["EXW", "FCA", "FOB", "CFR", "CIF", "DAP", "DDP"] as const;
