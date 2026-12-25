@@ -1,11 +1,11 @@
-import Image from "next/image";
 import type { Metadata } from "next";
-import shotFront from "@/assets/images/private-label/studio-front.jpg";
-import shotProduct from "@/assets/images/private-label/studio-product.jpg";
-import shotProjects from "@/assets/images/private-label/studio-projects.jpg";
-import shotSides from "@/assets/images/private-label/studio-sides.jpg";
-import { Photo, Section, Split, Ticks } from "@/components/site/blocks";
+import shotFront from "@/assets/images/private-label/studio-front.webp";
+import shotProduct from "@/assets/images/private-label/studio-product.webp";
+import shotProjects from "@/assets/images/private-label/studio-projects.webp";
+import shotSides from "@/assets/images/private-label/studio-sides.webp";
+import { Section } from "@/components/site/blocks";
 import { SubPage } from "@/components/site/SubPage";
+import { StudioShowcase } from "@/components/landing/StudioShowcase";
 import { contactHref, getPageContext, sectionPageMetadata } from "@/lib/page-context";
 
 const PATH = "/private-label/label-design";
@@ -30,11 +30,8 @@ export default async function LabelDesignPage() {
       eyebrow={copy.privateLabelStudio.eyebrow}
       title={s.title}
       lead={s.text}
-      visual={
-        <div className="ux-screen">
-          <Image src={shotFront} alt={s.shots[1]!.alt} sizes="(max-width: 900px) 92vw, 46vw" loading="eager" fetchPriority="high" placeholder="blur" />
-        </div>
-      }
+      stage="ux-studio-stage"
+      visual={<StudioShowcase shots={s.shots} images={SHOTS} first />}
       actions={{ primary: { href: STUDIO, label: s.button }, secondary: { href: quote, label: t.privateLabel.cta.quote } }}
       cta={{
         title: t.privateLabel.cta.title,
@@ -44,17 +41,9 @@ export default async function LabelDesignPage() {
       }}
     >
       <Section id="features">
-        <Ticks items={s.points} />
-      </Section>
-
-      <Section id="tour" tone="cream">
-        {s.shots.map((shot, i) => (
-          <Split key={shot.caption} reverse={i % 2 === 1} media={<Photo src={SHOTS[i]!} alt={shot.alt} />}>
-            <span className="s-eyebrow">{String(i + 1).padStart(2, "0")}</span>
-            <h2 className="s-h3" style={{ marginTop: 14 }}>{shot.caption.replace(/^\d+\s*·\s*/, "")}</h2>
-            <p className="s-prose">{shot.alt}</p>
-          </Split>
-        ))}
+        <ul className="ux-studio-points">
+          {s.points.map((point) => <li key={point}>{point}</li>)}
+        </ul>
       </Section>
     </SubPage>
   );

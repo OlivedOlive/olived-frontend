@@ -89,7 +89,7 @@ export type Signature = (typeof signatures)[number];
 export const packaging = [
   { id: "glass", shapes: [{ name: "Marasca", sizes: [250, 500, 750, 1000] }, { name: "Dorica", sizes: [250, 500, 750] }], cases: "6 · 12 · 24" },
   { id: "pet", shapes: [{ name: "PET", sizes: [1000, 3000, 5000] }], cases: "6 (1 L) · 2 (3 L, 5 L)" },
-  { id: "tin", shapes: [{ name: "Tin", sizes: [1000, 3000, 5000] }], cases: "6 (1 L) · 2 (3 L, 5 L)" },
+  { id: "tin", shapes: [{ name: "Tin", sizes: [250, 500, 750, 1000, 2000, 3000, 5000] }], cases: "6 (1 L) · 2 (3 L, 5 L)" },
 ] as const;
 
 /** "750 ml", "1 L", "5 L". */

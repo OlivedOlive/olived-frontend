@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { postJson } from "@/lib/studio/post";
+import { forgetLabel } from "@/lib/studio/ready-label";
 
 export function LogoutButton() {
   const { m } = useStudioI18n();
@@ -13,7 +14,8 @@ export function LogoutButton() {
   // login spinning).
   async function logout() {
     setBusy(true);
-    await postJson("/auth/logout");
+    // The next person at this computer must not find the label this one brought from the website.
+    await Promise.all([postJson("/auth/logout"), forgetLabel()]);
     window.location.replace("/studio/login");
   }
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { InlineScript } from "@/components/InlineScript";
+import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { RouteShell } from "@/components/layout/RouteShell";
@@ -91,6 +92,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <Footer />
         </RouteShell>
         <VisitCounter locale={locale} />
+        <CookieBanner
+          l={{ title: copy.cookies.title, ask: copy.cookies.ask, accept: copy.cookies.accept, refuse: copy.cookies.refuse }}
+          more={copy.routes.cookies.name}
+          href={localizeHref(locale, "/cookies")}
+        />
         <WhatsAppFloat label={t.common.whatsapp} />
         <QuoteDock
           homeHref={localizeHref(locale, "/")}

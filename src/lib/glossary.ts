@@ -1,5 +1,5 @@
 /** Scripts without an A–Z order: the glossary keeps one list there, with no letter groups. */
-const NO_LETTERS = new Set(["ar", "ja", "ko", "zh-Hant"]);
+const NO_LETTERS = new Set(["ar", "ja", "ko", "zh-Hant", "zh-Hans"]);
 
 /** Whether the glossary groups its words by first letter in this language. */
 export const glossaryLettered = (locale: string) => !NO_LETTERS.has(locale);

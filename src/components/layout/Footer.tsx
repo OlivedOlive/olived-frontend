@@ -11,7 +11,7 @@ import { CopyrightYear } from "./CopyrightYear";
 /** The footer is the site map: the menu's subjects with their pages, then contact. */
 const FOOTER_SECTIONS = ["/solutions", "/global-export", "/quality", "/maison"];
 
-// Social links and the Privacy / Terms pages are intentionally absent until they exist
+// The cookies page is linked at the bottom. Social links and the Privacy / Terms pages are intentionally absent until they exist
 // (the static site linked them to "#"). Add them here once real URLs are available.
 export async function Footer() {
   const { t, names, href } = await getPageContext();
@@ -79,6 +79,7 @@ export async function Footer() {
           <p className="footer-copyright">
             © <CopyrightYear /> {t.footer.rights}
           </p>
+          <Link href={href("/cookies")} className="footer-copyright footer-cookies">{names.copy.routes.cookies.name}</Link>
         </div>
       </div>
     </footer>

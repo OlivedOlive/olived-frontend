@@ -5,8 +5,8 @@
 import type { CopyRouteKey } from "@/lib/routes";
 
 export const buyerSegments = [
-  { slug: "importers", key: "importers", route: "buyersImporters", interest: "bulk", next: ["/bulk-olive-oil", "/bulk-olive-oil/formats", "/packaged-products/distributors", "/quality/documents"] },
-  { slug: "supermarkets", key: "retail", route: "buyersRetail", interest: "privateLabel", next: ["/private-label", "/private-label/label-design", "/private-label/markets", "/packaged-products"] },
+  { slug: "importers", key: "importers", route: "buyersImporters", interest: "bulk", next: ["/bulk-olive-oil", "/tender", "/packaged-products/distributors", "/quality/documents"] },
+  { slug: "supermarkets", key: "retail", route: "buyersRetail", interest: "privateLabel", next: ["/private-label", "/private-label/label-design", "/tender", "/packaged-products"] },
   { slug: "foodservice", key: "foodservice", route: "buyersFoodservice", interest: "packaged", next: ["/packaged-products", "/private-label/packaging", "/bulk-olive-oil/how-to-buy", "/quality/laboratory"] },
   { slug: "food-manufacturers", key: "industry", route: "buyersIndustry", interest: "bulk", next: ["/bulk-olive-oil", "/bulk-olive-oil/calculator", "/quality/laboratory", "/quality/trust-centre"] },
   { slug: "organic", key: "organic", route: "buyersOrganic", interest: "bulk", next: ["/bulk-olive-oil/organic-extra-virgin", "/quality/certifications", "/private-label", "/packaged-products"] },

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ArrowRight } from "@/components/icons";
@@ -12,7 +14,7 @@ import {
   isArtwork,
   newRequestId,
   submitEnquiry,
-  uploadArtwork,
+  uploadFile,
   validateEnquiry,
   type DetailKey,
   type EnquiryPayload,
@@ -108,6 +110,7 @@ export function QuoteForm({
   const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
   const linked = new URLSearchParams(search);
   const { values, file } = useFormDraft(search);
+  const language = usePathname().split("/")[1];
   const topic = (linked.get("topic") ?? defaultTopic)?.slice(0, 200);
   const type = only ?? TYPES.find((v) => v === linked.get("interest")) ?? defaultType ?? null;
   const product = linked.get("product");
@@ -355,7 +358,7 @@ export function QuoteForm({
 
     if (type === "privateLabel" && file && payload.details?.artwork === HAVE_ARTWORK) {
       if (uploaded.current?.file !== file) {
-        const sent = await uploadArtwork(file);
+        const sent = await uploadFile(file);
         if (!sent.ok) {
           busy.current = false;
           if (sent.reason === "file") {
@@ -411,6 +414,7 @@ export function QuoteForm({
             <li key={s}>{s}</li>
           ))}
         </ol>
+        <p className="quote-track"><Link href={`/${language}/my-olived`}>{q.track} <span aria-hidden="true">→</span></Link></p>
         <button type="button" className="btn btn-outline-light mt-8" onClick={() => setStatus({ kind: "edit" })}>
           {t.another}
         </button>

@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "@/components/studio/LanguageSwitcher";
 import { StudioMark } from "@/components/studio/StudioMark";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { fmt, rich } from "@/lib/studio/i18n/format";
+import { digits, useLinkedCode } from "@/lib/studio/linked-code";
 import { postJson } from "@/lib/studio/post";
 
 const RESEND_SECONDS = 60;
@@ -20,7 +21,10 @@ export function ForgotPasswordForm() {
   const t = m.forgot;
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [stage, setStage] = useState<"email" | "code">(params.get("email") ? "code" : "email");
-  const [code, setCode] = useState("");
+  // The email's button brings the code; what the person types replaces it.
+  const linked = useLinkedCode();
+  const [typed, setCode] = useState<string | null>(null);
+  const code = typed ?? linked;
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
@@ -48,6 +52,7 @@ export function ForgotPasswordForm() {
       return;
     }
     setStage("code");
+    setCode("");
     setWait(RESEND_SECONDS);
   }
 
@@ -130,8 +135,8 @@ export function ForgotPasswordForm() {
                 <label className="studio-auth-field">
                   <span>{t.code}</span>
                   <span className="studio-auth-input" data-invalid={Boolean(fields.code)}>
-                    <input className="studio-code-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required
-                      placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+                    <input className="studio-code-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={12} required
+                      placeholder="000000" value={code} onChange={(e) => setCode(digits(e.target.value))} />
                   </span>
                   {fields.code && <span className="studio-auth-error">{fields.code}</span>}
                 </label>

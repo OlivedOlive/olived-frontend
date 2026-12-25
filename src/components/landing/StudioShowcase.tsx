@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 type Shot = { caption: string; alt: string };
 
 /** One framed Studio screen with step tabs; plays through the steps until the visitor picks one. */
-export function StudioShowcase({ shots, images }: { shots: Shot[]; images: StaticImageData[] }) {
+export function StudioShowcase({ shots, images, first = false }: { shots: Shot[]; images: StaticImageData[]; /** On the first screen of the page: its first picture loads at once. */ first?: boolean }) {
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(true);
 
@@ -38,6 +38,7 @@ export function StudioShowcase({ shots, images }: { shots: Shot[]; images: Stati
                 sizes="(max-width: 1000px) 100vw, 60vw"
                 className={i === active ? "is-on" : undefined}
                 aria-hidden={i !== active}
+                {...(first && i === 0 ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
               />
             ))}
           </div>

@@ -9,11 +9,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.meta.register };
 }
 
-export default function RegisterPage() {
+export default function RegisterPage({ searchParams }: PageProps<"/studio/register">) {
   return (
     <>
       <Suspense>
-        <RedirectIfLoggedIn />
+        <RedirectIfLoggedIn searchParams={searchParams} />
       </Suspense>
       <AuthForm mode="register" />
     </>

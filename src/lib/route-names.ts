@@ -65,6 +65,8 @@ export function routeName(route: Route, { t, copy, locale }: NameContext): { nam
       return { name: t.common.nav[n.key], description: navDescription(t, n.key) };
     case "copy":
       return copy.routes[n.key];
+    case "topic":
+      return copy.topics[n.key];
     case "grade":
       return { name: t.bulk[n.key].title, description: t.bulk[n.key].text };
     case "signature":

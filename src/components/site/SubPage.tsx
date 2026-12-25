@@ -10,15 +10,15 @@ import { childrenOf, routeAt, trail } from "@/lib/routes";
 import { site } from "@/lib/site";
 import { JsonLd, type Action } from "./blocks";
 import { CompanyPhoto } from "./CompanyPhoto";
-import { tileFor } from "./tile-for";
-import { Band, Button, Closing, Heading, Hero, Tag, Tiles, UxPage, type HeroStat } from "./ui";
+import { OtherPages } from "./OtherPages";
+import { Band, Button, Closing, Heading, Hero, Tag, UxPage, type HeroStat } from "./ui";
 
 type Cta = { title: string; text: string; primary: Action; secondary?: Action };
 
 /**
  * The frame of every page below the main menu, in the site's design system:
  * a photo hero with the page path and the page's one heading, the content, the
- * other pages of the section as photo tiles, and a closing call to action on a photo.
+ * other pages of the section as small cards, and a closing call to action on a photo.
  * Also writes the page's structured data (WebPage + BreadcrumbList), so search engines and AI
  * assistants read the same structure the visitor sees.
  */
@@ -157,10 +157,7 @@ export function SubPage({
             </Link>
           }
         >
-          <Tiles
-            columns={siblings.length >= 4 ? 4 : 3}
-            items={siblings.map((r) => tileFor(r, ctx))}
-          />
+          <OtherPages routes={siblings} ctx={ctx} />
         </Band>
       )}
 

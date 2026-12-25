@@ -69,9 +69,10 @@ const en = {
     supplyPlanner: { name: "Yearly supply planner", description: "Share your olive oil for the year over several deliveries and see when to order each one." },
     compareOffers: { name: "Compare supplier offers", description: "Enter two or three olive oil offers with different units and delivery terms, and see what each one really costs per litre." },
     priceAlert: { name: "Olive oil price alert", description: "Get an email when the price of Tunisian extra virgin olive oil goes up or down." },
+    cookies: { name: "Cookies", description: "The cookies this website uses, what each one does, and your choice." },
     priceBox: { name: "Price box for your website", description: "Show the monthly olive oil prices of Tunisia, Spain and Italy on your own website, free of charge." },
     bookCall: { name: "Book a call", description: "Choose a day and a time and talk to the OLIVED export team by video, phone or WhatsApp." },
-    companyPresentation: { name: "Company presentation", description: "OLIVED in a few pages: who we are, our oils, our capacity, our quality and how we export. A PDF in 13 languages." },
+    companyPresentation: { name: "Company presentation", description: "OLIVED in a few pages: who we are, our oils, our capacity, our quality and how we export. A PDF in 14 languages." },
     purchaseSpec: { name: "Purchase specification builder", description: "Write a clear olive oil specification in a few minutes, save it as a PDF and send it to us." },
     containerPlanner: { name: "Container loading planner", description: "Choose a container and a load, and see how many pallets, IBC totes, drums or litres of olive oil fit, by floor space and by weight." },
     labelChecker: { name: "Olive oil label checker", description: "Choose the country of sale and tick what is on your label: the checklist shows what is still missing." },
@@ -114,6 +115,8 @@ const en = {
       name: "How to buy",
       description: "From enquiry to shipment in four steps, with samples, specifications and export documents.",
     },
+    packagedTins: { name: "ORZETA tins", description: "Rectangular and round tins with the Sun, Grove and Organic labels. They keep the oil from light, for shops, kitchens and export." },
+    packagedPet: { name: "ORZETA PET bottles", description: "Light, shatter-resistant bottles with the Sun, Grove and Organic labels, from the 1 L bottle to the 5 L with its carry handle." },
     packagedDistributors: {
       name: "Distribution Partnership",
       description: "For companies that want to represent and distribute ORZETA in a territory: options, sales support and supply.",
@@ -1857,6 +1860,35 @@ const en = {
       "It is a market average, not an offer and not an OLIVED price.",
     ],
   },
+  /** The cookie banner and the page /cookies. */
+  cookies: {
+    title: "Cookies on this website",
+    lead: "We use a few cookies that make the website work and, only if you accept, one that counts returning visitors. No advertising cookies.",
+    ask: "May we use a cookie to count visitors who come back? It holds only the date of your last visit. The website works the same if you refuse.",
+    accept: "Accept all",
+    refuse: "Refuse",
+    choiceTitle: "Your choice",
+    state: {
+      yes: "You accepted the cookie that counts returning visitors.",
+      no: "You refused the cookie that counts returning visitors.",
+      none: "You have not chosen yet, so this cookie is off.",
+      blocked: "Your browser asks websites not to count you, so this cookie stays off.",
+    },
+    listTitle: "The cookies we use",
+    columns: ["Name", "What it does", "How long"],
+    uses: {
+      seen: "Only if you accept: keeps the date of your last visit, to count returning visitors.",
+      choice: "Remembers your choice about cookies.",
+      language: "Remembers your language on the website.",
+      login: "Keeps you logged in to OLIVED Studio.",
+      studioLanguage: "Remembers your language in OLIVED Studio.",
+    },
+    notes: [
+      "We count opened pages without cookies, as totals for each day. Nothing in these totals says who you are.",
+      "Your light or dark theme and your OLIVED Studio settings are kept on your device only.",
+      "You can change your choice on this page at any time, or delete the cookies in your browser.",
+    ],
+  },
   /** The price box other websites can show (/price-box): app/embed/olive-oil-price. */
   priceBox: {
     title: "Olive oil prices for your website",
@@ -2488,6 +2520,7 @@ const en = {
     nextTitle: "What happens next",
     next2: "We confirm availability, the right format and the documents for your destination.",
     next3: "You receive a tailored proposal, and a sample if you asked for one.",
+    track: "Follow this request in My OLIVED",
     quantity: "Quantity",
     quantityPlaceholder: "e.g. 25",
     unit: "Unit",
@@ -2526,7 +2559,7 @@ const en = {
   },
   /** Home page: the strength chapter's two points and the buyer questions for every way of buying. */
   homeExtra: {
-    hero: { title: "Rooted in the timeless heritage of *TUNISIA* and driven by excellence, we bring the world exceptional olive oil — a pure expression of our land and ancestral expertise in every drop.", solutions: "Explore Our Solutions" },
+    hero: { title: "Rooted in the timeless heritage of *TUNISIA* and driven by excellence,\nwe bring the world exceptional olive oil — a pure expression of our land and ancestral expertise in every drop.", solutions: "Explore Our Solutions" },
     faq: {
       q2: { q: "Can you bottle olive oil under our own brand?", a: "Yes. OLIVED offers private-label manufacturing using Tunisian extra virgin olive oil in a range of packaging formats. You can request a quotation before preparing your label, submit your existing artwork, or create a new design using OLIVED Studio. Our team reviews the technical requirements before production, bottling and shipment." },
       q5: { q: "Which certifications and documents come with the oil?", a: "Our oil is analysed in an IOC-recognised laboratory, exports are verified by the ONH, and SGS analyses it before shipment. Organic oil is certified EU Organic and USDA NOP. Certificates and lot documents are sent on request." },

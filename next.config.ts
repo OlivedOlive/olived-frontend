@@ -12,7 +12,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "media-src 'self' https://videos.pexels.com", // hero video; remove once it is self-hosted
+  "media-src 'self'",
   // blob: lets three.js read the label pictures packed inside the 3D bottle models (GLTFLoader fetches them).
   `connect-src 'self' blob: ${apiOrigin}${isDev ? " ws:" : ""}`,
   "object-src 'none'",
@@ -54,7 +54,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/buyers", destination: "/solutions", permanent: true },
-      { source: "/:lang(en|fr|de|es|it|pt|nl|tr|ar|ja|ru|zh-Hant|ko)/buyers", destination: "/:lang/solutions", permanent: true },
+      { source: "/:lang(en|fr|de|es|it|pt|nl|tr|ar|ja|ru|zh-Hant|zh-Hans|ko)/buyers", destination: "/:lang/solutions", permanent: true },
     ];
   },
   // Studio pages call /api/studio/* on this site, which is forwarded to olived-backend. The browser
@@ -68,6 +68,11 @@ const nextConfig: NextConfig = {
         // The price box is made to be shown inside other websites: plain HTML without a script (app/embed).
         source: "/embed/:path*",
         headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *" }, ...everywhere],
+      },
+      {
+        // The films never change under the same name (content/films.ts): the browser keeps them, so a second visit loads nothing.
+        source: "/videos/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
       },
       {
         source: "/((?!embed/).*)",

@@ -108,10 +108,10 @@ test("the confirm box replaces the browser's when deleting a design", async ({ p
 /** A finished German label (190 × 160 mm + 3 mm bleed) with two mandatory items left out: storage and lot. */
 const LABEL = "e2e/fixtures/label-germany.pdf";
 
-async function readyLabelProject(page: Page) {
+async function readyLabelProject(page: Page, bottle = /Marasca.*(1000|1 L)/i) {
   await page.goto("/studio/designs/new?label=ready");
   await page.getByRole("button", { name: /Private label/ }).click();
-  await page.locator("select").nth(1).selectOption({ index: await page.locator("select").nth(1).locator("option").evaluateAll((list) => list.findIndex((o) => /Marasca.*(1000|1 L)/i.test(o.textContent ?? ""))) });
+  await page.locator("select").nth(1).selectOption({ index: await page.locator("select").nth(1).locator("option").evaluateAll((list, find) => list.findIndex((o) => new RegExp(find, "i").test(o.textContent ?? "")), bottle.source) });
   await page.locator(".card > button.btn").first().click();
   await page.getByLabel("Destination market").selectOption({ label: "Germany" });
   await page.getByLabel(/Sales location or retailer/i).fill("Berlin");
@@ -162,6 +162,54 @@ test("a label tried on the website is waiting in the Studio", async ({ page }, i
   await expect(page.locator(".ready-kept")).toContainText("label-germany.pdf");
 });
 
+test("on a shared computer, the next account never sees the label, the designs or the files of the one before", async ({ page }, info) => {
+  await page.goto("/en/private-label/logo-preview?label=ready");
+  await expect(page.getByRole("radio", { name: "A ready label design" })).toBeChecked();
+  await page.locator('.logo-tool input[type="file"]').setInputFiles(LABEL);
+  await expect(page.locator(".ready-facts li")).toHaveCount(3);
+  await page.locator(".logo-tool .calc-foot button").click();
+  // Not before the Studio has sent the visitor to the login page: that would win over opening the sign-up page.
+  await expect(page).toHaveURL(/\/studio\/login/);
+  await signUp(page, `first-${info.project.name}`);
+  await expect(page.locator(".ready-kept")).toContainText("label-germany.pdf");
+
+  // The login ends without a log out: the label stays with the first account.
+  await page.context().clearCookies();
+  await signUp(page, `second-${info.project.name}`);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".ready-kept")).toHaveCount(0);
+  await newDesign(page);
+  await skipTour(page);
+  const design = page.url();
+
+  await page.context().clearCookies();
+  await signUp(page, `third-${info.project.name}`);
+  await expect(page.locator(".studio-project-empty")).toBeVisible();
+  expect((await (await page.request.get("/api/studio/designs")).json()).designs).toEqual([]);
+  expect((await page.request.get(`/api/studio/designs/${design.split("/designs/")[1]!.split(/[/?]/)[0]}`)).status()).toBe(404);
+});
+
+/** Every tin and PET size: the label the client uploads is shown on that pack in 3D. */
+for (const [pack, model] of [["Tin · 250", "tin-250ml"], ["Tin · 500", "tin-500ml"], ["Tin · 750", "tin-750ml"], ["Tin · 1000", "tin-1l"], ["Tin · 2000", "tin-2l"], ["Tin · 5000", "tin-5l"], ["PET · 1000", "pet-1l"], ["PET · 5000", "pet-5l"]] as const) {
+  test(`an uploaded label is shown on the ${model} model`, async ({ page }, info) => {
+    test.skip(info.project.name === "phone", "The same model on both screens.");
+    const models: string[] = [];
+    page.on("response", (r) => { if (r.url().includes("/studio/models/") && r.ok()) models.push(r.url()); });
+    await signUp(page, model);
+    await readyLabelProject(page, new RegExp(`^${pack} mL`));
+    await page.locator(".ready-drop input").first().setInputFiles(LABEL);
+    const width = page.getByLabel("Label width (mm)");
+    await expect(width).toHaveValue(/\d/);
+    await page.getByLabel("Brand name on the label").fill("Zitouna");
+    await page.getByRole("button", { name: "Save and check the label" }).click();
+    await expect(page).toHaveURL(/\/studio\/designs\/[a-z0-9]{10,}/);
+    await expect(page.locator(".ready-views canvas").first()).toBeVisible();
+    await expect.poll(() => models.some((url) => url.includes(`/${model}.glb`))).toBe(true);
+    await page.waitForTimeout(2500);
+    await page.locator(".ready-views > *").first().screenshot({ path: info.outputPath(`${model}.png`) });
+  });
+}
+
 test("a file that is not a label is refused with a clear reason", async ({ page }, info) => {
   await signUp(page, `refused-${info.project.name}`);
   await readyLabelProject(page);
@@ -184,6 +232,7 @@ test("orders: the client orders an approved design, OLIVED adds a paper, the cli
   const design = `Approved label ${info.project.name}`;
   await logIn(page, `e2e-orders-${info.project.name}@example.com`);
   const { designs } = await (await page.request.get("/api/studio/designs")).json();
+  await expect(page.locator(".studio-topbar-site")).toHaveAttribute("href", "/en");
   await page.goto(`/studio/designs/${designs.find((d: { name: string }) => d.name === design).id}/order`);
   await page.getByLabel("Quantity").fill("12000");
   await page.getByLabel(/^City/).fill("Hamburg");
@@ -251,5 +300,100 @@ test("admin: a website request gets a status and a note, the list is saved for E
   await page.goto("/studio/admin?tab=visitors&days=7");
   await expect(page.locator(".admin-day")).toHaveCount(7);
   await expect(page.locator(".admin-box", { hasText: "First page of people who wrote" })).toContainText("/market-prices");
+  // This visit too has a device: the pages of the site the tests open are counted.
+  await page.request.post("http://localhost:4100/api/visits", {
+    headers: { "User-Agent": `Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1 ${info.project.name}` },
+    data: { path: "/contact", locale: "en", timeZone: "Asia/Tokyo", touch: true },
+  });
+  await page.reload();
+  await expect(page.locator(".admin-box", { hasText: "Phone or computer" })).toContainText(/Phone · \d+%/);
+  await expect(page.locator(".admin-box", { hasText: "Systems" })).toContainText("iPhone");
+  await expect(page.locator(".admin-box", { hasText: "Browsers" })).toContainText("Safari");
+  // A visit that ChatGPT sent, then the list of requests without an answer (this one is new: not late yet).
+  await page.request.post("http://localhost:4100/api/visits", {
+    headers: { "User-Agent": `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 ${info.project.name}-ai` },
+    data: { path: "/quality", locale: "en", referrer: "chatgpt.com", timeZone: "Europe/Berlin" },
+  });
+  await page.reload();
+  await expect(page.locator(".admin-box", { hasText: "AI assistants (visits)" })).toContainText("ChatGPT");
   await page.screenshot({ path: info.outputPath("admin-visitors.png"), fullPage: true });
+  await page.goto(`/studio/admin?tab=enquiries&state=waiting&q=${encodeURIComponent(name)}`);
+  await expect(page.locator(".admin-chip", { hasText: /^No answer yet/ })).toBeVisible();
+  await expect(page.locator("#enquiries > li", { hasText: name })).toHaveCount(0);
+});
+
+test("password code: the email's button opens the page with the code filled in, and a pasted code may have spaces", async ({ page }) => {
+  await page.goto("/studio/forgot?email=buyer%40example.com#code=351207");
+  const code = page.locator(".studio-code-input");
+  await expect(code).toHaveValue("351207");
+  await code.fill("4 8 1 9 0 2");
+  await expect(code).toHaveValue("481902");
+  await page.goto("/studio/forgot?email=buyer%40example.com");
+  await expect(code).toHaveValue("");
+});
+
+test("My OLIVED: the emailed code opens the website requests, and the client follows the steps of an order added by the team", async ({ page, browser }, info) => {
+  const email = `e2e-track-${info.project.name}@example.com`;
+  // The code is already in the test database (e2e-server.ts): asking for a new one is answered here.
+  await page.route("**/api/studio/orders/email-code", (route) => route.fulfill({ json: { success: true } }));
+  await page.goto("/studio/login?to=orders");
+  await expect(page.locator('.studio-auth-switch a')).toHaveAttribute("href", "/studio/register?to=orders");
+  await page.locator('input[name="login"]').fill(email);
+  await page.locator('input[name="password"]').fill("Grove-olives-label-2026");
+  await page.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/studio\/orders$/);
+  await page.waitForLoadState("networkidle");
+
+  // Nothing is shown, not even a number, before the address is confirmed.
+  await expect(page.locator(".wk-request")).toHaveCount(0);
+  await expect(page.locator(".wk-totals dd")).toHaveText(["0", "0", "0"]);
+  await page.getByRole("button", { name: "Send me the code" }).click();
+  await page.getByLabel("6-digit code").fill("111111");
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.locator('.wk-confirm [role="alert"]')).toContainText("wrong or has expired");
+  // The way of the email: its button brings the code.
+  await page.goto("/studio/orders#code=246810");
+  await page.reload();
+  await expect(page.getByLabel("6-digit code")).toHaveValue("246810");
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.locator(".wk-request")).toHaveCount(1);
+  await expect(page.locator(".wk-request")).toContainText("Received");
+  await expect(page.locator(".wk-request")).toContainText("4 pallets");
+
+  const office = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const admin = await office.newPage();
+  await logIn(admin, "e2e-admin@example.com");
+  await admin.goto("/studio/admin/orders?list=requests");
+  await admin.waitForLoadState("networkidle");
+  await admin.getByText("Add an order agreed by email or phone").click();
+  const company = `Phone order ${info.project.name}`;
+  await admin.locator('input[name="fullName"]').fill("Track Client");
+  await admin.locator('input[name="company"]').fill(company);
+  await admin.locator('input[name="email"]').fill(email);
+  await admin.locator('input[name="country"]').fill("Germany");
+  await admin.locator('input[name="volume"]').fill("22 t");
+  await admin.getByRole("button", { name: "Add the order" }).click();
+  const card = admin.locator(".wk-request", { hasText: company });
+  await expect(card).toContainText("Has an account");
+  await card.getByText("Update the steps").click();
+  await card.getByRole("button", { name: "Shipped" }).click();
+  await card.getByLabel("Container or parcel number").fill("TEST1234567");
+  await card.getByLabel("Expected arrival").fill("2030-02-01");
+  await card.getByRole("button", { name: "Save the step" }).click();
+  await expect(card.locator('.wk-track-admin [role="status"]')).toHaveText("Saved");
+  await card.locator('input[type="file"]').setInputFiles({ name: "Bill of lading.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%test\n") });
+  await expect(card.locator(".wk-papers a")).toHaveText("Bill of lading.pdf");
+  await admin.screenshot({ path: info.outputPath("admin-requests.png"), fullPage: true });
+  await office.close();
+
+  await page.reload();
+  const order = page.locator(".wk-request", { hasText: "22 t" });
+  await expect(order.locator('.wk-steps [aria-current="step"]')).toContainText("Shipped");
+  await expect(order).toContainText("TEST1234567");
+  await expect(order).toContainText("Feb 1, 2030");
+  const [paper] = await Promise.all([page.waitForEvent("download"), order.locator(".wk-papers a").click()]);
+  expect(paper.suggestedFilename()).toBe("Bill of lading.pdf");
+  await expect(order.getByRole("link", { name: "Order again" })).toHaveAttribute("href", /\/en\/contact\?interest=bulk&topic=.*#enquiry/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: info.outputPath("my-olived.png"), fullPage: true });
 });

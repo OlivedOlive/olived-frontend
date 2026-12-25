@@ -5,10 +5,13 @@ import { useRef, useState } from "react";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { fmt, intlLocale } from "@/lib/studio/i18n/format";
 import { postJson } from "@/lib/studio/post";
-import type { DesignOrder } from "@/lib/studio/types";
+import type { OrderPaper } from "@/lib/studio/types";
+
+/** What the papers belong to: a label order or a website request. */
+export type PaperTarget = `label/${string}` | `request/${string}`;
 
 /** The papers of an order: the client downloads them, an OLIVED admin can also remove one. */
-export function OrderPapers({ order, admin }: { order: DesignOrder; admin: boolean }) {
+export function OrderPapers({ documents, target, admin }: { documents: OrderPaper[]; target: PaperTarget; admin: boolean }) {
   const { m, locale } = useStudioI18n();
   const w = m.work;
   const router = useRouter();
@@ -18,7 +21,7 @@ export function OrderPapers({ order, admin }: { order: DesignOrder; admin: boole
 
   async function remove(id: string, name: string) {
     if (!window.confirm(fmt(w.documentRemoveAsk, { name }))) return;
-    const result = await postJson(`/admin/orders/${order.id}/documents/${id}/delete`);
+    const result = await postJson(`/admin/tracks/${target}/documents/${id}/delete`);
     if (!result.ok) return setError(result.error);
     setError("");
     router.refresh();
@@ -27,9 +30,9 @@ export function OrderPapers({ order, admin }: { order: DesignOrder; admin: boole
   return (
     <div className="wk-papers">
       <strong>{w.documents}</strong>
-      {order.documents.length === 0 ? <p className="text-sm text-mid">{w.documentsNone}</p> : (
+      {documents.length === 0 ? <p className="text-sm text-mid">{w.documentsNone}</p> : (
         <ul>
-          {order.documents.map((d) => (
+          {documents.map((d) => (
             <li key={d.id}>
               <a href={`/api/studio/orders/documents/${d.id}`} download={d.name}>{d.name}</a>
               <span>
@@ -46,7 +49,7 @@ export function OrderPapers({ order, admin }: { order: DesignOrder; admin: boole
 }
 
 /** An OLIVED admin adds an invoice, an analysis or a shipping paper to an order. */
-export function AddOrderPaper({ orderId }: { orderId: string }) {
+export function AddOrderPaper({ target }: { target: PaperTarget }) {
   const { m } = useStudioI18n();
   const w = m.work;
   const router = useRouter();
@@ -58,7 +61,7 @@ export function AddOrderPaper({ orderId }: { orderId: string }) {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch(`/api/studio/admin/orders/${orderId}/documents`, {
+      const res = await fetch(`/api/studio/admin/tracks/${target}/documents`, {
         method: "POST", headers: { "Content-Type": file.type, "X-File-Name": encodeURIComponent(file.name) }, body: file,
       });
       if (res.ok) router.refresh();

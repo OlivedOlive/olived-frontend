@@ -23,15 +23,37 @@ const apiDay = (d: Date) => d.toISOString().slice(0, 10).split("-").reverse().jo
 /** The last prices this server received: shown, with their own dates, while the service is down. */
 let lastGood: PriceSeries[] | null = null;
 
-/** The Commission's service often answers with a passing error (500), and with 429 after about 20 requests in a short time, so a failed request is tried again up to five times, a little later each time. */
-async function ask(url: string): Promise<Response> {
+/** The Commission's service often answers with a passing error (500), and with 429 after about 20 requests in a short time, so a failed request is tried again up to five times, a little later each time.
+ * It gives up after 25 seconds in all: Next.js stops the whole build when a page needs more than 60. */
+const PATIENCE = 25_000;
+/** Services that just failed, by address, and until when they are left alone: a build asks for the same page several times, and must not wait each time. */
+const resting = new Map<string, number>();
+
+function ask(url: string): Promise<string> {
+  const service = url.split("?")[0]!;
+  if ((resting.get(service) ?? 0) > Date.now()) return Promise.reject(new Error("no answer a moment ago"));
+  // The hard stop: whatever a request is doing, the page goes on without it.
+  return new Promise((resolve, reject) => {
+    const stop = setTimeout(() => reject(new Error("no answer in time")), PATIENCE);
+    tries(url).then(resolve, reject).finally(() => clearTimeout(stop));
+  }).catch((error) => {
+    resting.set(service, Date.now() + 240_000);
+    throw error;
+  }) as Promise<string>;
+}
+
+async function tries(url: string): Promise<string> {
+  const end = Date.now() + PATIENCE;
   for (let attempt = 1; ; attempt++) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
-      if (response.ok) return response;
+      // no-store: "use cache" below already keeps the prices, and the second cache of fetch would drop the time limit.
+      const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(Math.min(12_000, end - Date.now())) });
+      // The text is read here, so an answer that stops halfway is tried again too.
+      if (response.ok) return await response.text();
       throw new Error(`status ${response.status}`);
     } catch (error) {
-      if (attempt === 6) throw error;
+      // Another try needs a second of its own after the wait.
+      if (attempt === 6 || Date.now() + attempt * 1000 + 1000 > end) throw error;
       await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
     }
   }
@@ -49,8 +71,7 @@ export async function marketPrices(): Promise<PriceSeries[] | null> {
     const begin = new Date(end);
     begin.setUTCFullYear(begin.getUTCFullYear() - 1);
     const query = new URLSearchParams({ memberStateCodes: PRICE_COUNTRIES.map((c) => c.api).join(","), markets: MARKET, beginDate: apiDay(begin), endDate: apiDay(end) });
-    const response = await ask(`${API}?${query}`);
-    const rows = (await response.json()) as { memberStateCode: string; endDate: string; price: string; unit: string; product: string; market: string }[];
+    const rows = JSON.parse(await ask(`${API}?${query}`)) as { memberStateCode: string; endDate: string; price: string; unit: string; product: string; market: string }[];
     const series = PRICE_COUNTRIES.map(({ api, code }) => ({
       code,
       points: rows
@@ -99,7 +120,7 @@ async function tradeFlow(flow: 1 | 2, from?: string): Promise<{ series: TradeSer
   const since = new Date();
   since.setUTCMonth(since.getUTCMonth() - 16, 1);
   const query = new URLSearchParams({ format: "JSON", lang: "en", freq: "M", reporter: "EU27_2020", product: "15092000", flow: String(flow), sinceTimePeriod: from ?? since.toISOString().slice(0, 7) });
-  const data = (await (await ask(`${TRADE_API}?${query}&indicators=VALUE_IN_EUROS&indicators=QUANTITY_IN_100KG`)).json()) as Comext;
+  const data = JSON.parse(await ask(`${TRADE_API}?${query}&indicators=VALUE_IN_EUROS&indicators=QUANTITY_IN_100KG`)) as Comext;
   const index = (name: string) => data.dimension[name]!.category.index;
   /** The value at one partner, indicator and month: the figures come as one flat list. */
   const read = (at: Record<string, number>) => data.value[data.id.reduce((sum, name, i) => sum * data.size[i]! + (at[name] ?? 0), 0)] ?? 0;
@@ -186,7 +207,7 @@ let lastDinar: EuroRates | null = null;
 export async function euroRates(): Promise<EuroRates | null> {
   "use cache";
   try {
-    const xml = await (await ask("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml")).text();
+    const xml = await ask("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml");
     const day = /time=['"](\d{4}-\d\d-\d\d)['"]/.exec(xml)?.[1];
     const values = Object.fromEntries([...xml.matchAll(/currency=['"]([A-Z]{3})['"] rate=['"]([\d.]+)['"]/g)].map((m) => [m[1]!, Number(m[2])]));
     if (!day || !(values.USD! > 0)) throw new Error("no rates");
@@ -206,7 +227,7 @@ export async function dinarRate(): Promise<EuroRates | null> {
   try {
     const day = `${new Date().toISOString().slice(0, 7)}-01`;
     const query = new URLSearchParams({ lang: "EN", year: day.slice(0, 4), month: String(Number(day.slice(5, 7))) });
-    const rows = (await (await ask(`https://ec.europa.eu/budg/inforeuro/api/public/monthly-rates?${query}`)).json()) as { isoA3Code: string; value: number }[];
+    const rows = JSON.parse(await ask(`https://ec.europa.eu/budg/inforeuro/api/public/monthly-rates?${query}`)) as { isoA3Code: string; value: number }[];
     const TND = rows.find((r) => r.isoA3Code === "TND")?.value ?? 0;
     if (!(TND > 0)) throw new Error("no dinar rate");
     cacheLife({ stale: 3600, revalidate: 43_200, expire: 604_800 });

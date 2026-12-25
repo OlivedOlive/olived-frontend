@@ -7,7 +7,9 @@ import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { fmt, intlLocale, plur } from "@/lib/studio/i18n/format";
 import { postJson } from "@/lib/studio/post";
 import { INCOTERMS, type DesignOrder, type OrderStatus } from "@/lib/studio/types";
+import { AdminTrack } from "./AdminTrack";
 import { AddOrderPaper, OrderPapers } from "./OrderPapers";
+import { TrackSteps } from "./TrackSteps";
 
 const TONE: Record<OrderStatus, string> = { RECEIVED: "wk-pill-gold", CONFIRMED: "wk-pill-ok", CANCELLED: "wk-pill-off" };
 
@@ -123,12 +125,14 @@ export function OrderCard({ order, countries, showDesign = true, admin = false }
         <div className="wk-order-reply"><strong>{w.oliveNote}</strong><p>{order.staffNote}</p></div>
       )}
       <p className="text-xs text-mid">{fmt(w.requested, { date: date(order.createdAt) })} · {fmt(w.by, { name: order.createdBy.name })}{admin ? ` · ${order.createdBy.email}` : ""}</p>
-      {(admin || order.documents.length > 0 || order.status === "CONFIRMED") && <OrderPapers order={order} admin={admin} />}
-      {admin && <AddOrderPaper orderId={order.id} />}
+      {order.status !== "CANCELLED" && (order.track || order.status === "CONFIRMED") && <TrackSteps track={order.track} />}
+      {(admin || order.documents.length > 0 || order.status === "CONFIRMED") && <OrderPapers documents={order.documents} target={`label/${order.id}`} admin={admin} />}
+      {admin && <AddOrderPaper target={`label/${order.id}`} />}
       {!admin && (order.design.status === "APPROVED"
         ? <Link href={`/studio/designs/${order.design.id}/order?again=${order.id}`} className="btn btn-outline min-h-9 justify-self-start px-4 text-sm">{w.orderAgain}</Link>
         : <p className="text-xs text-mid">{w.orderLocked}</p>)}
       {admin && <AdminOrderControls order={order} />}
+      {admin && order.status !== "CANCELLED" && <AdminTrack target={`label/${order.id}`} track={order.track} email={order.createdBy.email} />}
     </article>
   );
 }

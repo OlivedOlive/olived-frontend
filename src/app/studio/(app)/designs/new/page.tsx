@@ -6,7 +6,7 @@ import { apiGet } from "@/lib/studio/api";
 import { EDITOR } from "@/lib/studio/i18n/editor";
 import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
-import type { Market, Product } from "@/lib/studio/types";
+import type { Market, Me, Product } from "@/lib/studio/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getStudioI18n();
@@ -27,7 +27,8 @@ export default async function NewDesignPage() {
 }
 
 async function CatalogForm() {
-  const [{ products }, { markets }, { locale }] = await Promise.all([
+  const [{ user }, { products }, { markets }, { locale }] = await Promise.all([
+    apiGet<Me>("/auth/me"),
     apiGet<{ products: Product[] }>("/catalog/products"),
     apiGet<{ markets: Market[] }>("/catalog/markets"),
     getStudioI18n(),
@@ -39,7 +40,7 @@ async function CatalogForm() {
   }
   return (
     <EditorI18nProvider messages={text}>
-      <NewDesignForm products={products} markets={markets} />
+      <NewDesignForm userId={user.id} products={products} markets={markets} />
     </EditorI18nProvider>
   );
 }

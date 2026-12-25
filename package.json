@@ -10,12 +10,15 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "zh-hans": "node scripts/zh-hans.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "spec-sheets": "node scripts/spec-sheets.mjs",
-    "presentation": "node scripts/presentation.mjs"
+    "presentation": "node scripts/presentation.mjs",
+    "sales-kit": "node scripts/sales-kit.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/ara": "^1.0.0",
+    "@tesseract.js-data/chi_sim": "^1.0.0",
     "@tesseract.js-data/chi_tra": "^1.0.0",
     "@tesseract.js-data/deu": "^1.0.0",
     "@tesseract.js-data/eng": "^1.0.0",
@@ -44,6 +47,7 @@
     "@types/three": "0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
+    "opencc-js": "^1.4.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

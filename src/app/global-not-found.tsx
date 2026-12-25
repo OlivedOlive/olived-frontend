@@ -14,13 +14,14 @@ import nl from "@/i18n/dictionaries/nl";
 import pt from "@/i18n/dictionaries/pt";
 import ru from "@/i18n/dictionaries/ru";
 import tr from "@/i18n/dictionaries/tr";
+import zhHans from "@/i18n/dictionaries/zh-Hans";
 import zhHant from "@/i18n/dictionaries/zh-Hant";
 import { sans } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = { title: "404 | OLIVED" };
 
-const dictionaries = { en, fr, de, es, it, pt, nl, tr, ar, ja, ru, "zh-Hant": zhHant, ko };
+const dictionaries = { en, fr, de, es, it, pt, nl, tr, ar, ja, ru, "zh-Hant": zhHant, "zh-Hans": zhHans, ko };
 
 // The root layout sits under [lang], so unmatched URLs land here, outside it, and the
 // language is unknown: the page speaks every language and links to each home page.

@@ -1,12 +1,12 @@
 /** Supported languages: the same as OLIVED Studio's. English is the default and the fallback. */
-export const locales = ["en", "fr", "de", "es", "it", "pt", "nl", "tr", "ar", "ja", "ru", "zh-Hant", "ko"] as const;
+export const locales = ["en", "fr", "de", "es", "it", "pt", "nl", "tr", "ar", "ja", "ru", "zh-Hant", "zh-Hans", "ko"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 
 export const isLocale = (value: string): value is Locale => (locales as readonly string[]).includes(value);
 
 export const localeDir: Record<Locale, "ltr" | "rtl"> = {
-  en: "ltr", fr: "ltr", de: "ltr", es: "ltr", it: "ltr", pt: "ltr", nl: "ltr", tr: "ltr", ar: "rtl", ja: "ltr", ru: "ltr", "zh-Hant": "ltr", ko: "ltr",
+  en: "ltr", fr: "ltr", de: "ltr", es: "ltr", it: "ltr", pt: "ltr", nl: "ltr", tr: "ltr", ar: "rtl", ja: "ltr", ru: "ltr", "zh-Hant": "ltr", "zh-Hans": "ltr", ko: "ltr",
 };
 
 /** Each language is shown in its own name in the switcher. */
@@ -23,18 +23,19 @@ export const localeLabel: Record<Locale, { short: string; name: string }> = {
   ja: { short: "日本", name: "日本語" },
   ru: { short: "RU", name: "Русский" },
   "zh-Hant": { short: "繁中", name: "繁體中文" },
+  "zh-Hans": { short: "简中", name: "简体中文" },
   ko: { short: "한국", name: "한국어" },
 };
 
 /** The Intl locale of each language, for numbers and dates (Arabic keeps Western digits, like the text). */
 export const intlLocale: Record<Locale, string> = {
-  en: "en-US", fr: "fr-FR", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL", tr: "tr-TR", ar: "ar-u-nu-latn", ja: "ja-JP", ru: "ru-RU", "zh-Hant": "zh-TW", ko: "ko-KR",
+  en: "en-US", fr: "fr-FR", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL", tr: "tr-TR", ar: "ar-u-nu-latn", ja: "ja-JP", ru: "ru-RU", "zh-Hant": "zh-TW", "zh-Hans": "zh-CN", ko: "ko-KR",
 };
 
 /** A browser language tag ("de-CH", "zh-TW", "zh-Hant-HK") to a site language, or null. */
 export function matchLocale(tag: string): Locale | null {
   const lower = tag.trim().toLowerCase();
-  if (lower.startsWith("zh")) return /hant|-tw|-hk|-mo/.test(lower) ? "zh-Hant" : null;
+  if (lower.startsWith("zh")) return /hant|-tw|-hk|-mo/.test(lower) ? "zh-Hant" : "zh-Hans";
   const primary = lower.split("-")[0] ?? "";
   return isLocale(primary) ? primary : null;
 }

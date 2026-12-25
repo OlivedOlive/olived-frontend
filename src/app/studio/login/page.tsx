@@ -9,11 +9,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.meta.login };
 }
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<"/studio/login">) {
   return (
     <>
       <Suspense>
-        <RedirectIfLoggedIn />
+        <RedirectIfLoggedIn searchParams={searchParams} />
       </Suspense>
       <AuthForm mode="login" />
     </>

@@ -56,7 +56,7 @@ export default async function OrderPlannerPage() {
         </ol>
       </section>
 
-      <NextPages ctx={ctx} n={3} pages={["/sample-box", "/bulk-olive-oil/how-to-buy", "/harvest-report"]} />
+      <NextPages ctx={ctx} n={3} pages={["/global-export/shipping-times", "/sample-box", "/bulk-olive-oil/how-to-buy", "/harvest-report"]} />
     </ToolPage>
   );
 }

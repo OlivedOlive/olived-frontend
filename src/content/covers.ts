@@ -33,6 +33,8 @@ import tanksHall from "@/assets/images/company/tanks-hall.webp";
 import groveCrates from "@/assets/images/story/orzeta-grove-crates.webp";
 import tastingGlasses from "@/assets/images/quality/tasting-glasses.webp";
 import oilVials from "@/assets/images/quality/oil-vials.webp";
+import orzetaPetCaps from "@/assets/images/site/orzeta-pet-5l-cap.webp";
+import orzetaTins from "@/assets/images/site/orzeta-tin-250ml.webp";
 import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
 import orzetaShelf from "@/assets/images/site/orzeta-shelf.webp";
 import bulkVessel from "@/assets/images/bulk/bulk-vessel.webp";
@@ -51,6 +53,8 @@ const covers: Record<string, StaticImageData> = {
   "/bulk-olive-oil/how-to-buy": containerShip,
 
   "/packaged-products": groveCrates,
+  "/packaged-products/tins": orzetaTins,
+  "/packaged-products/pet": orzetaPetCaps,
   "/packaged-products/distributors": harvestLadder,
 
   "/private-label": bottlingLine,
@@ -120,6 +124,26 @@ const covers: Record<string, StaticImageData> = {
   "/guides/olive-oil-grades-compared": labFlask,
   "/guides/tunisian-vs-spanish-olive-oil": groves,
   "/guides/chemlali-chetoui-picual": groveTerraces,
+
+  "/quality/mineral-oil-moah": oilVials,
+  "/quality/supplier-file": qualityInspection,
+  "/quality/storage-and-shelf-life": storageTanks,
+  "/quality/carbon-footprint": groveTerraces,
+  "/guides/avoid-fake-olive-oil": tastingGlasses,
+  "/solutions/reserve-your-oil": tanksHall,
+  "/global-export/import-to-china": containerShip,
+  "/global-export/import-to-brazil": bulkVessel,
+  "/global-export/import-to-uk": exportPort,
+  "/global-export/import-to-canada": containerShip,
+  "/global-export/import-to-japan": lotSamples,
+  "/global-export/import-to-germany": packedPallets,
+  "/global-export/import-to-saudi-arabia": exportPort,
+  "/tender": orzetaShelf,
+  "/packaged-products/sales-kit": orzetaTrio,
+  "/tunisian-olive-oil/data": groveRowsTunisia,
+  "/maison/film": groveCrates,
+  "/global-export/shipping-times": containerShip,
+  "/my-olived": packedPallets,
 
   "/maison": groveTerraces,
   "/maison#figures": tanksAisle,

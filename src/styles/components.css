@@ -2700,7 +2700,7 @@ textarea.form-control { resize: vertical; min-height: 140px; }
 .plb-show-bar i:first-child { background: #e0816b; } .plb-show-bar i:nth-child(2) { background: #e5c26a; } .plb-show-bar i:nth-child(3) { background: #8fb27a; }
 .plb-show-bar b { justify-self: center; padding: 3px 14px; border-radius: 999px; background: var(--paper); border: 1px solid var(--border-light);
   font-size: 0.74rem; font-weight: 500; color: var(--mid); direction: ltr; }
-.plb-show-screens { position: relative; aspect-ratio: 16 / 9.4; background: var(--cream); }
+.plb-show-screens { position: relative; aspect-ratio: 16 / 10; background: var(--cream); }
 .plb-show-screens img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left;
   opacity: 0; transform: scale(1.015); transition: opacity 0s linear 0.7s, transform 0s linear 0.7s; }
 /* The new screen fades in on top; the old one stays solid underneath until it is covered. */

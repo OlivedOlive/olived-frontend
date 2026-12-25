@@ -344,7 +344,7 @@ test("every internal link of the site answers", async ({ page, request }, info) 
       if (!href.startsWith("/") || href.startsWith("//") || href.startsWith("/studio")) continue;
       const clean = href.split(/[?#]/)[0]!;
       // One language is enough: the routes are the same in all of them.
-      if (/^\/(fr|de|es|it|pt|nl|ar|tr|ru|ja|ko|zh-Hant)(\/|$)/.test(clean) || seen.has(clean)) continue;
+      if (/^\/(fr|de|es|it|pt|nl|ar|tr|ru|ja|ko|zh-Hant|zh-Hans)(\/|$)/.test(clean) || seen.has(clean)) continue;
       seen.add(clean);
       queue.push(clean);
     }
@@ -363,7 +363,7 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
     await page.locator(".main-nav .nav-group").nth(4).hover();
     await expect(panel).toBeVisible();
     await expect(groups.nth(0).locator("strong")).toHaveText(["How it works", "Bottles & packaging", "Organic private label", "Label rules by country"]);
-    await expect(groups.nth(1).locator("strong")).toHaveText(["OLIVED Studio", "Your logo on our bottle", "Olive oil label checker", "White label or private label?", "Shop price calculator", "Bottle in Tunisia or at home?", "EU packaging rules"]);
+    await expect(groups.nth(1).locator("strong")).toHaveText(["OLIVED Studio", "Your logo on our bottle", "Olive oil label checker", "White label or private label?", "Shop price calculator", "Bottle in Tunisia or at home?", "EU packaging rules", "Send a tender"]);
     await page.mouse.move(700, 850);
     await expect(panel).toBeHidden();
     const caret = page.locator(".nav-caret").nth(4);
@@ -420,7 +420,7 @@ test("company: each section of the menu opens its part of the page", async ({ pa
 });
 
 test("Arabic reads from right to left without sideways scrolling", async ({ page }) => {
-  for (const path of ["/ar", "/ar/solutions", "/ar/bulk-olive-oil", "/ar/packaged-products", "/ar/private-label", "/ar/quality/certifications", "/ar/quality/documents", "/ar/newsletter", "/ar/market-prices", "/ar/bulk-olive-oil/purchase-specification", "/ar/solutions/compare-offers", "/ar/price-alert", "/ar/price-box", "/ar/book-a-call", "/ar/company-presentation", "/ar/contact?interest=privateLabel&artwork=have"]) {
+  for (const path of ["/ar", "/ar/solutions", "/ar/bulk-olive-oil", "/ar/packaged-products", "/ar/private-label", "/ar/quality/certifications", "/ar/quality/documents", "/ar/newsletter", "/ar/market-prices", "/ar/bulk-olive-oil/purchase-specification", "/ar/solutions/compare-offers", "/ar/price-alert", "/ar/price-box", "/ar/cookies", "/ar/book-a-call", "/ar/company-presentation", "/ar/contact?interest=privateLabel&artwork=have"]) {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -433,9 +433,19 @@ test("home: the opening says what OLIVED sells and leads to the three solutions"
   await expect(hero.locator("h1")).toHaveText(/^Rooted in the timeless heritage of TUNISIA and driven by excellence, .* in every drop\.$/);
   await expect(hero.locator(".co-commitment")).toContainText("Tunisian extra virgin olive oil");
   await expect(hero.locator(".co-offers a")).toHaveCount(3);
+  await expect(hero.locator(".co-hero-foot .ux-button")).toHaveCount(2);
+  await expect(hero.locator(".co-hero-foot .ux-button").first()).toHaveAttribute("href", "#quote");
+  await expect(hero.locator(".co-hero-foot .ux-button").last()).toHaveAttribute("href", /\/en\/contact\?interest=sample/);
   await expect(page.locator(".ux-statements")).toHaveCount(0);
   // On phones the three links are hidden so the opening fits the screen; they are in the menu.
   if (isMobile) return;
+  // The film goes from edge to edge: the menu above it, the three solutions below it, all on the first screen.
+  const film = (await hero.locator(".co-hero-film").boundingBox())!;
+  const offers = (await hero.locator(".co-offers").boundingBox())!;
+  expect(film.x).toBe(0);
+  expect(film.y).toBeGreaterThan(80);
+  expect(offers.y).toBeGreaterThanOrEqual(film.y + film.height - 1);
+  expect(offers.y + offers.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
   await hero.locator(".co-offers a").first().click();
   await expect(page).toHaveURL(/\/en\/bulk-olive-oil$/);
 });
@@ -732,6 +742,12 @@ test("site search finds the buyer tools, the answers and the glossary words", as
   };
   await search("/en", "how many pallets");
   await expect(page.locator(".site-search-hit").first()).toHaveAttribute("href", "/en/bulk-olive-oil/container-planner");
+  // The ORZETA packs: the page first, then its sizes.
+  for (const [words, path, sizes] of [["tin", "tins", 6], ["pet", "pet", 2]] as const) {
+    await search("/en", words);
+    await expect(page.locator(".site-search-hit").first()).toHaveAttribute("href", `/en/packaged-products/${path}`);
+    await expect(page.locator(`.site-search-hit[href^="/en/packaged-products/${path}#pack-"]`)).toHaveCount(sizes);
+  }
   await search("/en", "tariff");
   await expect(page.locator('.site-search-hit[href="/en/global-export/import-duties"]')).toBeVisible();
   for (const [words, path] of [["landed cost", "solutions/landed-cost"], ["market price", "market-prices"], ["fsvp", "global-export/import-to-usa"], ["quota", "global-export/duty-free-quotas"], ["ppwr", "private-label/eu-packaging-rules"], ["batch number", "quality/check-a-lot"], ["rfq", "bulk-olive-oil/purchase-specification"],
@@ -886,14 +902,42 @@ test("the logo preview shows the PET bottle and the tin on their own models, wit
   const pack = page.locator(".logo-tool select").first();
   // A choice made before the page is ready is lost: the first model shows that it is ready.
   await expect.poll(() => models.length).toBeGreaterThan(0);
-  for (const [id, file, name] of [["pet-1000", "pet-1l", "PET · 1 L"], ["tin-5000", "tin-5l", "· 5 L"]] as const) {
+  for (const [id, file, name] of [["pet-1000", "pet-1l", "PET · 1 L"], ["pet-5000", "pet-5l", "PET · 5 L"], ["tin-250", "tin-250ml", "· 250 ml"], ["tin-750", "tin-750ml", "· 750 ml"], ["tin-2000", "tin-2l", "· 2 L"], ["tin-5000", "tin-5l", "· 5 L"]] as const) {
     await pack.selectOption(id);
     await expect(pack.locator("option:checked")).toContainText(name);
     await expect.poll(() => models).toContain(`/studio/models/${file}.glb`);
     const model = await page.request.get(`/studio/models/${file}.glb`);
-    expect((await model.body()).toString("latin1")).not.toMatch(/image\/png|Grove Signature|Orange wrap label/);
+    expect((await model.body()).toString("latin1")).not.toMatch(/image\/png|image\/webp|Grove Signature|Orange wrap label|ORZETA_/);
   }
   await expect(page.locator(".logo-tool canvas").first()).toBeVisible();
+});
+
+test("the ORZETA formats open the tins and the PET bottles, each size in 3D", async ({ page }) => {
+  const models: string[] = [];
+  page.on("response", (r) => { if (r.url().endsWith(".glb") && r.ok()) models.push(new URL(r.url()).pathname); });
+  await page.goto("/en/packaged-products");
+  await expect(page.locator("#explore, .pack-wall")).toHaveCount(0);
+  const formats = page.locator("#foodservice .ux-tile");
+  await expect(formats).toHaveCount(3);
+  await expect(formats.nth(1).getByRole("link")).toHaveAttribute("href", "/en/packaged-products/pet");
+  await formats.nth(2).getByRole("link").click();
+  await expect(page).toHaveURL(/\/en\/packaged-products\/tins$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tins, from 250 ml to 5 L");
+  await expect(page.getByRole("tab")).toHaveCount(6);
+  await page.locator(".pack-3d").scrollIntoViewIfNeeded();
+  await expect.poll(() => models).toContain("/models/orzeta/pack-tin-250ml.glb");
+  // A photo opens its size in 3D.
+  await page.getByRole("link", { name: "See Tin · 2 L in 3D" }).click();
+  const chosen = page.getByRole("tab", { selected: true });
+  await expect(chosen).toContainText("Tin · 2 L");
+  await expect.poll(() => models).toContain("/models/orzeta/pack-tin-2l.glb");
+  await expect(page.locator(".pack-3d .o3d-canvas.is-ready")).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".pack-3d .o3d-stage")).toBeInViewport();
+  // The search's address opens the PET page on the size.
+  await page.goto("/en/packaged-products/pet#pack-pet-5l");
+  await expect(page.getByRole("tab")).toHaveCount(2);
+  await expect(chosen).toContainText("PET · 5 L");
+  await expect.poll(() => models).toContain("/models/orzeta/pack-pet-5l.glb");
 });
 
 test("Tunisia or Spain for the USA: the duty of each origin is in the cost", async ({ page }) => {
@@ -1127,12 +1171,55 @@ test("book a call: the test server accepts a video call without a phone number",
 test("company presentation: the slides and a PDF in each language", async ({ page, request }) => {
   await page.goto("/fr/company-presentation");
   await expect(page.locator(".deck-slide")).toHaveCount(11);
-  await expect(page.locator(".deck-languages a")).toHaveCount(12);
+  await expect(page.locator(".deck-languages a")).toHaveCount(13);
   for (const a of await page.locator("a[download]").all()) {
     const file = await request.get((await a.getAttribute("href"))!);
     expect(file.ok()).toBe(true);
     expect((await file.body()).subarray(0, 5).toString()).toBe("%PDF-");
   }
+});
+
+test("cookies: nothing optional before the choice, refused or accepted, and changed later", async ({ browser, baseURL }) => {
+  // The other tests start with the question already answered (playwright.config.ts).
+  const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  const told: unknown[] = [];
+  await page.route("**/api/visits**", (route) => {
+    if (route.request().method() === "POST" && route.request().url().endsWith("/return")) told.push(route.request().postDataJSON());
+    return route.fulfill({ status: 204, headers: CORS });
+  });
+  const names = async () => (await context.cookies()).map((c) => c.name).filter((n) => n !== "NEXT_LOCALE").sort();
+  const banner = page.locator(".cookie-banner");
+  await page.goto("/en");
+  await expect(banner).toBeVisible();
+  expect(await names()).toEqual([]);
+  await banner.getByRole("button", { name: "Refuse" }).click();
+  await expect(banner).toHaveCount(0);
+  await page.goto("/en/quality");
+  await page.waitForLoadState("networkidle");
+  await expect(banner).toHaveCount(0);
+  expect(await names()).toEqual(["olived_cookies"]);
+  expect(told).toEqual([]);
+
+  await page.locator(".site-footer").getByRole("link", { name: "Cookies" }).click();
+  const settings = page.locator(".cookie-settings");
+  await expect(settings).toContainText("You refused");
+  await settings.getByRole("button", { name: "Accept" }).click();
+  await expect(settings).toContainText("You accepted");
+  await expect.poll(() => told).toEqual([{ back: false }]);
+  expect(await names()).toEqual(["olived_cookies", "olived_seen"]);
+  // Another page of the same day is not another visitor; another day is a return.
+  await page.goto("/en/quality");
+  await page.waitForLoadState("networkidle");
+  expect(told).toHaveLength(1);
+  await context.addCookies([{ name: "olived_seen", value: "2026-01-01", url: baseURL! }]);
+  await page.goto("/en/quality");
+  await expect.poll(() => told).toEqual([{ back: false }, { back: true }]);
+  await page.goto("/en/cookies");
+  await settings.getByRole("button", { name: "Refuse" }).click();
+  await expect(settings).toContainText("You refused");
+  expect(await names()).toEqual(["olived_cookies"]);
+  await context.close();
 });
 
 test("visits: each page is counted once, without a cookie, unless the browser asks not to", async ({ page, browser, baseURL }) => {
@@ -1148,7 +1235,7 @@ test("visits: each page is counted once, without a cookie, unless the browser as
   await expect.poll(() => seen.length).toBe(2);
   expect(seen[0]).toMatchObject({ path: "/quality", locale: "de", referrer: "" });
   expect(seen[1]!.path).toMatch(/^\/quality\//);
-  expect((await page.context().cookies()).filter((c) => c.name !== "NEXT_LOCALE")).toHaveLength(0);
+  expect((await page.context().cookies()).filter((c) => c.name !== "NEXT_LOCALE" && c.name !== "olived_cookies")).toHaveLength(0);
   const quiet = await browser.newContext({ baseURL });
   await quiet.addInitScript(() => Object.defineProperty(Navigator.prototype, "globalPrivacyControl", { get: () => true }));
   const other = await quiet.newPage();
@@ -1157,4 +1244,254 @@ test("visits: each page is counted once, without a cookie, unless the browser as
   await other.waitForLoadState("networkidle");
   expect(seen).toHaveLength(2);
   await quiet.close();
+});
+
+test("OLIVED Studio page: the four steps change the picture, then the five things it does", async ({ page }) => {
+  await page.goto("/en/private-label/label-design");
+  const tabs = page.locator(".ux-studio-stage [role=tab]");
+  await expect(tabs).toHaveCount(4);
+  await expect(async () => {
+    await tabs.nth(2).click();
+    await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+  }).toPass();
+  await expect(page.locator(".ux-studio-stage img.is-on")).toHaveAttribute("alt", /sides with the market checklist/);
+  await expect(page.locator(".ux-studio-points li")).toHaveCount(5);
+  await expect(page.locator(".ux-hero a[href='/studio']")).toBeVisible();
+});
+
+const TOPIC_PAGES = [
+  "/quality/mineral-oil-moah", "/global-export/import-to-china", "/global-export/import-to-brazil", "/solutions/reserve-your-oil", "/guides/avoid-fake-olive-oil",
+  "/quality/supplier-file", "/quality/storage-and-shelf-life", "/quality/carbon-footprint", "/maison/film", "/tunisian-olive-oil/data",
+  "/global-export/shipping-times", "/my-olived",
+  "/global-export/import-to-uk", "/global-export/import-to-canada", "/global-export/import-to-japan", "/global-export/import-to-germany",
+  "/global-export/import-to-saudi-arabia", "/tender", "/packaged-products/sales-kit",
+];
+
+test("topic pages: all open in a left-to-right, an Arabic and a Chinese language without sideways scroll", async ({ page }) => {
+  for (const lang of ["de", "ar", "zh-Hans"]) {
+    for (const path of TOPIC_PAGES) {
+      const res = await page.goto(`/${lang}${path}`);
+      expect(res?.status(), `${lang}${path}`).toBe(200);
+      await expect(page.locator("h1")).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${lang}${path}`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test("topic pages: the MOAH limits, the China codes and the Brazil figures", async ({ page }) => {
+  await page.goto("/en/quality/mineral-oil-moah");
+  await expect(page.locator("table tbody tr")).toHaveCount(5);
+  await expect(page.locator("table tbody tr").first()).toContainText("4.0 mg/kg");
+  await expect(page.locator("table tbody tr").first()).toContainText("March 1, 2027");
+  await page.goto("/en/global-export/import-to-china");
+  await expect(page.locator("table tbody tr")).toHaveCount(4);
+  await expect(page.locator("table")).toContainText("1509.20.00");
+  await page.goto("/en/global-export/import-to-brazil");
+  await expect(page.locator("main")).toContainText("1509.20.00");
+});
+
+test("sales kit: the photos, the ZIP and the 14 sheets are there to download, and the texts copy", async ({ page, request }) => {
+  await page.goto("/fr/packaged-products/sales-kit");
+  await expect(page.locator(".kit-photos li")).toHaveCount(18);
+  // Every photo fits in the screen (the page hides what is too wide).
+  expect(await page.locator(".kit-photos a").evaluateAll((all) => all.filter((a) => a.getBoundingClientRect().right > window.innerWidth + 1 || a.getBoundingClientRect().width < 90).length)).toBe(0);
+  const links = await page.locator("main a[download]").evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
+  // 18 photos, the ZIP, the sheet in French and in the 13 other languages.
+  expect(new Set(links).size).toBe(33);
+  for (const answer of await Promise.all(links.map((href) => request.head(href)))) expect(answer.status(), answer.url()).toBe(200);
+  await expect(page.locator("main")).not.toContainText("· 0 MB");
+  await expect(page.locator(".kit-texts textarea")).toHaveCount(4);
+  await expect(page.locator(".kit-texts textarea").nth(1)).toHaveValue(/ORZETA Sun Signature/);
+});
+
+test("tender: a file or a few words are asked for, a wrong file is refused, and the specification is sent", async ({ page }) => {
+  await page.goto("/en/tender");
+  const form = page.locator(".tender-form");
+  const file = form.locator("input[type=file]");
+  const send = form.getByRole("button", { name: /send/i });
+  await form.locator("[name=fullName]").fill("Tender Buyer");
+  await form.locator("[name=company]").fill("Test Market");
+  await form.locator("[name=email]").fill("tender@example.com");
+  await form.locator("[name=country]").fill("Germany");
+  await send.click();
+  await expect(form.locator(".tender-file .ux-sample-error")).toBeVisible();
+  await file.setInputFiles({ name: "spec.exe", mimeType: "application/octet-stream", buffer: Buffer.from("MZ") });
+  await expect(form.locator(".tender-file .ux-sample-error")).toBeVisible();
+  await expect(form.locator(".tender-file label")).toHaveAttribute("data-chosen", "false");
+  await file.setInputFiles({ name: "specification.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n") });
+  await expect(form.locator(".tender-file .ux-sample-error")).toHaveCount(0);
+  await expect(form.locator(".tender-file strong")).toHaveText("specification.pdf");
+  await form.locator("[name=tenderRef]").fill("T-2027-14");
+  await form.locator("[name=incoterm]").selectOption("CIF");
+  // The server refuses forms filled in less than a few seconds.
+  await page.waitForTimeout(3500);
+  await send.click();
+  await expect(page.locator(".ux-sample-done")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".ux-sample-done strong")).not.toBeEmpty();
+});
+
+test("import guides: the five new countries have their figures, sources and tariff code", async ({ page }) => {
+  for (const [slug, text] of [["uk", "7,723"], ["canada", "1509.20"], ["japan", "1509.20"], ["germany", "LUCID"], ["saudi-arabia", "SFDA"]] as const) {
+    await page.goto(`/en/global-export/import-to-${slug}`);
+    await expect(page.locator("main"), slug).toContainText(text);
+  }
+  await page.goto("/en/global-export/germany");
+  await expect(page.locator("main a[href='/en/global-export/import-to-germany']").first()).toBeVisible();
+});
+
+test("reserve your oil: the need is written in the contact form", async ({ page }) => {
+  await page.goto("/en/solutions/reserve-your-oil");
+  const tool = page.locator(".tool-reserve");
+  await expect(tool.getByRole("button", { name: "Send this request" })).toHaveCount(0);
+  await tool.getByLabel("Total quantity (tonnes)").fill("60");
+  await tool.getByLabel("First delivery").fill("2027-02");
+  await tool.getByLabel("Last delivery").fill("2027-01");
+  await expect(tool.locator(".tool-warn")).toBeVisible();
+  await tool.getByLabel("Last delivery").fill("2027-07");
+  await expect(tool.locator(".tool-ok")).toContainText("10 t");
+  await tool.getByRole("button", { name: "Send this request" }).click();
+  await expect(page).toHaveURL(/\/en\/contact/);
+  await expect(page.locator('[name="message"]')).toHaveValue(/60[\s\S]*February 2027[\s\S]*July 2027/);
+});
+
+test("supplier checks: ten ticks, and the supplier file asks for the chosen documents", async ({ page }) => {
+  await page.goto("/en/guides/avoid-fake-olive-oil");
+  const boxes = page.locator(".topic-checks input");
+  await expect(boxes).toHaveCount(10);
+  await expect(page.locator(".topic-checks [data-level]")).toHaveAttribute("data-level", "low");
+  for (let i = 0; i < 10; i++) await boxes.nth(i).check();
+  await expect(page.locator(".topic-checks [data-level]")).toHaveAttribute("data-level", "high");
+  await page.goto("/en/quality/supplier-file");
+  const send = page.locator(".topic-checks .ux-button-primary");
+  await expect(send).toBeDisabled();
+  await page.locator(".topic-docs input").nth(1).check();
+  await page.locator(".topic-docs input").nth(4).check();
+  await send.click();
+  await expect(page).toHaveURL(/\/en\/contact/);
+  await expect(page.locator('[name="message"]')).toHaveValue(/- Certificates\n- Traceability/);
+});
+
+test("storage and carbon: the answers follow the choices", async ({ page }) => {
+  await page.goto("/en/quality/storage-and-shelf-life");
+  const risk = page.locator(".topic-risk");
+  await page.getByRole("radio", { name: "Sunlight", exact: true }).check();
+  await page.getByRole("radio", { name: "Above 25 °C", exact: true }).check();
+  await expect(risk).toHaveAttribute("data-level", "high");
+  await page.getByRole("radio", { name: "Tin", exact: true }).check();
+  await page.getByRole("radio", { name: "Dark room or closed carton", exact: true }).check();
+  await page.getByRole("radio", { name: "Below 18 °C", exact: true }).check();
+  await expect(risk).toHaveAttribute("data-level", "low");
+  await page.goto("/en/quality/carbon-footprint");
+  await expect(page.locator(".topic-big strong")).toHaveText("65.8");
+  await page.locator('.tool-spec input').first().fill("100");
+  await expect(page.locator(".topic-big strong")).toHaveText("329");
+});
+
+test("film and open data: the steps of the film and the CSV files", async ({ page, request }) => {
+  await page.goto("/en/maison/film");
+  await expect(page.locator(".topic-film li")).toHaveCount(9);
+  await page.locator(".topic-film li button").nth(4).click();
+  await expect.poll(() => page.locator(".topic-film video").evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(24.5);
+  await expect(page.locator('.topic-film [aria-current="step"]')).toHaveCount(1);
+  for (const name of ["tunisia-olive-oil-seasons", "olive-oil-harvest-by-country"]) {
+    const res = await request.get(`/open-data/${name}.csv`);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("text/csv");
+    expect((await res.text()).trim().split("\n").length).toBeGreaterThanOrEqual(4);
+  }
+  expect((await request.get("/open-data/other.csv")).status()).toBe(404);
+  await page.goto("/en/tunisian-olive-oil/data");
+  await expect(page.locator(".topic-copy textarea")).toHaveValue(/olived\.tn/);
+});
+
+test("simplified Chinese: its own pages, and a mainland browser is sent to them", async ({ page, browser, baseURL }) => {
+  await page.goto("/zh-Hans/global-export/import-to-china");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
+  await expect(page.locator("main")).toContainText("特级初榨橄榄油");
+  await expect(page.locator('link[rel="alternate"][hreflang="zh-Hans"]')).toHaveCount(1);
+  const context = await browser.newContext({ locale: "zh-CN" });
+  const mainland = await context.newPage();
+  await mainland.goto(`${baseURL}/`);
+  await expect(mainland).toHaveURL(/\/zh-Hans/);
+  await context.close();
+});
+
+test("film controller: play, pause, the timeline by keyboard and full screen", async ({ page }) => {
+  await page.goto("/en/maison/film");
+  const video = page.locator(".topic-film video");
+  const bar = page.locator(".topic-film-bar");
+  const now = () => video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  await bar.getByRole("button", { name: "Play the film" }).click();
+  await expect.poll(now).toBeGreaterThan(0.3);
+  await bar.getByRole("button", { name: "Pause the film" }).click();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  // The film has sound; one button turns it off and on.
+  await expect(video).toHaveJSProperty("muted", false);
+  await bar.getByRole("button", { name: "Turn the sound off" }).click();
+  await expect(video).toHaveJSProperty("muted", true);
+  await bar.getByRole("button", { name: "Turn the sound on" }).click();
+  await expect(video).toHaveJSProperty("muted", false);
+  const line = bar.getByRole("slider", { name: "Position in the film" });
+  const before = await now();
+  await line.press("ArrowRight");
+  await line.press("ArrowRight");
+  await expect.poll(now).toBeGreaterThan(before + 9);
+  await expect(line).toHaveAttribute("aria-valuetext", /0:1\d · Picking by hand/);
+  await bar.getByRole("button", { name: "Full screen", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.className)).toBe("topic-film-screen");
+  await bar.getByRole("button", { name: "Close full screen" }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
+});
+
+test("a link to a step opens the film at that step", async ({ page }) => {
+  await page.goto("/en/maison/film?t=24.6");
+  await expect(page.locator(".topic-film-time")).toHaveText(/^0:24 /);
+  await expect(page.locator('.topic-film [aria-current="step"]')).toContainText("Washing");
+});
+
+test("storage film: loads only near the screen, plays there and pauses away from it", async ({ page }) => {
+  for (const path of ["/en/maison", "/en/maison/film"]) {
+    const asked: string[] = [];
+    page.on("request", (r) => { if (r.url().includes("/videos/storage")) asked.push(r.url()); });
+    await page.goto(path, { waitUntil: "load" });
+    await page.waitForTimeout(1800);
+    expect(asked).toEqual([]);
+    const clip = page.locator(".co-clip video");
+    const paused = () => clip.evaluate((v: HTMLVideoElement) => v.paused);
+    await clip.scrollIntoViewIfNeeded();
+    await expect(clip).toHaveClass(/is-playing/);
+    await expect.poll(paused).toBe(false);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect.poll(paused).toBe(true);
+    page.removeAllListeners("request");
+  }
+});
+
+test("shipping times: the dates follow the port, the product, the route and the forwarder's days", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-03-01T10:00:00Z"));
+  await page.goto("/en/global-export/shipping-times");
+  const tool = page.locator(".tool-arrival");
+  // Rotterdam, bulk: 14 days to prepare, 9 to 22 at sea, 3 to 7 at customs.
+  await expect(tool.locator(".tool-headline")).toHaveText("March 27, 2027 to April 13, 2027");
+  await expect(tool.locator(".tool-timeline li")).toHaveCount(5);
+  await expect(tool.locator('.tool-moments [data-moment="ramadan"]')).toContainText("January 28, 2028");
+  await expect(tool.locator('.tool-moments [data-moment="ramadan"]')).toContainText("November 18, 2027");
+  await tool.locator('input[value="privateLabel"]').check({ force: true });
+  await expect(tool.locator(".tool-timeline li")).toHaveCount(6);
+  await tool.locator("select").selectOption("shanghai");
+  await expect(tool.locator('input[value="cape"]')).toBeChecked();
+  await expect(tool.locator('[data-step="shipping"]')).toContainText("39–56 days");
+  await tool.locator('input[value="suez"]').check({ force: true });
+  await expect(tool.locator('[data-step="shipping"]')).toContainText("24–40 days");
+  await tool.getByLabel("Days at sea from your forwarder (optional)").fill("33");
+  await expect(tool.locator('[data-step="shipping"]')).toContainText("33 days");
+  await expect(page.locator(".port-table tbody tr")).toHaveCount(25);
+});
+
+test("My OLIVED: the public page opens the client login", async ({ page }) => {
+  await page.goto("/en/my-olived");
+  await expect(page.locator(".track-example li")).toHaveCount(5);
+  await page.locator('.track-example a[href="/studio/login?to=orders"]').click();
+  await expect(page).toHaveURL(/\/studio\/login\?to=orders/);
+  await expect(page.locator('input[name="password"]')).toBeVisible();
 });

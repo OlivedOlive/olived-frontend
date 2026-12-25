@@ -11,8 +11,26 @@ export type Visits = {
   perDay: (Count & { day: string })[];
   countries: (Count & { country: string })[]; sources: (Count & { source: string })[]; languages: (Count & { locale: string })[]; pages: (Count & { path: string })[];
   enquiryLandings: { path: string; value: number }[]; enquiryPages: { path: string; value: number }[];
+  systems: { system: string; visitors: number }[]; browsers: { browser: string; visitors: number }[];
+  /** Only visitors who accepted the cookie, counted once a day. */
+  returns: { fresh: number; returning: number };
   priceAlerts: number;
+  /** Visits sent by the AI assistants (ChatGPT, Gemini, Perplexity…), the pages they open first and the requests they bring. */
+  ai: { visits: number; earlier: number; assistants: { name: string; visits: number; enquiries: number }[]; pages: { path: string; value: number }[] };
 };
+/** The systems of olived-backend (modules/visits/devices.ts) that are not a computer. */
+const PHONES = ["iPhone", "Android phone"];
+const TABLETS = ["iPad", "Android tablet"];
+const kindOf = (system: string) => (PHONES.includes(system) ? "Phone" : TABLETS.includes(system) ? "Tablet" : system === "Other" ? "Other" : "Computer");
+/** Phone, computer and tablet, the most used first, with their share: "Phone · 62%". */
+function kinds(systems: Visits["systems"]) {
+  const total = systems.reduce((n, s) => n + s.visitors, 0);
+  return ["Computer", "Phone", "Tablet", "Other"]
+    .map((kind) => ({ kind, value: systems.reduce((n, s) => n + (kindOf(s.system) === kind ? s.visitors : 0), 0) }))
+    .filter((k) => k.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .map(({ kind, value }) => ({ label: `${kind} · ${Math.round((value / total) * 100)}%`, value }));
+}
 const PERIODS = [[7, "7 days"], [30, "30 days"], [90, "3 months"], [365, "1 year"]] as const;
 
 const countries = new Intl.DisplayNames("en", { type: "region" });
@@ -73,6 +91,7 @@ export async function AdminVisitors({ query }: { query: Record<string, string | 
       <div className="admin-stats">
         <Stat label="Visitors" value={number(v.total.visitors)} note={change(v.total.visitors, v.earlier.visitors, days)} />
         <Stat label="Pages opened" value={number(v.total.views)} note={change(v.total.views, v.earlier.views, days)} />
+        <Stat label="Came back" value={number(v.returns.returning)} note={`of ${number(v.returns.fresh + v.returns.returning)} who accepted the cookie`} />
         <Stat label="Requests" value={number(v.total.enquiries)} note={v.total.enquiries ? rate : change(0, v.earlier.enquiries, days)} />
         <Stat label="Won" value={number(v.total.won)} note="of these requests" />
         <Stat label="Price alerts" value={number(v.priceAlerts)} note="active now" />
@@ -82,12 +101,21 @@ export async function AdminVisitors({ query }: { query: Record<string, string | 
         <Box title="Countries (visitors)"><Bars label="Visitors by country" rows={v.countries.map((c) => ({ label: countryName(c.country), value: c.visitors }))} /></Box>
         <Box title="Most read pages"><Bars label="Pages opened" rows={v.pages.map((p) => ({ label: pageName(p.path), value: p.views }))} /></Box>
         <Box title="Came from"><Bars label="Visitors by website" rows={v.sources.filter((s) => s.visitors > 0).map((s) => ({ label: s.source || "Direct or unknown", value: s.visitors }))} /></Box>
+        <Box title="AI assistants (visits)">
+          <Bars label="Visits by AI assistant" rows={v.ai.assistants.map((a) => ({ label: `${a.name}${a.enquiries ? ` · ${number(a.enquiries)} request${a.enquiries > 1 ? "s" : ""}` : ""}`, value: a.visits }))} />
+          <p className="mt-2 text-xs text-mid">{v.ai.visits ? change(v.ai.visits, v.ai.earlier, days) : "ChatGPT, Gemini, Perplexity, Copilot and others appear here."}</p>
+        </Box>
+        <Box title="First page from an AI assistant"><Bars label="Visits from AI assistants by page" rows={v.ai.pages.map((p) => ({ label: pageName(p.path), value: p.value }))} /></Box>
+        <Box title="Phone or computer (visitors)"><Bars label="Visitors by kind of device" rows={kinds(v.systems)} /></Box>
+        <Box title="Systems (visitors)"><Bars label="Visitors by system" rows={v.systems.map((s) => ({ label: s.system, value: s.visitors }))} /></Box>
+        <Box title="Browsers (visitors)"><Bars label="Visitors by browser" rows={v.browsers.map((b) => ({ label: b.browser, value: b.visitors }))} /></Box>
         <Box title="First page of people who wrote"><Bars label="Requests by first page" rows={v.enquiryLandings.map((p) => ({ label: pageName(p.path), value: p.value }))} /></Box>
         <Box title="Page the request was sent from"><Bars label="Requests by page" rows={v.enquiryPages.map((p) => ({ label: pageName(p.path), value: p.value }))} /></Box>
         <Box title="Languages (pages opened)"><Bars label="Pages opened by language" rows={v.languages.map((l) => ({ label: isLocale(l.locale) ? localeLabel[l.locale].name : "Not known", value: l.views }))} /></Box>
       </div>
       <p className="text-xs text-mid">
-        Counted without cookies. The country is an estimate from the time zone of the visitor&apos;s device. A person who comes back on another day counts again,
+        Counted without cookies, except &quot;Came back&quot;: only visitors who accept the cookie are in it. The country is an estimate from the time zone of the visitor&apos;s device.
+        Windows 10 and 11 look the same to a website, so both count as Windows. A person who comes back on another day counts again,
         and people whose browser asks not to be counted are left out.
       </p>
     </div>

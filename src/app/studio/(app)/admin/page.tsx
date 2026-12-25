@@ -91,7 +91,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Query> }) {
   // The enquiries count is optional: before `npm run db:deploy` creates their table, the rest still works.
   const [overview, enquiries, visits] = await Promise.all([
     apiGet<Overview>("/admin/overview"),
-    apiGet<{ open: number; byStatus: Record<string, number> }>("/admin/enquiries?take=1").catch(() => null),
+    apiGet<{ open: number; waiting: number; byStatus: Record<string, number> }>("/admin/enquiries?take=1").catch(() => null),
     apiGet<Visits>("/admin/visits?days=7").catch(() => null),
   ]);
   const { designs, users, organizations, system } = overview;
@@ -102,7 +102,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Query> }) {
     { id: "designs", label: "Designs", icon: "◧", value: number(designs.byStatus.SUBMITTED), note: `to review · ${number(designs.total)} in all` },
     {
       id: "enquiries", label: "Enquiries", icon: "✉", value: enquiries ? number(enquiries.open) : "–",
-      note: enquiries ? `new · ${number(enquiries.byStatus.WON ?? 0)} won` : "not set up yet",
+      note: enquiries ? `new · ${enquiries.waiting ? `${number(enquiries.waiting)} without an answer` : `${number(enquiries.byStatus.WON ?? 0)} won`}` : "not set up yet",
     },
     {
       id: "visitors", label: "Visitors", icon: "◔", value: visits ? number(visits.total.visitors) : "–",
@@ -118,7 +118,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<Query> }) {
       <nav className="admin-tabs" aria-label="Admin sections">
         {cards.map((card) => (
           <Link key={card.id} href={href(card.id)} scroll={false} className="admin-tab" aria-current={tab === card.id ? "page" : undefined}
-            data-alert={card.id === "system" && problems > 0 ? "true" : undefined}>
+            data-alert={(card.id === "system" && problems > 0) || (card.id === "enquiries" && Boolean(enquiries?.waiting)) ? "true" : undefined}>
             <span className="admin-tab-label"><span aria-hidden="true">{card.icon}</span>{card.label}</span>
             <span className="admin-tab-value">{card.value}</span>
             <span className="admin-tab-note">{card.note}</span>

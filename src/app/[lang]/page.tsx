@@ -1,7 +1,9 @@
+import { filmSources } from "@/content/films";
 import type { Metadata } from "next";
+import { Noto_Naskh_Arabic, Playfair_Display } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import studioFront from "@/assets/images/private-label/studio-front.jpg";
+import studioFront from "@/assets/images/private-label/studio-front.webp";
 import containerShip from "@/assets/images/site/container-ship.webp";
 import homeFilm from "@/assets/images/home-film.webp";
 import millDecanters from "@/assets/images/site/mill-decanters.webp";
@@ -12,13 +14,13 @@ import { Faq, Steps } from "@/components/site/blocks";
 import { ExportFacts } from "@/components/site/ExportFacts";
 import { ProofTable } from "@/components/site/ProofTable";
 import { StartPaths } from "@/components/site/StartPaths";
-import { HeroVideo, type VideoSource } from "@/components/site/HeroVideo";
+import { HeroVideo } from "@/components/site/HeroVideo";
 import { Band, Button, Figures, Tiles, UxPage } from "@/components/site/ui";
 import { fill } from "@/content/copy";
 import { alternates, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { rich } from "@/i18n/rich";
-import { getPageContext } from "@/lib/page-context";
+import { contactHref, getPageContext } from "@/lib/page-context";
 import { linkName } from "@/lib/route-names";
 import { openGraphDefaults } from "@/lib/site";
 
@@ -45,13 +47,11 @@ export async function generateMetadata(): Promise<Metadata> {
  *  6 Start a project: quote first, own artwork, or OLIVED Studio
  *  7 The questions asked before buying, and the quote form (#quote)
  */
-/** The film of the opening (public/videos): the large copy from 1281 px, WebM first where the browser plays it. */
-const FILM: VideoSource[] = [
-  { src: "/videos/home-1080.webm", type: "video/webm", media: "(min-width: 1281px)" },
-  { src: "/videos/home-1080.mp4", type: "video/mp4", media: "(min-width: 1281px)" },
-  { src: "/videos/home-720.webm", type: "video/webm" },
-  { src: "/videos/home-720.mp4", type: "video/mp4" },
-];
+const FILM = filmSources("harvest");
+
+// The opening title only: an elegant serif, with its own Arabic face. Latin, Turkish and Russian letters come from Playfair.
+const titleSerif = Playfair_Display({ subsets: ["latin"], weight: "variable", variable: "--font-title", display: "swap", adjustFontFallback: false });
+const titleArabic = Noto_Naskh_Arabic({ subsets: ["arabic"], weight: "variable", variable: "--font-title-arabic", display: "swap", preload: false, adjustFontFallback: false });
 
 export default async function HomePage() {
   const { t, copy, href, names } = await getPageContext();
@@ -60,38 +60,45 @@ export default async function HomePage() {
   const s = b.solutions;
   const stats = t.home.stats.labels;
   const questions = copy.homeExtra.faq;
+  const [opening, promise] = copy.homeExtra.hero.title.split("\n");
 
   return (
     <UxPage>
-      {/* The opening, laid out like the Company page, on the film from the grove to the oil. */}
-      <header className="ux-hero ux-hero-home ux-hero-full">
+      {/* The opening: the film in a frame between the white menu and the white line of the three solutions. */}
+      <header className={`ux-hero ux-hero-home ux-hero-full ux-hero-framed ${titleSerif.variable} ${titleArabic.variable}`}>
         <div className="co-hero co-hero-film">
           {/* The film's first frame shows at once and stays for visitors who get no film. */}
           <Image src={homeFilm} alt="" fill preload fetchPriority="high" sizes="100vw" placeholder="blur" />
-          <HeroVideo sources={FILM} poster={homeFilm.src} labels={{ pause: copy.ui.pauseFilm, play: copy.ui.playFilm }} />
+          <HeroVideo sources={FILM} labels={{ pause: copy.ui.pauseFilm, play: copy.ui.playFilm }} />
           <div className="co-hero-words">
             <div>
-              {/* The company's commitment, in a strong type, the country in gold. */}
-              <h1 className="co-vision co-vision-strong">{rich(copy.homeExtra.hero.title)}</h1>
+              {/* The company's commitment, one sentence: its first words large, the country in gold, the rest in a light type. */}
+              <h1 className="co-vision co-vision-strong">
+                {rich(opening!)} <span className="co-vision-rest">{promise}</span>
+              </h1>
             </div>
             <div className="co-hero-foot">
               <p className="co-commitment">{b.hero.lead}</p>
+              <div className="ux-actions">
+                <Button href="#quote" label={t.common.requestQuote} />
+                <Button href={contactHref(href, { interest: "sample" })} label={t.common.categories.sample} variant="ghost" />
+              </div>
             </div>
           </div>
-          <ul className="co-offers co-offers-numbered">
-            {["/bulk-olive-oil", "/packaged-products", "/private-label"].map((path, i) => (
-              <li key={path}>
-                <Link href={href(path)}>
-                  <span>
-                    <small aria-hidden="true">{String(i + 1).padStart(2, "0")}</small>
-                    {linkName(path, names).name}
-                  </span>
-                  <i aria-hidden="true">→</i>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
+        <ul className="co-offers co-offers-numbered">
+          {["/bulk-olive-oil", "/packaged-products", "/private-label"].map((path, i) => (
+            <li key={path}>
+              <Link href={href(path)}>
+                <span>
+                  <small aria-hidden="true">{String(i + 1).padStart(2, "0")}</small>
+                  {linkName(path, names).name}
+                </span>
+                <i aria-hidden="true">→</i>
+              </Link>
+            </li>
+          ))}
+        </ul>
         {/* The labels carry the units ("MT/Day — Extraction Capacity"). */}
         <div className="ux-wrap">
           <Figures

@@ -317,7 +317,7 @@ export function PackagingPreview({
   const matchingReference = ref?.exact && format.startsWith("Marasca") && volume === 750;
   // Every pack but the Oussoul bottle has its own 3D model. The photo-based Sun bottle is
   // kept only to show the printed ORZETA Sun label on the 1 L Marasca.
-  const pack = part === "unit" ? packModelFor(format) : null;
+  const pack = part === "unit" ? packModelFor(format, volume) : null;
   const hasOriginalArtwork = part === "unit" && !ready && line === "sun" && format.startsWith("Marasca") && volume === 1000;
   const showReference = hasOriginalArtwork && showOriginal;
   const modelKey = showReference ? "reference" : pack ? pack.url : "procedural";

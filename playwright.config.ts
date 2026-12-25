@@ -11,6 +11,9 @@ import { defineConfig, devices } from "@playwright/test";
 const SITE = "http://localhost:3100";
 const API = "http://localhost:4100";
 
+// The cookie question is answered, so it does not cover what a test clicks. Its own test starts without this.
+const answered = { cookies: [{ name: "olived_cookies", value: "no", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" as const }], origins: [] };
+
 export default defineConfig({
   testDir: "e2e",
   timeout: 90_000,
@@ -21,6 +24,7 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: SITE,
+    storageState: answered,
     channel: "msedge",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

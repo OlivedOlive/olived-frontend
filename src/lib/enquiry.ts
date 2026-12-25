@@ -1,15 +1,16 @@
 import { apiUrl } from "./site";
 import { currentVisit } from "./visit";
 
-export type EnquirySource = "home" | "contact" | "bulk" | "harvest" | "newsletter" | "fair" | "call";
+export type EnquirySource = "home" | "contact" | "bulk" | "harvest" | "newsletter" | "fair" | "call" | "tender";
 export type Interest = "bulk" | "packaged" | "privateLabel" | "distributor" | "sample" | "general";
-/** The one interest of each buyer-lead form (harvest report, newsletter, trade fair meeting, call). */
-export type LeadInterest = "harvestReport" | "newsletter" | "meeting" | "call";
+/** The one interest of each buyer-lead form (harvest report, newsletter, trade fair meeting, call, tender). */
+export type LeadInterest = "harvestReport" | "newsletter" | "meeting" | "call" | "tender";
 
 export type DetailKey =
   | "subject" | "products" | "destination" | "port" | "incoterm" | "requiredBy" | "formats" | "businessType"
   | "capacity" | "artwork" | "territory" | "channels" | "experience" | "companySite" | "purpose" | "futureVolume"
-  | "fair" | "meetingDay" | "consent" | "callDay" | "callTime" | "callVia" | "callTopic";
+  | "fair" | "meetingDay" | "consent" | "callDay" | "callTime" | "callVia" | "callTopic"
+  | "tenderRef" | "offerBy" | "certificates";
 export const DETAIL_MAX = 300;
 
 export interface EnquiryPayload {
@@ -28,7 +29,7 @@ export interface EnquiryPayload {
   message?: string;
   /** The category's own questions; names and limits as in olived-backend enquiry-details.ts. */
   details?: Partial<Record<DetailKey, string>>;
-  /** The receipt of an artwork file sent just before (uploadArtwork). */
+  /** The receipt of a file sent just before (uploadFile). */
   artworkToken?: string;
   /** One id per request: sent twice, it is saved once. */
   requestId?: string;
@@ -74,14 +75,24 @@ export const ARTWORK_TYPES = ["application/pdf", "image/png", "image/jpeg"];
 const ARTWORK_MAX_BYTES = 10 * 1024 * 1024;
 export const isArtwork = (file: File) => ARTWORK_TYPES.includes(file.type) && file.size > 0 && file.size <= ARTWORK_MAX_BYTES;
 
+/** A tender may also come as Word or Excel. The type is read from the name: a browser without Office does not know it. */
+const SPEC_TYPES: Record<string, string> = {
+  pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+export const SPEC_ACCEPT = Object.keys(SPEC_TYPES).map((ext) => `.${ext}`).join(",");
+/** The type of a specification file, or nothing when it cannot be sent. */
+export const specType = (file: File) => (file.size > 0 && file.size <= ARTWORK_MAX_BYTES ? SPEC_TYPES[file.name.split(".").pop()!.toLowerCase()] : undefined);
+
 export type UploadResult = { ok: true; token: string } | { ok: false; reason: "file" | "rateLimit" | "network" };
 
-/** Sends the artwork ahead of the enquiry that names it. */
-export async function uploadArtwork(file: File): Promise<UploadResult> {
+/** Sends a file (label artwork, a specification) ahead of the enquiry that names it. */
+export async function uploadFile(file: File, type = file.type): Promise<UploadResult> {
   try {
     const res = await fetch(`${apiUrl}/api/enquiries/artwork`, {
       method: "POST",
-      headers: { "Content-Type": file.type, "X-File-Name": encodeURIComponent(file.name.slice(-120)) },
+      headers: { "Content-Type": type, "X-File-Name": encodeURIComponent(file.name.slice(-120)) },
       body: file,
     });
     if (res.status === 429) return { ok: false, reason: "rateLimit" };

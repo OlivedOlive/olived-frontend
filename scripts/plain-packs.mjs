@@ -2,6 +2,8 @@
  * Makes the unbranded PET bottle and tin of the Studio and the private label pages from the ORZETA models:
  * the printed label and its picture are taken out, so the client's own label is the only one on the pack.
  *
+ * The newer tins and the 5 L PET bottle have their own script: scripts/new-packs.mjs.
+ *
  *   node scripts/plain-packs.mjs        (only when public/models/orzeta/ORZETA-PET.glb or -Tin.glb change)
  */
 import { readFileSync, writeFileSync } from "node:fs";

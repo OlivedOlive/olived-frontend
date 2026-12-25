@@ -12,20 +12,29 @@ type Enquiry = {
   message: string; hasArtwork: boolean; mailed: boolean; handledAt: string | null; receivedAt: string;
   status: EnquiryStatus; note: string | null; page: string; landing: string; referrer: string;
 };
-type EnquiryPage = { enquiries: Enquiry[]; total: number; open: number; byStatus: Record<EnquiryStatus, number> };
+type EnquiryPage = { enquiries: Enquiry[]; total: number; open: number; waiting: number; byStatus: Record<EnquiryStatus, number> };
 type Query = Record<string, string | string[] | undefined>;
 
-const STATES = [["open", "New", "NEW"], ["answered", "Answered", "ANSWERED"], ["won", "Won", "WON"], ["lost", "Not won", "LOST"], ["all", "All", null]] as const;
+/** The status a filter counts; "waiting" has its own count. */
+const STATES = [["open", "New", "NEW"], ["waiting", "No answer yet", "waiting"], ["answered", "Answered", "ANSWERED"], ["won", "Won", "WON"], ["lost", "Not won", "LOST"], ["all", "All", null]] as const;
 /** The kinds of request, in the words of the emails (olived-backend enquiry-details.ts). */
 const INTERESTS: Record<string, string> = {
   bulk: "Bulk olive oil", packaged: "ORZETA wholesale", privateLabel: "Private label", distributor: "Distribution", sample: "Sample", general: "General question",
-  call: "Call", meeting: "Trade fair meeting", harvestReport: "Harvest report", newsletter: "Newsletter",
+  tender: "Tender", call: "Call", meeting: "Trade fair meeting", harvestReport: "Harvest report", newsletter: "Newsletter",
 };
 const PILL: Record<EnquiryStatus, string> = { NEW: "", ANSWERED: "admin-pill-good", WON: "admin-pill-good", LOST: "admin-pill-bad" };
 const STATUS = Object.fromEntries(ENQUIRY_STATUSES) as Record<EnquiryStatus, string>;
 const interestText = (value: unknown) => (Array.isArray(value) ? value.map((v) => INTERESTS[String(v)] ?? String(v)).join(", ") : "");
 
-/** Every request from the website in one list: new ones first to answer, then answered, won and not won. */
+const DAY = 86_400_000;
+/** Days a new request has waited for an answer, from the second day on; the same rule as olived-backend modules/enquiries/waiting.ts. */
+function waitingDays(e: Enquiry) {
+  if (e.status !== "NEW" || ["harvest", "newsletter", "team"].includes(e.source)) return 0;
+  const days = Math.floor((Date.now() - new Date(e.receivedAt).getTime()) / DAY);
+  return days >= 2 ? days : 0;
+}
+
+/** Every request from the website in one list: the ones to answer first, the oldest on top, then answered, won and not won. */
 export async function AdminEnquiries({ query }: { query: Query }) {
   const state = STATES.find(([id]) => id === query.state)?.[0] ?? "open";
   const interest = typeof query.interest === "string" && query.interest in INTERESTS ? query.interest : "";
@@ -51,13 +60,13 @@ export async function AdminEnquiries({ query }: { query: Query }) {
       </p>
     );
   }
-  const count = (status: EnquiryStatus | null) => (status ? result.byStatus[status] : Object.values(result.byStatus).reduce((a, b) => a + b, 0));
+  const count = (status: EnquiryStatus | "waiting" | null) => (status === "waiting" ? result.waiting : status ? result.byStatus[status] : Object.values(result.byStatus).reduce((a, b) => a + b, 0));
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex flex-wrap gap-1.5" aria-label="Enquiry status">
           {STATES.map(([id, label, status]) => (
-            <Link key={id} href={link({ state: id })} scroll={false} className="admin-chip" aria-current={state === id ? "true" : undefined}>
+            <Link key={id} href={link({ state: id })} scroll={false} className="admin-chip" data-tone={id === "waiting" && result.waiting > 0 ? "changes" : undefined} aria-current={state === id ? "true" : undefined}>
               {label} <span>{number(count(status))}</span>
             </Link>
           ))}
@@ -77,11 +86,12 @@ export async function AdminEnquiries({ query }: { query: Query }) {
         {(search || interest) && <Link href={`?tab=enquiries${state === "open" ? "" : `&state=${state}`}`} className="btn btn-outline min-h-10">Clear</Link>}
       </form>
       {result.enquiries.length === 0 ? (
-        <p className="admin-ok">{state === "open" && !search && !interest ? "✓ Every enquiry has been answered." : "No enquiries found."}</p>
+        <p className="admin-ok">{state === "waiting" && !search && !interest ? "✓ No request has waited more than 2 days." : state === "open" && !search && !interest ? "✓ Every enquiry has been answered." : "No enquiries found."}</p>
       ) : (
         <ul className="grid gap-2" id="enquiries">
           {result.enquiries.map((enquiry) => {
             const interests = interestText(enquiry.interests);
+            const waited = waitingDays(enquiry);
             const facts: [string, string][] = [
               ["Reference", enquiry.reference], ["Request", interests], ["Volume", enquiry.volume], ["Oil", enquiry.oilCategory], ["Organic", enquiry.organicPreference],
               ["Format", enquiry.format], ["Target specification", enquiry.targetSpec], ["Phone", enquiry.phone],
@@ -96,6 +106,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
                       <span className="text-xs text-mid">{dateTime(enquiry.receivedAt)} · {enquiry.country}{interests ? ` · ${interests}` : ""}</span>
                     </span>
                     <span className="admin-org-counts">
+                      {waited > 0 && <span className="admin-pill admin-pill-bad">No answer for {waited} days</span>}
                       {enquiry.note && <span title={enquiry.note}>✎ Note</span>}
                       {!enquiry.mailed && <span className="admin-pill admin-pill-bad" title="The notification email to the team was not sent">Not emailed</span>}
                       <span className={`admin-pill ${PILL[enquiry.status]}`}>{enquiry.status === "WON" ? "★ " : ""}{STATUS[enquiry.status]}</span>
@@ -110,7 +121,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
                         ))}
                       </dl>
                       {enquiry.message && <p className="whitespace-pre-line rounded-lg bg-sand p-3 text-sm">{enquiry.message}</p>}
-                      {enquiry.hasArtwork && <p className="text-sm"><a className="underline" href={`/api/studio/admin/enquiries/${enquiry.id}/artwork`}>Download the attached artwork</a></p>}
+                      {enquiry.hasArtwork && <p className="text-sm"><a className="underline" href={`/api/studio/admin/enquiries/${enquiry.id}/artwork`}>{enquiry.source === "tender" ? "Download the specification" : "Download the attached artwork"}</a></p>}
                       {enquiry.handledAt && <p className="text-xs text-mid">First answered {dateTime(enquiry.handledAt)}.</p>}
                     </div>
                     <AdminEnquiryAction id={enquiry.id} status={enquiry.status} note={enquiry.note ?? ""} />

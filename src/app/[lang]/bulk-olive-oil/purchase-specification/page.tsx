@@ -36,7 +36,7 @@ export default async function PurchaseSpecificationPage() {
           }}
         />
       </InfoSection>
-      <NextPages ctx={ctx} n={2} pages={["/quality/certificate-of-analysis", "/guides/incoterms-for-olive-oil", "/bulk-olive-oil/container-planner"]} />
+      <NextPages ctx={ctx} n={2} pages={["/tender", "/quality/certificate-of-analysis", "/guides/incoterms-for-olive-oil"]} />
     </ToolPage>
   );
 }

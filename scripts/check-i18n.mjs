@@ -1,5 +1,5 @@
 /**
- * Checks the texts of the 13 languages: npm run check:i18n
+ * Checks the texts of the 14 languages: npm run check:i18n
  *  - every language has the keys and list lengths of the English text, and no others
  *  - the same {placeholders} in every language
  *  - no English sentence left in a translation
@@ -10,6 +10,7 @@
  * Exits with 1 and a list when something is wrong.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import ts from "typescript";
 
@@ -34,6 +35,7 @@ function flatten(value, path = "", out = new Map()) {
 const sets = {
   dictionary: "src/i18n/dictionaries",
   copy: "src/content/copy",
+  topics: "src/content/topics",
   studio: "src/lib/studio/i18n/messages",
 };
 const texts = {};
@@ -71,7 +73,7 @@ const files = (dir) =>
 const isText = (f) => Object.values(sets).some((folder) => f.startsWith(`${folder}/`) && !f.endsWith("index.ts"));
 const sources = files("src").filter((f) => !isText(f));
 const words = new Set(sources.flatMap((f) => read(f).match(/[\w-]+/g) ?? []));
-for (const set of ["dictionary", "copy"]) {
+for (const set of ["dictionary", "copy", "topics"]) {
   const unused = new Set();
   for (const key of texts[set].en.keys()) {
     const parts = key.split(".").filter((p) => !/^\d+$/.test(p));
@@ -83,7 +85,7 @@ for (const set of ["dictionary", "copy"]) {
 
 // ----- Pages -----
 const pages = files("src/app/[lang]").filter((f) => f.endsWith("/page.tsx")).map((f) => f.slice("src/app/[lang]".length, -"/page.tsx".length) || "/");
-for (const [, path] of read("src/lib/routes.ts").matchAll(/(?:nav|page|unlisted)\("(\/[^"]*)"/g)) {
+for (const [, path] of read("src/lib/routes.ts").matchAll(/(?:nav|page|unlisted|topic)\("(\/[^"]*)"/g)) {
   const found = pages.some((p) => p === path || new RegExp(`^${p.replace(/\[[^\]]+\]/g, "[^/]+")}$`).test(path));
   if (!found) fail(`routes: ${path} has no page`);
 }
@@ -113,6 +115,13 @@ for (const l of locales) {
   const page = texts.copy[l]?.get("routes.packagedDistributors.name");
   const category = texts.dictionary[l]?.get("common.categories.distributor");
   if (page !== category) fail(`wording/${l}: the distribution page is "${page}" and its category "${category}"`);
+}
+
+// ----- Simplified Chinese is written from the traditional texts -----
+try {
+  execFileSync(process.execPath, [join(root, "scripts/zh-hans.mjs"), "--check"], { stdio: "pipe" });
+} catch (error) {
+  fail(String(error.stderr).trim());
 }
 
 if (problems.length > 0) {
