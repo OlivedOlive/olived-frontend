@@ -26,6 +26,9 @@ const PILL: Record<EnquiryStatus, string> = { NEW: "", ANSWERED: "admin-pill-goo
 const STATUS = Object.fromEntries(ENQUIRY_STATUSES) as Record<EnquiryStatus, string>;
 const interestText = (value: unknown) => (Array.isArray(value) ? value.map((v) => INTERESTS[String(v)] ?? String(v)).join(", ") : "");
 
+/** A reference typed or pasted in the search; the same rule as readReference in olived-backend mailer.ts. */
+const REFERENCE = /\bOLV[\s-]*\d{6}[\s-]*[0-9a-f]{6}\b/i;
+
 const DAY = 86_400_000;
 /** Days a new request has waited for an answer, from the second day on; the same rule as olived-backend modules/enquiries/waiting.ts. */
 function waitingDays(e: Enquiry) {
@@ -36,9 +39,11 @@ function waitingDays(e: Enquiry) {
 
 /** Every request from the website in one list: the ones to answer first, the oldest on top, then answered, won and not won. */
 export async function AdminEnquiries({ query }: { query: Query }) {
-  const state = STATES.find(([id]) => id === query.state)?.[0] ?? "open";
   const interest = typeof query.interest === "string" && query.interest in INTERESTS ? query.interest : "";
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 160) : "";
+  // A reference names one request, whatever its status: the API looks at all of them.
+  const byReference = REFERENCE.test(search);
+  const state = byReference ? "all" : (STATES.find(([id]) => id === query.state)?.[0] ?? "open");
   const filter = (next: { state?: string; q?: string }) => {
     const params = new URLSearchParams();
     if ((next.state ?? state) !== "open") params.set("state", next.state ?? state);
@@ -81,7 +86,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
           <option value="">Every kind of request</option>
           {Object.entries(INTERESTS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
-        <input className="input min-h-10 max-w-sm" type="search" name="q" defaultValue={search} placeholder="Name, company, email or country" aria-label="Search enquiries" />
+        <input className="input min-h-10 max-w-sm" type="search" name="q" defaultValue={search} placeholder="Reference, name, company, email or country" aria-label="Search enquiries" />
         <button type="submit" className="btn min-h-10">Search</button>
         {(search || interest) && <Link href={`?tab=enquiries${state === "open" ? "" : `&state=${state}`}`} className="btn btn-outline min-h-10">Clear</Link>}
       </form>
@@ -99,7 +104,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
             ];
             return (
               <li key={enquiry.id}>
-                <details className="admin-org">
+                <details className="admin-org" open={byReference}>
                   <summary>
                     <span className="grid min-w-0">
                       <span className="truncate font-semibold">{enquiry.fullName} <span className="font-normal text-mid">· {enquiry.company}</span></span>

@@ -8,6 +8,7 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { rich } from "@/i18n/rich";
+import { LineIcon, type LineIconName } from "./LineIcon";
 import { CountUp } from "./CountUp";
 import { Words } from "./Words";
 
@@ -412,12 +413,15 @@ export function Tiles({
 }
 
 /** Key figures between hairlines; the numbers count up when they come on screen. */
-export function Figures({ items }: { items: HeroStat[]; light?: boolean }) {
+export function Figures({ items }: { items: (HeroStat & { icon?: LineIconName })[]; light?: boolean }) {
   return (
     <dl className="ux-figures">
       {items.map((s, i) => (
-        <div key={s.label}>
-          <dt>{s.label}</dt>
+        <div key={s.label} className={s.icon && "has-icon"}>
+          <dt>
+            {s.icon && <LineIcon name={s.icon} />}
+            {s.label}
+          </dt>
           <dd>
             <CountUp value={s.value} index={i} />
           </dd>

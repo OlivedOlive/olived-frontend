@@ -1,22 +1,15 @@
 import { fill, type SiteCopy } from "@/content/copy";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { countryName } from "./country-name";
 import { routeAt, type Route } from "./routes";
+
+export { countryName };
 
 /** The sections of the company page, which are also their ids there; the fourth is the request form. */
 type CompanySection = "figures" | "groves" | "story";
 
 export type NameContext = { t: Dictionary; copy: SiteCopy; locale: Locale };
-
-/** A country's name in the page's language ("JP" -> "Japan", "Japon", "日本"). */
-export function countryName(code: string, locale: Locale): string {
-  try {
-    // The short name is "Palestine"; the long one is a description of the territory.
-    return new Intl.DisplayNames([locale], { type: "region", style: code === "PS" ? "short" : "long" }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
 
 /** A language's name in the page's language ("ar" -> "Arabic", "arabe"). */
 export function languageName(code: string, locale: Locale): string {

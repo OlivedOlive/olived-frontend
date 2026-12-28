@@ -2426,8 +2426,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "Aantal flessen",
     unitsPlaceholder: "bijv. 10.000",
     products: "Gewenste producten",
-    orderSize: "Geschatte hoeveelheid",
     orderSizePlaceholder: "bijv. één pallet, 1.200 flessen",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "Uw bestelling",
+      hint: "Kies het product, het formaat en de inhoud. Voeg een regel toe voor elke andere fles of elk ander blik.",
+      product: "Product",
+      format: "Formaat",
+      size: "Inhoud",
+      add: "Nog een product toevoegen",
+      remove: "Regel {n} verwijderen",
+      total: "Totaal:",
+      error: "Kies voor elke regel het product, het formaat en de inhoud.",
+      units: { pieces: "stuks", cases: "dozen", pallets: "pallets" },
+    },
     channels: "Distributiekanalen",
     channelsPlaceholder: "bijv. supermarkten, delicatessenzaken, foodservice",
     annualVolume: "Geschat jaarvolume",
@@ -2437,6 +2449,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Huidige activiteiten",
     experiencePlaceholder: "Merken die u distribueert, jaren in de markt…",
     reference: "Uw referentie",
+    referenceHint: "Vermeld deze referentie als u ons schrijft of belt. Zo vinden wij uw aanvraag meteen.",
+    copy: "Kopiëren",
+    copied: "Gekopieerd",
     confirmation: "Er is een bevestiging gestuurd naar {email}.",
     nextTitle: "Wat er nu gebeurt",
     next2: "Wij bevestigen beschikbaarheid, het juiste formaat en de documenten voor uw bestemming.",
@@ -2450,7 +2465,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "Liter",
       Containers: "Containers",
     },
-    formats: "Flesformaten",
     businessType: "Type bedrijf",
     businessTypes: {
       Retailer: "Detailhandel",
@@ -2484,7 +2498,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "Kunt u olijfolie onder ons merk bottelen?", a: "Ja. OLIVED biedt private label-productie met Tunesische extra vierge olijfolie in verschillende verpakkingen. U kunt een offerte aanvragen voordat u uw etiket voorbereidt, uw bestaande ontwerp insturen of een nieuw ontwerp maken in OLIVED Studio. Ons team controleert de technische vereisten vóór productie, botteling en verzending." },
       q5: { q: "Welke certificaten en documenten horen bij de olie?", a: "Onze olie wordt geanalyseerd in een door de IOC erkend laboratorium, de ONH controleert de export en SGS analyseert de olie vóór verzending. Biologische olie is EU- en USDA NOP-gecertificeerd. Certificaten en partijdocumenten sturen we op aanvraag." },
-      q6: { q: "Hoe krijg ik een monster en een offerte?", a: "Gebruik het formulier onder aan deze pagina en kies een offerte of een monster. Vermeld het product, de hoeveelheid en de bestemming. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2512,6 +2525,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "Producent en exporteur van Tunesische olijfolie",
       lead: "Tunesische extra vierge olijfolie voor internationale importeurs, distributeurs en merken. Verkrijgbaar in bulk, onder ons merk ORZETA of geproduceerd onder uw eigen private label.",
+      mission: "Het is *onze missie* om Tunesische olijfolie sterker op de internationale kaart te zetten, met producten die staan voor uitzonderlijke kwaliteit, authenticiteit en klasse.\nMet een diep begrip van onze herkomst en een onvermoeibaar streven naar uitmuntendheid bouwen we aan duurzame partnerschappen en creëren we waarde die ver over de grenzen reikt.",
     },
     solutions: {
       title: "Eén strategische partner.\nDrie sterke oplossingen.",

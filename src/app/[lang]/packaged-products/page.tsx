@@ -149,7 +149,12 @@ export default async function PackagedProductsPage() {
         tag={p.cta.primary}
         title={p.cta.title}
         text={p.cta.text}
-        aside={<Button href={href("/packaged-products/distributors")} label={p.cta.secondary} variant="ghost-light" />}
+        aside={
+          <>
+            <Button href={href("/packaged-products/distributors")} label={p.cta.secondary} variant="ghost-light" />
+            <Image src={orzetaTrio} alt={t.home.landing.offer.photoAlts[1]!} sizes="(max-width: 900px) 1px, 45vw" placeholder="blur" className="order-photo" />
+          </>
+        }
       />
     </UxPage>
   );

@@ -2426,8 +2426,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "Numero di bottiglie",
     unitsPlaceholder: "es. 10.000",
     products: "Prodotti di interesse",
-    orderSize: "Quantità stimata",
     orderSizePlaceholder: "es. un pallet, 1.200 bottiglie",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "Il vostro ordine",
+      hint: "Scegliete il prodotto, il formato e la capacità. Aggiungete una riga per ogni bottiglia o latta diversa.",
+      product: "Prodotto",
+      format: "Formato",
+      size: "Capacità",
+      add: "Aggiungi un altro prodotto",
+      remove: "Rimuovi la riga {n}",
+      total: "Totale:",
+      error: "Scegliete il prodotto, il formato e la capacità di ogni riga.",
+      units: { pieces: "pezzi", cases: "cartoni", pallets: "pallet" },
+    },
     channels: "Canali di distribuzione",
     channelsPlaceholder: "es. supermercati, gastronomie, ristorazione",
     annualVolume: "Volume annuo stimato",
@@ -2437,6 +2449,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Attività attuali",
     experiencePlaceholder: "Marchi distribuiti, anni sul mercato…",
     reference: "Il vostro riferimento",
+    referenceHint: "Indichi questo riferimento quando ci scrive o ci chiama. Troviamo subito la sua richiesta.",
+    copy: "Copia",
+    copied: "Copiato",
     confirmation: "Una conferma è stata inviata a {email}.",
     nextTitle: "I prossimi passi",
     next2: "Confermiamo disponibilità, formato adatto e documenti per la destinazione.",
@@ -2450,7 +2465,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "Litri",
       Containers: "Container",
     },
-    formats: "Formati delle bottiglie",
     businessType: "Tipo di attività",
     businessTypes: {
       Retailer: "Rivenditore",
@@ -2484,7 +2498,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "Potete imbottigliare l'olio con il nostro marchio?", a: "Sì. OLIVED offre la produzione a marchio privato con olio extravergine di oliva tunisino in diversi formati. Potete richiedere un preventivo prima di preparare l'etichetta, inviare la vostra grafica o creare un nuovo design in OLIVED Studio. Il nostro team verifica i requisiti tecnici prima di produzione, imbottigliamento e spedizione." },
       q5: { q: "Quali certificati e documenti accompagnano l'olio?", a: "Il nostro olio è analizzato in un laboratorio riconosciuto dal COI, le esportazioni sono verificate dall'ONH e SGS lo analizza prima della spedizione. L'olio biologico è certificato UE e USDA NOP. Certificati e documenti di lotto sono inviati su richiesta." },
-      q6: { q: "Come ricevo un campione e un preventivo?", a: "Usate il modulo in fondo a questa pagina e scegliete preventivo o campione. Indicateci prodotto, quantità e destinazione. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2512,6 +2525,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "Produttore ed esportatore di olio d’oliva tunisino",
       lead: "Olio extravergine di oliva tunisino per importatori, distributori e marchi internazionali. Disponibile sfuso, con il nostro marchio ORZETA o prodotto con il vostro marchio privato.",
+      mission: "*La nostra missione* è elevare la presenza dell'olio d'oliva tunisino sulla scena internazionale, con prodotti che incarnano qualità eccezionale, autenticità e distinzione.\nCon una profonda conoscenza delle nostre origini e una ricerca instancabile dell'eccellenza, ci impegniamo a costruire partnership durature e a creare un valore che va ben oltre i confini.",
     },
     solutions: {
       title: "Un unico partner strategico.\nTre soluzioni di valore.",

@@ -2415,8 +2415,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "Şişe adedi",
     unitsPlaceholder: "ör. 10.000",
     products: "İlgilendiğiniz ürünler",
-    orderSize: "Tahmini miktar",
     orderSizePlaceholder: "ör. bir palet, 1.200 şişe",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "Siparişiniz",
+      hint: "Ürünü, ambalajı ve boyutu seçin. Her farklı şişe veya teneke için bir satır ekleyin.",
+      product: "Ürün",
+      format: "Ambalaj",
+      size: "Boyut",
+      add: "Başka ürün ekle",
+      remove: "{n}. satırı kaldır",
+      total: "Toplam:",
+      error: "Her satır için ürünü, ambalajı ve boyutu seçin.",
+      units: { pieces: "adet", cases: "koli", pallets: "palet" },
+    },
     channels: "Dağıtım kanalları",
     channelsPlaceholder: "ör. süpermarketler, şarküteriler, yiyecek hizmetleri",
     annualVolume: "Tahmini yıllık hacim",
@@ -2426,6 +2438,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Mevcut faaliyetler",
     experiencePlaceholder: "Dağıttığınız markalar, pazardaki yıllarınız…",
     reference: "Referansınız",
+    referenceHint: "Bize yazarken veya bizi ararken bu referansı belirtin. Talebinizi hemen buluruz.",
+    copy: "Kopyala",
+    copied: "Kopyalandı",
     confirmation: "{email} adresine bir onay gönderildi.",
     nextTitle: "Sonraki adımlar",
     next2: "Stok durumunu, uygun formatı ve varış yeriniz için belgeleri teyit ederiz.",
@@ -2439,7 +2454,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "Litre",
       Containers: "Konteyner",
     },
-    formats: "Şişe formatları",
     businessType: "İşletme türü",
     businessTypes: {
       Retailer: "Perakendeci",
@@ -2473,7 +2487,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "Zeytinyağını kendi markamızla şişeleyebilir misiniz?", a: "Evet. OLIVED, Tunus natürel sızma zeytinyağı ile çeşitli ambalajlarda özel marka üretimi sunar. Etiketinizi hazırlamadan önce teklif isteyebilir, hazır tasarımınızı gönderebilir veya OLIVED Studio ile yeni bir tasarım oluşturabilirsiniz. Ekibimiz üretim, dolum ve sevkiyattan önce teknik gereklilikleri inceler." },
       q5: { q: "Yağla birlikte hangi sertifika ve belgeler gelir?", a: "Yağımız UZK tarafından tanınan bir laboratuvarda analiz edilir, ihracat ONH tarafından doğrulanır ve SGS sevkiyattan önce analiz yapar. Organik yağ AB Organik ve USDA NOP sertifikalıdır. Sertifikalar ve parti belgeleri talep üzerine gönderilir." },
-      q6: { q: "Numune ve teklif nasıl alırım?", a: "Bu sayfanın altındaki formu kullanın ve teklif ya da numune seçin. Ürünü, miktarı ve varış yerini bildirin. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2501,6 +2514,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "Tunus zeytinyağı üreticisi ve ihracatçısı",
       lead: "Uluslararası ithalatçılar, distribütörler ve markalar için Tunus natürel sızma zeytinyağı. Dökme olarak, ORZETA markamızla veya kendi özel markanızla üretilmiş olarak sunulur.",
+      mission: "*Misyonumuz*, olağanüstü kaliteyi, özgünlüğü ve seçkinliği yansıtan ürünler sunarak Tunus zeytinyağının uluslararası alandaki varlığını güçlendirmektir.\nKöklerimize dair derin bir anlayış ve bitmeyen bir mükemmellik arayışıyla, kalıcı ortaklıklar kurmak ve sınırların çok ötesine uzanan bir değer yaratmak için çalışıyoruz.",
     },
     solutions: {
       title: "Tek stratejik ortak.\nÜç güçlü çözüm.",

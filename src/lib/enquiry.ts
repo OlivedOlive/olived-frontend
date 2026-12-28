@@ -10,7 +10,7 @@ export type DetailKey =
   | "subject" | "products" | "destination" | "port" | "incoterm" | "requiredBy" | "formats" | "businessType"
   | "capacity" | "artwork" | "territory" | "channels" | "experience" | "companySite" | "purpose" | "futureVolume"
   | "fair" | "meetingDay" | "consent" | "callDay" | "callTime" | "callVia" | "callTopic"
-  | "tenderRef" | "offerBy" | "certificates";
+  | "tenderRef" | "offerBy" | "certificates" | "order";
 export const DETAIL_MAX = 300;
 
 export interface EnquiryPayload {
@@ -38,7 +38,7 @@ export interface EnquiryPayload {
   fillMs?: number;
 }
 
-export type FieldErrors = Partial<Record<keyof EnquiryPayload | "artwork" | "form", string>>;
+export type FieldErrors = Partial<Record<keyof EnquiryPayload | "artwork" | "form" | "order", string>>;
 
 export type SubmitResult =
   | { ok: true; mailed: boolean; reference?: string; confirmed?: boolean }

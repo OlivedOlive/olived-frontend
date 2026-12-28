@@ -10,7 +10,7 @@ export type FormValues = Record<string, string | string[] | undefined>;
 type Draft = { project: string; values: FormValues; file: File | null };
 
 const CONTACT_FIELDS = ["fullName", "company", "email", "country", "phone"];
-const PROJECT_PARAMS = ["grade", "format", "product", "destination", "artwork", "topic"];
+const PROJECT_PARAMS = ["grade", "format", "product", "size", "destination", "artwork", "topic"];
 const EMPTY: Draft = { project: "", values: {}, file: null };
 
 let draft = EMPTY;

@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 /** The parts of a page that rise into place: section titles, and what stands under them. */
 const BLOCKS = [
   ".ux-figures", ".ux-head-main", ".ux-head-side", ".ux-content > *", ".co-head > *", ".co-section > :not(.co-head)",
-  ".ux-photo-copy > *", ".ux-cta-grid > *", ".info-end", ".price-top > *",
+  ".ux-photo-copy > *", ".world-cards", ".ux-cta-grid > *", ".info-end", ".price-top > *",
 ].join(",");
 /** A list shows its items one after the other, not as one block. Longer lists (glossary, countries) stay one block. */
 const MOST_ITEMS = 16;

@@ -229,14 +229,20 @@ type RequestBase = {
   volume: string;
   oilCategory: string;
   format: string;
-  message: string;
   /** For samples only, not for an order. */
   sample: boolean;
   track: Track | null;
 };
-/** A request sent from the website, as its buyer sees it. */
-export type MyRequest = RequestBase & { organicPreference: string; state: "RECEIVED" | "ANSWERED" | "ORDER" | "CLOSED" };
+/** A request sent from the website, as its buyer sees it: the lines of an ORZETA order, the other answers and the own words apart. */
+export type MyRequest = RequestBase & {
+  organicPreference: string;
+  targetSpec: string;
+  items: { product: string; format: string; size: string; quantity: number | null; unit: string }[];
+  facts: { key: string; label: string; value: string }[];
+  words: string;
+  state: "RECEIVED" | "ANSWERED" | "ORDER" | "CLOSED";
+};
 /** The same request, as the OLIVED team sees it. */
-export type AdminRequest = RequestBase & { fullName: string; company: string; email: string; country: string; status: string; account: boolean };
+export type AdminRequest = RequestBase & { message: string; fullName: string; company: string; email: string; country: string; status: string; account: boolean };
 
 export const INCOTERMS = ["EXW", "FCA", "FOB", "CFR", "CIF", "DAP", "DDP"] as const;

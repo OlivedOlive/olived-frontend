@@ -2426,8 +2426,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "Nombre de bouteilles",
     unitsPlaceholder: "ex. 10 000",
     products: "Produits souhaités",
-    orderSize: "Quantité estimée",
     orderSizePlaceholder: "ex. une palette, 1 200 bouteilles",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "Votre commande",
+      hint: "Choisissez le produit, le format et la contenance. Ajoutez une ligne pour chaque bouteille ou bidon différent.",
+      product: "Produit",
+      format: "Format",
+      size: "Contenance",
+      add: "Ajouter un produit",
+      remove: "Supprimer la ligne {n}",
+      total: "Total :",
+      error: "Choisissez le produit, le format et la contenance de chaque ligne.",
+      units: { pieces: "pièces", cases: "cartons", pallets: "palettes" },
+    },
     channels: "Canaux de distribution",
     channelsPlaceholder: "ex. supermarchés, épiceries fines, restauration",
     annualVolume: "Volume annuel estimé",
@@ -2437,6 +2449,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Activités actuelles",
     experiencePlaceholder: "Marques distribuées, années sur le marché…",
     reference: "Votre référence",
+    referenceHint: "Donnez cette référence quand vous nous écrivez ou nous appelez. Nous retrouvons votre demande tout de suite.",
+    copy: "Copier",
+    copied: "Copié",
     confirmation: "Une confirmation a été envoyée à {email}.",
     nextTitle: "Et maintenant",
     next2: "Nous confirmons la disponibilité, le bon format et les documents pour votre destination.",
@@ -2450,7 +2465,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "Litres",
       Containers: "Conteneurs",
     },
-    formats: "Formats de bouteilles",
     businessType: "Type d'activité",
     businessTypes: {
       Retailer: "Détaillant",
@@ -2484,7 +2498,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "Pouvez-vous embouteiller l'huile sous notre marque ?", a: "Oui. OLIVED propose la fabrication sous marque privée avec de l'huile d'olive extra vierge tunisienne, dans plusieurs formats d'emballage. Vous pouvez demander un devis avant de préparer votre étiquette, envoyer votre création existante ou créer un nouveau design dans OLIVED Studio. Notre équipe vérifie les exigences techniques avant la production, l'embouteillage et l'expédition." },
       q5: { q: "Quels certificats et documents accompagnent l'huile ?", a: "Notre huile est analysée dans un laboratoire reconnu par le COI, les exportations sont contrôlées par l'ONH et SGS l'analyse avant expédition. L'huile biologique est certifiée UE et USDA NOP. Les certificats et documents de lot sont envoyés sur demande." },
-      q6: { q: "Comment obtenir un échantillon et un devis ?", a: "Utilisez le formulaire en bas de page et choisissez un devis ou un échantillon. Indiquez le produit, la quantité et la destination. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2512,6 +2525,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "Producteur et exportateur d'huile d'olive tunisienne",
       lead: "Huile d'olive extra vierge tunisienne pour importateurs, distributeurs et marques du monde entier. Disponible en vrac, sous notre marque ORZETA ou fabriquée sous votre propre marque.",
+      mission: "*Notre mission* est de renforcer la présence de l'huile d'olive tunisienne sur la scène internationale, avec des produits qui incarnent une qualité exceptionnelle, l'authenticité et la distinction.\nForts d'une connaissance profonde de nos origines et d'une quête constante de l'excellence, nous œuvrons à bâtir des partenariats durables et à créer une valeur qui dépasse largement les frontières.",
     },
     solutions: {
       title: "Un seul partenaire stratégique.\nTrois solutions performantes.",

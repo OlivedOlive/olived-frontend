@@ -2434,8 +2434,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "Anzahl Flaschen",
     unitsPlaceholder: "z. B. 10.000",
     products: "Gewünschte Produkte",
-    orderSize: "Geschätzte Menge",
     orderSizePlaceholder: "z. B. eine Palette, 1.200 Flaschen",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "Ihre Bestellung",
+      hint: "Wählen Sie Produkt, Format und Größe. Fügen Sie für jede weitere Flasche oder Dose eine Zeile hinzu.",
+      product: "Produkt",
+      format: "Format",
+      size: "Größe",
+      add: "Weiteres Produkt hinzufügen",
+      remove: "Zeile {n} entfernen",
+      total: "Gesamt:",
+      error: "Wählen Sie für jede Zeile Produkt, Format und Größe.",
+      units: { pieces: "Stück", cases: "Kartons", pallets: "Paletten" },
+    },
     channels: "Vertriebskanäle",
     channelsPlaceholder: "z. B. Supermärkte, Feinkost, Gastronomie",
     annualVolume: "Geschätzte Jahresmenge",
@@ -2445,6 +2457,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Aktuelle Tätigkeiten",
     experiencePlaceholder: "Vertriebene Marken, Jahre im Markt…",
     reference: "Ihre Referenz",
+    referenceHint: "Nennen Sie diese Referenz, wenn Sie uns schreiben oder anrufen. So finden wir Ihre Anfrage sofort.",
+    copy: "Kopieren",
+    copied: "Kopiert",
     confirmation: "Eine Bestätigung wurde an {email} gesendet.",
     nextTitle: "So geht es weiter",
     next2: "Wir bestätigen Verfügbarkeit, das passende Format und die Dokumente für Ihr Zielland.",
@@ -2458,7 +2473,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "Liter",
       Containers: "Container",
     },
-    formats: "Flaschenformate",
     businessType: "Art des Unternehmens",
     businessTypes: {
       Retailer: "Einzelhändler",
@@ -2492,7 +2506,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "Können Sie Olivenöl unter unserer Marke abfüllen?", a: "Ja. OLIVED bietet Eigenmarkenproduktion mit nativem Olivenöl extra aus Tunesien in verschiedenen Verpackungsformaten. Sie können ein Angebot anfordern, bevor Sie Ihr Etikett vorbereiten, Ihre vorhandene Druckvorlage einreichen oder ein neues Design im OLIVED Studio erstellen. Unser Team prüft die technischen Anforderungen vor Produktion, Abfüllung und Versand." },
       q5: { q: "Welche Zertifikate und Dokumente gehören zum Öl?", a: "Unser Öl wird in einem vom IOC anerkannten Labor analysiert, Exporte werden vom ONH geprüft, und SGS analysiert es vor dem Versand. Bio-Öl ist nach EU-Bio und USDA NOP zertifiziert. Zertifikate und Chargendokumente senden wir auf Anfrage." },
-      q6: { q: "Wie erhalte ich eine Probe und ein Angebot?", a: "Nutzen Sie das Formular unten auf dieser Seite und wählen Sie Angebot oder Muster. Nennen Sie uns Produkt, Menge und Zielland. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2520,6 +2533,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "Erzeuger und Exporteur von tunesischem Olivenöl",
       lead: "Natives Olivenöl extra aus Tunesien für internationale Importeure, Händler und Marken. Erhältlich als lose Ware, unter unserer Marke ORZETA oder als Produktion unter Ihrer Eigenmarke.",
+      mission: "*Unsere Mission* ist es, die Präsenz tunesischen Olivenöls auf der internationalen Bühne zu stärken – mit Produkten, die für außergewöhnliche Qualität, Authentizität und Klasse stehen.\nMit tiefem Verständnis für unsere Herkunft und unermüdlichem Streben nach Exzellenz bauen wir dauerhafte Partnerschaften auf und schaffen Werte, die weit über Grenzen hinausreichen.",
     },
     solutions: {
       title: "Ein strategischer Partner.\nDrei starke Lösungen.",

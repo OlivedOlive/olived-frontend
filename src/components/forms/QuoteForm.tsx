@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { CopyButton } from "@/components/CopyButton";
 import { ArrowRight } from "@/components/icons";
 import type { SiteCopy } from "@/content/copy";
 import { localeLabel } from "@/i18n/config";
@@ -24,6 +25,8 @@ import {
 } from "@/lib/enquiry";
 import { clearDraft, useFormDraft, writeDraft, type FormValues } from "@/lib/form-draft";
 import { useSubmitType } from "@/lib/use-ready";
+
+import { lineAnswer, lineShown, missingIn, OrderLines, orderTotal, packLine, unpackLine, type OrderChoices } from "./OrderLines";
 
 type FormText = Dictionary["form"];
 type QuoteText = SiteCopy["quote"];
@@ -62,6 +65,7 @@ type FieldDef = {
   | { kind: "month" | "textarea" | "file" }
   | { kind: "select" | "checks"; choices: Choice[]; empty?: string }
   | { kind: "quantity"; choices: Choice[] }
+  | { kind: "order" }
 );
 
 type Status = { kind: "edit" } | { kind: "review" } | { kind: "sending" } | { kind: "sent"; reference?: string; confirmed: boolean; email: string; mailed: boolean };
@@ -72,7 +76,7 @@ const msSince = (start: number) => Date.now() - start;
 /**
  * The site's enquiry form. The buyer says what they need (one of the six categories), answers only
  * the questions of that category, gives their details, checks the summary and sends. What the buyer
- * already chose on another page arrives in the address (?interest, grade, format, product,
+ * already chose on another page arrives in the address (?interest, grade, format, product, size,
  * destination, artwork, topic) or from the same page (PrefillLink). Answers stay when the category changes, after a
  * failed sending and when the page changes language. The buyer sees a confirmation and their
  * reference only once the backend has accepted the enquiry.
@@ -88,6 +92,7 @@ export function QuoteForm({
   categories,
   response,
   products,
+  sizes,
   samples,
 }: {
   source: EnquirySource;
@@ -103,6 +108,8 @@ export function QuoteForm({
   /** What the team commits to about answering (common.response). */
   response: string;
   products: Choice[];
+  /** The sizes of each ORZETA format, by the format's English name. */
+  sizes: Record<string, string[]>;
   samples: Choice[];
 }) {
   const submitType = useSubmitType();
@@ -116,12 +123,14 @@ export function QuoteForm({
   const topic = (linked.get("topic") ?? defaultTopic)?.slice(0, 200);
   const type = only ?? TYPES.find((v) => v === linked.get("interest")) ?? defaultType ?? null;
   const product = linked.get("product");
+  const orzetaFormat = Object.keys(sizes).find((f) => f === linked.get("format")) ?? "";
   const prefill: FormValues = {
     organicPreference: linked.get("grade") ?? "",
     format: linked.get("format") ?? "",
     artwork: ARTWORK.find(([, key]) => key === linked.get("artwork"))?.[0],
     destination: linked.get("destination")?.slice(0, 120),
     products: product ? [product] : undefined,
+    order: [packLine({ product: products.find((c) => c.value === product)?.value ?? "", format: orzetaFormat, size: sizes[orzetaFormat]?.find((s) => s === linked.get("size")) ?? "", quantity: "", unit: "" })],
     unit: "MT",
     subject: topic,
     message: topic && type !== "general" ? `${topic}\n\n` : undefined,
@@ -202,11 +211,9 @@ export function QuoteForm({
       additional,
     ],
     packaged: [
-      { kind: "checks", name: "products", label: q.products, choices: products, full: true },
-      { kind: "checks", name: "formats", label: q.formats, choices: materials, full: true },
-      { kind: "text", name: "orderSize", label: q.orderSize, placeholder: q.orderSizePlaceholder, max: 80 },
+      { kind: "order", name: "order", label: q.order.title, full: true },
       destination,
-      { kind: "select", name: "businessType", label: q.businessType, full: true, choices: BUSINESS_TYPES.map((v) => ({ value: v, label: q.businessTypes[v] })) },
+      { kind: "select", name: "businessType", label: q.businessType, choices: BUSINESS_TYPES.map((v) => ({ value: v, label: q.businessTypes[v] })) },
       additional,
     ],
     distributor: [
@@ -258,10 +265,15 @@ export function QuoteForm({
     general: b.generalText,
   };
 
+  const orderChoices: OrderChoices = { products, formats: materials, sizes, notSure };
+  const order = readList("order").map(unpackLine);
+  const wholeNumber = (n: number) => new Intl.NumberFormat(language).format(n);
+
   /** An answer as the sales team reads it: only what the category asks, so nothing hidden is sent. */
   const answer = (f: FieldDef): string => {
     if (f.kind === "checks") return f.choices.filter((c) => readList(f.name).includes(c.value)).map((c) => c.value).join(", ");
     if (f.kind === "file") return file?.name ?? "";
+    if (f.kind === "order") return order.map(lineAnswer).join("; ");
     const value = read(f.name).trim();
     if (f.kind === "quantity") return value && `${value} ${read("unit")}`;
     if (f.kind === "select" && !f.choices.some((c) => c.value === value)) return "";
@@ -270,6 +282,7 @@ export function QuoteForm({
   /** The same answer as the buyer reads it in the summary. */
   const shown = (f: FieldDef): string => {
     if (f.kind === "checks") return f.choices.filter((c) => readList(f.name).includes(c.value)).map((c) => c.label).join(", ");
+    if (f.kind === "order") return order.map((l, i) => `${i + 1}. ${lineShown(l, orderChoices, q.order, wholeNumber, language === "ar")}`).join("\n");
     if (f.kind === "select") return f.choices.find((c) => c.value === read(f.name))?.label ?? "";
     if (f.kind === "quantity") return answer(f) && `${read(f.name).trim()} · ${f.choices.find((c) => c.value === read("unit"))?.label}`;
     if (f.kind === "month" && /^\d{4}-\d{2}$/.test(read(f.name))) {
@@ -307,7 +320,7 @@ export function QuoteForm({
           details: keep("destination", "port", "incoterm", "requiredBy"),
         };
       case "packaged":
-        return { ...payload, volume: a.orderSize, details: keep("products", "formats", "destination", "businessType") };
+        return { ...payload, volume: orderTotal(order), details: keep("order", "destination", "businessType") };
       case "distributor":
         return { ...payload, volume: a.annualVolume, details: keep("territory", "channels", "experience", "products", "companySite") };
       case "privateLabel":
@@ -337,12 +350,16 @@ export function QuoteForm({
     });
     const first = Object.keys(found)[0];
     const name = first === "interests" ? "buyerType" : first === "artwork" ? "artworkFile" : first === "volume" ? "quantity" : first;
-    formRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
+    // Of the order, the first choice still missing.
+    formRef.current?.querySelector<HTMLElement>(first === "order" ? ".order [aria-invalid]" : `[name="${name}"]`)?.focus();
   }
 
   function review(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const found: FieldErrors = type ? validateEnquiry(buildPayload(type, ""), t.errors) : { interests: t.errors.interests };
+    const found: FieldErrors = {
+      ...(type === "packaged" && order.some((l) => missingIn(l).length > 0) && { order: q.order.error }),
+      ...(type ? validateEnquiry(buildPayload(type, ""), t.errors) : { interests: t.errors.interests }),
+    };
     setFailure("");
     if (errors.artwork) found.artwork = errors.artwork;
     if (Object.keys(found).length > 0) return showErrors(found);
@@ -387,7 +404,8 @@ export function QuoteForm({
     const translated: FieldErrors = {};
     for (const key of Object.keys(result.fields) as (keyof FieldErrors)[]) {
       const name = key === "artworkToken" ? "artwork" : key;
-      if (name in t.errors) translated[name] = t.errors[name as keyof FormText["errors"]];
+      if (name === "order") translated.order = q.order.error;
+      else if (name in t.errors) translated[name] = t.errors[name as keyof FormText["errors"]];
     }
     // The file is no longer held for this enquiry: it is sent again with the next try.
     if (translated.artwork) uploaded.current = null;
@@ -407,6 +425,8 @@ export function QuoteForm({
           <p className="quote-ref">
             <span>{q.reference}</span>
             <strong dir="ltr">{status.reference}</strong>
+            <CopyButton text={status.reference} copy={q.copy} copied={q.copied} className="quote-copy" />
+            <em>{q.referenceHint}</em>
           </p>
         )}
         <p className="quote-done-text">{status.confirmed ? q.confirmation.replace("{email}", status.email) : status.mailed ? response : t.thanksTextPending}</p>
@@ -445,6 +465,23 @@ export function QuoteForm({
     };
     const onChange = (e: { target: { value: string } }) => write(f.name, e.target.value);
 
+    if (f.kind === "order") {
+      return (
+        <OrderLines
+          key={f.name}
+          lines={order}
+          onChange={(lines) => write("order", lines.map(packLine))}
+          choices={orderChoices}
+          t={q.order}
+          quantityLabel={q.quantity}
+          unitLabel={q.unit}
+          empty={t.selectOption}
+          number={wholeNumber}
+          rtl={language === "ar"}
+          error={errors.order}
+        />
+      );
+    }
     if (f.kind === "checks") {
       return (
         <fieldset key={f.name} className="form-group form-full">

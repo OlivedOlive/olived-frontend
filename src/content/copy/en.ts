@@ -2505,8 +2505,20 @@ const en = {
     units: "Number of bottles",
     unitsPlaceholder: "e.g. 10,000",
     products: "Products of interest",
-    orderSize: "Estimated quantity",
     orderSizePlaceholder: "e.g. one pallet, 1,200 bottles",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "Your order",
+      hint: "Choose the product, the format and the size. Add a line for each different bottle or tin.",
+      product: "Product",
+      format: "Format",
+      size: "Size",
+      add: "Add another product",
+      remove: "Remove line {n}",
+      total: "Total:",
+      error: "Choose the product, the format and the size of each line.",
+      units: { pieces: "pieces", cases: "cases", pallets: "pallets" },
+    },
     channels: "Distribution channels",
     channelsPlaceholder: "e.g. supermarkets, delicatessens, foodservice",
     annualVolume: "Estimated annual volume",
@@ -2516,6 +2528,9 @@ const en = {
     experience: "Existing activities",
     experiencePlaceholder: "Brands you distribute, years in the market…",
     reference: "Your reference",
+    referenceHint: "Give this reference when you write or call us. We find your request at once.",
+    copy: "Copy",
+    copied: "Copied",
     confirmation: "A confirmation has been sent to {email}.",
     nextTitle: "What happens next",
     next2: "We confirm availability, the right format and the documents for your destination.",
@@ -2529,7 +2544,6 @@ const en = {
       Litres: "Litres",
       Containers: "Containers",
     },
-    formats: "Bottle formats",
     businessType: "Business type",
     businessTypes: {
       Retailer: "Retailer",
@@ -2563,7 +2577,6 @@ const en = {
     faq: {
       q2: { q: "Can you bottle olive oil under our own brand?", a: "Yes. OLIVED offers private-label manufacturing using Tunisian extra virgin olive oil in a range of packaging formats. You can request a quotation before preparing your label, submit your existing artwork, or create a new design using OLIVED Studio. Our team reviews the technical requirements before production, bottling and shipment." },
       q5: { q: "Which certifications and documents come with the oil?", a: "Our oil is analysed in an IOC-recognised laboratory, exports are verified by the ONH, and SGS analyses it before shipment. Organic oil is certified EU Organic and USDA NOP. Certificates and lot documents are sent on request." },
-      q6: { q: "How do I get a sample and a quote?", a: "Use the form at the bottom of this page and choose a quote or a sample. Tell us the product, the quantity and the destination. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2591,6 +2604,8 @@ const en = {
     hero: {
       tag: "Tunisian Olive Oil Producer & Exporter",
       lead: "Tunisian extra virgin olive oil for international importers, distributors and brands. Available in bulk, under our ORZETA brand, or manufactured under your own private label.",
+      /** What we aim for, then how. */
+      mission: "*Our mission* is to elevate the presence of Tunisian olive oil on the international stage by delivering products that embody exceptional quality, authenticity and distinction.\nThrough a profound understanding of our origins and a relentless pursuit of excellence, we strive to build lasting partnerships and create value that extends far beyond borders.",
     },
     solutions: {
       title: "One strategic partner.\nThree powerful solutions.",

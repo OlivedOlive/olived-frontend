@@ -34,7 +34,7 @@ export default async function BulkBuyingPage() {
       </Section>
 
       <Section id="questions" eyebrow={t.bulk.faq.eyebrow} title={t.bulk.faq.title}>
-        <Faq items={t.bulk.faq.items} />
+        <Faq items={[...t.bulk.faq.items, copy.homeExtra.faq.q2, copy.homeExtra.faq.q5]} />
       </Section>
     </SubPage>
   );

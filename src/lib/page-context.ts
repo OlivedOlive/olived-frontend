@@ -39,12 +39,13 @@ export async function sectionPageMetadata(path: string): Promise<Metadata> {
  * format, product (its English name, as in QuoteSection), the market, how the label
  * starts, and a subject.
  */
-export function contactHref(href: (path: string) => string, options: { interest?: Interest; topic?: string; grade?: "Conventional" | "Organic"; format?: string; product?: string; artwork?: "have" | "help" | "studio" | "quote"; destination?: string }) {
+export function contactHref(href: (path: string) => string, options: { interest?: Interest; topic?: string; grade?: "Conventional" | "Organic"; format?: string; product?: string; size?: string; artwork?: "have" | "help" | "studio" | "quote"; destination?: string }) {
   const query = new URLSearchParams();
   if (options.interest) query.set("interest", options.interest);
   if (options.grade) query.set("grade", options.grade);
   if (options.format) query.set("format", options.format);
   if (options.product) query.set("product", options.product);
+  if (options.size) query.set("size", options.size);
   if (options.destination) query.set("destination", options.destination);
   if (options.artwork) query.set("artwork", options.artwork);
   if (options.topic) query.set("topic", options.topic);

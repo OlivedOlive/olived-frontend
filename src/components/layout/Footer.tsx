@@ -6,12 +6,10 @@ import { getPageContext } from "@/lib/page-context";
 import { linkName, routeName } from "@/lib/route-names";
 import { routeAt } from "@/lib/routes";
 import { listedPages } from "@/lib/site-pages";
-import { footerItems, navItems, orzetaSite, site } from "@/lib/site";
+import { footerMore, navItems, orzetaSite, site } from "@/lib/site";
 import { CopyrightYear } from "./CopyrightYear";
 
-/** The footer is the site map: the menu's subjects with their pages, then contact. */
-const FOOTER_SECTIONS = ["/solutions", "/global-export", "/quality", "/maison"];
-
+/** The company, then the menu again: each main page with the pages inside it. */
 // The cookies page is linked at the bottom. Social links and the Privacy / Terms pages are intentionally absent until they exist
 // (the static site linked them to "#"). Add them here once real URLs are available.
 export async function Footer() {
@@ -27,54 +25,56 @@ export async function Footer() {
               <Image src={logoWhite} alt="OLIVED" className="w-auto" />
             </div>
             <p className="footer-brand-desc">{t.footer.tagline}</p>
-          </div>
-
-          {FOOTER_SECTIONS.filter(listed).map((path) => {
-            const section = routeAt(path)!;
-            const item = [...footerItems, ...navItems].find((i) => i.href === path)!;
-            return (
-              <nav key={path} aria-label={routeName(section, names).name}>
-                <h2 className="footer-col-title">
-                  <Link href={href(path)}>{routeName(section, names).name}</Link>
-                </h2>
-                <div className="footer-links">
-                  {[...item.links, ...item.tools].filter(listed).map((p) => (
-                    <Link key={p} href={href(p)}>{linkName(p, names).name}</Link>
-                  ))}
-                  {path === "/solutions" && (
-                    <a href={orzetaSite.href} target="_blank" rel="noopener">
-                      {t.common.nav.orzeta} <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                </div>
-              </nav>
-            );
-          })}
-
-          <div>
-            <h2 className="footer-col-title">{t.footer.contact}</h2>
-            <div className="footer-contact-line">
-              <PinIcon />
-              <span>{t.common.address}</span>
-            </div>
-            <div className="footer-contact-line">
-              <MailIcon />
-              <a href={`mailto:${site.email}`} dir="ltr">
-                {site.email}
-              </a>
-            </div>
-            <div className="footer-contact-line">
-              <PhoneIcon />
-              <a href={site.phoneHref} dir="ltr">
-                {site.phoneDisplay}
-              </a>
-            </div>
             <div className="mt-5">
               <Link href={href("/contact")} className="btn btn-gold">
                 {t.common.requestQuote}
               </Link>
             </div>
           </div>
+
+          {navItems.filter((item) => item.href === "/contact" || listed(item.href)).map((item) => (
+            <nav key={item.href} aria-label={t.common.nav[item.key]}>
+              <h2 className="footer-col-title">
+                <Link href={href(item.href)}>{t.common.nav[item.key]}</Link>
+              </h2>
+              {item.href === "/contact" ? (
+                <>
+                  <div className="footer-contact-line">
+                    <PinIcon />
+                    <span>{t.common.address}</span>
+                  </div>
+                  <div className="footer-contact-line">
+                    <MailIcon />
+                    <a href={`mailto:${site.email}`} dir="ltr">
+                      {site.email}
+                    </a>
+                  </div>
+                  <div className="footer-contact-line">
+                    <PhoneIcon />
+                    <a href={site.phoneHref} dir="ltr">
+                      {site.phoneDisplay}
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <div className="footer-links">
+                  {item.links.filter(listed).map((p) => (
+                    <Link key={p} href={href(p)}>{linkName(p, names).name}</Link>
+                  ))}
+                </div>
+              )}
+            </nav>
+          ))}
+        </div>
+
+        <div className="footer-more footer-links">
+          {footerMore.filter(listed).map((p) => (
+            <Link key={p} href={href(p)}>{routeName(routeAt(p)!, names).name}</Link>
+          ))}
+          {listed("/solutions") && <Link href={`${href("/solutions")}#tools`}>{names.copy.ui.menuTools}</Link>}
+          <a href={orzetaSite.href} target="_blank" rel="noopener">
+            {t.common.nav.orzeta} <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
         <div className="footer-bottom">
