@@ -65,7 +65,7 @@ export async function OrzetaPacksPage({ page }: { page: OrzetaPackPage }) {
   const card = t.packaged.formats.cards[page === "pet" ? 1 : 2]!;
   const { name: pageName, description } = routeName(routeAt(path)!, names);
   const title = page === "pet" ? p.petTitle : p.tinsTitle;
-  const quote = contactHref(href, { interest: "packaged", topic: pageName });
+  const quote = contactHref(href, { interest: "packaged", format: page === "pet" ? "PET" : "Tin", topic: pageName });
   const packs = orzetaPacks.filter((pack) => pack.page === page);
   const materials = copy.containerPlanner.materials;
   const nameOf = (pack: OrzetaPack) => `${materials[pack.material]} · ${formatSize(pack.ml)}`;

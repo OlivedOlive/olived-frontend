@@ -141,11 +141,12 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
     ["solutions", copy.routes.solutions.name, b.solutions.title],
     ["quality", b.quality.label, b.quality.title],
     ["grove", b.grove.label, b.grove.title],
-    ["export", copy.routes.globalExport.name, b.pages.exportTitle],
-    ["start", b.start.label, b.start.title],
     ["quote", b.quote.label, b.quote.title],
   ];
   for (const [id, title, text] of sections) items.push({ href: `${href("/")}#${id}`, title, text, group: "sections", where: home });
+
+  // All the tools and guides, in one list.
+  items.push({ href: `${href("/solutions")}#tools`, title: copy.ui.menuTools, text: copy.routes.solutions.name, group: "sections", where: copy.routes.solutions.name, keywords: "calculator calculators tools guides resources planner checker" });
 
   // Downloads and documents.
   const cm = copy.commercial;

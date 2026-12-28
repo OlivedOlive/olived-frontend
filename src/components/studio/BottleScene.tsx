@@ -29,6 +29,8 @@ type Properties = {
   onZoom?: (zoom: number) => void;
   /** Double-click or the reset button: the owner puts the view back where it started. */
   onReset?: () => void;
+  /** Inside a page that scrolls: no toolbar, and the wheel moves the page, not the zoom. */
+  plain?: boolean;
 };
 
 /** The camera of the viewer: model turn in degrees, zoom factor and pan in scene units. */
@@ -923,7 +925,7 @@ export function BottleScene(props: Properties) {
   // The wheel zooms towards the cursor. React wheel listeners are passive, so this one is added by hand.
   useEffect(() => {
     const element = host.current;
-    if (!element) return;
+    if (!element || props.plain) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       const box = element.getBoundingClientRect();
@@ -1056,7 +1058,7 @@ export function BottleScene(props: Properties) {
       {!available && <p className="p-6 text-sm text-mid">3D is unavailable in this browser. Use the flat label or product reference.</p>}
       {available && referenceModel && referenceFailed && <p className="p-3 text-xs text-mid">{t.referenceMissing}</p>}
     </div>
-    {available && (<>
+    {available && !props.plain && (<>
       {hint && (
         <p className="studio-3d-hint" aria-hidden="true">
           {t.sceneHint}

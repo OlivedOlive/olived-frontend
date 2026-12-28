@@ -20,6 +20,9 @@ const dictionaries: Record<Locale, () => Promise<Dictionary>> = {
   ko: () => import("./dictionaries/ko").then((m) => m.default),
 };
 
+/** The words of a language that is already known, for the Studio, which has no language in its address. */
+export const loadDictionary = (locale: Locale): Promise<Dictionary> => dictionaries[locale]();
+
 /** The current language, read from the [lang] URL segment. Unknown languages 404. */
 export async function getLocale(): Promise<Locale> {
   // Undefined outside app/[lang] (the studio has its own root layout without a language).

@@ -95,13 +95,14 @@ export function Cards({ items, columns = 3, numbered }: { items: Card[]; columns
   return <Tiles items={items} columns={columns} numbered={numbered} />;
 }
 
-export function Steps({ items }: { items: { title: string; text: string; fact?: string }[] }) {
+export function Steps({ items }: { items: { title: string; text: string; fact?: string; /** A short word above the title. */ kicker?: string }[] }) {
   return (
     <ol className="s-steps">
       {items.map((s, i) => (
         <li key={s.title}>
           <span className="s-step-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <div>
+            {s.kicker && <p className="s-step-kicker">{s.kicker}</p>}
             <h3>{s.title}{s.fact && <span className="s-step-fact">{s.fact}</span>}</h3>
             <p>{s.text}</p>
           </div>

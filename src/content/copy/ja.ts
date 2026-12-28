@@ -2380,8 +2380,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "ボトル本数",
     unitsPlaceholder: "例：10,000",
     products: "ご希望の製品",
-    orderSize: "予定数量",
     orderSizePlaceholder: "例：1パレット、1,200本",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "ご注文内容",
+      hint: "製品、容器、容量をお選びください。異なるボトルや缶ごとに行を追加できます。",
+      product: "製品",
+      format: "容器",
+      size: "容量",
+      add: "製品を追加",
+      remove: "{n}行目を削除",
+      total: "合計：",
+      error: "各行の製品、容器、容量をお選びください。",
+      units: { pieces: "本", cases: "ケース", pallets: "パレット" },
+    },
     channels: "販売チャネル",
     channelsPlaceholder: "例：スーパー、専門店、外食",
     annualVolume: "年間想定数量",
@@ -2391,6 +2403,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "現在の事業内容",
     experiencePlaceholder: "取扱ブランド、市場での年数…",
     reference: "受付番号",
+    referenceHint: "メールやお電話の際は、この参照番号をお伝えください。お問い合わせ内容をすぐに確認できます。",
+    copy: "コピー",
+    copied: "コピーしました",
     confirmation: "{email} に確認メールを送信しました。",
     nextTitle: "今後の流れ",
     next2: "在庫、最適な形態、仕向地に必要な書類を確認します。",
@@ -2404,7 +2419,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "リットル",
       Containers: "コンテナ",
     },
-    formats: "ボトルの形状",
     businessType: "業種",
     businessTypes: {
       Retailer: "小売業",
@@ -2438,7 +2452,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "自社ブランドでオリーブオイルを充填できますか？", a: "はい。OLIVEDは、チュニジア産エクストラバージンオリーブオイルを使ったプライベートブランド製造を、各種容器で承ります。ラベルを準備する前の見積もり依頼、既存デザインの提出、OLIVED Studioでの新規作成のいずれも可能です。製造、充填、出荷の前に当社チームが技術要件を確認します。" },
       q5: { q: "オイルにはどのような認証と書類が付きますか？", a: "当社のオイルはIOC認定ラボで分析し、輸出はONHが検査、出荷前にSGSが分析します。有機オイルはEUオーガニックとUSDA NOPの認証を取得しています。証明書とロット書類はご依頼に応じてお送りします。" },
-      q6: { q: "サンプルと見積もりはどう依頼しますか？", a: "このページ下部のフォームで見積もりまたはサンプルをお選びください。製品、数量、仕向地をお知らせください。{response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2466,6 +2479,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "チュニジア産オリーブオイルの生産・輸出",
       lead: "世界の輸入業者、販売代理店、ブランドのためのチュニジア産エクストラバージンオリーブオイル。バルク、自社ブランドORZETA、または貴社のプライベートブランドで供給します。",
+      mission: "*私たちの使命*は、卓越した品質、本物の価値、そして気品を体現する製品を届け、国際舞台におけるチュニジア産オリーブオイルの存在感を高めることです。\n自らの原点への深い理解と、卓越性へのたゆまぬ追求をもとに、長く続くパートナーシップを築き、国境をはるかに越える価値の創造に努めます。",
     },
     solutions: {
       title: "ひとつの戦略的パートナー。\n3つの強力なソリューション。",

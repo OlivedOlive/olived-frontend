@@ -2426,8 +2426,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "Número de garrafas",
     unitsPlaceholder: "ex. 10 000",
     products: "Produtos de interesse",
-    orderSize: "Quantidade estimada",
     orderSizePlaceholder: "ex. uma palete, 1 200 garrafas",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "A sua encomenda",
+      hint: "Escolha o produto, o formato e o tamanho. Acrescente uma linha para cada garrafa ou lata diferente.",
+      product: "Produto",
+      format: "Formato",
+      size: "Tamanho",
+      add: "Adicionar outro produto",
+      remove: "Remover a linha {n}",
+      total: "Total:",
+      error: "Escolha o produto, o formato e o tamanho de cada linha.",
+      units: { pieces: "unidades", cases: "caixas", pallets: "paletes" },
+    },
     channels: "Canais de distribuição",
     channelsPlaceholder: "ex. supermercados, lojas gourmet, restauração",
     annualVolume: "Volume anual estimado",
@@ -2437,6 +2449,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Atividades atuais",
     experiencePlaceholder: "Marcas que distribui, anos no mercado…",
     reference: "A sua referência",
+    referenceHint: "Indique esta referência quando nos escrever ou telefonar. Encontramos logo o seu pedido.",
+    copy: "Copiar",
+    copied: "Copiado",
     confirmation: "Foi enviada uma confirmação para {email}.",
     nextTitle: "Próximos passos",
     next2: "Confirmamos a disponibilidade, o formato certo e os documentos para o seu destino.",
@@ -2450,7 +2465,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "Litros",
       Containers: "Contentores",
     },
-    formats: "Formatos de garrafa",
     businessType: "Tipo de empresa",
     businessTypes: {
       Retailer: "Retalhista",
@@ -2484,7 +2498,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "Podem engarrafar azeite com a nossa marca?", a: "Sim. A OLIVED oferece produção de marca própria com azeite virgem extra tunisino em vários formatos de embalagem. Pode pedir um orçamento antes de preparar o rótulo, enviar a sua arte existente ou criar um novo design no OLIVED Studio. A nossa equipa verifica os requisitos técnicos antes da produção, do engarrafamento e da expedição." },
       q5: { q: "Que certificados e documentos acompanham o azeite?", a: "O nosso azeite é analisado num laboratório reconhecido pelo COI, as exportações são verificadas pelo ONH e a SGS analisa-o antes da expedição. O azeite biológico é certificado UE e USDA NOP. Os certificados e documentos de lote são enviados a pedido." },
-      q6: { q: "Como obtenho uma amostra e um orçamento?", a: "Use o formulário no fim desta página e escolha orçamento ou amostra. Indique-nos o produto, a quantidade e o destino. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2512,6 +2525,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "Produtor e exportador de azeite tunisino",
       lead: "Azeite virgem extra tunisino para importadores, distribuidores e marcas internacionais. Disponível a granel, com a nossa marca ORZETA ou produzido com a sua marca própria.",
+      mission: "*A nossa missão* é elevar a presença do azeite tunisino no panorama internacional, com produtos que representam qualidade excecional, autenticidade e distinção.\nCom um profundo conhecimento das nossas origens e uma busca incansável pela excelência, procuramos construir parcerias duradouras e criar valor que vai muito além das fronteiras.",
     },
     solutions: {
       title: "Um único parceiro estratégico.\nTrês soluções sólidas.",

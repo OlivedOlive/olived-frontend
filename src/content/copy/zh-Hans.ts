@@ -2380,8 +2380,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "瓶数",
     unitsPlaceholder: "例如：10,000",
     products: "感兴趣的产品",
-    orderSize: "预估数量",
     orderSizePlaceholder: "例如：一个托盘、1,200瓶",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "您的订单",
+      hint: "请选择产品、包装与容量。每一种不同的瓶装或罐装请添加一行。",
+      product: "产品",
+      format: "包装",
+      size: "容量",
+      add: "添加其他产品",
+      remove: "删除第{n}行",
+      total: "合计：",
+      error: "请为每一行选择产品、包装与容量。",
+      units: { pieces: "件", cases: "箱", pallets: "托盘" },
+    },
     channels: "销售渠道",
     channelsPlaceholder: "例如：超市、精品店、餐饮",
     annualVolume: "预估年采购量",
@@ -2391,6 +2403,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "现有业务",
     experiencePlaceholder: "代理的品牌、市场经营年资…",
     reference: "您的参考编号",
+    referenceHint: "来信或来电时请提供此编号，我们就能立即找到您的询问。",
+    copy: "复制",
+    copied: "已复制",
     confirmation: "确认信已寄至 {email}。",
     nextTitle: "接下来",
     next2: "我们确认库存、合适的包装形式与目的地所需文件。",
@@ -2404,7 +2419,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "升",
       Containers: "集装箱",
     },
-    formats: "瓶型",
     businessType: "业务类型",
     businessTypes: {
       Retailer: "零售商",
@@ -2438,7 +2452,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "可以用我们的品牌装瓶吗？", a: "可以。OLIVED 以突尼斯特级初榨橄榄油提供自有品牌代工，并有多种包装规格。您可在准备标签前先索取报价、提交现有设计稿，或使用 OLIVED Studio 建立新设计。生产、灌装与出货前，我们的团队会审核技术需求。" },
       q5: { q: "油品附有哪些认证与文件？", a: "我们的橄榄油于 IOC 认可的实验室检测，出口由 ONH 查验，出货前由 SGS 分析。有机油品通过欧盟有机与 USDA NOP 认证。证书与批次文件依需求提供。" },
-      q6: { q: "如何取得样品与报价？", a: "请使用本页下方的表单，选择报价或样品，并告知产品、数量与目的地。{response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2466,6 +2479,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "突尼斯橄榄油生产与出口商",
       lead: "为国际进口商、经销商与品牌供应突尼斯特级初榨橄榄油。可选散装、自有品牌 ORZETA，或以您的品牌代工。",
+      mission: "*我们的使命*，是以体现卓越质量、纯正本源与非凡格调的产品，提升突尼斯橄榄油在国际舞台上的地位。\n凭借对自身本源的深刻理解与对卓越的不懈追求，我们致力于建立长久的合作伙伴关系，创造远远超越国界的价值。",
     },
     solutions: {
       title: "一个策略伙伴，\n三种强大方案。",

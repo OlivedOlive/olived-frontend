@@ -67,25 +67,46 @@ export const navItems = [
   { href: "/contact", key: "contact", links: [], tools: [] },
 ] as const;
 
-/** Subjects that left the menu but keep their column in the footer site map. */
-export const footerItems = [
+/** The footer repeats the menu (navItems: each main page with its links); these main pages are not in the menu, so they get a line of their own. */
+export const footerMore = ["/solutions", "/global-export", "/guides"] as const;
+
+/** Every calculator, checker and guide, by subject: the list at /solutions#tools. */
+export const toolGroups = [
   {
-    href: "/solutions",
-    key: "solutions",
-    links: ["/bulk-olive-oil", "/packaged-products", "/private-label"],
-    tools: [
-      "/private-label/label-design", "/private-label/logo-preview", "/private-label/label-checker", "/packaged-products/distributors",
-      "/bulk-olive-oil/calculator", "/bulk-olive-oil/container-planner", "/solutions/packaging-finder", "/solutions/order-planner",
-      "/solutions/landed-cost", "/bulk-olive-oil/purchase-specification", "/private-label/bottle-at-origin", "/private-label/organic",
-      "/private-label/eu-packaging-rules", "/quality/grade-checker", "/quality/certificate-of-analysis", "/quality/check-a-lot", "/sample-box",
-      "/private-label/white-label-or-private-label", "/solutions/shop-price", "/solutions/supply-planner", "/solutions/compare-offers", "/solutions/reserve-your-oil", "/tender", "/packaged-products/sales-kit", "/book-a-call", "/my-olived",
+    href: "/bulk-olive-oil",
+    links: [
+      "/bulk-olive-oil/calculator", "/bulk-olive-oil/container-planner", "/solutions/packaging-finder", "/solutions/order-planner", "/solutions/supply-planner",
+      "/solutions/landed-cost", "/solutions/compare-offers", "/solutions/reserve-your-oil", "/bulk-olive-oil/purchase-specification", "/sample-box",
+    ],
+  },
+  {
+    href: "/private-label",
+    links: [
+      "/private-label/label-design", "/private-label/logo-preview", "/private-label/label-checker", "/private-label/white-label-or-private-label", "/private-label/organic",
+      "/private-label/bottle-at-origin", "/private-label/eu-packaging-rules", "/solutions/shop-price", "/packaged-products/sales-kit", "/tender",
+    ],
+  },
+  {
+    href: "/quality",
+    links: [
+      "/quality/grade-checker", "/quality/certificate-of-analysis", "/quality/check-a-lot", "/quality/supplier-file",
+      "/quality/mineral-oil-moah", "/quality/storage-and-shelf-life", "/quality/carbon-footprint", "/guides/avoid-fake-olive-oil",
     ],
   },
   {
     href: "/global-export",
-    key: "export",
-    links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/quality/documents#export", "/private-label/markets"],
-    tools: ["/global-export/shipping-times", "/guides", "/questions", "/glossary", "/tunisian-olive-oil", "/market-report", "/market-prices", "/price-alert", "/price-box", "/harvest-watch", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/eu-quota-news", "/global-export/import-to-usa", "/global-export/tunisia-or-spain-for-usa", "/global-export/import-to-china", "/global-export/import-to-brazil", "/global-export/import-to-uk", "/global-export/import-to-canada", "/global-export/import-to-japan", "/global-export/import-to-germany", "/global-export/import-to-saudi-arabia", "/guides/avoid-fake-olive-oil", "/tunisian-olive-oil/data", "/maison/film", "/company-presentation", "/trade-fairs", "/harvest-report", "/newsletter"],
+    links: [
+      "/global-export/shipping-times", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/eu-quota-news",
+      "/global-export/import-to-usa", "/global-export/tunisia-or-spain-for-usa", "/global-export/import-to-canada", "/global-export/import-to-uk", "/global-export/import-to-germany",
+      "/global-export/import-to-china", "/global-export/import-to-japan", "/global-export/import-to-brazil", "/global-export/import-to-saudi-arabia",
+    ],
+  },
+  {
+    href: "/guides",
+    links: [
+      "/market-prices", "/price-alert", "/market-report", "/harvest-watch", "/harvest-report", "/price-box", "/newsletter",
+      "/questions", "/glossary", "/tunisian-olive-oil", "/tunisian-olive-oil/data", "/trade-fairs", "/company-presentation",
+    ],
   },
 ] as const;
 

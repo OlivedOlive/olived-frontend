@@ -332,6 +332,17 @@ test("password code: the email's button opens the page with the code filled in, 
   await expect(code).toHaveValue("");
 });
 
+test("reference: the Copy button of an email opens a page that copies it, and nothing else", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/studio/reference#OLV-261228-30A425");
+  await expect(page.locator(".wk-ref-code")).toHaveText("OLV-261228-30A425");
+  await expect(page.getByText("You can go back to your email")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("OLV-261228-30A425");
+  await page.goto("/studio/reference#Call-0900-123");
+  await expect(page.locator(".wk-copy")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("0900");
+});
+
 test("My OLIVED: the emailed code opens the website requests, and the client follows the steps of an order added by the team", async ({ page, browser }, info) => {
   const email = `e2e-track-${info.project.name}@example.com`;
   // The code is already in the test database (e2e-server.ts): asking for a new one is answered here.
@@ -358,7 +369,20 @@ test("My OLIVED: the emailed code opens the website requests, and the client fol
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page.locator(".wk-request")).toHaveCount(1);
   await expect(page.locator(".wk-request")).toContainText("Received");
-  await expect(page.locator(".wk-request")).toContainText("4 pallets");
+  await expect(page.locator(".wk-items tbody tr")).toHaveText(/ORZETA Sun.*Glass.*750 ml.*4 pallets/);
+  await expect(page.locator(".wk-request .wk-order-facts")).toContainText("Online shop");
+  await expect(page.locator(".wk-words")).toHaveText("First request");
+  await expect(page.locator(".wk-request")).not.toContainText("Item 1:");
+  await expect(page.locator('.wk-steps [aria-current="step"]')).toHaveText("Received");
+  // The reference is copied, and written already in a message to OLIVED.
+  const reference = (await page.locator(".wk-ref-code").innerText()).trim();
+  expect(reference).toMatch(/^OLV-\d{6}-[0-9A-F]{6}$/);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator(".wk-ref-copy").click();
+  await expect(page.locator(".wk-ref-copy")).toContainText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(reference);
+  await expect(page.locator(".wk-ref-ask a").first()).toHaveAttribute("href", new RegExp(`^mailto:.*${reference}`));
+  await expect(page.locator(".wk-ref-ask a").last()).toHaveAttribute("href", new RegExp(`^https://wa\\.me/.*${reference}`));
 
   const office = await browser.newContext({ baseURL: info.project.use.baseURL });
   const admin = await office.newPage();
@@ -384,6 +408,10 @@ test("My OLIVED: the emailed code opens the website requests, and the client fol
   await card.locator('input[type="file"]').setInputFiles({ name: "Bill of lading.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%test\n") });
   await expect(card.locator(".wk-papers a")).toHaveText("Bill of lading.pdf");
   await admin.screenshot({ path: info.outputPath("admin-requests.png"), fullPage: true });
+  // The team pastes the reference and reads the request, answered or not.
+  await admin.goto(`/studio/admin?tab=enquiries&state=lost&q=${reference}`);
+  await expect(admin.locator("#enquiries > li")).toHaveCount(1);
+  await expect(admin.locator("#enquiries .admin-facts")).toContainText(reference);
   await office.close();
 
   await page.reload();
@@ -391,6 +419,10 @@ test("My OLIVED: the emailed code opens the website requests, and the client fol
   await expect(order.locator('.wk-steps [aria-current="step"]')).toContainText("Shipped");
   await expect(order).toContainText("TEST1234567");
   await expect(order).toContainText("Feb 1, 2030");
+  await page.locator(".wk-find input").fill(reference);
+  await expect(page.locator(".wk-request")).toHaveCount(1);
+  await expect(page.locator(".wk-request")).toContainText("First request");
+  await page.locator(".wk-find input").fill("");
   const [paper] = await Promise.all([page.waitForEvent("download"), order.locator(".wk-papers a").click()]);
   expect(paper.suggestedFilename()).toBe("Bill of lading.pdf");
   await expect(order.getByRole("link", { name: "Order again" })).toHaveAttribute("href", /\/en\/contact\?interest=bulk&topic=.*#enquiry/);
@@ -477,8 +509,10 @@ test("director: an own dashboard, hidden from admins, that blocks and deletes pe
       expect(await (await site.request.get("/sitemap.xml")).text()).not.toContain(`/en${close}<`);
     }).toPass({ timeout: 20_000 });
     for (const path of ["/en", "/en/maison"]) {
-      await visitor.goto(path);
-      await expect(visitor.locator("main").locator(gone).filter({ visible: true })).toHaveCount(0);
+      await expect(async () => {
+        await visitor.goto(path);
+        await expect(visitor.locator("main").locator(gone).filter({ visible: true })).toHaveCount(0, { timeout: 2_000 });
+      }).toPass({ timeout: 20_000 });
     }
     // The hidden page still opens, for people only.
     const hidden = await site.request.get(`/en${hide.path}`);

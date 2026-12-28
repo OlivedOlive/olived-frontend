@@ -2379,8 +2379,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "瓶數",
     unitsPlaceholder: "例如：10,000",
     products: "感興趣的產品",
-    orderSize: "預估數量",
     orderSizePlaceholder: "例如：一個棧板、1,200瓶",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "您的訂單",
+      hint: "請選擇產品、包裝與容量。每一種不同的瓶裝或罐裝請新增一行。",
+      product: "產品",
+      format: "包裝",
+      size: "容量",
+      add: "新增其他產品",
+      remove: "刪除第{n}行",
+      total: "合計：",
+      error: "請為每一行選擇產品、包裝與容量。",
+      units: { pieces: "件", cases: "箱", pallets: "棧板" },
+    },
     channels: "銷售通路",
     channelsPlaceholder: "例如：超市、精品店、餐飲",
     annualVolume: "預估年採購量",
@@ -2390,6 +2402,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "現有業務",
     experiencePlaceholder: "代理的品牌、市場經營年資…",
     reference: "您的參考編號",
+    referenceHint: "來信或來電時請提供此編號，我們就能立即找到您的詢問。",
+    copy: "複製",
+    copied: "已複製",
     confirmation: "確認信已寄至 {email}。",
     nextTitle: "接下來",
     next2: "我們確認庫存、合適的包裝形式與目的地所需文件。",
@@ -2403,7 +2418,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "公升",
       Containers: "貨櫃",
     },
-    formats: "瓶型",
     businessType: "業務類型",
     businessTypes: {
       Retailer: "零售商",
@@ -2437,7 +2451,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "可以用我們的品牌裝瓶嗎？", a: "可以。OLIVED 以突尼西亞特級初榨橄欖油提供自有品牌代工，並有多種包裝規格。您可在準備標籤前先索取報價、提交現有設計稿，或使用 OLIVED Studio 建立新設計。生產、灌裝與出貨前，我們的團隊會審核技術需求。" },
       q5: { q: "油品附有哪些認證與文件？", a: "我們的橄欖油於 IOC 認可的實驗室檢測，出口由 ONH 查驗，出貨前由 SGS 分析。有機油品通過歐盟有機與 USDA NOP 認證。證書與批次文件依需求提供。" },
-      q6: { q: "如何取得樣品與報價？", a: "請使用本頁下方的表單，選擇報價或樣品，並告知產品、數量與目的地。{response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2465,6 +2478,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "突尼西亞橄欖油生產與出口商",
       lead: "為國際進口商、經銷商與品牌供應突尼西亞特級初榨橄欖油。可選散裝、自有品牌 ORZETA，或以您的品牌代工。",
+      mission: "*我們的使命*，是以體現卓越品質、純正本源與非凡格調的產品，提升突尼西亞橄欖油在國際舞台上的地位。\n憑藉對自身本源的深刻理解與對卓越的不懈追求，我們致力於建立長久的合作夥伴關係，創造遠遠超越國界的價值。",
     },
     solutions: {
       title: "一個策略夥伴，\n三種強大方案。",

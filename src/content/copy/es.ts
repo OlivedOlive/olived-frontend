@@ -2426,8 +2426,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "Número de botellas",
     unitsPlaceholder: "p. ej. 10.000",
     products: "Productos de interés",
-    orderSize: "Cantidad estimada",
     orderSizePlaceholder: "p. ej. un palé, 1.200 botellas",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "Su pedido",
+      hint: "Elija el producto, el formato y el tamaño. Añada una línea para cada botella o lata diferente.",
+      product: "Producto",
+      format: "Formato",
+      size: "Tamaño",
+      add: "Añadir otro producto",
+      remove: "Eliminar la línea {n}",
+      total: "Total:",
+      error: "Elija el producto, el formato y el tamaño de cada línea.",
+      units: { pieces: "unidades", cases: "cajas", pallets: "palés" },
+    },
     channels: "Canales de distribución",
     channelsPlaceholder: "p. ej. supermercados, tiendas gourmet, hostelería",
     annualVolume: "Volumen anual estimado",
@@ -2437,6 +2449,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Actividades actuales",
     experiencePlaceholder: "Marcas que distribuye, años en el mercado…",
     reference: "Su referencia",
+    referenceHint: "Indique esta referencia cuando nos escriba o nos llame. Encontramos su solicitud al momento.",
+    copy: "Copiar",
+    copied: "Copiado",
     confirmation: "Se ha enviado una confirmación a {email}.",
     nextTitle: "Próximos pasos",
     next2: "Confirmamos disponibilidad, el formato adecuado y los documentos para su destino.",
@@ -2450,7 +2465,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "Litros",
       Containers: "Contenedores",
     },
-    formats: "Formatos de botella",
     businessType: "Tipo de empresa",
     businessTypes: {
       Retailer: "Minorista",
@@ -2484,7 +2498,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "¿Pueden envasar aceite con nuestra marca?", a: "Sí. OLIVED ofrece fabricación de marca propia con aceite de oliva virgen extra tunecino en varios formatos de envase. Puede pedir un presupuesto antes de preparar su etiqueta, enviar su diseño existente o crear uno nuevo en OLIVED Studio. Nuestro equipo revisa los requisitos técnicos antes de la producción, el envasado y el envío." },
       q5: { q: "¿Qué certificados y documentos acompañan al aceite?", a: "Nuestro aceite se analiza en un laboratorio reconocido por el COI, la ONH verifica las exportaciones y SGS lo analiza antes del envío. El aceite ecológico está certificado UE y USDA NOP. Los certificados y documentos de lote se envían a petición." },
-      q6: { q: "¿Cómo obtengo una muestra y un presupuesto?", a: "Use el formulario al final de esta página y elija presupuesto o muestra. Indíquenos el producto, la cantidad y el destino. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2512,6 +2525,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "Productor y exportador de aceite de oliva tunecino",
       lead: "Aceite de oliva virgen extra tunecino para importadores, distribuidores y marcas internacionales. Disponible a granel, con nuestra marca ORZETA o fabricado con su marca propia.",
+      mission: "*Nuestra misión* es elevar la presencia del aceite de oliva tunecino en la escena internacional con productos que encarnan una calidad excepcional, autenticidad y distinción.\nCon un profundo conocimiento de nuestros orígenes y una búsqueda incansable de la excelencia, trabajamos para construir alianzas duraderas y crear un valor que va mucho más allá de las fronteras.",
     },
     solutions: {
       title: "Un solo socio estratégico.\nTres soluciones sólidas.",

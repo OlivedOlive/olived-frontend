@@ -9,14 +9,34 @@ import { contactHref, getPageContext, type PageContext } from "@/lib/page-contex
  * one list of "certifications". Names are proper names, the same in every language.
  *
  * `detail` adds, under each body, the state of its document, what is confirmed about it and how to
- * get it; the home page and the overviews stay a summary.
+ * get it; the overviews stay a summary. `compact` (home page): the logo, the name and the kind of proof only.
  */
-export async function ProofTable({ detail = false }: { detail?: boolean }) {
+export async function ProofTable({ detail = false, compact = false }: { detail?: boolean; compact?: boolean }) {
   const ctx = await getPageContext();
   const { copy } = ctx;
   const { kinds, note } = copy.business.quality;
 
-  // The summary (home page): one card per body, its kind of proof above its name.
+  if (compact) {
+    return (
+      <ul className="proof-line">
+        {evidenceGroups.flatMap((group) =>
+          evidence
+            .filter((e) => e.group === group)
+            .map((e) => (
+              <li key={e.id}>
+                <span className="proof-card-logo" aria-hidden="true">{e.seal ? <Image src={e.seal} alt="" sizes="64px" /> : e.name}</span>
+                <span>
+                  <strong>{e.name}</strong>
+                  <span className="proof-line-kind">{kinds[group]}</span>
+                </span>
+              </li>
+            )),
+        )}
+      </ul>
+    );
+  }
+
+  // The summary: one card per body, its kind of proof above its name.
   if (!detail) {
     return (
       <div className="proof">

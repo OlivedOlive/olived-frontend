@@ -3,13 +3,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/studio/Loading";
 import { StudioGate } from "@/components/studio/StudioGate";
-import { ConfirmEmail, RequestCard } from "@/components/studio/work/MyRequests";
+import { ConfirmEmail, RequestList } from "@/components/studio/work/MyRequests";
 import { OrderCard } from "@/components/studio/work/Orders";
 import { localizeHref } from "@/i18n/config";
 import { apiGet } from "@/lib/studio/api";
 import { countryOptionsFor } from "@/lib/studio/countries";
 import { fmt, intlLocale } from "@/lib/studio/i18n/format";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
+import { requestViews } from "@/lib/studio/request-view";
 import type { DesignOrder, MyRequest } from "@/lib/studio/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OrdersPage() {
   const { m, locale } = await getStudioI18n();
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-6">
+    <div className="mx-auto grid w-full max-w-6xl gap-6">
       <Suspense><StudioGate page="/studio/orders" /></Suspense>
       <div className="wk-mine-head">
         <div>
@@ -47,6 +48,7 @@ async function Mine() {
   const w = m.work;
   const names = Object.fromEntries(countryOptionsFor(locale).map((c) => [c.code, c.name]));
   const { requests } = mine;
+  const view = await requestViews(locale);
   const totals = [
     { label: w.totals.sent, n: orders.length + requests.length },
     { label: w.totals.confirmed, n: orders.filter((o) => o.status === "CONFIRMED").length + requests.filter((r) => r.state === "ORDER").length },
@@ -63,7 +65,7 @@ async function Mine() {
           <p className="text-sm text-mid">{w.mine.requestsLead}</p>
         </div>
         {!mine.confirmed ? <ConfirmEmail email={mine.email} />
-          : requests.length ? requests.map((r) => <RequestCard key={r.id} request={r} />)
+          : requests.length ? <RequestList list={requests.map((request) => ({ request, view: view(request) }))} />
           : <p className="card text-mid">{fmt(w.mine.none, { email: mine.email })}</p>}
       </section>
       <section className="grid gap-3" id="labels">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cards, Section, Table } from "@/components/site/blocks";
 import { SubPage } from "@/components/site/SubPage";
+import { ToolList } from "@/components/site/ToolList";
 import { Button } from "@/components/site/ui";
 import { buyerSegments } from "@/content/buyers";
 import { coverOf } from "@/content/covers";
@@ -62,6 +63,11 @@ export default async function SolutionsPage() {
             return { title: copy.routes[x.route].name, text: copy.routes[x.route].description, href: href(path), image: coverOf(path) };
           })}
         />
+      </Section>
+
+      {/* The calculators and guides: here, not on the home page or in the footer. */}
+      <Section id="tools" title={copy.ui.menuTools}>
+        <ToolList />
       </Section>
     </SubPage>
   );

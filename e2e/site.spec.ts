@@ -42,10 +42,9 @@ const FORMS: Record<string, { fill: [string, string][]; pick?: [string, string][
     },
   },
   packaged: {
-    fill: [["orderSize", "2 pallets"], ["destination", "France"]],
-    pick: [["businessType", "Importer"]],
-    tick: [["products", "ORZETA Sun"], ["products", "ORZETA Organic"], ["formats", "Glass"]],
-    expected: { volume: "2 pallets", details: { products: "ORZETA Sun, ORZETA Organic", formats: "Glass", destination: "France", businessType: "Importer" } },
+    fill: [["order-quantity", "600"], ["destination", "France"]],
+    pick: [["order-product", "ORZETA Sun"], ["order-format", "Glass"], ["order-size", "750 ml"], ["businessType", "Importer"]],
+    expected: { volume: "600 pieces", details: { order: "ORZETA Sun · Glass · 750 ml · 600 pieces", destination: "France", businessType: "Importer" } },
   },
   distributor: {
     fill: [["territory", "Benelux"], ["channels", "Delicatessens"], ["experience", "Ten years"], ["annualVolume", "2 containers"], ["companySite", "example.com"]],
@@ -115,11 +114,12 @@ test("enquiry: answers survive a change of category, and only the chosen one is 
   await category(page, "bulk");
   await expect(page.locator('[name="port"]')).toHaveValue("Yokohama");
   await category(page, "packaged");
+  await fillForm(page, "packaged");
   await fillDetails(page);
   await review(page);
   await send(page);
   await expect(page.locator(".quote-done")).toBeVisible();
-  expect(sent[0]!.details).toEqual({ destination: "Japan" });
+  expect(sent[0]!.details).toEqual((FORMS.packaged!.expected as { details: object }).details);
   expect(sent[0]!.format).toBeUndefined();
 });
 
@@ -130,13 +130,13 @@ test("enquiry: the summary leads back to the answers", async ({ page }) => {
   await fillDetails(page);
   await review(page);
   await page.locator(".quote-review .btn-outline-light").click();
-  await expect(page.locator('[name="orderSize"]')).toHaveValue("2 pallets");
-  await page.locator('[name="orderSize"]').fill("3 pallets");
+  await expect(page.locator('[name="order-quantity"]')).toHaveValue("600");
+  await page.locator('[name="order-quantity"]').fill("900");
   await review(page);
   await send(page);
   await expect(page.locator(".quote-done")).toBeVisible();
   expect(sent).toHaveLength(1);
-  expect(sent[0]!.volume).toBe("3 pallets");
+  expect(sent[0]!.volume).toBe("900 pieces");
 });
 
 test("enquiry: missing details are explained and nothing is sent", async ({ page }) => {
@@ -248,6 +248,19 @@ test("enquiry: the test server accepts a private label request with its artwork"
   await send(page);
   expect((await answer).status()).toBe(201);
   await expect(page.locator(".quote-ref strong")).toHaveText(/\S{6,}/);
+  await expect(page.locator(".quote-copy")).toBeVisible();
+});
+
+test("enquiry: the test server accepts an ORZETA order of two lines", async ({ page }) => {
+  await page.goto("/en/contact?interest=packaged&product=ORZETA+Sun");
+  await fillForm(page, "packaged");
+  await page.locator(".order-add").click();
+  await page.locator('[name="order-size"]').last().selectOption("1 L");
+  await fillDetails(page);
+  await review(page);
+  const answer = page.waitForResponse((r) => r.url().endsWith("/api/enquiries") && r.request().method() === "POST");
+  await send(page);
+  expect((await answer).status()).toBe(201);
 });
 
 test("enquiry: a choice made on another page arrives in the form", async ({ page }) => {
@@ -257,8 +270,62 @@ test("enquiry: a choice made on another page arrives in the form", async ({ page
   await page.goto("/en/packaged-products/sun");
   await page.locator(".ux-hero .ux-button-primary").click();
   await expect(page.locator('[name="buyerType"][value="packaged"]')).toBeChecked();
-  await expect(page.locator('[name="products"][value="ORZETA Sun"]')).toBeChecked();
-  await expect(page.locator('[name="products"]:checked')).toHaveCount(1);
+  await expect(page.locator('[name="order-product"]')).toHaveValue("ORZETA Sun");
+  await page.goto("/en/packaged-products/tins");
+  await page.locator(".ux-hero .ux-button-primary, .ux-hero a[href*='interest=packaged']").first().click();
+  await expect(page.locator('[name="order-format"]')).toHaveValue("Tin");
+});
+
+test("enquiry: an ORZETA order names each product, format, size and quantity", async ({ page }) => {
+  const sent = await answerEnquiries(page);
+  await page.goto("/en/packaged-products");
+  const line = (n: number) => page.locator(".order-line").nth(n);
+  const choose = async (n: number, product: string, format: string, size: string, quantity: string, unit: string) => {
+    await line(n).locator('[name="order-product"]').selectOption(product);
+    await line(n).locator('[name="order-format"]').selectOption(format);
+    await line(n).locator('[name="order-size"]').selectOption(size);
+    await line(n).locator('[name="order-quantity"]').fill(quantity);
+    await line(n).locator('[name="order-unit"]').selectOption(unit);
+  };
+  // An order that does not say what it is for is not sent: the first missing choice is shown.
+  await fillDetails(page);
+  await review(page);
+  await expect(page.locator(".order [role=alert]")).toBeVisible();
+  await expect(line(0).locator('[name="order-product"]')).toBeFocused();
+
+  await choose(0, "ORZETA Sun", "Glass", "750 ml", "1,200", "pieces");
+  await expect(line(0).locator('[name="order-quantity"]')).toHaveValue("1200");
+  // Each format offers its own sizes, and a size it does not have is asked again.
+  await expect(line(0).locator('[name="order-size"] option')).toHaveText(["Select an option", "250 ml", "500 ml", "750 ml", "1 L", "Not sure yet"]);
+  await line(0).locator('[name="order-format"]').selectOption("PET");
+  await expect(line(0).locator('[name="order-size"]')).toHaveValue("");
+  await expect(line(0).locator('[name="order-size"] option')).toHaveText(["Select an option", "1 L", "3 L", "5 L", "Not sure yet"]);
+  await choose(0, "ORZETA Sun", "Glass", "750 ml", "1200", "pieces");
+
+  // The next line keeps the product and the format: only the size is left to choose.
+  await page.locator(".order-add").click();
+  await expect(line(1).locator('[name="order-product"]')).toBeFocused();
+  await expect(line(1).locator('[name="order-format"]')).toHaveValue("Glass");
+  await expect(line(1).locator('[name="order-size"]')).toHaveValue("");
+  await choose(1, "ORZETA Organic", "Tin", "5 L", "2", "pallets");
+  await page.locator(".order-add").click();
+  await choose(2, "ORZETA Grove", "PET", "Not sure yet", "300", "pieces");
+  await page.locator(".order-add").click();
+  await line(3).locator(".order-remove").click();
+  await expect(page.locator(".order-line")).toHaveCount(3);
+  await expect(page.locator(".order-total")).toHaveText("Total: 1,500 pieces + 2 pallets");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+  await review(page);
+  const summary = page.locator(".quote-review");
+  await expect(summary).toContainText("1. ORZETA Sun Signature · Glass · 750 ml · 1,200 pieces");
+  await expect(summary).toContainText("2. ORZETA Organic Signature · Tin · 5 L · 2 pallets");
+  await send(page);
+  await expect(page.locator(".quote-done")).toBeVisible();
+  expect(sent[0]).toMatchObject({
+    volume: "1500 pieces + 2 pallets",
+    details: { order: "ORZETA Sun · Glass · 750 ml · 1200 pieces; ORZETA Organic · Tin · 5 L · 2 pallets; ORZETA Grove · PET · Not sure yet · 300 pieces" },
+  });
 });
 
 test("enquiry: a document is requested without writing a message", async ({ page }) => {
@@ -430,9 +497,17 @@ test("Arabic reads from right to left without sideways scrolling", async ({ page
 test("home: the opening says what OLIVED sells and leads to the three solutions", async ({ page, isMobile }) => {
   await page.goto("/en");
   const hero = page.locator(".ux-hero-home");
-  await expect(hero.locator("h1")).toHaveText(/^Rooted in the timeless heritage of TUNISIA and driven by excellence, .* in every drop\.$/);
-  await expect(hero.locator(".co-commitment")).toContainText("Tunisian extra virgin olive oil");
+  await expect(hero.locator("h1")).toHaveText(/^Rooted in the timeless heritage of TUNISIA and driven by excellence,\s+we bring the world .* in every drop\.$/);
+  await expect(hero.locator(".co-commitment em")).toHaveText("Our mission");
+  await expect(hero.locator(".co-commitment")).toHaveText([/^Our mission is to elevate .* distinction\.$/, /^Through a profound .* far beyond borders\.$/]);
   await expect(hero.locator(".co-offers a")).toHaveCount(3);
+  await expect(hero.locator(".co-offers .line-icon")).toHaveCount(3);
+  await expect(hero.locator(".co-offers small")).toHaveText([/^For importers/, /^For distributors/, /^For supermarkets/]);
+  // Each section explains itself: what each solution includes, and the way from the grove to the ship.
+  await expect(page.locator("#solutions .ux-lead")).toContainText("private label");
+  await expect(page.locator("#solutions .ux-ticks li")).toHaveCount(9);
+  await expect(page.locator("#grove .s-steps li")).toHaveCount(5);
+  await expect(hero.locator(".ux-figures .line-icon")).toHaveCount(4);
   await expect(hero.locator(".co-hero-foot .ux-button")).toHaveCount(2);
   await expect(hero.locator(".co-hero-foot .ux-button").first()).toHaveAttribute("href", "#quote");
   await expect(hero.locator(".co-hero-foot .ux-button").last()).toHaveAttribute("href", /\/en\/contact\?interest=sample/);
@@ -448,6 +523,77 @@ test("home: the opening says what OLIVED sells and leads to the three solutions"
   expect(offers.y + offers.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
   await hero.locator(".co-offers a").first().click();
   await expect(page).toHaveURL(/\/en\/bulk-olive-oil$/);
+});
+
+test("home: seven sections only; every tool and guide is listed on the solutions page, one click from the footer", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator(".ux-home > *")).toHaveCount(7);
+  // The limits of the grade, the export facts, the Studio and the four steps of a purchase.
+  await expect(page.locator(".home-limits dd strong")).toHaveText([/≤ 0\.80 ?%/, /≤ 20/, /≤ 2\.50/, /≤ 0\.22/, /^0$/]);
+  // The map: small numbers, and points that colour their region and show its countries.
+  await expect(page.locator(".world-home")).toHaveText("Tunisia");
+  const gulf = page.getByRole("button", { name: "Gulf", exact: true });
+  await gulf.click();
+  await expect(gulf).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".world-port[aria-pressed='true']")).toHaveCount(1);
+  await expect(page.locator('.world-land.is-active')).toHaveAttribute("href", /#gulf$/);
+  await expect(page.locator(".world-countries").getByRole("link", { name: "Kuwait" })).toBeVisible();
+  await expect(page.locator(".world-countries").getByRole("link", { name: "Germany" })).toBeHidden();
+  // South America and Africa have a point too, and any dot names its country and the state.
+  await page.getByRole("button", { name: "Africa", exact: true }).click();
+  await expect(page.locator(".world-land.is-active")).toHaveAttribute("href", /#africa$/);
+  await expect(async () => {
+    const box = (await page.locator(".world").boundingBox())!;
+    // Mato Grosso: 56 degrees west, 13 south.
+    await page.locator(".world").click({ position: { x: (box.width * 114) / 350, y: (box.height * 108) / 159.6 }, timeout: 2_000 });
+    await expect(page.locator(".world-name.is-pick")).toHaveText("BrazilMato Grosso", { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await expect(page.locator(".world-port[aria-pressed='true']")).toHaveCount(0);
+  // The next country takes another colour.
+  const colour = () => page.locator(".world-picked path").first().evaluate((path) => getComputedStyle(path).stroke);
+  const brazil = await colour();
+  const area = (await page.locator(".world").boundingBox())!;
+  await page.locator(".world").click({ position: { x: (area.width * 237) / 350, y: (area.height * 35) / 159.6 } });
+  await expect(page.locator(".world-name.is-pick strong")).toHaveText("Kazakhstan");
+  expect(await colour()).not.toBe(brazil);
+  await page.locator(".world").click({ position: { x: (area.width * 114) / 350, y: (area.height * 108) / 159.6 } });
+  await expect(page.locator(".world-countries .is-active").getByRole("link", { name: "Global Export" })).toHaveAttribute("href", "/en/global-export/brazil");
+  await page.locator(".world-cards").scrollIntoViewIfNeeded();
+  await expect(page.locator(".world-cards dd strong")).toHaveText(["40+", "7", "6", "25"]);
+  await expect(page.locator('#studio a[href="/studio"]')).toBeVisible();
+  // The label demo: the 3D bottle arrives with the section, and the name, the colour and the pack change it.
+  const demo = page.locator("#studio .demo");
+  await demo.scrollIntoViewIfNeeded();
+  await expect(demo.locator(".demo-stage.is-ready .studio-model-canvas canvas")).toBeVisible({ timeout: 20_000 });
+  const flat = () => demo.locator(".demo-flat").evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  const before = await flat();
+  await demo.getByLabel("Brand name").fill("Casa Verde");
+  await expect.poll(flat).not.toBe(before);
+  const named = await flat();
+  await demo.getByRole("radio", { name: "Black" }).check({ force: true });
+  await expect.poll(flat).not.toBe(named);
+  const model = page.waitForRequest(/tin-1l\.glb/);
+  await demo.getByRole("radio", { name: "Tin · 1 L" }).check({ force: true });
+  await model;
+  await expect(page.locator(".home-buy li")).toHaveCount(4);
+  await expect(page.locator(".proof-line li")).toHaveCount(10);
+  await expect(page.locator('.ux-home a[href*="calculator"], .ux-home a[href*="planner"], .ux-home a[href*="/guides"]')).toHaveCount(0);
+  // The footer is the menu again: the same main pages, in the same order, with the same pages inside.
+  const footer = page.locator(".site-footer");
+  await expect(footer.locator(".footer-col-title")).toHaveText(["Company", "Quality", "Bulk Olive Oil", "Our Brands", "Private Label", "Contact"]);
+  for (const path of ["quality/traceability", "bulk-olive-oil/how-to-buy", "packaged-products/tins", "private-label/packaging", "global-export"]) {
+    await expect(footer.locator(`a[href="/en/${path}"]`)).toHaveCount(1);
+  }
+  expect(await footer.locator(".footer-links a").count()).toBeLessThan(30);
+  await page.locator(".site-footer").getByRole("link", { name: "Tools & Services" }).click();
+  await expect(page).toHaveURL(/\/en\/solutions#tools$/);
+  const tools = page.locator("#tools .tool-list");
+  await expect(tools.locator("h3")).toHaveCount(5);
+  await expect(tools).toBeInViewport();
+  for (const path of ["bulk-olive-oil/calculator", "solutions/packaging-finder", "global-export/import-to-canada", "trade-fairs", "newsletter", "glossary"]) {
+    await expect(tools.locator(`a[href="/en/${path}"]`)).toHaveCount(1);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test("each page has its own request form, and its buttons open it", async ({ page }) => {
@@ -804,6 +950,8 @@ test("bottling and packaging rules answer the buyer", async ({ page }) => {
 
 test("purchase specification: the sheet follows the choices, prints alone and reaches the form", async ({ page }) => {
   await page.goto("/en/bulk-olive-oil/purchase-specification");
+  // Words typed before the page is ready would be lost.
+  await page.waitForLoadState("networkidle");
   const box = page.locator(".tool-spec");
   await box.getByLabel("Your company").fill("Test Foods");
   await box.getByLabel("Quantity in tonnes").fill("20");
@@ -1501,9 +1649,9 @@ test("My OLIVED: the public page opens the client login", async ({ page }) => {
   await expect(page.locator('input[name="password"]')).toBeVisible();
 });
 
-test("scroll movement: the wheel glides, parts rise when they enter, and nothing moves for visitors who ask for less motion", async ({ page }, info) => {
+test("scroll movement: the wheel glides, parts rise when they enter, and nothing moves for visitors who ask for less motion", async ({ page, browser }, info) => {
   await page.goto("/en", { waitUntil: "networkidle" });
-  const below = page.locator("#export .ux-head-main");
+  const below = page.locator("#quality .ux-head-main");
   // Before its turn a part is still there for search engines and printing.
   await expect(below).toHaveCSS("opacity", "1");
   if (info.project.name === "desktop") {
@@ -1525,10 +1673,14 @@ test("scroll movement: the wheel glides, parts rise when they enter, and nothing
   await expect.poll(() => below.evaluate((el) => el.getAnimations().length)).toBe(0);
   await expect(below).toHaveCSS("opacity", "1");
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/en", { waitUntil: "networkidle" });
-  await expect(page.locator("html")).not.toHaveClass(/lenis/);
-  await below.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  await page.waitForTimeout(150);
-  expect(await below.evaluate((el) => el.getAnimations().length)).toBe(0);
+  // A fresh window: on a second visit the browser keeps prefetches open and "networkidle" never comes.
+  const calm = await browser.newContext({ reducedMotion: "reduce" });
+  const still = await calm.newPage();
+  await still.goto("/en", { waitUntil: "networkidle" });
+  await expect(still.locator("html")).not.toHaveClass(/lenis/);
+  const part = still.locator("#quality .ux-head-main");
+  await part.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await still.waitForTimeout(150);
+  expect(await part.evaluate((el) => el.getAnimations().length)).toBe(0);
+  await calm.close();
 });

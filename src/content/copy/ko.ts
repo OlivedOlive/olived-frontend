@@ -2380,8 +2380,20 @@ const copy: DeepPartial<SiteCopy> = {
     units: "병 수량",
     unitsPlaceholder: "예: 10,000",
     products: "관심 제품",
-    orderSize: "예상 수량",
     orderSizePlaceholder: "예: 1팔레트, 1,200병",
+    /** The lines of an ORZETA order. */
+    order: {
+      title: "주문 내용",
+      hint: "제품, 용기, 용량을 선택하세요. 다른 병이나 캔마다 줄을 추가하세요.",
+      product: "제품",
+      format: "용기",
+      size: "용량",
+      add: "다른 제품 추가",
+      remove: "{n}번 줄 삭제",
+      total: "합계:",
+      error: "각 줄의 제품, 용기, 용량을 선택하세요.",
+      units: { pieces: "개", cases: "상자", pallets: "팔레트" },
+    },
     channels: "유통 채널",
     channelsPlaceholder: "예: 슈퍼마켓, 식료품 전문점, 외식업",
     annualVolume: "예상 연간 물량",
@@ -2391,6 +2403,9 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "현재 사업 활동",
     experiencePlaceholder: "취급 브랜드, 시장 경력…",
     reference: "접수 번호",
+    referenceHint: "이메일이나 전화로 연락하실 때 이 참조 번호를 알려 주세요. 문의를 바로 찾아 드립니다.",
+    copy: "복사",
+    copied: "복사됨",
     confirmation: "{email}(으)로 확인 메일을 보냈습니다.",
     nextTitle: "다음 단계",
     next2: "재고, 적합한 형태, 목적지에 필요한 서류를 확인합니다.",
@@ -2404,7 +2419,6 @@ const copy: DeepPartial<SiteCopy> = {
       Litres: "리터",
       Containers: "컨테이너",
     },
-    formats: "병 형태",
     businessType: "업종",
     businessTypes: {
       Retailer: "소매업체",
@@ -2438,7 +2452,6 @@ const copy: DeepPartial<SiteCopy> = {
     faq: {
       q2: { q: "저희 브랜드로 올리브오일을 충전할 수 있나요?", a: "네. OLIVED는 튀니지산 엑스트라 버진 올리브오일로 다양한 포장 형태의 자체 브랜드 생산을 제공합니다. 라벨을 준비하기 전에 견적을 요청하거나, 기존 디자인을 제출하거나, OLIVED Studio로 새 디자인을 만들 수 있습니다. 생산, 병입, 선적 전에 당사 팀이 기술 요건을 검토합니다." },
       q5: { q: "오일에는 어떤 인증과 서류가 함께 제공되나요?", a: "당사 오일은 IOC 인정 실험실에서 분석하고, 수출은 ONH가 검증하며, 선적 전 SGS가 분석합니다. 유기농 오일은 EU 유기농 및 USDA NOP 인증을 받았습니다. 인증서와 로트 서류는 요청 시 보내 드립니다." },
-      q6: { q: "샘플과 견적은 어떻게 받나요?", a: "이 페이지 하단의 양식에서 견적 또는 샘플을 선택하고 제품, 수량, 목적지를 알려 주세요. {response}" },
     },
   },
   /** Harvest box, downloads, sample requests and the call button. */
@@ -2466,6 +2479,7 @@ const copy: DeepPartial<SiteCopy> = {
     hero: {
       tag: "튀니지 올리브오일 생산 및 수출",
       lead: "전 세계 수입업체, 유통업체, 브랜드를 위한 튀니지산 엑스트라 버진 올리브오일. 벌크, 당사 브랜드 ORZETA, 또는 귀사 자체 브랜드 생산으로 공급합니다.",
+      mission: "*우리의 사명*은 탁월한 품질과 진정성, 품격을 담은 제품으로 국제 무대에서 튀니지 올리브오일의 위상을 높이는 것입니다.\n우리의 뿌리에 대한 깊은 이해와 탁월함을 향한 끊임없는 노력으로, 오래가는 파트너십을 구축하고 국경을 훨씬 넘어서는 가치를 만들고자 합니다.",
     },
     solutions: {
       title: "하나의 전략적 파트너.\n세 가지 강력한 솔루션.",
