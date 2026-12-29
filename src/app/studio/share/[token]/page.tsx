@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/studio/Loading";
 import { ReviewPreview } from "@/components/studio/PackagingPreview";
 import { StudioMark } from "@/components/studio/StudioMark";
+import { OnTable } from "@/components/studio/work/OnTable";
 import { apiUrl } from "@/lib/site";
 import { EDITOR } from "@/lib/studio/i18n/editor";
 import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
@@ -77,6 +78,7 @@ async function Shared({ params }: { params: PageProps<"/studio/share/[token]">["
           </p>
           <p className="text-sm text-mid">{fmt(w.sharedNote, { n: version.number, date: date(version.createdAt) })}</p>
         </div>
+        <OnTable content={version.content} template={t} />
         <section className="card">
           <ReviewPreview content={version.content} template={t} marketCode={design.market.code} />
         </section>

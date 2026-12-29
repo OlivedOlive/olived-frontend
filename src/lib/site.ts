@@ -47,7 +47,7 @@ export const navItems = [
     key: "bulk",
     links: ["/bulk-olive-oil/formats", "/bulk-olive-oil/how-to-buy", "/bulk-olive-oil/calculator", "/market-prices"],
     tools: [
-      "/solutions/reserve-your-oil", "/bulk-olive-oil/container-planner", "/solutions/compare-offers", "/solutions/landed-cost", "/solutions/order-planner", "/global-export/shipping-times", "/solutions/supply-planner", "/bulk-olive-oil/purchase-specification",
+      "/solutions/reserve-your-oil", "/bulk-olive-oil/container-planner", "/guides/safe-payment", "/solutions/compare-offers", "/solutions/landed-cost", "/solutions/order-planner", "/global-export/shipping-times", "/solutions/supply-planner", "/bulk-olive-oil/purchase-specification",
       "/price-alert", "/market-report", "/harvest-watch", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/eu-quota-news",
       "/global-export/import-to-usa", "/global-export/tunisia-or-spain-for-usa", "/global-export/import-to-china", "/global-export/import-to-brazil", "/global-export/import-to-uk", "/global-export/import-to-germany", "/price-box",
     ],
@@ -56,7 +56,7 @@ export const navItems = [
     href: "/packaged-products",
     key: "brands",
     links: ["/packaged-products/tins", "/packaged-products/pet", "/packaged-products/distributors"],
-    tools: ["/packaged-products/sales-kit"],
+    tools: ["/solutions/taste-finder", "/packaged-products/sales-kit"],
   },
   {
     href: "/private-label",
@@ -76,7 +76,7 @@ export const toolGroups = [
     href: "/bulk-olive-oil",
     links: [
       "/bulk-olive-oil/calculator", "/bulk-olive-oil/container-planner", "/solutions/packaging-finder", "/solutions/order-planner", "/solutions/supply-planner",
-      "/solutions/landed-cost", "/solutions/compare-offers", "/solutions/reserve-your-oil", "/bulk-olive-oil/purchase-specification", "/sample-box",
+      "/solutions/landed-cost", "/solutions/compare-offers", "/solutions/reserve-your-oil", "/bulk-olive-oil/purchase-specification", "/guides/safe-payment", "/solutions/taste-finder", "/sample-box",
     ],
   },
   {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useModal } from "@/components/studio/useModal";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
 import type { PrintIssue, PrintReport } from "@/lib/studio/print-check";
@@ -16,7 +17,7 @@ export function PrintCheckDialog({ inspect, onPdf, onPng, onClose }: {
   onClose: () => void;
 }) {
   const t = useEditorText().printCheck;
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { ref: dialog, onClose: closed } = useModal(onClose);
   const [report, setReport] = useState<PrintReport | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -25,7 +26,6 @@ export function PrintCheckDialog({ inspect, onPdf, onPng, onClose }: {
   // The check runs once, when the dialog opens.
   const first = useRef(inspect);
   useEffect(() => {
-    if (dialog.current && !dialog.current.open) dialog.current.showModal();
     let live = true;
     first.current().then((r) => { if (live) setReport(r); }, () => { if (live) setFailed(true); });
     return () => { live = false; };
@@ -55,7 +55,7 @@ export function PrintCheckDialog({ inspect, onPdf, onPng, onClose }: {
   }
 
   return (
-    <dialog ref={dialog} className="wk-dialog pc-dialog" onClose={onClose} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} aria-labelledby="pc-title">
+    <dialog ref={dialog} className="wk-dialog pc-dialog" onClose={closed} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} aria-labelledby="pc-title">
       <div className="wk-dialog-body">
         <div className="wk-dialog-head">
           <h2 id="pc-title">{t.title}</h2>

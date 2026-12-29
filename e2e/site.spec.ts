@@ -1417,7 +1417,7 @@ const TOPIC_PAGES = [
   "/quality/supplier-file", "/quality/storage-and-shelf-life", "/quality/carbon-footprint", "/maison/film", "/tunisian-olive-oil/data",
   "/global-export/shipping-times", "/my-olived",
   "/global-export/import-to-uk", "/global-export/import-to-canada", "/global-export/import-to-japan", "/global-export/import-to-germany",
-  "/global-export/import-to-saudi-arabia", "/tender", "/packaged-products/sales-kit",
+  "/global-export/import-to-saudi-arabia", "/tender", "/packaged-products/sales-kit", "/guides/safe-payment", "/solutions/taste-finder",
 ];
 
 test("topic pages: all open in a left-to-right, an Arabic and a Chinese language without sideways scroll", async ({ page }) => {
@@ -1522,6 +1522,36 @@ test("supplier checks: ten ticks, and the supplier file asks for the chosen docu
   await send.click();
   await expect(page).toHaveURL(/\/en\/contact/);
   await expect(page.locator('[name="message"]')).toHaveValue(/- Certificates\n- Traceability/);
+});
+
+test("safe payment: the list is only done when all is ticked, and the button opens the contact form", async ({ page }) => {
+  await page.goto("/en/guides/safe-payment");
+  await expect(page.locator("table tbody tr")).toHaveCount(4);
+  const boxes = page.locator(".topic-checks input");
+  await expect(boxes).toHaveCount(8);
+  const level = page.locator(".topic-checks [data-level]");
+  for (let i = 0; i < 7; i++) await boxes.nth(i).check();
+  // One open point is never "all done": the missing one can be the wrong bank account.
+  await expect(level).toHaveAttribute("data-level", "mid");
+  await boxes.nth(7).check();
+  await expect(level).toHaveAttribute("data-level", "high");
+  await page.getByRole("button", { name: "Ask OLIVED about payment" }).click();
+  await expect(page).toHaveURL(/\/en\/contact/);
+});
+
+test("taste finder: four answers give an oil and a sample request already written", async ({ page }) => {
+  await page.goto("/en/solutions/taste-finder");
+  const result = page.locator(".tool-result");
+  await expect(result).toContainText("Answer the four questions");
+  for (const name of ["On finished dishes and salads", "Strong, bitter and spicy", "No", "ORZETA bottles, tins or PET"]) await page.getByRole("radio", { name, exact: true }).check();
+  await expect(result).toContainText("A green, strong taste");
+  await expect(result.locator(".topic-taste-bar")).toHaveAttribute("data-level", "strong");
+  await expect(result).not.toContainText("organic certificate");
+  await page.getByRole("radio", { name: "Yes", exact: true }).check();
+  await expect(result).toContainText("organic certificate");
+  await result.getByRole("button", { name: "Ask for this sample" }).click();
+  await expect(page).toHaveURL(/\/en\/contact/);
+  await expect(page.locator('[name="message"]')).toHaveValue(/We would like to taste this oil:\n- Start with: .+\n- A green, strong taste/);
 });
 
 test("storage and carbon: the answers follow the choices", async ({ page }) => {

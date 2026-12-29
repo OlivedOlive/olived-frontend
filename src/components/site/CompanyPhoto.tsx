@@ -3,7 +3,7 @@ import millKneadingLine from "@/assets/images/company/mill-kneading-line.webp";
 import millTeam from "@/assets/images/company/mill-team.webp";
 import harvestArchive from "@/assets/images/site/harvest-archive.webp";
 
-/** How a photo is corrected (site.css): loud blue machines shown calmer, a dark photo lighter, an old print without its paper edge. */
+/** How a photo is corrected (site.css): loud blue machines kept natural, a dark photo lighter, an old print without its paper edge. */
 const tone = new Map<StaticImageData, string>([
   [millKneadingLine, "co-calm"],
   [millTeam, "co-bright"],

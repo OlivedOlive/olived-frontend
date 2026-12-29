@@ -113,18 +113,19 @@ export function Steps({ items }: { items: { title: string; text: string; fact?: 
 }
 
 export function Table({ caption, head, rows, note }: { caption: string; head: string[]; rows: ReactNode[][]; note?: string }) {
+  // The roles are written out: phones show the rows as lists, and a browser then forgets it is a table.
   return (
     <figure className="s-table">
       <div className="s-table-scroll" tabIndex={0} role="region" aria-label={caption}>
-        <table>
+        <table role="table">
           <caption>{caption}</caption>
-          <thead>
-            <tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr>
+          <thead role="rowgroup">
+            <tr role="row">{head.map((h, i) => <th key={i} scope="col" role="columnheader">{h}</th>)}</tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {rows.map((row, i) => (
-              <tr key={i}>
-                {row.map((cell, j) => (j === 0 ? <th key={j} scope="row">{cell}</th> : <td key={j}>{cell}</td>))}
+              <tr key={i} role="row">
+                {row.map((cell, j) => (j === 0 ? <th key={j} scope="row" role="rowheader">{cell}</th> : <td key={j} role="cell" data-head={head[j]}>{cell}</td>))}
               </tr>
             ))}
           </tbody>

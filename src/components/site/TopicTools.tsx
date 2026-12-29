@@ -105,8 +105,11 @@ export function ReserveOil({ l, locale, contact }: { l: Topics["reserve"]; local
   );
 }
 
-/** Ten checks before paying a supplier, ticked by the buyer. Nothing is stored. */
-export function SupplierCheck({ l, askHref }: { l: Topics["fake"]; askHref: string }) {
+/**
+ * Checks before paying a supplier, ticked by the buyer. Nothing is stored.
+ * `send` puts the questions in the message to OLIVED. Without it, the list stays with the buyer.
+ */
+export function SupplierCheck({ l, askHref, send = true }: { send?: boolean; l: Pick<Topics["fake"], "checks" | "toolHint" | "done" | "results" | "ask" | "reset">; askHref: string }) {
   const id = useId();
   const request = useRequest();
   const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
@@ -136,13 +139,68 @@ export function SupplierCheck({ l, askHref }: { l: Topics["fake"]; askHref: stri
         </ul>
         <p className={level === "high" ? "tool-ok" : "tool-warn"} data-level={level}>{l.results[level]}</p>
         <div className="ux-actions">
-          <button type="button" className="ux-button ux-button-primary" onClick={() => request(askHref, { message: l.checks.map((c, i) => `${i + 1}. ${c}`).join("\n") })}>
+          <button type="button" className="ux-button ux-button-primary" onClick={() => request(askHref, send ? { message: l.checks.map((c, i) => `${i + 1}. ${c}`).join("\n") } : {})}>
             <span>{l.ask}</span>
             <i aria-hidden="true">→</i>
           </button>
           <button type="button" className="ux-button ux-button-secondary" onClick={() => setTicked(new Set())}><span>{l.reset}</span></button>
         </div>
       </section>
+    </div>
+  );
+}
+
+/** Four questions about the customers, then a taste, the oil to start with and a sample request already written. */
+export function TasteFinder({ l, names, contact }: {
+  l: Topics["taste"];
+  names: Record<"sun" | "grove" | "organic" | "evoo" | "organicEvoo", string>;
+  contact: string;
+}) {
+  const id = useId();
+  const request = useRequest();
+  const [use, setUse] = useState<keyof typeof l.uses | "">("");
+  const [taste, setTaste] = useState<keyof typeof l.tastes | "">("");
+  const [organic, setOrganic] = useState<keyof typeof l.organics | "">("");
+  const [sale, setSale] = useState<keyof typeof l.sales | "">("");
+  const options = <T extends string>(all: Record<T, string>) => (Object.keys(all) as T[]).map((value) => ({ value, label: all[value] }));
+  const result = use && taste && organic && sale ? l.results[taste] : null;
+  const oil = sale === "orzeta"
+    ? organic === "yes" ? names.organic : use === "finish" ? names.grove : names.sun
+    : organic === "yes" ? names.organicEvoo : names.evoo;
+  return (
+    <div className="calc tool-finder topic-taste">
+      <section className="calc-card" aria-label={l.title}>
+        <Choices<keyof typeof l.uses | ""> name={`${id}-use`} legend={`1 · ${l.use}`} options={options(l.uses)} value={use} onChange={setUse} />
+        <Choices<keyof typeof l.tastes | ""> name={`${id}-taste`} legend={`2 · ${l.taste}`} options={options(l.tastes)} value={taste} onChange={setTaste} />
+        <Choices<keyof typeof l.organics | ""> name={`${id}-organic`} legend={`3 · ${l.organic}`} options={options(l.organics)} value={organic} onChange={setOrganic} />
+        <Choices<keyof typeof l.sales | ""> name={`${id}-sale`} legend={`4 · ${l.sale}`} options={options(l.sales)} value={sale} onChange={setSale} />
+      </section>
+      <section className="calc-card tool-result" aria-labelledby={`${id}-out`} aria-live="polite">
+        <h3 id={`${id}-out`}>{l.resultTitle}</h3>
+        {!result ? <p className="calc-hint">{l.empty}</p> : (
+          <div className="topic-taste-out">
+            {/* How strong the taste is, on three steps. */}
+            <div className="topic-taste-bar" data-level={taste} aria-hidden="true"><i /><i /><i /></div>
+            <strong>{result.title}</strong>
+            <p>{result.text}</p>
+            <p className="topic-taste-start"><span>{l.start}</span> {oil}</p>
+            {use !== "all" && <p>{use === "cook" ? l.cookNote : l.finishNote}</p>}
+            {organic === "yes" && <p>{l.organicNote}</p>}
+            <button type="button" className="ux-button ux-button-primary" onClick={() => request(contact, {
+              message: [l.message, `- ${l.start}: ${oil}`, `- ${result.title}`, `- ${l.use} ${l.uses[use as keyof typeof l.uses]}`, `- ${l.organic} ${l.organics[organic as keyof typeof l.organics]}`, `- ${l.sale} ${l.sales[sale as keyof typeof l.sales]}`].join("\n"),
+            })}>
+              <span>{l.sample}</span>
+              <i aria-hidden="true">→</i>
+            </button>
+          </div>
+        )}
+      </section>
+      <div className="calc-foot">
+        <p>{l.note}</p>
+        <div className="ux-actions">
+          <button type="button" className="ux-button ux-button-secondary" onClick={() => { setUse(""); setTaste(""); setOrganic(""); setSale(""); }}><span>{l.reset}</span></button>
+        </div>
+      </div>
     </div>
   );
 }

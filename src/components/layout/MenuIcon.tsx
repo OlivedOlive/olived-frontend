@@ -20,6 +20,8 @@ const ICONS: Record<string, string> = {
   "/global-export/import-to-japan": FLAG,
   "/global-export/import-to-germany": FLAG,
   "/global-export/import-to-saudi-arabia": FLAG,
+  "/guides/safe-payment": "M3 7h18v11H3zM3 11h18M7 15h4M15 15h2",
+  "/solutions/taste-finder": "M7 4h10l-1 7a4 4 0 0 1-8 0zM12 15v5M9 20h6M7.500 8h9",
   "/bulk-olive-oil/container-planner": "M3 7h18v10H3zM7 7v10M11 7v10M15 7v10M19 7v10",
   "/solutions/order-planner": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4",
   "/global-export/shipping-times": "M4 15h16l-2 5H6zM6 15V9h12v6M12 9V4M9 4h6",
