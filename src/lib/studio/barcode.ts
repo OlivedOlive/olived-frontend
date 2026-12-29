@@ -225,3 +225,36 @@ export function drawBarcode(
   }
   ctx.restore();
 }
+
+/**
+ * ITF-14, the barcode of shipping cartons (GS1): a bar is 0.495 to 1.016 mm, wide elements are 2.5 times
+ * as wide, the quiet zones 10 modules, the bars always 31.75 mm high, with a frame around them. Below
+ * 0.635 mm it is printed on a label, not straight on corrugated board.
+ */
+export const ITF = { min: .495, direct: .635, max: 1.016, height: 31.75, quiet: 10, modules: 120.5, frame: 4.8 } as const;
+const ITF_DIGITS = ["00110", "10001", "01001", "11000", "00101", "10100", "01100", "00011", "10010", "01010"];
+
+/** Width in modules of each element of an ITF symbol, a bar first, then a space, and so on. */
+export function itfElements(digits: string) {
+  const widths = [1, 1, 1, 1];
+  for (let i = 0; i < digits.length; i += 2) {
+    const bars = ITF_DIGITS[Number(digits[i])]!;
+    const spaces = ITF_DIGITS[Number(digits[i + 1])]!;
+    for (let n = 0; n < 5; n++) widths.push(bars[n] === "1" ? 2.5 : 1, spaces[n] === "1" ? 2.5 : 1);
+  }
+  return [...widths, 2.5, 1, 1];
+}
+
+/** The number of a carton of these bottles: a 1 in front of the bottle's own number, with a new check digit. */
+export function cartonNumber(bottleDigits: string) {
+  return bottleDigits.length === 13 || bottleDigits.length === 12 ? withCheckDigit(`1${bottleDigits.padStart(13, "0").slice(0, 12)}`) : "";
+}
+
+/** The 14 digits typed for a carton, when they are complete and their check digit is right. */
+export function readCartonNumber(text: string): { ok: true; digits: string } | { ok: false; reason: "none" | "length" | "checkDigit"; expected?: string } {
+  const digits = typedDigits(text);
+  if (!digits) return { ok: false, reason: "none" };
+  if (digits.length !== 14) return { ok: false, reason: "length" };
+  const expected = checkDigit(digits.slice(0, 13));
+  return expected === digits[13] ? { ok: true, digits } : { ok: false, reason: "checkDigit", expected };
+}

@@ -13,11 +13,13 @@ import { packModelFor } from "@/lib/studio/bottle-models";
 import { clearLabelCheck } from "@/lib/studio/clear-label";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
-import { labelSize, layoutOf, loadImage, prepare, renderLabel, renderWrapFaces } from "@/lib/studio/layout";
-import { pairFaces, readyTemplate, screenCopy, type BottleLabel } from "@/lib/studio/ready-label";
-import { drawLabel, FACES, getArtworkLogo, getLabelReference, getPackaging, loadArtworkLogo, LABEL_SIZE, WRAP_PANEL_WIDTH } from "@/lib/studio/label-artwork";
+import { labelSize, layoutOf, prepare, renderLabel } from "@/lib/studio/layout";
+import { bottleArtwork } from "@/lib/studio/bottle-artwork";
+import { readyTemplate, type BottleLabel } from "@/lib/studio/ready-label";
+import { FACES, getLabelReference, getPackaging, LABEL_SIZE, WRAP_PANEL_WIDTH } from "@/lib/studio/label-artwork";
 import { checkPrint, printPdf, withBleed, type PrintReport } from "@/lib/studio/print-check";
 import type { DesignContent, PackagePart, PanelFace } from "@/lib/studio/types";
+import { CartonView } from "./CartonView";
 import { PrintCheckDialog } from "./PrintCheck";
 
 function Loading3d() {
@@ -65,7 +67,7 @@ function step(zoom: number, direction: 1 | -1) {
 }
 
 /** A file name from a title: letters, digits and dashes. */
-const fileNameOf = (title: string) => title.normalize("NFKD").replace(/[^w]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60) || "label-artwork";
+const fileNameOf = (title: string) => title.normalize("NFKD").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60) || "label-artwork";
 
 /** The largest canvas side the flat view draws on screen, to keep memory in check. */
 const MAX_SCREEN_PX = 4096;
@@ -309,7 +311,6 @@ export function PackagingPreview({
   const [artwork, setArtwork] = useState<ArtworkCanvases>({});
   const [labels, setLabels] = useState<BottleLabel[] | undefined>();
   const { slug, format, volume, line } = getPackaging(template);
-  const logo = getArtworkLogo(content, line, slug);
   const ref = part === "unit" && !ready ? getLabelReference(line, marketCode) : null;
   const photoKey = line || slug;
   const photo = part === "unit" && !ready && Object.hasOwn(PHOTOS, photoKey) ? PHOTOS[photoKey as keyof typeof PHOTOS] : null;
@@ -341,25 +342,14 @@ export function PackagingPreview({
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
-      void loadArtworkLogo(logo).then(async (image) => {
-        const faces: ArtworkCanvases = Object.fromEntries(FACES.map((side) => [side, drawLabel(content, part, side, image, line)]));
-        if (part === "unit" && !legacyPanels) Object.assign(faces, await renderWrapFaces(content, layoutOf(content, template, line), labelSize(template)));
-        let own: BottleLabel[] | undefined;
-        if (ready && part === "unit") {
-          own = (await Promise.all(ready.files.map(async (file) => {
-            const picture = await loadImage(file.src);
-            return picture && { canvas: screenCopy(picture), widthMm: file.widthMm, heightMm: file.heightMm, back: file.place === "back" };
-          }))).filter((label) => label !== null);
-          const front = own.find((label) => !label.back);
-          if (front && ready.files[0]!.place === "front") Object.assign(faces, pairFaces(front.canvas, own.find((label) => label.back)?.canvas));
-        }
+      void bottleArtwork(content, bottle, part).then(({ faces, own }) => {
         if (!current) return;
         setLabels(own);
         setArtwork(faces);
       });
     }, 120);
     return () => { current = false; clearTimeout(timer); };
-  }, [content, part, line, logo, template, legacyPanels, ready]);
+  }, [content, part, bottle]);
 
   return (
     <section className="studio-preview card grid gap-4">
@@ -455,6 +445,7 @@ export function ReviewPreview({ content, template, marketCode }: { content: Desi
   const t = useEditorText();
   const [part, setPart] = useState<PackagePart>("unit");
   const [face, setFace] = useState<PanelFace>("front");
+  const [carton, setCarton] = useState(false);
   // Comments are pinned on the bottle label: asking to pin one brings it back.
   const placing = usePins().placing;
   const [seenPlacing, setSeenPlacing] = useState(placing);
@@ -467,13 +458,20 @@ export function ReviewPreview({ content, template, marketCode }: { content: Desi
     <div className="grid content-start gap-3">
       {/* An uploaded label has no retail box or shipping case of its own. */}
       {!content.artwork?.ready && <div className="studio-segment flex-wrap" aria-label={t.editor.packagingComponent}>
-        {PARTS.map((item) => (
+        {/* The shipping carton has its own view below, once it is designed. */}
+        {PARTS.filter((item) => item !== "case" || !content.artwork?.carton).map((item) => (
           <button key={item} type="button" aria-pressed={part === item} onClick={() => { setPart(item); setFace("front"); }}>
             {t.preview.parts[item]}
           </button>
         ))}
       </div>}
       <PackagingPreview content={content} template={template} part={part} face={face} onFace={setFace} marketCode={marketCode} />
+      {content.artwork?.carton && (
+        <details className="wk-carton-more" onToggle={(event) => setCarton(event.currentTarget.open)}>
+          <summary>{t.kit.cartonTitle}</summary>
+          {carton && <CartonView carton={content.artwork.carton} content={content} template={template} title={template.variant?.product.slug ?? ""} />}
+        </details>
+      )}
       {/* The print file of an uploaded label, for its company and the OLIVED team; a share link has none. */}
       {content.artwork?.ready?.files.filter((file) => file.name).map((file) => (
         <a key={file.place} className="btn btn-outline justify-self-start" href={file.original ?? file.src} download={file.name}>{t.ready.download}: {file.name}</a>

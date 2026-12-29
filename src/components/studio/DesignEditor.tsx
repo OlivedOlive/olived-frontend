@@ -12,7 +12,7 @@ import { DesignMessages } from "@/components/studio/DesignMessages";
 import { FieldHelp, StepGuide } from "@/components/studio/FieldHelp";
 import { LabelEditor } from "@/components/studio/LabelEditor";
 import { MarketChecklist } from "@/components/studio/MarketChecklist";
-import { PackagingPreview, PARTS } from "@/components/studio/PackagingPreview";
+import { PackagingPreview } from "@/components/studio/PackagingPreview";
 import { Steps, type ProjectStep } from "@/components/studio/Steps";
 import { checkMessage, fieldName } from "@/lib/studio/check-text";
 import { defaultPanel, fillCopy, getPackaging } from "@/lib/studio/label-artwork";
@@ -59,7 +59,8 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [autosave, setAutosave] = useState<SaveState>({ state: "idle" });
-  const [part, setPart] = useState<PackagePart>("retail");
+  // The retail box; the shipping carton has its own page.
+  const part: PackagePart = "retail";
   const [face, setFace] = useState<PanelFace>("front");
   const [library, setLibrary] = useState(false);
   // Set once this visit sends the design for review, to show the way back to the Studio.
@@ -496,12 +497,8 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
             )}
             <details>
               <summary className="cursor-pointer text-sm font-medium">{e.boxAndCase}</summary>
+              <p className="mt-3 text-sm"><Link href={`/studio/designs/${design.id}/carton`} className="underline">{t.kit.cartonTitle}</Link></p>
               <fieldset className="mt-3 grid gap-3" disabled={!editable || busy}>
-                <div className="studio-segment flex-wrap" aria-label={e.packagingComponent}>
-                  {PARTS.filter((item) => item !== "unit").map((item) => (
-                    <button type="button" aria-pressed={part === item} key={item} onClick={() => { setPart(item); setFace("front"); }}>{t.preview.parts[item]}</button>
-                  ))}
-                </div>
                 <label className="field"><span>{fmt(e.faceText, { face: e.faces[face] ?? face })}</span>
                   <textarea className="input py-2" rows={4} maxLength={500} value={panel.text} onChange={(event) => changePanel({ ...panel, text: event.target.value })} />
                 </label>

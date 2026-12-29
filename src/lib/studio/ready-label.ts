@@ -271,7 +271,9 @@ export function withReadyLabel(content: DesignContent, ready: ReadyLabel): Desig
   const wrap = ready.files[0]!.place === "wrap";
   const paper = wrap ? "#ffffff" : "transparent";
   const unit: Layout = { elements, size, backgrounds: { back: paper, front: paper, right: paper } };
-  return { ...content, artwork: { font: "serif", panels: {}, layout: { unit }, ready } };
+  // The shipping carton is not part of the label: a new label file leaves it as it is.
+  const carton = content.artwork?.carton;
+  return { ...content, artwork: { font: "serif", panels: {}, layout: { unit }, ready, ...(carton ? { carton } : {}) } };
 }
 
 /** An uploaded label is drawn at its own size, not at the size of the bottle's label area. */

@@ -75,6 +75,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "EU quota and packaging",
     "/tender": "Send your specification",
     "/packaged-products/sales-kit": "Photos, texts and a sheet",
+    "/guides/safe-payment": "Pay a first order safely",
+    "/solutions/taste-finder": "Find the oil you need",
   },
   fr: {
     "/maison": "L'huile d'olive de Tunisie",
@@ -144,6 +146,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "Contingent UE et emballages",
     "/tender": "Envoyez votre cahier",
     "/packaged-products/sales-kit": "Photos, textes et fiche",
+    "/guides/safe-payment": "Payer sans risque",
+    "/solutions/taste-finder": "Trouvez votre huile",
   },
   de: {
     "/maison": "Olivenöl aus Tunesien",
@@ -213,6 +217,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "EU-Kontingent, Verpackung",
     "/tender": "Spezifikation senden",
     "/packaged-products/sales-kit": "Fotos, Texte, Produktblatt",
+    "/guides/safe-payment": "Sicher bezahlen",
+    "/solutions/taste-finder": "Finden Sie Ihr Öl",
   },
   es: {
     "/maison": "Aceite de oliva de Túnez",
@@ -282,6 +288,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "Contingente UE y envases",
     "/tender": "Envíe su especificación",
     "/packaged-products/sales-kit": "Fotos, textos y ficha",
+    "/guides/safe-payment": "Pagar sin riesgos",
+    "/solutions/taste-finder": "Encuentre su aceite",
   },
   it: {
     "/maison": "Olio d'oliva dalla Tunisia",
@@ -351,6 +359,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "Contingente UE e imballaggi",
     "/tender": "Inviate il capitolato",
     "/packaged-products/sales-kit": "Foto, testi e scheda",
+    "/guides/safe-payment": "Pagare in sicurezza",
+    "/solutions/taste-finder": "Trovate il vostro olio",
   },
   pt: {
     "/maison": "Azeite da Tunísia",
@@ -420,6 +430,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "Contingente UE e embalagens",
     "/tender": "Envie o caderno de encargos",
     "/packaged-products/sales-kit": "Fotos, textos e ficha",
+    "/guides/safe-payment": "Pagar em segurança",
+    "/solutions/taste-finder": "Encontre o seu azeite",
   },
   nl: {
     "/maison": "Olijfolie uit Tunesië",
@@ -489,6 +501,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "EU-contingent, verpakking",
     "/tender": "Stuur uw specificatie",
     "/packaged-products/sales-kit": "Foto’s, teksten en blad",
+    "/guides/safe-payment": "Veilig betalen",
+    "/solutions/taste-finder": "Vind uw olie",
   },
   tr: {
     "/maison": "Tunus'tan zeytinyağı",
@@ -558,6 +572,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "AB kotası ve ambalaj",
     "/tender": "Şartnamenizi gönderin",
     "/packaged-products/sales-kit": "Fotoğraf, metin ve föy",
+    "/guides/safe-payment": "Güvenle ödeyin",
+    "/solutions/taste-finder": "Yağınızı bulun",
   },
   ar: {
     "/maison": "زيت زيتون من تونس",
@@ -627,6 +643,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "الحصة الأوروبية والتغليف",
     "/tender": "أرسلوا مواصفاتكم",
     "/packaged-products/sales-kit": "صور ونصوص وبطاقة",
+    "/guides/safe-payment": "ادفعوا بأمان",
+    "/solutions/taste-finder": "اعثروا على زيتكم",
   },
   ru: {
     "/maison": "Оливковое масло из Туниса",
@@ -696,6 +714,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "Квота ЕС и упаковка",
     "/tender": "Пришлите спецификацию",
     "/packaged-products/sales-kit": "Фото, тексты и лист",
+    "/guides/safe-payment": "Платите безопасно",
+    "/solutions/taste-finder": "Найдите своё масло",
   },
   ja: {
     "/maison": "チュニジアのオリーブオイル",
@@ -765,6 +785,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "EU割当と包装登録",
     "/tender": "仕様書を送る",
     "/packaged-products/sales-kit": "写真・紹介文・シート",
+    "/guides/safe-payment": "初回注文を安全に支払う",
+    "/solutions/taste-finder": "合うオイルを探す",
   },
   ko: {
     "/maison": "튀니지산 올리브유",
@@ -834,6 +856,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "EU 할당량과 포장",
     "/tender": "규격서를 보내세요",
     "/packaged-products/sales-kit": "사진, 문구, 안내서",
+    "/guides/safe-payment": "첫 주문을 안전하게 결제",
+    "/solutions/taste-finder": "맞는 오일 찾기",
   },
   "zh-Hant": {
     "/maison": "來自突尼西亞的橄欖油",
@@ -903,6 +927,8 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "歐盟配額與包裝",
     "/tender": "寄送您的規格書",
     "/packaged-products/sales-kit": "照片、文案與單頁",
+    "/guides/safe-payment": "安全支付首筆訂單",
+    "/solutions/taste-finder": "找到適合的油",
   },
   "zh-Hans": {
     "/maison": "来自突尼斯的橄榄油",
@@ -972,5 +998,7 @@ export const menuLines: Record<Locale, Record<MenuPath, string>> = {
     "/global-export/import-to-germany": "欧盟配额与包装",
     "/tender": "寄送您的规格书",
     "/packaged-products/sales-kit": "照片、文案与单页",
+    "/guides/safe-payment": "安全支付首笔订单",
+    "/solutions/taste-finder": "找到适合的油",
   },
 };

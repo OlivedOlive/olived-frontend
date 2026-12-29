@@ -95,6 +95,30 @@ export type Artwork = {
   layout?: { unit?: import("./layout").Layout };
   /** Set when the label was designed elsewhere and uploaded; the layout then holds its picture. */
   ready?: ReadyLabel;
+  /** The shipping carton (see carton.ts). */
+  carton?: Carton;
+};
+
+export type CartonSign = "up" | "fragile" | "dry" | "heat" | "stack" | "recycle";
+/** The shipping carton of a design: how the bottles stand in it and what is printed on it. */
+export type Carton = {
+  cols: number;
+  rows: number;
+  /** Outside size in millimetres; without it, worked out from the bottles. */
+  size?: { length: number; width: number; height: number };
+  board: "kraft" | "white" | "brand";
+  ink: string;
+  logo?: string;
+  title: string;
+  subtitle: string;
+  note: string;
+  gtin: string;
+  lot: string;
+  bestBefore: string;
+  netKg?: number;
+  grossKg?: number;
+  signs: CartonSign[];
+  stack?: number;
 };
 
 /** A check message as an id and its values, so the Studio can show it in the reader's language. */

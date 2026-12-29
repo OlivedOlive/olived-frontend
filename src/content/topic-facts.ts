@@ -113,6 +113,15 @@ export const FRAUD_SOURCES = [
   { name: "European Court of Auditors · Special report 01/2026 (PDF)", url: "https://www.eca.europa.eu/ECAPublications/SR-2026-01/SR-2026-01_EN.pdf" },
 ] as const;
 
+/** How exporters and importers pay each other, and how to check bank details. */
+export const PAYMENT_SOURCES = [
+  { name: "International Trade Administration (US) · Methods of payment", url: "https://www.trade.gov/methods-payment" },
+  { name: "International Trade Administration (US) · Letter of credit", url: "https://www.trade.gov/letter-credit" },
+] as const;
+export const INVOICE_FRAUD_SOURCES = [
+  { name: "National Crime Agency (UK) · Invoice fraud (PDF)", url: "https://www.nationalcrimeagency.gov.uk/who-we-are/publications/787-invoice-fraud-infosheet/file" },
+] as const;
+
 export const STORAGE_SOURCES = [
   { name: "Heliyon 2018 · Tin and glass at 6 °C and 26 °C, 125 days", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6218649/" },
   { name: "Foods 2021 · Light and temperature, 12 months", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8466157/" },

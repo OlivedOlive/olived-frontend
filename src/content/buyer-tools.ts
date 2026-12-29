@@ -41,19 +41,19 @@ export const BULK_UNITS = {
 export const FLEXITANK = { min: 16000, max: 24000, step: 500, standard: 22000 } as const;
 
 /** Retail packs from the catalogue, with the usual units per carton and an estimated empty weight per unit (kg). */
-const TARE: Record<string, Record<number, number>> = {
+export const TARE: Record<string, Record<number, number>> = {
   glass: { 250: 0.25, 500: 0.4, 750: 0.5, 1000: 0.6 },
   pet: { 1000: 0.05, 3000: 0.12, 5000: 0.18 },
   tin: { 1000: 0.12, 3000: 0.3, 5000: 0.45 },
 };
-const PER_CARTON = (ml: number) => (ml <= 250 ? 24 : ml < 1000 ? 12 : ml === 1000 ? 6 : 2);
+export const PER_CARTON = (ml: number) => (ml <= 250 ? 24 : ml < 1000 ? 12 : ml === 1000 ? 6 : 2);
 
 /**
  * Outside size of one bottle or tin in metres: width, depth and height to the top of the cap.
  * Typical sizes for each format (glass: the square Marasca bottle), to plan with: estimates, to be
  * checked by OLIVED management against the supplier sheets.
  */
-const UNIT_SIZE: Record<string, Record<number, { width: number; depth: number; height: number }>> = {
+export const UNIT_SIZE: Record<string, Record<number, { width: number; depth: number; height: number }>> = {
   glass: {
     250: { width: 0.056, depth: 0.056, height: 0.21 },
     500: { width: 0.066, depth: 0.066, height: 0.275 },
@@ -72,16 +72,16 @@ const UNIT_SIZE: Record<string, Record<number, { width: number; depth: number; h
   },
 };
 /** How the units stand in a carton: columns along the carton length, rows across it. */
-const CARTON_GRID: Record<number, { cols: number; rows: number }> = {
+export const CARTON_GRID: Record<number, { cols: number; rows: number }> = {
   24: { cols: 6, rows: 4 },
   12: { cols: 4, rows: 3 },
   6: { cols: 3, rows: 2 },
   2: { cols: 2, rows: 1 },
 };
 /** Carton walls (both sides together), the dividers between glass bottles and the room above the caps, in metres. */
-const CARTON_WALLS = 0.01;
-const CARTON_DIVIDER = 0.004;
-const CARTON_HEADROOM = { glass: 0.015, other: 0.01 };
+export const CARTON_WALLS = 0.01;
+export const CARTON_DIVIDER = 0.004;
+export const CARTON_HEADROOM = { glass: 0.015, other: 0.01 };
 const mm = (v: number) => Math.ceil(v * 1000) / 1000;
 
 export type Size = { length: number; width: number; height: number };

@@ -145,6 +145,7 @@ export const routes: Route[] = [
   page("/solutions/shop-price", "/solutions", "shopPrice"),
   page("/solutions/supply-planner", "/solutions", "supplyPlanner"),
   topic("/solutions/reserve-your-oil", "/solutions", "reserve"),
+  topic("/solutions/taste-finder", "/solutions", "taste"),
 
   page("/guides", "/", "guides"),
   page("/glossary", "/guides", "glossary"),
@@ -152,6 +153,7 @@ export const routes: Route[] = [
   page("/tunisian-olive-oil", "/guides", "tunisianOliveOil"),
   topic("/tunisian-olive-oil/data", "/guides", "data"),
   topic("/guides/avoid-fake-olive-oil", "/guides", "fake"),
+  topic("/guides/safe-payment", "/guides", "payment"),
   ...guides.map((g): Route => ({ path: `/guides/${g.slug}`, parent: "/guides", name: { kind: "guide", key: g.key }, listed: true })),
 
   nav("/maison", "maison"),

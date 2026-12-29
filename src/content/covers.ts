@@ -131,6 +131,8 @@ const covers: Record<string, StaticImageData> = {
   "/quality/carbon-footprint": groveTerraces,
   "/guides/avoid-fake-olive-oil": tastingGlasses,
   "/solutions/reserve-your-oil": tanksHall,
+  "/guides/safe-payment": packedPallets,
+  "/solutions/taste-finder": tastingGlasses,
   "/global-export/import-to-china": containerShip,
   "/global-export/import-to-brazil": bulkVessel,
   "/global-export/import-to-uk": exportPort,

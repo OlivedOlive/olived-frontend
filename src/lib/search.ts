@@ -66,6 +66,8 @@ const TOOL_KEYWORDS: Record<string, string> = {
   "/quality/storage-and-shelf-life": "storage shelf life best before keep fresh light heat temperature rancid oxidation expiry",
   "/quality/carbon-footprint": "carbon footprint co2 co2e climate sustainability emissions scope 3 lca",
   "/guides/avoid-fake-olive-oil": "fake fraud adulterated scam authentic genuine supplier check trust",
+  "/guides/safe-payment": "payment pay bank transfer swift iban letter of credit lc l/c documentary collection deposit advance terms invoice fraud scam safe secure first order",
+  "/solutions/taste-finder": "taste flavour flavor mild soft strong fruity bitter spicy cooking frying salad finishing quiz which oil choose sample chemlali chetoui",
   "/solutions/reserve-your-oil": "reserve booking harvest contract forward season 2026/27 volume annual",
   "/global-export/import-to-china": "china chinese 中国 中國 zero tariff gacc 280 gb 7718 import duty 15092000",
   "/global-export/import-to-brazil": "brazil brasil mapa anvisa ncm 1509.20.00 import duty mercosur",

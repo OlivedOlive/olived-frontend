@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -38,6 +39,19 @@ async function skipTour(page: Page) {
   await expect(tour).toBeVisible();
   await page.getByRole("button", { name: "Skip the tour" }).click();
   await expect(tour).toBeHidden();
+}
+
+/**
+ * After a window led to another design, that page answers to real clicks. The page before stays in memory,
+ * hidden: a window left open on it would block everything here.
+ */
+async function answersToClicks(page: Page) {
+  await expect(page.locator("dialog:modal")).toHaveCount(0);
+  await page.getByRole("button", { name: "Share" }).filter({ visible: true }).click();
+  await expect(page.locator("dialog:modal")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog:modal")).toHaveCount(0);
+  await page.getByRole("link", { name: "Carton", exact: true }).filter({ visible: true }).click({ trial: true });
 }
 
 test("a client signs up, designs a label and asks the team about it", async ({ page }, info) => {
@@ -86,6 +100,123 @@ test("a design is made for another bottle size", async ({ page }, info) => {
   await dialog.getByRole("button", { name: "Make the new draft" }).click();
   await expect(page).not.toHaveURL(firstUrl);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("1000 mL");
+  await answersToClicks(page);
+});
+
+test("one design becomes drafts for other countries, each with its own wording", async ({ page }, info) => {
+  await signUp(page, `markets-${info.project.name}`);
+  await newDesign(page);
+  await skipTour(page);
+  // The client's own arrangement of the label, with a line of their own words.
+  const saved = await page.evaluate(async () => {
+    const path = `/api/studio/designs/${location.pathname.split("/").pop()}`;
+    const { design } = await (await fetch(path)).json();
+    const { content } = design.versions[0];
+    const elements = [
+      { id: "a", type: "field", field: "productName", x: 50, y: 30, w: 28, h: 14 },
+      { id: "b", type: "text", text: "Unser Lieblingsöl", x: 50, y: 60, w: 28, h: 6 },
+    ];
+    const res = await fetch(`${path}/versions`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: { ...content, artwork: { font: "sans", panels: {}, ...content.artwork, layout: { unit: { elements } } } } }) });
+    return res.status;
+  });
+  expect(saved).toBe(201);
+  await page.getByRole("button", { name: "Other countries" }).click();
+  const dialog = page.locator("dialog.wk-dialog");
+  const make = dialog.getByRole("button", { name: /^Make/ });
+  await expect(make).toBeDisabled();
+  await dialog.getByRole("searchbox").fill("japan");
+  await dialog.locator("label", { hasText: "Japan" }).click();
+  await dialog.getByRole("searchbox").fill("");
+  await dialog.locator("label", { hasText: "France" }).click();
+  await dialog.getByRole("button", { name: "Make 2 drafts" }).click();
+  await expect(dialog.locator(".wk-made li")).toHaveCount(2, { timeout: 30_000 });
+  await expect(dialog.locator(".wk-made li").first()).toContainText("1 free text on the label needs a translation.");
+  await dialog.locator(".wk-made li", { hasText: "France" }).getByRole("link", { name: "Open" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("France");
+  await answersToClicks(page);
+  // The new draft has the French wording, all of it placed on the client's own layout.
+  const content = await page.evaluate(async () => {
+    const res = await fetch(`/api/studio/designs/${location.pathname.split("/").pop()}`);
+    return ((await res.json()) as { design: { versions: { content: { fields: Record<string, string>; artwork?: { layout?: { unit?: { elements: { field?: string; text?: string }[] } } } } }[] } }).design.versions[0]!.content;
+  });
+  expect(content.fields.productName).toMatch(/huile d.olive vierge extra/i);
+  expect(JSON.stringify(content.fields)).not.toMatch(/Natives Olivenöl/i);
+  const elements = content.artwork!.layout!.unit!.elements;
+  expect(elements.map((e) => e.field)).toEqual(expect.arrayContaining(["productName", "ingredients", "storage", "importer", "netQuantity"]));
+  expect(elements.map((e) => e.text)).toContain("Unser Lieblingsöl");
+});
+
+test("the shipping carton is designed in 3D, saved, and downloaded for the carton maker", async ({ page }, info) => {
+  await signUp(page, `carton-${info.project.name}`);
+  await newDesign(page);
+  await skipTour(page);
+  await page.getByRole("link", { name: "Carton", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/carton$/);
+  await expect(page.locator(".wk-carton-stage canvas")).toBeVisible({ timeout: 30_000 });
+  const code = page.getByLabel("Carton barcode (14 digits)");
+  await code.fill("16191234567895");
+  await expect(page.locator("main")).toContainText("The last digit should be 4");
+  await code.fill("16191234567894");
+  await expect(page.locator("main")).toContainText("The number is correct");
+  await expect(page.locator("main")).toContainText("Saved ✓");
+  await page.reload();
+  await expect(code).toHaveValue("16191234567894");
+  const [pdf] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PDF for the carton maker" }).click()]);
+  expect(pdf.suggestedFilename()).toMatch(/\.pdf$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test("photos for a shop: the picture has the chosen size, and downloads", async ({ page }, info) => {
+  await signUp(page, `photos-${info.project.name}`);
+  await newDesign(page);
+  await skipTour(page);
+  await page.getByRole("link", { name: "Photos", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/photos$/);
+  const ready = page.locator('.wk-photo-stage[aria-busy="false"]');
+  await expect(ready).toBeVisible({ timeout: 40_000 });
+  await page.getByRole("button", { name: "Kitchen" }).click();
+  await page.locator(".wk-shapes button", { hasText: "Story" }).click();
+  await page.waitForTimeout(300);
+  await expect(ready).toBeVisible({ timeout: 40_000 });
+  const [jpg] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download JPG" }).click()]);
+  const bytes = await readFile(await jpg.path());
+  // Read the size from the JPEG itself: 1080 × 1920 is what a story needs.
+  let at = 2;
+  while (bytes[at] === 0xff && ![0xc0, 0xc1, 0xc2].includes(bytes[at + 1]!)) at += 2 + bytes.readUInt16BE(at + 2);
+  expect([bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)]).toEqual([1080, 1920]);
+});
+
+test("on your table: a computer shows a code, and the link behind it makes the bottle for an iPhone", async ({ page, browser }, info) => {
+  test.skip(info.project.name !== "desktop", "The code is for a computer; a phone opens the camera itself.");
+  await signUp(page, `table-${info.project.name}`);
+  await newDesign(page);
+  await skipTour(page);
+  await page.getByRole("button", { name: "On your table" }).click();
+  const [made] = await Promise.all([
+    page.waitForResponse((res) => /\/share/.test(res.url()) && res.request().method() === "POST"),
+    page.getByRole("button", { name: "Make the code" }).click(),
+  ]);
+  await expect(page.locator(".wk-qr svg")).toBeVisible();
+  const token = /[\w-]{32,}/.exec(JSON.stringify(((await made.json()) as { share?: { token?: string } }).share?.token ?? ""))?.[0];
+  expect(token).toBeTruthy();
+
+  // A browser that says it can show 3D files in the camera, as Safari on an iPhone does.
+  const guest = await (await browser.newContext()).newPage();
+  await guest.addInitScript(() => {
+    const ask = DOMTokenList.prototype.supports;
+    DOMTokenList.prototype.supports = function (name: string) { return name === "ar" || ask.call(this, name); };
+  });
+  await guest.goto(`/studio/share/${token}`);
+  await guest.getByRole("button", { name: "See it on my table" }).click();
+  const link = guest.locator('a[rel="ar"]');
+  await expect(link).toBeVisible({ timeout: 40_000 });
+  await expect(guest.locator(".wk-table")).toContainText(/\d cm high/);
+  const file = await guest.evaluate(async (href) => { const bytes = new Uint8Array(await (await fetch(href)).arrayBuffer()); return { start: String.fromCharCode(...bytes.slice(0, 2)), size: bytes.length }; }, (await link.getAttribute("href"))!);
+  expect(file.start).toBe("PK");
+  // Light enough for a phone.
+  expect(file.size).toBeGreaterThan(50_000);
+  expect(file.size).toBeLessThan(15_000_000);
 });
 
 test("the confirm box replaces the browser's when deleting a design", async ({ page }, info) => {

@@ -4,7 +4,7 @@ import type { StaticImageData } from "next/image";
 import harvestFilm from "@/assets/images/home-film.webp";
 import containerShip from "@/assets/images/site/container-ship.webp";
 import groveRows from "@/assets/images/company/grove-rows.webp";
-import groveRowsTunisia from "@/assets/images/story/grove-rows-tunisia.webp";
+import harvestLadders from "@/assets/images/story/harvest-ladders.webp";
 import harvestArchive from "@/assets/images/site/harvest-archive.webp";
 import millDecanter from "@/assets/images/company/mill-decanter.webp";
 import millKneadingLine from "@/assets/images/company/mill-kneading-line.webp";
@@ -76,7 +76,7 @@ export default async function CompanyPage() {
     { value: String(figures.generations), ...c.story.items.generations },
   ];
   const land: { title: string; value: string; label: string; text: string; photos: StaticImageData[]; filmed?: boolean; varieties?: string[] }[] = [
-    { title: g.grovesTitle, value: String(varieties.length), ...c.groves.items.groves, photos: [groveRowsTunisia, olivePicking, olivesHandCrate], varieties },
+    { title: g.grovesTitle, value: String(varieties.length), ...c.groves.items.groves, photos: [harvestLadders, olivePicking, olivesHandCrate], varieties },
     { title: g.millTitle, value: `${figures.maxMillingCelsius} °C`, ...c.groves.items.mill, photos: [millKneadingLine, millDecanter, oilSeparator] },
     { title: g.storageTitle, ...c.groves.items.storage, photos: [tanksSteel, tanksPolished], filmed: true },
   ];
