@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { DateField } from "@/components/DateField";
 import { CopyButton } from "@/components/CopyButton";
 import { ArrowRight } from "@/components/icons";
 import type { SiteCopy } from "@/content/copy";
@@ -26,6 +27,7 @@ import {
 import { clearDraft, useFormDraft, writeDraft, type FormValues } from "@/lib/form-draft";
 import { useSubmitType } from "@/lib/use-ready";
 
+import { bulkProduct, GRADES, labelProduct } from "./order-kinds";
 import { lineAnswer, lineShown, missingIn, OrderLines, orderTotal, packLine, unpackLine, type OrderChoices } from "./OrderLines";
 
 type FormText = Dictionary["form"];
@@ -33,10 +35,10 @@ type QuoteText = SiteCopy["quote"];
 type Choice = { value: string; label: string };
 
 // Values go to the sales team in English, whatever language the buyer uses; only labels are translated.
-const CATEGORIES = ["Conventional", "Organic", "No preference"] as const;
 const FORMATS = ["Carton Totes", "Food-Grade Drums", "IBC 1000L", "Flexitank", "Road Tanker", "Bulk Shipment", "Not sure yet"] as const;
 const INCOTERMS = ["EXW", "FCA", "FOB", "CFR", "CIF", "DAP"];
 const UNITS = ["MT", "Litres", "Containers"] as const;
+const ORDER_UNITS = ["pieces", "cases", "pallets"] as const;
 const BUSINESS_TYPES = ["Retailer", "Importer", "Wholesaler", "Foodservice", "Online", "Other"] as const;
 const MATERIALS = [
   ["Glass", "glass"],
@@ -51,6 +53,15 @@ const ARTWORK = [
   ["I want a quotation before preparing artwork", "quote"],
 ] as const;
 const HAVE_ARTWORK = ARTWORK[0][0];
+/** The answers of the lists below, with their words in copy.quote.ask. */
+const RHYTHMS = [["One order", "once"], ["Several deliveries a year", "regular"], ["Annual contract", "contract"]] as const;
+const USES = [["Bottling", "bottling"], ["Resale in bulk", "resale"], ["Food production", "food"], ["Foodservice", "foodservice"], ["Cosmetics", "cosmetics"]] as const;
+const PURPOSES = [["Tasting", "tasting"], ["Laboratory analysis", "analysis"], ["To show a customer", "customer"], ["To check the packaging", "packaging"]] as const;
+const SUBJECTS = [["Prices and quotation", "prices"], ["Documents and certificates", "documents"], ["An order in progress", "order"], ["A visit or a meeting", "visit"]] as const;
+/** Where the lines of each kind of request are kept while the buyer writes: one kind never fills another. */
+const LINES = { bulk: "bulkOrder", packaged: "order", privateLabel: "labelOrder", sample: "sampleOrder" } as const;
+type LineKind = keyof typeof LINES;
+const hasLines = (type: Interest | null): type is LineKind => type !== null && type in LINES;
 const TYPES: Interest[] = ["bulk", "packaged", "distributor", "privateLabel", "sample", "general"];
 
 type FieldDef = {
@@ -61,10 +72,9 @@ type FieldDef = {
   placeholder?: string;
   max?: number;
 } & (
-  | { kind: "text"; numeric?: boolean; input?: "email" | "tel" | "url"; autoComplete?: string }
+  | { kind: "text"; input?: "email" | "tel" | "url"; autoComplete?: string }
   | { kind: "month" | "textarea" | "file" }
-  | { kind: "select" | "checks"; choices: Choice[]; empty?: string }
-  | { kind: "quantity"; choices: Choice[] }
+  | { kind: "select" | "checks"; choices: Choice[] }
   | { kind: "order" }
 );
 
@@ -130,8 +140,6 @@ export function QuoteForm({
     artwork: ARTWORK.find(([, key]) => key === linked.get("artwork"))?.[0],
     destination: linked.get("destination")?.slice(0, 120),
     products: product ? [product] : undefined,
-    order: [packLine({ product: products.find((c) => c.value === product)?.value ?? "", format: orzetaFormat, size: sizes[orzetaFormat]?.find((s) => s === linked.get("size")) ?? "", quantity: "", unit: "" })],
-    unit: "MT",
     subject: topic,
     message: topic && type !== "general" ? `${topic}\n\n` : undefined,
   };
@@ -187,49 +195,54 @@ export function QuoteForm({
   const notSure: Choice = { value: "Not sure yet", label: opt("Not sure yet") };
   const materials: Choice[] = MATERIALS.map(([value, key]) => ({ value, label: q[key] }));
 
-  const oilCategory: FieldDef = {
-    kind: "select",
-    name: "organicPreference",
-    label: t.organicPreference,
-    // The bulk page is all extra virgin: its buttons say only the category.
-    choices: CATEGORIES.map((v) => ({ value: v, label: only ? opt(v) : `${opt("Extra Virgin Olive Oil")} · ${opt(v)}` })),
-  };
+  const said = <T extends string>(list: readonly (readonly [string, T])[], words: Record<T, string>): Choice[] => list.map(([value, key]) => ({ value, label: words[key] }));
+  const ask = q.ask;
+  const other: Choice = { value: "Other", label: q.businessTypes.Other };
+  // The bulk page is all extra virgin: its buttons say only the category.
+  const oils = (name: (grade: string) => string): Choice[] => GRADES.map((v) => ({ value: name(v), label: only ? opt(v) : `${opt("Extra Virgin Olive Oil")} · ${opt(v)}` }));
+  const rhythm: FieldDef = { kind: "select", name: "rhythm", label: ask.rhythm, choices: said(RHYTHMS, ask.rhythms) };
+  const businessType: FieldDef = { kind: "select", name: "businessType", label: q.businessType, choices: BUSINESS_TYPES.map((v) => ({ value: v, label: q.businessTypes[v] })) };
+  const lines: FieldDef = { kind: "order", name: "order", label: q.order.title, full: true };
   const destination: FieldDef = { kind: "text", name: "destination", label: t.destinationCountry, placeholder: t.countryPlaceholder, max: 120 };
   const requiredBy: FieldDef = { kind: "month", name: "requiredBy", label: q.requiredBy };
   const additional: FieldDef = { kind: "textarea", name: "message", label: t.additional, placeholder: t.messagePlaceholder, full: true, max: 4000 };
 
   const questions: Record<Interest, FieldDef[]> = {
     bulk: [
-      oilCategory,
-      { kind: "quantity", name: "quantity", label: q.quantity, placeholder: q.quantityPlaceholder, max: 30, choices: UNITS.map((u) => ({ value: u, label: q.unitNames[u] })) },
-      { kind: "select", name: "format", label: t.preferredFormat, empty: t.selectFormat, choices: plain(FORMATS) },
+      lines,
+      { kind: "select", name: "use", label: ask.use, choices: [...said(USES, ask.uses), other] },
+      rhythm,
       destination,
       { kind: "text", name: "port", label: q.destinationPort, placeholder: q.portPlaceholder, max: 80 },
       { kind: "select", name: "incoterm", label: q.deliveryTerms, choices: [...plain(INCOTERMS), notSure] },
       requiredBy,
-      { kind: "text", name: "targetSpec", label: t.targetSpec, placeholder: t.targetSpecPlaceholder, max: 300 },
+      { kind: "text", name: "targetSpec", label: t.targetSpec, placeholder: t.targetSpecPlaceholder, full: true, max: 300 },
       additional,
     ],
     packaged: [
-      { kind: "order", name: "order", label: q.order.title, full: true },
+      lines,
       destination,
-      { kind: "select", name: "businessType", label: q.businessType, choices: BUSINESS_TYPES.map((v) => ({ value: v, label: q.businessTypes[v] })) },
+      businessType,
+      rhythm,
+      requiredBy,
       additional,
     ],
     distributor: [
       { kind: "text", name: "territory", label: q.territory, placeholder: q.territoryPlaceholder, max: 200 },
+      businessType,
       { kind: "text", name: "channels", label: q.channels, placeholder: q.channelsPlaceholder, max: 200 },
+      { kind: "text", name: "outlets", label: ask.outlets, placeholder: ask.outletsPlaceholder, max: 120 },
       { kind: "text", name: "experience", label: q.experience, placeholder: q.experiencePlaceholder, max: DETAIL_MAX },
       { kind: "text", name: "annualVolume", label: q.annualVolume, placeholder: q.annualPlaceholder, max: 80 },
       { kind: "checks", name: "products", label: q.products, choices: products, full: true },
+      { kind: "checks", name: "formats", label: t.preferredFormat, choices: materials, full: true },
       { kind: "text", name: "companySite", label: q.companySite, input: "url", autoComplete: "url", full: true, max: 200 },
       additional,
     ],
     privateLabel: [
-      oilCategory,
-      { kind: "select", name: "material", label: q.bottleMaterial, choices: [...materials, notSure] },
-      { kind: "text", name: "capacity", label: q.capacity, placeholder: q.capacityPlaceholder, max: 40 },
-      { kind: "text", name: "units", label: q.units, placeholder: q.unitsPlaceholder, numeric: true, max: 30 },
+      lines,
+      { kind: "text", name: "brand", label: ask.brand, placeholder: ask.brandPlaceholder, max: 80 },
+      rhythm,
       destination,
       requiredBy,
       { kind: "select", name: "artwork", label: q.artwork, full: true, choices: ARTWORK.map(([value, key]) => ({ value, label: q.artworkOptions[key] })) },
@@ -237,13 +250,16 @@ export function QuoteForm({
       additional,
     ],
     sample: [
-      { kind: "checks", name: "products", label: b.sampleProducts, choices: samples, full: true },
-      { kind: "text", name: "purpose", label: q.purpose, placeholder: q.purposePlaceholder, full: true, max: DETAIL_MAX },
+      lines,
+      { kind: "select", name: "purpose", label: q.purpose, choices: [...said(PURPOSES, ask.purposes), other] },
       destination,
-      { kind: "text", name: "futureVolume", label: q.futureVolume, placeholder: q.annualPlaceholder, max: 80 },
+      { kind: "text", name: "address", label: ask.address, placeholder: ask.addressPlaceholder, autoComplete: "street-address", full: true, max: 200 },
+      { kind: "text", name: "futureVolume", label: q.futureVolume, placeholder: q.annualPlaceholder, full: true, max: 80 },
       additional,
     ],
     general: [
+      // A link that names its subject has said it already.
+      ...(topic ? [] : [{ kind: "select", name: "about", label: ask.about, full: true, choices: [...said(SUBJECTS, ask.subjects), other] } satisfies FieldDef]),
       { kind: "text", name: "subject", label: q.subject, full: true, max: 200 },
       // A link that asks for a document has written the subject already: nothing more is needed.
       { ...additional, label: t.message, required: !topic },
@@ -265,26 +281,77 @@ export function QuoteForm({
     general: b.generalText,
   };
 
-  const orderChoices: OrderChoices = { products, formats: materials, sizes, notSure };
-  const order = readList("order").map(unpackLine);
+  // ----- The lines of the request: what each kind is chosen from, and what the address and the page's links say already -----
+  const oilText = { product: t.organicPreference, error: ask.error };
+  const lineChoices: Record<LineKind, OrderChoices> = {
+    bulk: {
+      products: oils(bulkProduct),
+      formats: plain(FORMATS.filter((f) => f !== notSure.value)),
+      notSure,
+      units: UNITS.map((u) => ({ value: u, label: q.unitNames[u] })),
+      decimals: true,
+      text: { ...q.order, ...oilText, hint: ask.bulkHint, format: t.preferredFormat, quantity: q.quantity, example: "25" },
+    },
+    packaged: {
+      products,
+      formats: materials,
+      sizes,
+      notSure,
+      units: ORDER_UNITS.map((u) => ({ value: u, label: q.order.units[u] })),
+      text: { ...q.order, quantity: q.quantity, example: "600" },
+    },
+    privateLabel: {
+      products: oils(labelProduct),
+      formats: materials,
+      sizes,
+      notSure,
+      units: [{ value: "bottles", label: ask.bottles }],
+      text: { ...q.order, ...oilText, hint: ask.labelHint, format: q.bottleMaterial, size: q.capacity, quantity: q.units, example: "10000" },
+    },
+    sample: {
+      products: samples,
+      formats: materials,
+      sizes,
+      notSure,
+      units: [{ value: "samples", label: ask.samples }],
+      bare: samples.map((s) => s.value).filter((v) => !products.some((p) => p.value === v)),
+      fresh: true,
+      text: { ...q.order, title: b.sampleProducts, hint: ask.sampleHint, error: ask.error, quantity: ask.sampleCount, example: "1" },
+    },
+  };
+  const choices = hasLines(type) ? lineChoices[type] : null;
+  const firstLine = (kind: LineKind) => {
+    const from = lineChoices[kind];
+    const grade = read("organicPreference");
+    const name = kind === "bulk" ? bulkProduct(grade) : kind === "privateLabel" ? labelProduct(grade) : (product ?? "");
+    const format = kind === "bulk" ? read("format") : orzetaFormat;
+    const known = from.products.some((c) => c.value === name) ? name : "";
+    const pack = !from.bare?.includes(known) && [...from.formats, notSure].some((c) => c.value === format) ? format : "";
+    return packLine({
+      product: known,
+      format: pack,
+      size: from.sizes?.[pack]?.find((s) => s === linked.get("size")) ?? "",
+      quantity: kind === "bulk" ? read("quantity") : "",
+      unit: kind === "bulk" ? read("unit") : "",
+    });
+  };
+  const order = hasLines(type) ? ((values[LINES[type]] as string[] | undefined) ?? [firstLine(type)]).map(unpackLine) : [];
   const wholeNumber = (n: number) => new Intl.NumberFormat(language).format(n);
 
   /** An answer as the sales team reads it: only what the category asks, so nothing hidden is sent. */
   const answer = (f: FieldDef): string => {
     if (f.kind === "checks") return f.choices.filter((c) => readList(f.name).includes(c.value)).map((c) => c.value).join(", ");
     if (f.kind === "file") return file?.name ?? "";
-    if (f.kind === "order") return order.map(lineAnswer).join("; ");
+    if (f.kind === "order") return choices ? order.map((l) => lineAnswer(l, choices)).join("; ") : "";
     const value = read(f.name).trim();
-    if (f.kind === "quantity") return value && `${value} ${read("unit")}`;
     if (f.kind === "select" && !f.choices.some((c) => c.value === value)) return "";
     return value;
   };
   /** The same answer as the buyer reads it in the summary. */
   const shown = (f: FieldDef): string => {
     if (f.kind === "checks") return f.choices.filter((c) => readList(f.name).includes(c.value)).map((c) => c.label).join(", ");
-    if (f.kind === "order") return order.map((l, i) => `${i + 1}. ${lineShown(l, orderChoices, q.order, wholeNumber, language === "ar")}`).join("\n");
+    if (f.kind === "order") return choices ? order.map((l, i) => `${i + 1}. ${lineShown(l, choices, wholeNumber, language === "ar")}`).join("\n") : "";
     if (f.kind === "select") return f.choices.find((c) => c.value === read(f.name))?.label ?? "";
-    if (f.kind === "quantity") return answer(f) && `${read(f.name).trim()} · ${f.choices.find((c) => c.value === read("unit"))?.label}`;
     if (f.kind === "month" && /^\d{4}-\d{2}$/.test(read(f.name))) {
       const [year, month] = read(f.name).split("-").map(Number) as [number, number];
       return new Intl.DateTimeFormat(document.documentElement.lang in localeLabel ? document.documentElement.lang : "en", { month: "long", year: "numeric" }).format(new Date(year, month - 1));
@@ -295,6 +362,7 @@ export function QuoteForm({
   function buildPayload(interest: Interest, website: string): EnquiryPayload {
     const a = Object.fromEntries(questions[interest].map((f) => [f.name, answer(f)])) as Record<string, string | undefined>;
     const keep = (...keys: DetailKey[]) => Object.fromEntries(keys.filter((k) => a[k]).map((k) => [k, a[k]!]));
+    const volume = choices ? orderTotal(order, choices) : "";
     const payload: EnquiryPayload = {
       source,
       interests: [interest],
@@ -312,30 +380,20 @@ export function QuoteForm({
       case "bulk":
         return {
           ...payload,
-          oilCategory: "Extra Virgin Olive Oil",
-          organicPreference: a.organicPreference,
-          volume: a.quantity,
-          format: a.format,
+          volume,
           targetSpec: a.targetSpec,
-          details: keep("destination", "port", "incoterm", "requiredBy"),
+          details: keep("order", "use", "rhythm", "destination", "port", "incoterm", "requiredBy"),
         };
       case "packaged":
-        return { ...payload, volume: orderTotal(order), details: keep("order", "destination", "businessType") };
+        return { ...payload, volume, details: keep("order", "destination", "businessType", "rhythm", "requiredBy") };
       case "distributor":
-        return { ...payload, volume: a.annualVolume, details: keep("territory", "channels", "experience", "products", "companySite") };
+        return { ...payload, volume: a.annualVolume, details: keep("territory", "businessType", "channels", "outlets", "experience", "products", "formats", "companySite") };
       case "privateLabel":
-        return {
-          ...payload,
-          oilCategory: "Extra Virgin Olive Oil",
-          organicPreference: a.organicPreference,
-          format: a.material,
-          volume: a.units ? `${a.units} bottles` : "",
-          details: keep("capacity", "destination", "artwork", "requiredBy"),
-        };
+        return { ...payload, volume, details: keep("order", "brand", "rhythm", "destination", "artwork", "requiredBy") };
       case "sample":
-        return { ...payload, details: keep("products", "purpose", "destination", "futureVolume") };
+        return { ...payload, volume, details: keep("order", "purpose", "destination", "address", "futureVolume") };
       case "general":
-        return { ...payload, message: a.message || (topic && a.subject === topic ? topic : ""), details: keep("subject") };
+        return { ...payload, message: a.message || (topic && a.subject === topic ? topic : ""), details: keep("about", "subject") };
     }
   }
 
@@ -349,7 +407,7 @@ export function QuoteForm({
       setStatus({ kind: "edit" });
     });
     const first = Object.keys(found)[0];
-    const name = first === "interests" ? "buyerType" : first === "artwork" ? "artworkFile" : first === "volume" ? "quantity" : first;
+    const name = first === "interests" ? "buyerType" : first === "artwork" ? "artworkFile" : first;
     // Of the order, the first choice still missing.
     formRef.current?.querySelector<HTMLElement>(first === "order" ? ".order [aria-invalid]" : `[name="${name}"]`)?.focus();
   }
@@ -357,7 +415,7 @@ export function QuoteForm({
   function review(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const found: FieldErrors = {
-      ...(type === "packaged" && order.some((l) => missingIn(l).length > 0) && { order: q.order.error }),
+      ...(choices && order.some((l) => missingIn(l, choices).length > 0) && { order: choices.text.error }),
       ...(type ? validateEnquiry(buildPayload(type, ""), t.errors) : { interests: t.errors.interests }),
     };
     setFailure("");
@@ -404,7 +462,7 @@ export function QuoteForm({
     const translated: FieldErrors = {};
     for (const key of Object.keys(result.fields) as (keyof FieldErrors)[]) {
       const name = key === "artworkToken" ? "artwork" : key;
-      if (name === "order") translated.order = q.order.error;
+      if (name === "order") translated.order = choices?.text.error;
       else if (name in t.errors) translated[name] = t.errors[name as keyof FormText["errors"]];
     }
     // The file is no longer held for this enquiry: it is sent again with the next try.
@@ -445,7 +503,7 @@ export function QuoteForm({
   }
 
   // ----- One question -----
-  const errorKey = (f: FieldDef): keyof FieldErrors => (f.name === "artworkFile" ? "artwork" : f.name === "quantity" ? "volume" : (f.name as keyof FieldErrors));
+  const errorKey = (f: FieldDef): keyof FieldErrors => (f.name === "artworkFile" ? "artwork" : (f.name as keyof FieldErrors));
   const errorText = (key: keyof FieldErrors) =>
     errors[key] ? (
       <p id={id(`${key}-error`)} className="mt-1.5 text-small text-[#f0a493]">
@@ -466,14 +524,17 @@ export function QuoteForm({
     const onChange = (e: { target: { value: string } }) => write(f.name, e.target.value);
 
     if (f.kind === "order") {
+      if (!hasLines(type) || !choices) return null;
       return (
         <OrderLines
-          key={f.name}
+          key={type}
           lines={order}
-          onChange={(lines) => write("order", lines.map(packLine))}
-          choices={orderChoices}
+          onChange={(next) => {
+            writeDraft({ [LINES[type]]: next.map(packLine) });
+            if (errors.order) setErrors((e) => ({ ...e, order: undefined }));
+          }}
+          choices={choices}
           t={q.order}
-          quantityLabel={q.quantity}
           unitLabel={q.unit}
           empty={t.selectOption}
           number={wholeNumber}
@@ -540,7 +601,7 @@ export function QuoteForm({
       <Group key={f.name} label={f.label} htmlFor={id(f.name)} required={f.required} full={f.full}>
         {f.kind === "select" ? (
           <select {...common} value={read(f.name)} onChange={onChange}>
-            <option value="">{f.empty ?? t.selectOption}</option>
+            <option value="">{t.selectOption}</option>
             {f.choices.map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
@@ -549,24 +610,13 @@ export function QuoteForm({
           </select>
         ) : f.kind === "textarea" ? (
           <textarea {...common} value={read(f.name)} maxLength={f.max} placeholder={f.placeholder} onChange={onChange} />
-        ) : f.kind === "quantity" ? (
-          <div className="quote-quantity">
-            <input {...common} type="text" inputMode="decimal" value={read(f.name)} maxLength={f.max} placeholder={f.placeholder} onChange={onChange} />
-            <select name="unit" aria-label={q.unit} className="form-control" value={read("unit")} onChange={(e) => write("unit", e.target.value)}>
-              {f.choices.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
         ) : f.kind === "month" ? (
-          <input {...common} type="month" value={read(f.name)} onChange={onChange} />
+          <DateField kind="month" id={common.id} name={f.name} className="form-control" value={read(f.name)} onChange={(v) => write(f.name, v)} locale={language ?? "en"} min="today" />
         ) : f.kind === "text" ? (
           <input
             {...common}
             type={f.input === "url" ? "text" : (f.input ?? "text")}
-            inputMode={f.numeric ? "numeric" : f.input}
+            inputMode={f.input}
             dir={f.input ? "ltr" : undefined}
             value={read(f.name)}
             maxLength={f.max}
@@ -626,6 +676,7 @@ export function QuoteForm({
           <fieldset className="quote-step">
             <legend className="quote-step-title">
               <span>{only ? 1 : 2}</span> {q.stepProject}
+              {!only && <strong>{categories[type]}</strong>}
             </legend>
             <div className="form-grid">{questions[type].map(question)}</div>
           </fieldset>

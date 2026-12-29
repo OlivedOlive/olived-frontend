@@ -625,6 +625,8 @@ const ko: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "온라인으로 라벨을 디자인하고 병에서 확인하세요",
       text: "OLIVED Studio는 수입업체와 유통업체를 위한 선택형 온라인 디자인 도구입니다. 시장 템플릿에서 시작해 귀사에 맞게 바꾸고 기술 검토를 위해 보내 주세요.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "수입업체와 유통업체를 위해, OLIVED 올리브 오일에 귀사의 브랜드를 담습니다. 시장 템플릿에서 시작해 귀사에 맞게 바꾸고 기술 검토를 위해 보내 주세요.",
       points: [
         "시장에 필요한 문구가 바로 입력할 수 있게 준비",
         "모든 블록을 이동, 크기 조절, 스타일 변경하고 로고를 추가",
@@ -692,7 +694,6 @@ const ko: Dictionary = {
     organicPreference: "올리브오일 등급",
     selectOption: "옵션 선택",
     preferredFormat: "선호 형태",
-    selectFormat: "형태 선택",
     targetSpec: "목표 규격 또는 용도",
     targetSpecPlaceholder: "예: 사용 목적 또는 목표 규격",
     message: "메시지",

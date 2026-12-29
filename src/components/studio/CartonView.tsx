@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { saveFile } from "@/lib/save-file";
 import { cartonFaceCanvas, cartonNet, cartonNetCanvas, cartonSizeOf, loadCartonArt } from "@/lib/studio/carton";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import type { getPackaging } from "@/lib/studio/label-artwork";
-import { printPdf } from "@/lib/studio/print-check";
+import { printPdf, printSource } from "@/lib/studio/print-check";
 import type { Carton, DesignContent } from "@/lib/studio/types";
 
 const CartonScene = dynamic(() => import("./CartonScene").then((module) => module.CartonScene), { ssr: false });
@@ -44,13 +45,8 @@ export function CartonView({ carton, content, template, title, downloads = false
     try {
       const { canvas, net } = cartonNetCanvas({ carton, content, template, logo: await loadCartonArt(carton) }, true);
       const name = `${title.normalize("NFKD").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60) || "design"}-carton`;
-      const blob = kind === "pdf" ? await printPdf(canvas, net, name, 0) : await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
-      if (!blob) return;
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `${name}.${kind}`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      const blob = kind === "pdf" ? await printPdf(printSource(canvas), net, name, 0) : await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+      saveFile(blob, `${name}.${kind}`);
     } finally {
       setBusy(false);
     }

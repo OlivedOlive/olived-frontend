@@ -94,68 +94,76 @@ export function checkPrint(content: DesignContent, layout: Layout, size: LabelSi
   return { issues, images, colours: colours.length };
 }
 
-/**
- * The label with its bleed: the artwork at `pxPerMm`, and around it the edge pixels stretched outwards,
- * so backgrounds and shapes that touch the trim run on past it and no white line shows after cutting.
- */
-export function withBleed(label: HTMLCanvasElement, pxPerMm: number, bleedMm = BLEED_MM) {
-  const b = Math.round(bleedMm * pxPerMm);
-  const { width: w, height: h } = label;
-  const canvas = document.createElement("canvas");
-  canvas.width = w + b * 2;
-  canvas.height = h + b * 2;
-  const ctx = canvas.getContext("2d")!;
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(label, b, b);
-  // Edges: one pixel row or column stretched across the bleed.
-  ctx.drawImage(label, 0, 0, w, 1, b, 0, w, b);
-  ctx.drawImage(label, 0, h - 1, w, 1, b, b + h, w, b);
-  ctx.drawImage(label, 0, 0, 1, h, 0, b, b, h);
-  ctx.drawImage(label, w - 1, 0, 1, h, b + w, b, b, h);
-  // Corners: the corner pixel.
-  ctx.drawImage(label, 0, 0, 1, 1, 0, 0, b, b);
-  ctx.drawImage(label, w - 1, 0, 1, 1, b + w, 0, b, b);
-  ctx.drawImage(label, 0, h - 1, 1, 1, 0, b + h, b, b);
-  ctx.drawImage(label, w - 1, h - 1, 1, 1, b + w, b + h, b, b);
-  return canvas;
-}
-
 const MM_TO_PT = 72 / 25.4;
 
+/** The artwork of a print PDF, read a few rows at a time. */
+export type PrintSource = { width: number; height: number; read: (from: number, rows: number) => ImageData | Promise<ImageData> };
+
+/** All the pixels of a picture. */
+export const pixelsOf = (canvas: HTMLCanvasElement) => canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+
+/** A finished picture as the artwork of a print PDF. */
+export const printSource = (canvas: HTMLCanvasElement): PrintSource => ({
+  width: canvas.width, height: canvas.height,
+  read: (from, rows) => canvas.getContext("2d")!.getImageData(0, from, canvas.width, rows),
+});
+
+/** Rows drawn and compressed at once. */
+const STRIP = 512;
+
 /**
- * The artwork for the PDF, without any loss: the RGB pixels compressed with Flate (like a PNG), so
- * small text and fine lines stay as sharp as they were drawn. Browsers without CompressionStream
- * fall back to a maximum-quality JPEG.
+ * The artwork with its bleed for the PDF, without any loss: the RGB pixels compressed with Flate (like a
+ * PNG), so small text and fine lines stay as sharp as they were drawn. In the bleed the pixels of the edge
+ * run on, so no white line shows after cutting. It works strip by strip, which a phone's memory can hold.
  */
-async function encodeImage(canvas: HTMLCanvasElement): Promise<{ filter: "FlateDecode" | "DCTDecode"; bytes: Uint8Array }> {
-  if (typeof CompressionStream === "function") {
-    const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
-    const rgb = new Uint8Array(canvas.width * canvas.height * 3);
-    // Transparent pixels print on white paper, so they are mixed with white.
-    for (let i = 0, j = 0; i < data.length; i += 4, j += 3) {
-      const a = data[i + 3]! / 255;
-      rgb[j] = Math.round(data[i]! * a + 255 * (1 - a));
-      rgb[j + 1] = Math.round(data[i + 1]! * a + 255 * (1 - a));
-      rgb[j + 2] = Math.round(data[i + 2]! * a + 255 * (1 - a));
+async function encodeImage(source: PrintSource, bleed: number) {
+  const { width: w, height: h } = source;
+  const line = (w + bleed * 2) * 3;
+  const flate = typeof CompressionStream === "function" ? new CompressionStream("deflate") : null;
+  const raw: Uint8Array<ArrayBuffer>[] = [];
+  const done = flate ? new Response(flate.readable).arrayBuffer() : null;
+  const writer = flate?.writable.getWriter();
+  const put = async (rows: Uint8Array<ArrayBuffer>) => { if (writer) await writer.write(rows); else raw.push(rows); };
+  /** The same row again and again: the bleed above and below. */
+  const repeat = async (row: Uint8Array<ArrayBuffer>) => {
+    const rows = new Uint8Array(line * bleed);
+    for (let i = 0; i < bleed; i++) rows.set(row, i * line);
+    await put(rows);
+  };
+  for (let from = 0; from < h; from += STRIP) {
+    const count = Math.min(STRIP, h - from);
+    const { data } = await source.read(from, count);
+    const rows = new Uint8Array(line * count);
+    for (let y = 0; y < count; y++) {
+      for (let x = -bleed, j = y * line; x < w + bleed; x++, j += 3) {
+        const i = (y * w + Math.min(Math.max(x, 0), w - 1)) * 4;
+        // Transparent pixels print on white paper, so they are mixed with white.
+        const a = data[i + 3]! / 255;
+        rows[j] = Math.round(data[i]! * a + 255 * (1 - a));
+        rows[j + 1] = Math.round(data[i + 1]! * a + 255 * (1 - a));
+        rows[j + 2] = Math.round(data[i + 2]! * a + 255 * (1 - a));
+      }
     }
-    const stream = new Blob([rgb]).stream().pipeThrough(new CompressionStream("deflate"));
-    return { filter: "FlateDecode", bytes: new Uint8Array(await new Response(stream).arrayBuffer()) };
+    if (from === 0 && bleed) await repeat(rows.slice(0, line));
+    await put(rows);
+    if (from + count === h && bleed) await repeat(rows.slice(-line));
   }
-  const jpeg = await new Promise<ArrayBuffer>((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? blob.arrayBuffer().then(resolve, reject) : reject(new Error("Could not draw the label."))), "image/jpeg", 1);
-  });
-  return { filter: "DCTDecode", bytes: new Uint8Array(jpeg) };
+  await writer?.close();
+  return {
+    width: w + bleed * 2, height: h + bleed * 2, filter: flate ? " /Filter /FlateDecode" : "",
+    bytes: new Uint8Array(await (done ?? new Blob(raw).arrayBuffer())),
+  };
 }
 /** Room around the bleed for the crop marks. */
 const MARKS_MM = 10;
 
 /**
- * A one-page print PDF: the artwork with its bleed as a lossless image (Flate; JPEG only if the browser cannot compress), with TrimBox and BleedBox
+ * A one-page print PDF: the artwork with its bleed as a lossless image, with TrimBox and BleedBox
  * set and crop marks at the trim, which is what printers expect. The colours stay RGB: the printer
  * converts them to CMYK with their press profile.
  */
-export async function printPdf(artworkWithBleed: HTMLCanvasElement, size: LabelSize, title: string, bleedMm = BLEED_MM): Promise<Blob> {
-  const image = await encodeImage(artworkWithBleed);
+export async function printPdf(source: PrintSource, size: LabelSize, title: string, bleedMm = BLEED_MM, pxPerMm = 0): Promise<Blob> {
+  const image = await encodeImage(source, Math.round(bleedMm * pxPerMm));
   const pt = (mm: number) => Math.round(mm * MM_TO_PT * 1000) / 1000;
   const page = { w: size.width + (bleedMm + MARKS_MM) * 2, h: size.height + (bleedMm + MARKS_MM) * 2 };
   const trim = { x: bleedMm + MARKS_MM, y: bleedMm + MARKS_MM };
@@ -202,7 +210,7 @@ export async function printPdf(artworkWithBleed: HTMLCanvasElement, size: LabelS
   object(1, "<< /Type /Catalog /Pages 2 0 R >>");
   object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
   object(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(page.w)} ${pt(page.h)}] /BleedBox ${box(bleed.x, bleed.y, bleed.w, bleed.h)} /TrimBox ${box(trim.x, trim.y, size.width, size.height)} /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  object(4, [`<< /Type /XObject /Subtype /Image /Width ${artworkWithBleed.width} /Height ${artworkWithBleed.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /${image.filter} /Length ${image.bytes.length} >>\nstream\n`, image.bytes, "\nendstream"]);
+  object(4, [`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8${image.filter} /Length ${image.bytes.length} >>\nstream\n`, image.bytes, "\nendstream"]);
   object(5, `<< /Length ${encoder.encode(stream).length} >>\nstream\n${stream}\nendstream`);
   object(6, `<< /Title (${safeTitle}) /Producer (OLIVED Studio) /CreationDate (D:${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}Z) >>`);
   const xref = length;

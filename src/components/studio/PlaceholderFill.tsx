@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { DateField } from "@/components/DateField";
+import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 
 type Kind =
@@ -54,6 +56,7 @@ export function PlaceholderFill({ text, idKey, onChange }: { text: string; idKey
 
 function FillRow({ placeholder, id, onApply }: { placeholder: string; id?: string; onApply: (value: string) => void }) {
   const t = useEditorText().fill;
+  const { locale } = useStudioI18n();
   const kind = kindOf(placeholder);
   const [value, setValue] = useState("");
   const label = placeholder.slice(1, -1);
@@ -80,11 +83,12 @@ function FillRow({ placeholder, id, onApply }: { placeholder: string; id?: strin
         {kind.kind === "address" ? (
           <textarea id={id} className="input py-1.5 text-sm" rows={3} value={value} placeholder={t.address}
             onChange={(e) => setValue(e.target.value)} onKeyDown={keys} />
+        ) : kind.kind === "month" || kind.kind === "date" ? (
+          <DateField kind={kind.kind} id={id} className="input min-h-9 px-2 text-sm" value={value} locale={locale} onChange={setValue} />
         ) : (
-          <input id={id} className="input min-h-9 px-2 text-sm" value={value}
-            type={kind.kind === "month" ? "month" : kind.kind === "date" ? "date" : "text"}
-            inputMode={kind.kind === "text" && kind.numeric ? "numeric" : undefined}
-            placeholder={kind.kind === "text" ? (label.includes("XXXXX") ? t.lotExample : label) : undefined}
+          <input id={id} className="input min-h-9 px-2 text-sm" value={value} type="text"
+            inputMode={kind.numeric ? "numeric" : undefined}
+            placeholder={label.includes("XXXXX") ? t.lotExample : label}
             onChange={(e) => setValue(e.target.value)} onKeyDown={keys} />
         )}
         <button type="button" className="studio-place" disabled={!value.trim()} onClick={(e) => { e.preventDefault(); apply(); }}>{t.putIn}</button>

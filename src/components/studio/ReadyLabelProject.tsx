@@ -14,6 +14,7 @@ import { sendLabelSnapshot } from "@/lib/studio/label-snapshot";
 import { postJson } from "@/lib/studio/post";
 import { withReadyLabel } from "@/lib/studio/ready-label";
 import type { CheckResult, DesignContent, DesignDetail, PanelFace, ReadyLabel } from "@/lib/studio/types";
+import { useLeaving } from "@/lib/studio/use-leaving";
 
 const CHECK_INTERVAL_MS = 3000;
 const CHANNELS = ["Retail", "Online", "Food service", "Wholesale"];
@@ -82,6 +83,8 @@ export function ReadyLabelProject({ design }: { design: DesignDetail }) {
     const timer = setTimeout(() => void save(content), 700);
     return () => clearTimeout(timer);
   }, [content, saved, editable]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useLeaving(() => { if (content !== saved && editable && !busy) void save(content); });
 
   const setReady = (change: Partial<ReadyLabel>) => setContent({ ...content, artwork: { ...content.artwork!, ready: { ...ready, ...change } } });
   const confirm = (key: string, on: boolean) => setReady({ confirmed: on ? [...ready.confirmed, key] : ready.confirmed.filter((k) => k !== key) });

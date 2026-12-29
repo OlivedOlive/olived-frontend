@@ -625,6 +625,8 @@ const ja: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "オンラインでラベルをデザインし、ボトルで確認",
       text: "OLIVED Studioは、輸入業者・販売代理店向けの任意のオンラインデザインツールです。市場のテンプレートから始めて調整し、技術確認のためにお送りください。",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "輸入業者・販売代理店の皆様へ。当社のオリーブオイルを、貴社のブランドで。市場のテンプレートから始めて調整し、技術確認のためにお送りください。",
       points: [
         "市場で必要な表示が、すぐに入力できる状態で",
         "すべてのブロックを移動、拡大縮小、スタイル変更。ロゴも追加可能",
@@ -692,7 +694,6 @@ const ja: Dictionary = {
     organicPreference: "オリーブオイルの区分",
     selectOption: "選択してください",
     preferredFormat: "ご希望の形態",
-    selectFormat: "形態を選択",
     targetSpec: "目標規格または用途",
     targetSpecPlaceholder: "例：用途または目標規格",
     message: "メッセージ",

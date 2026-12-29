@@ -625,6 +625,8 @@ const zhHant: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "線上設計標籤，直接看到它在瓶子上的樣子",
       text: "OLIVED Studio 是為進口商與經銷商提供的選用線上設計工具。從您市場的範本開始，調整為您的設計，再送交我們進行技術審核。",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "為進口商與經銷商打造：以您的自有品牌銷售我們的橄欖油。從您市場的範本開始，調整為您的設計，再送交我們進行技術審核。",
       points: [
         "您市場的必要標示，已準備好可填寫",
         "移動、縮放與調整每個區塊；加入您的標誌",
@@ -692,7 +694,6 @@ const zhHant: Dictionary = {
     organicPreference: "橄欖油類別",
     selectOption: "選擇一個選項",
     preferredFormat: "偏好的方式",
-    selectFormat: "選擇方式",
     targetSpec: "目標規格或用途",
     targetSpecPlaceholder: "例如：預定用途或目標規格",
     message: "訊息",

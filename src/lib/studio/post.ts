@@ -12,13 +12,19 @@ export function setPostErrors(generic: string, network: string) {
   errors.network = network;
 }
 
+/** What a browser still sends after its page is gone: 64 KB in all, so less for each. */
+const KEEP_BYTES = 30_000;
+
 /** Sends a change to the Studio API from the browser. next.config.ts forwards /api/studio to olived-backend. */
 export async function postJson<T = unknown>(path: string, body?: unknown): Promise<PostResult<T>> {
   try {
+    const text = JSON.stringify(body ?? {});
     const res = await fetch(`/api/studio${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body ?? {}),
+      body: text,
+      // Without this, Safari cancels a save when the page is left.
+      keepalive: new Blob([text]).size < KEEP_BYTES,
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) return { ok: true, data };

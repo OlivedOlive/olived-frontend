@@ -625,6 +625,8 @@ const es: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "Diseñe su etiqueta en línea y véala en la botella",
       text: "OLIVED Studio es nuestra herramienta de diseño en línea, opcional, para importadores y distribuidores. Parta de la plantilla de su mercado, adáptela y envíenosla para su revisión técnica.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "Su propia marca en nuestro aceite de oliva, para importadores y distribuidores. Parta de la plantilla de su mercado, adáptela y envíenosla para su revisión técnica.",
       points: [
         "Las menciones obligatorias de su mercado, listas para completar",
         "Mueva, cambie de tamaño y de estilo cada bloque; añada sus logotipos",
@@ -692,7 +694,6 @@ const es: Dictionary = {
     organicPreference: "Categoría de aceite de oliva",
     selectOption: "Elija una opción",
     preferredFormat: "Formato preferido",
-    selectFormat: "Elija un formato",
     targetSpec: "Especificación objetivo o uso",
     targetSpecPlaceholder: "p. ej., uso previsto o especificación objetivo",
     message: "Mensaje",

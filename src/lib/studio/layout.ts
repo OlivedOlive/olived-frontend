@@ -1,3 +1,4 @@
+import { drawSpaced, setSpacing, textWidth } from "./letter-spacing";
 import { drawBarcode, moduleFor, readBarcode, symbolHeight, symbolModules } from "./barcode";
 import { THEME_KINDS } from "./label-themes";
 import { fontFamily, loadFonts } from "./fonts";
@@ -106,14 +107,14 @@ const fontOf = (e: LabelElement, px: number) => `${e.italic ? "italic " : ""}${e
 function wrapLines(ctx: CanvasRenderingContext2D, e: LabelElement, text: string, widthMm: number, pxPerMm: number) {
   ctx.font = fontOf(e, (e.size ?? 9) * PT * pxPerMm);
   // Measured with the letter spacing it is drawn with, so a line never runs past the frame.
-  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${(e.tracking ?? 0) * (e.size ?? 9) * PT * pxPerMm}px`;
+  setSpacing(ctx, (e.tracking ?? 0) * (e.size ?? 9) * PT * pxPerMm);
   const max = widthMm * pxPerMm;
   return text.split("\n").flatMap((paragraph) => {
     const lines = [""];
     for (const word of paragraph.split(/\s+/)) {
       const current = lines[lines.length - 1]!;
       const candidate = current ? `${current} ${word}` : word;
-      if (current && ctx.measureText(candidate).width > max) lines.push(word);
+      if (current && textWidth(ctx, candidate) > max) lines.push(word);
       else lines[lines.length - 1] = candidate;
     }
     return lines;
@@ -131,7 +132,7 @@ const lineStep = (e: LabelElement) => (e.size ?? 9) * PT * (e.lineHeight ?? 1.22
 function tableRow(ctx: CanvasRenderingContext2D, e: LabelElement, label: string, value: string, widthMm: number, pxPerMm: number) {
   const gap = 1.5;
   ctx.font = fontOf(e, (e.size ?? 9) * PT * pxPerMm);
-  const measureMm = (text: string) => ctx.measureText(text).width / pxPerMm;
+  const measureMm = (text: string) => textWidth(ctx, text) / pxPerMm;
   const natural = measureMm(value);
   let valueLines = [value];
   let valueMm = natural;
@@ -476,7 +477,7 @@ function drawText(ctx: CanvasRenderingContext2D, e: LabelElement, content: Desig
     ctx.lineJoin = "round";
   }
   ctx.font = fontOf(e, px);
-  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${(e.tracking ?? 0) * px}px`;
+  setSpacing(ctx, (e.tracking ?? 0) * px);
   let y = pad;
   const row = (text: string, x0: number, w: number, align: LabelElement["align"]) => {
     const arabic = ARABIC_FIRST.test(text);
@@ -484,8 +485,7 @@ function drawText(ctx: CanvasRenderingContext2D, e: LabelElement, content: Desig
     const a = align ?? (arabic ? "right" : "left");
     ctx.textAlign = a;
     const at = a === "center" ? x0 + w / 2 : a === "right" ? x0 + w : x0;
-    if (e.outline) ctx.strokeText(text, at, y + px * .82);
-    else ctx.fillText(text, at, y + px * .82);
+    drawSpaced(ctx, text, at, y + px * .82, e.outline);
   };
   const text = elementText(e, content);
   if (e.table) {
@@ -571,22 +571,27 @@ function drawElement(ctx: CanvasRenderingContext2D, e: LabelElement, content: De
 /** The background of a clear label: no ink, the bottle shows through. */
 export const TRANSPARENT = "transparent";
 
+/** Some rows of a drawing, in pixels from its top. */
+export type Strip = { from: number; rows: number };
+
 /**
  * Draws the whole unit label at `pxPerMm` pixels per millimetre. A clear panel shows as a checkerboard,
  * the usual sign for "transparent"; as the golden oil seen through it (`clear: "oil"`); or stays truly
  * transparent (`clear: "none"`), for the bottle in 3D and for the print files, where it gets no ink.
  */
-export function renderLabel(canvas: HTMLCanvasElement, content: DesignContent, layout: Layout, size: LabelSize, pxPerMm: number, loaded: Map<string, HTMLImageElement | null>, clear: "checker" | "oil" | "none" = "checker") {
+export function renderLabel(canvas: HTMLCanvasElement, content: DesignContent, layout: Layout, size: LabelSize, pxPerMm: number, loaded: Map<string, HTMLImageElement | null>, clear: "checker" | "oil" | "none" = "checker", strip?: Strip) {
   canvas.width = Math.round(size.width * pxPerMm);
-  canvas.height = Math.round(size.height * pxPerMm);
+  const height = Math.round(size.height * pxPerMm);
+  canvas.height = strip?.rows ?? height;
   const ctx = canvas.getContext("2d")!;
+  if (strip) ctx.translate(0, -strip.from);
   WRAP.forEach((face, index) => {
     const x = Math.floor((size.width * index) / 3 * pxPerMm);
     const w = Math.ceil(size.width / 3 * pxPerMm) + 1;
     const background = layout.backgrounds?.[face] ?? content.colors.primary;
     if (background !== TRANSPARENT) {
       ctx.fillStyle = background;
-      ctx.fillRect(x, 0, w, canvas.height);
+      ctx.fillRect(x, 0, w, height);
       return;
     }
     // A clear label: nothing is printed there.
@@ -598,22 +603,22 @@ export function renderLabel(canvas: HTMLCanvasElement, content: DesignContent, l
       const light = inks.length > 0 && inks.filter((c) => parseInt(c.slice(1, 3), 16) * .299 + parseInt(c.slice(3, 5), 16) * .587 + parseInt(c.slice(5, 7), 16) * .114 > 150).length > inks.length / 2;
       const cell = Math.max(3, 2 * pxPerMm);
       ctx.fillStyle = light ? "#3c3f36" : "#ffffff";
-      ctx.fillRect(x, 0, w, canvas.height);
+      ctx.fillRect(x, 0, w, height);
       ctx.fillStyle = light ? "#4d5145" : "#dcdcdc";
-      for (let row = 0; row * cell < canvas.height; row++) {
+      for (let row = 0; row * cell < height; row++) {
         for (let col = row % 2; col * cell < w; col += 2) ctx.fillRect(x + col * cell, row * cell, Math.min(cell, w - col * cell), cell);
       }
       return;
     }
     // On the bottle: the golden oil seen through the clear film, with a soft shine.
-    const oil = ctx.createLinearGradient(x, 0, x + w, canvas.height);
+    const oil = ctx.createLinearGradient(x, 0, x + w, height);
     oil.addColorStop(0, "#efe6c2");
     oil.addColorStop(.45, "#e2d49c");
     oil.addColorStop(1, "#d6c47f");
     ctx.fillStyle = oil;
-    ctx.fillRect(x, 0, w, canvas.height);
+    ctx.fillRect(x, 0, w, height);
     ctx.fillStyle = "#ffffff38";
-    ctx.fillRect(x + w * .12, 0, w * .06, canvas.height);
+    ctx.fillRect(x + w * .12, 0, w * .06, height);
   });
   for (const element of layout.elements) drawElement(ctx, element, content, pxPerMm, loaded);
   return canvas;

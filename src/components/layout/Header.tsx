@@ -130,16 +130,12 @@ export function Header({
     if (e.key !== "Tab" || !overlayRef.current) return;
     // Closed sections keep their links in the page: they do not take the focus.
     const focusable = [...overlayRef.current.querySelectorAll<HTMLElement>("a, button")].filter((el) => el.offsetParent !== null);
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (!first || !last) return;
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
+    if (!focusable.length) return;
+    // Every step is made here: with the Tab key, Safari jumps over links and would leave the menu.
+    e.preventDefault();
+    const at = focusable.indexOf(document.activeElement as HTMLElement);
+    const next = e.shiftKey ? (at <= 0 ? focusable.length : at) - 1 : (at + 1) % focusable.length;
+    focusable[next]!.focus();
   };
 
   const headerClass = [

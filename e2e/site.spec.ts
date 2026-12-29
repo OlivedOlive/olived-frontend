@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { awake, choose, expect, pickDate, test, type Page } from "./test";
 
 /**
  * Browser tests of the public website: the enquiry form, the menu, the documents, the languages, the
@@ -26,6 +26,11 @@ async function fillDetails(page: Page) {
   await page.locator('[name="email"]').fill("buyer@example.com");
   await page.locator('[name="country"]').fill("Germany");
 }
+/** The least a bulk request says: the oil and the format, or "not sure yet". */
+async function fillBulk(page: Page) {
+  await page.locator('[name="order-product"]').selectOption({ index: 3 });
+  await page.locator('[name="order-format"]').selectOption("Not sure yet");
+}
 const category = (page: Page, type: string) => page.locator(`.quote-type:has([value="${type}"]):visible`).click();
 const review = (page: Page) => page.locator('.quote-form [type="submit"]').click();
 const send = (page: Page) => page.locator(".quote-review .btn-gold").click();
@@ -34,44 +39,51 @@ const pdf = { name: "label.pdf", mimeType: "application/pdf", buffer: Buffer.fro
 /** What each category asks: [field, answer], a list of ticks, or a choice. */
 const FORMS: Record<string, { fill: [string, string][]; pick?: [string, string][]; tick?: [string, string][]; expected: object }> = {
   bulk: {
-    fill: [["quantity", "40"], ["destination", "Japan"], ["port", "Yokohama"], ["requiredBy", "2027-03"], ["targetSpec", "Acidity 0.3"], ["message", "First order"]],
-    pick: [["organicPreference", "Organic"], ["unit", "Litres"], ["format", "Flexitank"], ["incoterm", "FOB"]],
+    fill: [["order-quantity", "22,5"], ["destination", "Japan"], ["port", "Yokohama"], ["requiredBy", "2027-03"], ["targetSpec", "Acidity 0.3"], ["message", "First order"]],
+    pick: [["order-product", "Bulk, organic EVOO"], ["order-unit", "MT"], ["order-format", "Flexitank"], ["use", "Bottling"], ["rhythm", "Annual contract"], ["incoterm", "FOB"]],
     expected: {
-      organicPreference: "Organic", volume: "40 Litres", format: "Flexitank", targetSpec: "Acidity 0.3", message: "First order",
-      details: { destination: "Japan", port: "Yokohama", incoterm: "FOB", requiredBy: "2027-03" },
+      volume: "22.5 MT", targetSpec: "Acidity 0.3", message: "First order",
+      details: { order: "Bulk, organic EVOO · Flexitank · 22.5 MT", use: "Bottling", rhythm: "Annual contract", destination: "Japan", port: "Yokohama", incoterm: "FOB", requiredBy: "2027-03" },
     },
   },
   packaged: {
-    fill: [["order-quantity", "600"], ["destination", "France"]],
-    pick: [["order-product", "ORZETA Sun"], ["order-format", "Glass"], ["order-size", "750 ml"], ["businessType", "Importer"]],
-    expected: { volume: "600 pieces", details: { order: "ORZETA Sun · Glass · 750 ml · 600 pieces", destination: "France", businessType: "Importer" } },
+    fill: [["order-quantity", "600"], ["destination", "France"], ["requiredBy", "2027-04"]],
+    pick: [["order-product", "ORZETA Sun"], ["order-unit", "pieces"], ["order-format", "Glass"], ["order-size", "750 ml"], ["businessType", "Importer"], ["rhythm", "One order"]],
+    expected: { volume: "600 pieces", details: { order: "ORZETA Sun · Glass · 750 ml · 600 pieces", destination: "France", businessType: "Importer", rhythm: "One order", requiredBy: "2027-04" } },
   },
   distributor: {
-    fill: [["territory", "Benelux"], ["channels", "Delicatessens"], ["experience", "Ten years"], ["annualVolume", "2 containers"], ["companySite", "example.com"]],
-    tick: [["products", "ORZETA Grove"]],
-    expected: { volume: "2 containers", details: { territory: "Benelux", channels: "Delicatessens", experience: "Ten years", products: "ORZETA Grove", companySite: "example.com" } },
+    fill: [["territory", "Benelux"], ["channels", "Delicatessens"], ["experience", "Ten years"], ["outlets", "120 shops"], ["annualVolume", "2 containers"], ["companySite", "example.com"]],
+    pick: [["businessType", "Wholesaler"]],
+    tick: [["products", "ORZETA Grove"], ["formats", "Tin"]],
+    expected: { volume: "2 containers", details: { territory: "Benelux", channels: "Delicatessens", experience: "Ten years", outlets: "120 shops", businessType: "Wholesaler", products: "ORZETA Grove", formats: "Tin", companySite: "example.com" } },
   },
   privateLabel: {
-    fill: [["capacity", "500 ml"], ["units", "10,000"], ["destination", "Canada"], ["requiredBy", "2027-05"]],
-    pick: [["organicPreference", "Conventional"], ["material", "Glass"], ["artwork", "I want a quotation before preparing artwork"]],
+    fill: [["order-quantity", "10000"], ["brand", "Casa Verde"], ["destination", "Canada"], ["requiredBy", "2027-05"]],
+    pick: [["order-product", "Private label, conventional EVOO"], ["order-format", "Glass"], ["order-size", "500 ml"], ["rhythm", "Several deliveries a year"], ["artwork", "I want a quotation before preparing artwork"]],
     expected: {
-      organicPreference: "Conventional", format: "Glass", volume: "10,000 bottles",
-      details: { capacity: "500 ml", destination: "Canada", artwork: "I want a quotation before preparing artwork", requiredBy: "2027-05" },
+      volume: "10000 bottles",
+      details: { order: "Private label, conventional EVOO · Glass · 500 ml · 10000 bottles", brand: "Casa Verde", rhythm: "Several deliveries a year", destination: "Canada", artwork: "I want a quotation before preparing artwork", requiredBy: "2027-05" },
     },
   },
   sample: {
-    fill: [["purpose", "Laboratory analysis"], ["destination", "Korea"], ["futureVolume", "1 container"]],
-    tick: [["products", "Bulk, organic EVOO"]],
-    expected: { details: { products: "Bulk, organic EVOO", purpose: "Laboratory analysis", destination: "Korea", futureVolume: "1 container" } },
+    fill: [["order-quantity", "1"], ["destination", "Korea"], ["address", "1 Main Street, Seoul"], ["futureVolume", "1 container"]],
+    pick: [["order-product", "Bulk, organic EVOO"], ["purpose", "Laboratory analysis"]],
+    expected: { volume: "1 sample", details: { order: "Bulk, organic EVOO · 1 sample", address: "1 Main Street, Seoul", purpose: "Laboratory analysis", destination: "Korea", futureVolume: "1 container" } },
   },
-  general: { fill: [["subject", "A visit"], ["message", "Can we visit the mill?"]], expected: { message: "Can we visit the mill?", details: { subject: "A visit" } } },
+  general: { fill: [["subject", "A visit"], ["message", "Can we visit the mill?"]], pick: [["about", "A visit or a meeting"]], expected: { message: "Can we visit the mill?", details: { about: "A visit or a meeting", subject: "A visit" } } },
 };
 const ALL_FIELDS = [...new Set(Object.values(FORMS).flatMap((f) => [...f.fill, ...(f.pick ?? []), ...(f.tick ?? [])].map(([name]) => name)))];
 
+/** The visible part of a date field; its name is on a hidden one. */
+const dateField = (page: Page, name: string) => page.locator(`.quote-form .date-field:has([name="${name}"]) .date-input`);
+
 async function fillForm(page: Page, type: string) {
   const form = FORMS[type]!;
-  for (const [name, value] of form.fill) await page.locator(`.quote-form [name="${name}"]`).fill(value);
   for (const [name, value] of form.pick ?? []) await page.locator(`.quote-form [name="${name}"]`).selectOption(value);
+  for (const [name, value] of form.fill) {
+    if (name === "requiredBy") await pickDate(dateField(page, name), value);
+    else await page.locator(`.quote-form [name="${name}"]`).fill(value);
+  }
   for (const [name, value] of form.tick ?? []) await page.locator(`.quote-form [name="${name}"][value="${value}"]`).check();
 }
 
@@ -80,9 +92,12 @@ for (const [type, form] of Object.entries(FORMS)) {
     const sent = await answerEnquiries(page);
     await page.goto(`/en/contact?interest=${type}`);
     await expect(page.locator(`[name="buyerType"][value="${type}"]`)).toBeChecked();
+    await expect(page.locator(".quote-step-title strong")).toHaveText((await page.locator(".quote-type.is-on strong").textContent())!);
     const asked = [...form.fill, ...(form.pick ?? []), ...(form.tick ?? [])].map(([name]) => name);
+    const chosen = form.pick?.find(([name]) => name === "order-product");
+    if (chosen) await page.locator('[name="order-product"]').selectOption(chosen[1]);
     for (const name of ALL_FIELDS) {
-      const count = page.locator(`.quote-form [name="${name}"]`);
+      const count = name === "requiredBy" ? dateField(page, name) : page.locator(`.quote-form [name="${name}"]`);
       if (asked.includes(name)) await expect(count.first()).toBeVisible();
       else if (name !== "message") await expect(count).toHaveCount(0);
     }
@@ -92,7 +107,7 @@ for (const [type, form] of Object.entries(FORMS)) {
     // Nothing leaves before the buyer has read the summary.
     const summary = page.locator(".quote-review");
     await expect(summary).toBeFocused();
-    for (const [, value] of form.fill) if (!/^\d{4}-\d{2}$/.test(value)) await expect(summary).toContainText(value);
+    for (const [, value] of form.fill) if (!/^\d{4}-\d{2}$|^\d+(,\d)?$/.test(value)) await expect(summary).toContainText(value);
     await expect(summary).toContainText("buyer@example.com");
     expect(sent).toHaveLength(0);
     await send(page);
@@ -160,6 +175,7 @@ test("enquiry: no confirmation when the server refuses, and the same request can
     return route.fulfill({ status, headers: CORS, json: status === 200 ? ACCEPTED : { success: false } });
   });
   await page.goto("/en/contact?interest=bulk");
+  await fillBulk(page);
   await fillDetails(page);
   await review(page);
   await send(page);
@@ -185,6 +201,7 @@ test("enquiry: what is typed before the page's code arrives is kept", async ({ p
   await fillDetails(page);
   arrive();
   await page.waitForLoadState("networkidle");
+  await fillBulk(page);
   for (const [name, value] of [["fullName", "Test Buyer"], ["company", "Test Company"], ["email", "buyer@example.com"], ["country", "Germany"]] as const) {
     await expect(page.locator(`[name="${name}"]`)).toHaveValue(value);
   }
@@ -195,6 +212,7 @@ test("enquiry: what is typed before the page's code arrives is kept", async ({ p
 test("enquiry: a double click sends once", async ({ page }) => {
   const sent = await answerEnquiries(page);
   await page.goto("/en/contact?interest=bulk");
+  await fillBulk(page);
   await fillDetails(page);
   await review(page);
   await page.locator(".quote-review .btn-gold").dblclick();
@@ -205,6 +223,7 @@ test("enquiry: a double click sends once", async ({ page }) => {
 test("enquiry: a field refused by the server is shown where it is", async ({ page }) => {
   await answerEnquiries(page, 422, { success: false, fields: { email: "A valid email is required" } });
   await page.goto("/en/contact?interest=bulk");
+  await fillBulk(page);
   await fillDetails(page);
   await review(page);
   await send(page);
@@ -228,6 +247,9 @@ test("enquiry: artwork is checked, uploaded once and named in the request", asyn
   await expect(file).toHaveAttribute("aria-invalid", "true");
   await file.setInputFiles(pdf);
   await expect(file).not.toHaveAttribute("aria-invalid", "true");
+  await page.locator('[name="order-product"]').selectOption({ index: 1 });
+  await page.locator('[name="order-format"]').selectOption("Not sure yet");
+  await page.locator('[name="order-size"]').selectOption("Not sure yet");
   await fillDetails(page);
   await review(page);
   await expect(page.locator(".quote-review")).toContainText("label.pdf");
@@ -265,8 +287,10 @@ test("enquiry: the test server accepts an ORZETA order of two lines", async ({ p
 
 test("enquiry: a choice made on another page arrives in the form", async ({ page }) => {
   await page.goto("/en/contact?interest=bulk&grade=Organic&format=Flexitank");
-  await expect(page.locator('[name="organicPreference"]')).toHaveValue("Organic");
-  await expect(page.locator('[name="format"]')).toHaveValue("Flexitank");
+  await expect(page.locator('[name="order-product"]')).toHaveValue("Bulk, organic EVOO");
+  await expect(page.locator('[name="order-format"]')).toHaveValue("Flexitank");
+  await page.goto("/en/contact?interest=sample&product=Bulk%2C+organic+EVOO");
+  await expect(page.locator('[name="order-product"]')).toHaveValue("Bulk, organic EVOO");
   await page.goto("/en/packaged-products/sun");
   await page.locator(".ux-hero .ux-button-primary").click();
   await expect(page.locator('[name="buyerType"][value="packaged"]')).toBeChecked();
@@ -331,7 +355,11 @@ test("enquiry: an ORZETA order names each product, format, size and quantity", a
 test("enquiry: a document is requested without writing a message", async ({ page }) => {
   const sent = await answerEnquiries(page);
   await page.goto("/en/quality/documents");
-  await page.locator("#export .co-paper a.co-ask").first().click();
+  // The items rise into place when they are reached: a tap in that moment can miss the link, and is made again.
+  await expect(async () => {
+    await page.locator("#export .co-paper a.co-ask").first().click({ timeout: 3000 });
+    await page.waitForURL(/contact/, { timeout: 3000 });
+  }).toPass();
   await expect(page.locator('[name="subject"]')).toHaveValue(/Certificate of origin/);
   await fillDetails(page);
   await review(page);
@@ -355,7 +383,7 @@ test("language: the same page comes back with its choices and the form as filled
   await expect(page).toHaveURL(/\/ar\/contact\?interest=bulk&grade=Organic#enquiry$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   // Next.js keeps the page left behind in the document, hidden.
-  await expect(page.locator('[name="organicPreference"]:visible')).toHaveValue("Organic");
+  await expect(page.locator('[name="order-product"]:visible')).toHaveValue("Bulk, organic EVOO");
   await expect(page.locator('[name="port"]:visible')).toHaveValue("Hamburg");
   await expect(page.locator('[name="fullName"]:visible')).toHaveValue("Test Buyer");
   // And back, with what was changed in between.
@@ -379,7 +407,36 @@ test("documents: one library, opened on the part each menu promises", async ({ p
 test("enquiry: a format picked in the bulk table fills the form below it", async ({ page }) => {
   await page.goto("/en/bulk-olive-oil");
   await page.locator("#formats a.co-ask").nth(3).click();
-  await expect(page.locator('[name="format"]')).toHaveValue("Flexitank");
+  await expect(page.locator('[name="order-format"]')).toHaveValue("Flexitank");
+  // Another format later: the last line changes, what was chosen before stays.
+  await page.locator('[name="order-product"]').selectOption("Bulk, organic EVOO");
+  await page.locator('[name="order-quantity"]').fill("1,200");
+  await expect(page.locator(".order-total")).toHaveText("Total: 1,200 Tonnes (MT)");
+  await page.locator(".order-add").click();
+  await expect(page.locator('[name="order-product"]').last()).toHaveValue("Bulk, organic EVOO");
+  await page.locator("#formats a.co-ask").nth(2).click();
+  await expect(page.locator('[name="order-format"]').first()).toHaveValue("Flexitank");
+  await expect(page.locator('[name="order-format"]').last()).toHaveValue("IBC 1000L");
+});
+
+test("enquiry: samples of different products, each with what it needs", async ({ page }) => {
+  await page.goto("/en/contact?interest=sample");
+  await page.locator('[name="order-product"]').selectOption("Bulk, organic EVOO");
+  await expect(page.locator('[name="order-format"]')).toHaveCount(0);
+  await page.locator('[name="order-quantity"]').fill("1");
+  await page.locator(".order-add").click();
+  await page.locator('[name="order-product"]').last().selectOption("ORZETA Sun");
+  await page.locator('[name="order-format"]').selectOption("Glass");
+  await fillDetails(page);
+  // The size is still missing.
+  await review(page);
+  await expect(page.locator('[name="order-size"]')).toBeFocused();
+  await page.locator('[name="order-size"]').selectOption("750 ml");
+  await page.locator('[name="order-quantity"]').last().fill("2");
+  await review(page);
+  const answer = page.waitForResponse((r) => r.url().endsWith("/api/enquiries") && r.request().method() === "POST");
+  await send(page);
+  expect((await answer).status()).toBe(201);
 });
 
 test("the old buyers address leads to the solutions", async ({ page }) => {
@@ -471,7 +528,7 @@ test("menu: two groups, opened by mouse or keyboard, closed by Escape", async ({
 test("company: each section of the menu opens its part of the page", async ({ page }, info) => {
   await page.goto("/en/contact");
   for (const id of ["figures", "groves", "story", "request"]) {
-    if (info.project.name === "phone") {
+    if (info.project.name !== "desktop") {
       await page.getByRole("button", { name: "Open menu" }).click();
       const section = page.locator("#mobile-nav-overlay").getByRole("button", { name: "Company" });
       if ((await section.getAttribute("aria-expanded")) === "false") await section.click();
@@ -558,9 +615,37 @@ test("home: seven sections only; every tool and guide is listed on the solutions
   expect(await colour()).not.toBe(brazil);
   await page.locator(".world").click({ position: { x: (area.width * 114) / 350, y: (area.height * 108) / 159.6 } });
   await expect(page.locator(".world-countries .is-active").getByRole("link", { name: "Global Export" })).toHaveAttribute("href", "/en/global-export/brazil");
+  // The field finds a country by any of its names; a click, or Enter, colours it on the map.
+  const field = page.locator(".world-find input");
+  await field.click();
+  await field.fill("jap");
+  await page.locator(".world-find").getByRole("option", { name: "Japan" }).click();
+  await expect(page.locator(".world-name.is-pick strong")).toHaveText("Japan");
+  await expect(field).toHaveValue("Japan");
+  await expect(page.locator(".world-find [role=listbox]")).toHaveCount(0);
+  await expect(page.locator(".world-countries .is-active").getByRole("link", { name: "Global Export" })).toHaveAttribute("href", "/en/global-export/japan");
+  const japan = await colour();
+  await field.click();
+  await field.fill("uae");
+  await field.press("Enter");
+  await expect(page.locator(".world-name.is-pick strong")).toHaveText("United Arab Emirates");
+  expect(await colour()).not.toBe(japan);
+  await field.click();
+  await field.fill("zzz");
+  await expect(page.locator(".world-find [role=status]")).toContainText("No country with this name");
+  await field.press("Escape");
+  // A little after a click the map goes on by itself, the mouse still on it, in other colours than the one pressed.
+  await page.locator(".world").click({ position: { x: (area.width * 237) / 350, y: (area.height * 35) / 159.6 } });
+  const name = page.locator(".world-name.is-pick strong");
+  await expect(name).toHaveText("Kazakhstan");
+  const pressed = await colour();
+  await expect(name).not.toHaveText("Kazakhstan", { timeout: 10_000 });
+  expect(await colour()).not.toBe(pressed);
   await page.locator(".world-cards").scrollIntoViewIfNeeded();
   await expect(page.locator(".world-cards dd strong")).toHaveText(["40+", "7", "6", "25"]);
-  await expect(page.locator('#studio a[href="/studio"]')).toBeVisible();
+  // The section speaks of private label, and its first button opens that page.
+  await expect(page.locator("#studio .ux-actions a").first()).toHaveAttribute("href", "/en/private-label");
+  await expect(page.locator("#studio .ux-feature-copy")).not.toContainText("OLIVED Studio");
   // The label demo: the 3D bottle arrives with the section, and the name, the colour and the pack change it.
   const demo = page.locator("#studio .demo");
   await demo.scrollIntoViewIfNeeded();
@@ -570,10 +655,10 @@ test("home: seven sections only; every tool and guide is listed on the solutions
   await demo.getByLabel("Brand name").fill("Casa Verde");
   await expect.poll(flat).not.toBe(before);
   const named = await flat();
-  await demo.getByRole("radio", { name: "Black" }).check({ force: true });
+  await choose(demo.getByRole("radio", { name: "Black" }));
   await expect.poll(flat).not.toBe(named);
   const model = page.waitForRequest(/tin-1l\.glb/);
-  await demo.getByRole("radio", { name: "Tin · 1 L" }).check({ force: true });
+  await choose(demo.getByRole("radio", { name: "Tin · 1 L" }));
   await model;
   await expect(page.locator(".home-buy li")).toHaveCount(4);
   await expect(page.locator(".proof-line li")).toHaveCount(10);
@@ -835,15 +920,15 @@ test("label checker: ticking an item counts it, a new country starts again", asy
 test("packaging finder, order planner and duty finder answer the buyer", async ({ page }) => {
   await page.goto("/en/solutions/packaging-finder");
   await expect(page.locator(".tool-result .calc-hint")).toBeVisible();
-  await page.locator('.tool-finder input[value="cosmetics"]').check({ force: true });
-  await page.locator('.tool-finder input[value="none"]').check({ force: true });
-  await page.locator('.tool-finder input[value="medium"]').check({ force: true });
+  await choose(page.locator('.tool-finder input[value="cosmetics"]'));
+  await choose(page.locator('.tool-finder input[value="none"]'));
+  await choose(page.locator('.tool-finder input[value="medium"]'));
   await expect(page.locator(".tool-result")).toContainText("Bulk oil for your formulas");
 
   await page.goto("/en/solutions/order-planner");
   await expect(page.locator(".tool-timeline li")).toHaveCount(6);
   await expect(page.locator('.tool-timeline li[data-step="artwork"]')).toHaveCount(0);
-  await page.locator('.tool-order input[value="privateLabel"]').check({ force: true });
+  await choose(page.locator('.tool-order input[value="privateLabel"]'));
   await expect(page.locator('.tool-timeline li[data-step="artwork"]')).toHaveCount(1);
   await expect(page.locator("#season li")).toHaveCount(12);
 
@@ -942,9 +1027,9 @@ test("bottling and packaging rules answer the buyer", async ({ page }) => {
 
   await page.goto("/en/private-label/eu-packaging-rules");
   await expect(page.locator(".tool-rules .co-checks li")).toHaveCount(5);
-  await page.locator('.tool-rules input[value="pet"]').check({ force: true });
+  await choose(page.locator('.tool-rules input[value="pet"]'));
   await expect(page.locator(".tool-rules .co-checks li")).toHaveCount(6);
-  await page.locator('.tool-rules input[value="orzeta"]').check({ force: true });
+  await choose(page.locator('.tool-rules input[value="orzeta"]'));
   await expect(page.locator(".tool-role")).toContainText("OLIVED is responsible");
 });
 
@@ -969,7 +1054,7 @@ test("purchase specification: the sheet follows the choices, prints alone and re
   await expect(message).toHaveValue(/Free acidity: ≤ 0\.30 %/);
   await expect(message).toHaveValue(/Port or city of delivery: Hamburg/);
   await expect(page.locator('input[name="company"]')).toHaveValue("Test Foods");
-  await expect(page.locator('input[name="quantity"]')).toHaveValue("20");
+  await expect(page.locator('input[name="order-quantity"]')).toHaveValue("20");
 });
 
 test("trade facts: prices or a clear message, the US steps, the quotas, organic and the lot form", async ({ page }) => {
@@ -1143,7 +1228,7 @@ test("white label or private label: five answers give a way to start", async ({ 
 test("supply planner: the year is shared, changed and sent to the form", async ({ page }) => {
   await page.goto("/en/solutions/supply-planner", { waitUntil: "networkidle" });
   const box = page.locator(".tool-supply");
-  await box.locator('.calc-fields input[type="text"]').fill("60000");
+  await box.locator('.calc-fields input[type="text"]:not(.date-input)').fill("60000");
   await expect(box.locator("tbody tr")).toHaveCount(4);
   await expect(box.locator("tbody input").first()).toHaveValue("15000");
   await box.locator("tbody input").first().fill("20000");
@@ -1217,15 +1302,15 @@ test("price alert: asked for, started and stopped from the links of the email", 
   await form.locator('[type="submit"]').click();
   await expect(form.locator('[role="alert"]')).toBeVisible();
   expect(asked).toHaveLength(0);
-  await form.locator('input[value="down"]').check({ force: true });
-  await form.locator('input[value="10"]').check({ force: true });
+  await choose(form.locator('input[value="down"]'));
+  await choose(form.locator('input[value="10"]'));
   await form.locator('[name="email"]').fill("buyer@example.com");
   await form.locator('[type="submit"]').click();
   await expect(page.locator(".ux-sample-done")).toContainText("Check your inbox");
   expect(asked[0]).toMatchObject({ email: "buyer@example.com", locale: "en", direction: "down", percent: 10 });
 
   // The test server has one alert waiting for each browser (e2e-server.ts).
-  const token = info.project.name === "desktop" ? "d".repeat(43) : "p".repeat(43);
+  const token = info.project.name[0]!.repeat(43);
   const done = page.locator(".ux-sample-done");
   await page.goto("/en");
   await page.goto(`/en/price-alert#confirm=${token}`);
@@ -1271,7 +1356,7 @@ test("price box: every website may show it, and only it", async ({ page, request
   await page.waitForLoadState("networkidle");
   const code = page.locator(".box-code");
   await page.locator(".box-tool select").selectOption("ar");
-  await page.locator('.box-tool input[value="dark"]').check({ force: true });
+  await choose(page.locator('.box-tool input[value="dark"]'));
   await expect(code).toHaveValue(/olived\.tn\/embed\/olive-oil-price\?lang=ar&amp;theme=dark"/);
   const box = page.frameLocator(".box-preview");
   await expect(box.locator('html[lang="ar"][dir="rtl"] h1')).toBeVisible();
@@ -1297,7 +1382,7 @@ test("book a call: a day, an hour and a phone number when one is needed", async 
   await expect(page.locator(".ux-sample-error").first()).toHaveText("Choose a day and a time");
   await page.locator('[name="callDay"]').nth(2).check();
   await page.locator('[name="callTime"]').nth(1).check();
-  await page.locator('.call-vias input[value="WhatsApp"]').check({ force: true });
+  await choose(page.locator('.call-vias input[value="WhatsApp"]'));
   await submit.click();
   await expect(page.locator(".ux-sample-error")).toHaveText("We need your phone number for this call");
   expect(sent).toHaveLength(0);
@@ -1335,7 +1420,7 @@ test("company presentation: the slides and a PDF in each language", async ({ pag
 test("cookies: nothing optional before the choice, refused or accepted, and changed later", async ({ browser, baseURL }) => {
   // The other tests start with the question already answered (playwright.config.ts).
   const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
-  const page = await context.newPage();
+  const page = awake(await context.newPage());
   const told: unknown[] = [];
   await page.route("**/api/visits**", (route) => {
     if (route.request().method() === "POST" && route.request().url().endsWith("/return")) told.push(route.request().postDataJSON());
@@ -1497,10 +1582,17 @@ test("reserve your oil: the need is written in the contact form", async ({ page 
   const tool = page.locator(".tool-reserve");
   await expect(tool.getByRole("button", { name: "Send this request" })).toHaveCount(0);
   await tool.getByLabel("Total quantity (tonnes)").fill("60");
-  await tool.getByLabel("First delivery").fill("2027-02");
-  await tool.getByLabel("Last delivery").fill("2027-01");
+  const first = tool.getByRole("combobox", { name: "First delivery" });
+  const last = tool.getByRole("combobox", { name: "Last delivery" });
+  // The last month cannot be before the first one; a later first month is said to be wrong.
+  await pickDate(last, "2027-04");
+  await pickDate(first, "2027-06");
   await expect(tool.locator(".tool-warn")).toBeVisible();
-  await tool.getByLabel("Last delivery").fill("2027-07");
+  await pickDate(first, "2027-02");
+  await last.click();
+  await expect(page.locator('.date-pop:popover-open [data-date="2027-01"]')).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+  await pickDate(last, "2027-07");
   await expect(tool.locator(".tool-ok")).toContainText("10 t");
   await tool.getByRole("button", { name: "Send this request" }).click();
   await expect(page).toHaveURL(/\/en\/contact/);
@@ -1620,6 +1712,8 @@ test("film controller: play, pause, the timeline by keyboard and full screen", a
   await line.press("ArrowRight");
   await expect.poll(now).toBeGreaterThan(before + 9);
   await expect(line).toHaveAttribute("aria-valuetext", /0:1\d · Picking by hand/);
+  // An iPhone opens its own player instead, which a test cannot see.
+  if (!(await page.evaluate(() => "requestFullscreen" in document.documentElement))) return;
   await bar.getByRole("button", { name: "Full screen", exact: true }).click();
   await expect.poll(() => page.evaluate(() => document.fullscreenElement?.className)).toBe("topic-film-screen");
   await bar.getByRole("button", { name: "Close full screen" }).click();
@@ -1659,12 +1753,12 @@ test("shipping times: the dates follow the port, the product, the route and the 
   await expect(tool.locator(".tool-timeline li")).toHaveCount(5);
   await expect(tool.locator('.tool-moments [data-moment="ramadan"]')).toContainText("January 28, 2028");
   await expect(tool.locator('.tool-moments [data-moment="ramadan"]')).toContainText("November 18, 2027");
-  await tool.locator('input[value="privateLabel"]').check({ force: true });
+  await choose(tool.locator('input[value="privateLabel"]'));
   await expect(tool.locator(".tool-timeline li")).toHaveCount(6);
   await tool.locator("select").selectOption("shanghai");
   await expect(tool.locator('input[value="cape"]')).toBeChecked();
   await expect(tool.locator('[data-step="shipping"]')).toContainText("39–56 days");
-  await tool.locator('input[value="suez"]').check({ force: true });
+  await choose(tool.locator('input[value="suez"]'));
   await expect(tool.locator('[data-step="shipping"]')).toContainText("24–40 days");
   await tool.getByLabel("Days at sea from your forwarder (optional)").fill("33");
   await expect(tool.locator('[data-step="shipping"]')).toContainText("33 days");
@@ -1713,4 +1807,124 @@ test("scroll movement: the wheel glides, parts rise when they enter, and nothing
   await still.waitForTimeout(150);
   expect(await part.evaluate((el) => el.getAnimations().length)).toBe(0);
   await calm.close();
+});
+
+test("the dark mode stays after a change of language, a page, Back, the Studio, and in a second tab", async ({ page, context }, info) => {
+  const root = page.locator("html");
+  const setMode = async (at: Page, option: number) => {
+    await at.locator(".theme-toggle").click();
+    await at.locator(".theme-menu-list button").nth(option).click();
+  };
+  const switchTo = async (lang: string) => {
+    // The page in the language before stays in the document, hidden.
+    const desktop = info.project.name === "desktop";
+    if (desktop) await page.locator("header .lang-summary").filter({ visible: true }).click();
+    else await page.locator("header .mobile-toggle").filter({ visible: true }).click();
+    await page.locator(`${desktop ? ".lang-dropdown" : "#mobile-nav-overlay"} .lang-link[hreflang="${lang}"]`).filter({ visible: true }).click();
+    await expect(root).toHaveAttribute("lang", lang);
+  };
+  // The device is on light: only the visitor's own choice keeps the pages dark.
+  await page.goto("/ja/quality");
+  await setMode(page, 1);
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  // Every frame the browser paints from here: none may be light.
+  await page.evaluate(() => {
+    const w = window as unknown as { notDark: number };
+    w.notDark = 0;
+    const look = () => { if (document.documentElement.dataset.theme !== "dark") w.notDark++; requestAnimationFrame(look); };
+    look();
+  });
+  for (const lang of ["en", "ar", "ja"]) {
+    await switchTo(lang);
+    await expect(root).toHaveAttribute("data-theme", "dark");
+  }
+  await page.goBack();
+  await expect(root).toHaveAttribute("lang", "ar");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.locator('footer a[href="/ar/contact"]').first().click();
+  await expect(page).toHaveURL(/\/ar\/contact/);
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => (window as unknown as { notDark: number }).notDark)).toBe(0);
+
+  await page.goto("/studio/login");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+
+  // A second tab: light chosen there is light here too, and stays so in another language.
+  await page.goto("/en/quality");
+  const second = awake(await context.newPage());
+  await second.goto("/fr/quality");
+  await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
+  await setMode(second, 0);
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await switchTo("fr");
+  await expect(root).toHaveAttribute("data-theme", "light");
+});
+
+test("dates: the calendar speaks the language, works with the keyboard and stays on the screen", async ({ page }) => {
+  await page.goto("/fr/contact?interest=bulk");
+  const field = dateField(page, "requiredBy");
+  await field.click();
+  const pop = page.locator(".date-pop:popover-open");
+  await expect(pop.locator(".date-cell").first()).toHaveText(/^janv/);
+  const box = (await pop.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  // Escape closes it.
+  await field.press("Escape");
+  await expect(pop).toHaveCount(0);
+  // Wherever the field stands on the screen, the whole calendar is seen.
+  const height = page.viewportSize()!.height;
+  for (const part of [0.15, 0.4, 0.5, 0.6, 0.9]) {
+    await field.evaluate((el, y) => window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" }), height * part);
+    await field.press("Enter");
+    await expect(pop).toHaveCount(1);
+    // The opening movement is over.
+    await pop.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const at = (await pop.boundingBox())!;
+    expect(at.y).toBeGreaterThanOrEqual(0);
+    expect(at.y + at.height).toBeLessThanOrEqual(height);
+    // A second press on the field closes it too.
+    if (part === 0.15) await field.click();
+    else await page.keyboard.press("Escape");
+    await expect(pop).toHaveCount(0);
+  }
+  await field.focus();
+  await page.keyboard.press("Enter");
+  await expect(pop.locator(".date-cell:focus")).toHaveCount(1);
+  await page.keyboard.press("PageDown");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(pop).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(/^\S+ \d{4}$/);
+  await field.press("Enter");
+  await pop.getByRole("button", { name: "Effacer" }).click();
+  await expect(field).toHaveValue("");
+
+  // A whole day: the month and the year are chosen from the title; past days cannot be.
+  await page.goto("/en/tender");
+  const day = page.locator(".date-field:has([name='offerBy']) .date-input");
+  await pickDate(day, "2027-09-17");
+  await expect(day).toHaveValue("September 17, 2027");
+  await expect(page.locator('[name="offerBy"]')).toHaveValue("2027-09-17");
+  // No plain date field of the browser is left on the website.
+  await expect(page.locator('input[type="date"], input[type="month"]')).toHaveCount(0);
+});
+
+test("private label page: five steps in order, three ways to start, every country and its form", async ({ page }) => {
+  await page.goto("/en/private-label");
+  const main = page.locator("main").filter({ visible: true });
+  const steps = main.locator("#start .pl-steps > li");
+  await expect(steps).toHaveCount(5);
+  const tops = await steps.evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
+  // One row on a computer, one under the other on a phone.
+  expect(new Set(tops).size).toBe(page.viewportSize()!.width > 1100 ? 1 : 5);
+  await expect(main.locator("#formats .pl-packs > li")).toHaveCount(3);
+  await expect(main.locator('#markets a[href^="/en/private-label/markets/"]')).toHaveCount(25);
+  await expect(main.locator("#explore a")).toHaveCount(6);
+  await expect(main.locator('#studio a[href="/en/private-label/logo-preview"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  // "Submit your artwork" opens the form with the artwork already said.
+  await main.locator("#start .pl-ways a").nth(1).click();
+  await expect(main.locator("#quote select").filter({ has: page.locator('option[value="I already have artwork"]') })).toHaveValue("I already have artwork");
 });

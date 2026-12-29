@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { DateField } from "@/components/DateField";
 import type { SiteCopy } from "@/content/copy";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { DETAIL_MAX, newRequestId, SPEC_ACCEPT, specType, submitEnquiry, uploadFile, validateEnquiry, type DetailKey, type EnquiryPayload, type FieldErrors } from "@/lib/enquiry";
@@ -16,10 +17,11 @@ const DETAILS = ["tenderRef", "offerBy", "products", "destination", "incoterm", 
  * A supermarket or an importer sends its specification: the file, or a few words, with what the team needs to answer.
  * The file goes first (uploadFile), then the enquiry that names it. Answers stay in the form when the sending fails.
  */
-export function TenderForm({ t, q, c }: { t: Dictionary["form"]; q: SiteCopy["quote"]; c: SiteCopy["topics"]["tender"] }) {
+export function TenderForm({ locale, t, q, c }: { locale: string; t: Dictionary["form"]; q: SiteCopy["quote"]; c: SiteCopy["topics"]["tender"] }) {
   const submitType = useSubmitType();
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
+  const [offerBy, setOfferBy] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [file, setFile] = useState<File | null>(null);
@@ -141,7 +143,7 @@ export function TenderForm({ t, q, c }: { t: Dictionary["form"]; q: SiteCopy["qu
         {error("artwork")}
       </div>
       {field("tenderRef", c.ref, { placeholder: c.refPlaceholder })}
-      {field("offerBy", c.offerBy, { type: "date" })}
+      {row("offerBy", c.offerBy, <DateField kind="date" id={id("offerBy")} name="offerBy" value={offerBy} onChange={setOfferBy} locale={locale} min="today" />)}
       {field("products", c.oils, { placeholder: c.oilsPlaceholder })}
       {field("volume", q.quantity, { placeholder: q.orderSizePlaceholder, maxLength: 80 })}
       {field("destination", t.destinationCountry, { placeholder: t.countryPlaceholder })}

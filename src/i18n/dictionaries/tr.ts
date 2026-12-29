@@ -625,6 +625,8 @@ const tr: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "Etiketinizi çevrim içi tasarlayın, şişede görün",
       text: "OLIVED Studio, ithalatçılar ve distribütörler için isteğe bağlı çevrim içi tasarım aracımızdır. Pazarınızın şablonuyla başlayın, kendinize göre uyarlayın ve teknik inceleme için bize gönderin.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "İthalatçılar ve distribütörler için, zeytinyağımızda kendi markanız. Pazarınızın şablonuyla başlayın, kendinize göre uyarlayın ve teknik inceleme için bize gönderin.",
       points: [
         "Pazarınızın zorunlu ifadeleri, doldurulmaya hazır",
         "Her bloğu taşıyın, boyutlandırın ve stilini değiştirin; logolarınızı ekleyin",
@@ -692,7 +694,6 @@ const tr: Dictionary = {
     organicPreference: "Zeytinyağı kategorisi",
     selectOption: "Bir seçenek seçin",
     preferredFormat: "Tercih edilen biçim",
-    selectFormat: "Bir biçim seçin",
     targetSpec: "Hedef spesifikasyon veya kullanım",
     targetSpecPlaceholder: "ör. kullanım amacı veya hedef spesifikasyon",
     message: "Mesaj",

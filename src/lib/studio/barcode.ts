@@ -3,6 +3,7 @@
  * the US and Canada) and EAN-8 (8 digits). The bars follow the GS1 General Specifications: 7-module digit
  * patterns, guard bars, quiet zones, and a module of 0.33 mm at 100% magnification (80% to 200% allowed).
  */
+import { drawSpaced, setSpacing } from "./letter-spacing";
 
 export type Barcode = {
   kind: "EAN-13" | "UPC-A" | "EAN-8";
@@ -197,8 +198,8 @@ export function drawBarcode(
   const baseline = y + bars + 8.4 * m;
   const d = barcode.digits;
   if (style === "simple") {
-    if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${m * .6}px`;
-    ctx.fillText(d, left + (barcode.modules.length * m) / 2, baseline);
+    setSpacing(ctx, m * .6);
+    drawSpaced(ctx, d, left + (barcode.modules.length * m) / 2, baseline);
     ctx.restore();
     return;
   }

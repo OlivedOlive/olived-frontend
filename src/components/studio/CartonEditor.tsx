@@ -9,6 +9,7 @@ import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt, intlLocale, plur } from "@/lib/studio/i18n/format";
 import { postJson } from "@/lib/studio/post";
 import type { Carton, DesignContent, DesignDetail } from "@/lib/studio/types";
+import { useLeaving } from "@/lib/studio/use-leaving";
 import { CartonView } from "./CartonView";
 
 const SAVE_AFTER_MS = 900;
@@ -58,6 +59,7 @@ export function CartonEditor({ design }: { design: DesignDetail }) {
   const saveNow = useRef(save);
   useEffect(() => { saveNow.current = save; });
   // Leaving the page sends what is not saved yet.
+  useLeaving(() => { if (waiting.current) save(); });
   useEffect(() => {
     const leave = (event: BeforeUnloadEvent) => { if (waiting.current) { saveNow.current(); event.preventDefault(); } };
     window.addEventListener("beforeunload", leave);

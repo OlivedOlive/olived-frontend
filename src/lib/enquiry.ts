@@ -10,7 +10,7 @@ export type DetailKey =
   | "subject" | "products" | "destination" | "port" | "incoterm" | "requiredBy" | "formats" | "businessType"
   | "capacity" | "artwork" | "territory" | "channels" | "experience" | "companySite" | "purpose" | "futureVolume"
   | "fair" | "meetingDay" | "consent" | "callDay" | "callTime" | "callVia" | "callTopic"
-  | "tenderRef" | "offerBy" | "certificates" | "order";
+  | "tenderRef" | "offerBy" | "certificates" | "order" | "rhythm" | "use" | "brand" | "address" | "outlets" | "about";
 export const DETAIL_MAX = 300;
 
 export interface EnquiryPayload {

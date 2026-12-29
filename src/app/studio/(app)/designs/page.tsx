@@ -102,17 +102,18 @@ async function DesignList() {
             return (
               <li key={design.id}>
                 <Link href={`/studio/designs/${design.id}`} className="studio-project" data-tone={status.tone}>
+                  <span className="studio-project-head">
+                    <span className="studio-project-code" aria-hidden="true">{design.market.code}</span>
+                    <span className="studio-project-country">{design.market.name}</span>
+                    <span className="studio-project-status" data-tone={status.tone}>{status.label}</span>
+                  </span>
                   <span className="studio-project-art">
                     {content ? <LabelThumb content={content} template={design.template} label={t.thumb} /> : <span className="text-sm text-mid">{t.noArtwork}</span>}
-                    <span className="studio-project-status" data-tone={status.tone}>{status.label}</span>
                   </span>
                   <span className="studio-project-body">
                     <span className="studio-project-name">{design.name}</span>
                     <span className="text-sm text-mid">{design.template.variant.product.name} · {design.template.variant.name}</span>
-                    <span className="studio-project-meta">
-                      <span className="studio-project-market">{design.market.code} · {design.market.name}</span>
-                      <span className="text-xs text-mid">{updated(design.updatedAt, locale, t)}</span>
-                    </span>
+                    <span className="text-xs text-mid">{updated(design.updatedAt, locale, t)}</span>
                     <span className="studio-project-action">{status.action} <span className="studio-arrow" aria-hidden="true">→</span></span>
                   </span>
                 </Link>

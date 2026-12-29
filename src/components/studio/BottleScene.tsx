@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { useFullscreen } from "@/components/studio/useFullscreen";
+import { saveFile } from "@/lib/save-file";
 import { packModelFor } from "@/lib/studio/bottle-models";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
@@ -73,7 +75,7 @@ export function BottleScene(props: Properties) {
   const reported = useRef({ yaw: props.yaw, pitch: props.pitch, zoom: props.zoom, at: 0 });
   const [spinning, setSpinning] = useState(false);
   const spin = useRef(false);
-  const [fullscreen, setFullscreen] = useState(false);
+  const { fullscreen, filling, toggle: toggleFullscreen } = useFullscreen(wrapper);
   const [hint, setHint] = useState(true);
   const [available, setAvailable] = useState(true);
   const [referenceFailed, setReferenceFailed] = useState(false);
@@ -453,11 +455,6 @@ export function BottleScene(props: Properties) {
     return () => element.removeEventListener("wheel", onWheel);
   });
 
-  useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === wrapper.current);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
 
   function startGesture(event: React.PointerEvent) {
     const list = [...pointers.current.values()];
@@ -478,18 +475,16 @@ export function BottleScene(props: Properties) {
     // The saved image keeps the light studio backdrop in both themes.
     view.scene.background = new THREE.Color("#f1eee5");
     view.renderer.render(view.scene, view.camera);
-    const link = document.createElement("a");
-    link.href = view.renderer.domElement.toDataURL("image/png");
+    // The picture is taken here, before the next drawing replaces it.
+    view.renderer.domElement.toBlob((picture) => saveFile(picture, `${(part === "unit" ? format : part).replace(/\W+/g, "-").toLowerCase()}-preview.png`), "image/png");
     view.scene.background = null;
     view.renderer.render(view.scene, view.camera);
-    link.download = `${(part === "unit" ? format : part).replace(/\W+/g, "-").toLowerCase()}-preview.png`;
-    link.click();
   }
 
   const zoomPercent = Math.round(zoom);
 
   return (
-    <div ref={wrapper} className="studio-3d" data-fullscreen={fullscreen}>
+    <div ref={wrapper} className="studio-3d" data-fullscreen={fullscreen} data-filling={filling || undefined}>
     <div className="studio-model-canvas" ref={host} role="img" tabIndex={0}
       aria-label={fmt(t.scene, { name: part === "unit" ? format : t.parts[part] })}
       onContextMenu={(event) => event.preventDefault()}
@@ -585,7 +580,7 @@ export function BottleScene(props: Properties) {
         <span className="studio-3d-sep" />
         <button type="button" onClick={reset} title={t.resetTitle} aria-label={t.reset}>⟲</button>
         <button type="button" onClick={toggleSpin} aria-pressed={spinning} title={t.turntableTitle} aria-label={t.turntable}>{spinning ? "❚❚" : "▶"}</button>
-        <button type="button" onClick={() => (fullscreen ? document.exitFullscreen() : wrapper.current?.requestFullscreen())?.catch(() => {})}
+        <button type="button" onClick={toggleFullscreen}
           title={fullscreen ? t.exitFullscreen : t.fullscreen} aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}>{fullscreen ? "⤡" : "⤢"}</button>
         <button type="button" onClick={snapshot} title={t.snapshot} aria-label={t.saveImage}>⤓</button>
       </div>

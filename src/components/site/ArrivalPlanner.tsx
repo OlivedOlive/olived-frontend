@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore } from "react";
+import { DateField } from "@/components/DateField";
 import { ORDER_OFFERS, ORDER_REGIONS, PRODUCTION_WEEKS, STEP_WEEKS, type OrderOffer } from "@/content/buyer-tools";
 import { fill, type SiteCopy } from "@/content/copy";
 import { addDays, CUSTOMS_DAYS, lastOrderDay, MOMENTS, portDays, PORTS, prepareDays, type Range, type SeaRoute } from "@/content/ports";
@@ -63,7 +64,7 @@ export function ArrivalPlanner({ l, order, locale, countries, contact, quote }: 
           <Choices<SeaRoute> name={`${id}-route`} legend={l.route} options={(["cape", "suez"] as const).map((r) => ({ value: r, label: l.routes[r] }))} value={way} onChange={setRoute} />
         )}
         <Field id={`${id}-date`} label={l.day}>
-          <input id={`${id}-date`} className="form-control" type="date" value={start} min={today || undefined} onChange={(e) => setDate(e.target.value)} />
+          <DateField kind="date" id={`${id}-date`} className="form-control" value={start} min="today" clearable={false} locale={locale} onChange={setDate} />
         </Field>
         <NumberField id={`${id}-own`} label={l.own} value={own} onChange={setOwn} />
         <p className="calc-hint">{l.ownHint}</p>

@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { AdminEnquiryAction } from "@/components/studio/AdminEnquiryAction";
 import { dateTime, number } from "@/components/studio/AdminParts";
+import { CopyButton } from "@/components/CopyButton";
+import { RequestAnswers } from "@/components/studio/work/RequestAnswers";
 import { ShowMore, shownCount } from "@/components/studio/ShowMore";
 import { apiGet } from "@/lib/studio/api";
 import { ENQUIRY_STATUSES, type EnquiryStatus } from "@/lib/studio/enquiry-status";
+import { requestViews } from "@/lib/studio/request-view";
+import type { RequestParts } from "@/lib/studio/types";
 
 /** A message sent from the website's forms. */
-type Enquiry = {
+type Enquiry = RequestParts & {
   id: string; reference: string; source: string; fullName: string; company: string; email: string; phone: string; country: string;
-  interests: unknown; volume: string; oilCategory: string; organicPreference: string; format: string; targetSpec: string;
-  message: string; hasArtwork: boolean; mailed: boolean; handledAt: string | null; receivedAt: string;
+  interests: unknown; hasArtwork: boolean; mailed: boolean; handledAt: string | null; receivedAt: string;
   status: EnquiryStatus; note: string | null; page: string; landing: string; referrer: string;
 };
 type EnquiryPage = { enquiries: Enquiry[]; total: number; open: number; waiting: number; byStatus: Record<EnquiryStatus, number> };
@@ -37,6 +40,11 @@ function waitingDays(e: Enquiry) {
   return days >= 2 ? days : 0;
 }
 
+/** A page of the website, as the team says it. */
+const pageName = (path: string) => (path === "/" ? "Home page" : path);
+/** The number for a WhatsApp link: only when it has its country code. */
+const whatsapp = (phone: string) => (/^\s*(\+|00)/.test(phone) ? phone.replace(/\D/g, "").replace(/^00/, "") : "");
+
 /** Every request from the website in one list: the ones to answer first, the oldest on top, then answered, won and not won. */
 export async function AdminEnquiries({ query }: { query: Query }) {
   const interest = typeof query.interest === "string" && query.interest in INTERESTS ? query.interest : "";
@@ -55,7 +63,10 @@ export async function AdminEnquiries({ query }: { query: Query }) {
     const params = filter(next).toString();
     return `?tab=enquiries${params ? `&${params}` : ""}`;
   };
-  const result = await apiGet<EnquiryPage>(`/admin/enquiries?take=${shownCount(query, "enquiries", 20)}&${filter({})}`).catch(() => null);
+  const [result, viewOf] = await Promise.all([
+    apiGet<EnquiryPage>(`/admin/enquiries?take=${shownCount(query, "enquiries", 20)}&${filter({})}`).catch(() => null),
+    requestViews("en"),
+  ]);
 
   if (!result) {
     return (
@@ -97,11 +108,12 @@ export async function AdminEnquiries({ query }: { query: Query }) {
           {result.enquiries.map((enquiry) => {
             const interests = interestText(enquiry.interests);
             const waited = waitingDays(enquiry);
-            const facts: [string, string][] = [
-              ["Reference", enquiry.reference], ["Request", interests], ["Volume", enquiry.volume], ["Oil", enquiry.oilCategory], ["Organic", enquiry.organicPreference],
-              ["Format", enquiry.format], ["Target specification", enquiry.targetSpec], ["Phone", enquiry.phone],
-              ["Sent from", enquiry.page], ["First page", enquiry.landing], ["Came from", enquiry.referrer],
-            ];
+            const view = viewOf(enquiry);
+            const [firstLine, ...moreLines] = view.order?.rows ?? [];
+            const wanted = firstLine ? `${firstLine.filter((part) => part !== "–").join(" · ")}${moreLines.length ? ` + ${moreLines.length} more` : ""}` : enquiry.volume;
+            const origin: [string, string][] = [["Sent from", pageName(enquiry.page)], ["First page", pageName(enquiry.landing)], ["Came from", enquiry.referrer]];
+            const subject = encodeURIComponent(`OLIVED · ${interests || "Your request"} · ${enquiry.reference}`);
+            const chat = whatsapp(enquiry.phone);
             return (
               <li key={enquiry.id}>
                 <details className="admin-org" open={byReference}>
@@ -109,6 +121,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
                     <span className="grid min-w-0">
                       <span className="truncate font-semibold">{enquiry.fullName} <span className="font-normal text-mid">· {enquiry.company}</span></span>
                       <span className="text-xs text-mid">{dateTime(enquiry.receivedAt)} · {enquiry.country}{interests ? ` · ${interests}` : ""}</span>
+                      {wanted && <span className="admin-wanted">{wanted}</span>}
                     </span>
                     <span className="admin-org-counts">
                       {waited > 0 && <span className="admin-pill admin-pill-bad">No answer for {waited} days</span>}
@@ -118,17 +131,32 @@ export async function AdminEnquiries({ query }: { query: Query }) {
                     </span>
                   </summary>
                   <div className="admin-enquiry">
-                    <div className="grid content-start gap-3">
-                      <p className="text-sm"><a className="underline" href={`mailto:${enquiry.email}`}>{enquiry.email}</a></p>
-                      <dl className="admin-facts">
-                        {facts.filter(([, value]) => value).map(([label, value]) => (
-                          <span key={label} className="contents"><dt>{label}</dt><dd>{value}</dd></span>
-                        ))}
+                    <div className="wk-request-main">
+                      {interests && <h3 className="wk-request-name">{interests}</h3>}
+                      <RequestAnswers view={view} words={enquiry.words} wordsTitle="Message from the buyer" orderTitle="What they ask for" />
+                      {enquiry.hasArtwork && <a className="btn btn-outline min-h-10 justify-self-start" href={`/api/studio/admin/enquiries/${enquiry.id}/artwork`}>{enquiry.source === "tender" ? "Download the specification" : "Download the attached artwork"}</a>}
+                      <dl className="admin-origin">
+                        {origin.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                        {enquiry.handledAt && <div><dt>First answered</dt><dd>{dateTime(enquiry.handledAt)}</dd></div>}
                       </dl>
-                      {enquiry.message && <p className="whitespace-pre-line rounded-lg bg-sand p-3 text-sm">{enquiry.message}</p>}
-                      {enquiry.hasArtwork && <p className="text-sm"><a className="underline" href={`/api/studio/admin/enquiries/${enquiry.id}/artwork`}>{enquiry.source === "tender" ? "Download the specification" : "Download the attached artwork"}</a></p>}
-                      {enquiry.handledAt && <p className="text-xs text-mid">First answered {dateTime(enquiry.handledAt)}.</p>}
                     </div>
+                    <section className="wk-ref" aria-label="Contact">
+                      <div className="admin-ref">
+                        <span className="wk-ref-code wk-code">{enquiry.reference}</span>
+                        <CopyButton text={enquiry.reference} copy="Copy" copied="Copied" className="wk-ref-copy" />
+                      </div>
+                      <dl className="admin-contact">
+                        <div><dt>Name</dt><dd>{enquiry.fullName}</dd></div>
+                        <div><dt>Company</dt><dd>{enquiry.company}</dd></div>
+                        <div><dt>Country</dt><dd>{enquiry.country}</dd></div>
+                        <div><dt>Email</dt><dd><a href={`mailto:${enquiry.email}?subject=${subject}`}>{enquiry.email}</a></dd></div>
+                        {enquiry.phone && <div><dt>Phone</dt><dd><a href={`tel:${enquiry.phone.replace(/[^\d+]/g, "")}`}>{enquiry.phone}</a></dd></div>}
+                      </dl>
+                      <p className="admin-reply">
+                        <a className="btn min-h-10 px-4" href={`mailto:${enquiry.email}?subject=${subject}&body=${encodeURIComponent(`Hello ${enquiry.fullName},\n\n`)}`}>Reply by email</a>
+                        {chat && <a className="btn btn-outline min-h-10 px-4" href={`https://wa.me/${chat}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+                      </p>
+                    </section>
                     <AdminEnquiryAction id={enquiry.id} status={enquiry.status} note={enquiry.note ?? ""} />
                   </div>
                 </details>

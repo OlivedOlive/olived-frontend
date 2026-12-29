@@ -1,0 +1,47 @@
+/* The date field of the website and the Studio (DateField.tsx): the look of the field around it, and a calendar of our own. */
+.date-field { --date-gold: #b8924a; position: relative; display: block; flex: 1; min-width: 0; }
+.date-field input.date-input { width: 100%; padding-inline-end: 46px; text-overflow: ellipsis; cursor: pointer; }
+.date-field::after { content: ""; position: absolute; inset-inline-end: 16px; top: 50%; width: 18px; height: 18px; translate: 0 -50%; background: var(--date-gold); pointer-events: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10h17M8 2.8v4M16 2.8v4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.date-field:has(.date-input:disabled)::after { opacity: 0.4; }
+.date-field:has(.date-input:disabled) .date-input { cursor: default; }
+
+.date-pop { --pop-paper: #fbf8f1; --pop-ink: #1c1b17; --pop-soft: #7b7667; --pop-line: rgba(28, 27, 23, 0.1); --pop-on: #c9ad74; --pop-text: #7a5a1f;
+  position: absolute; inset: auto; box-sizing: border-box; width: min(330px, calc(100vw - 24px)); margin: 0; padding: 14px; border: 1px solid rgba(201, 173, 116, 0.55); border-radius: 18px;
+  background: var(--pop-paper); box-shadow: 0 24px 56px rgba(20, 18, 12, 0.32); color: var(--pop-ink); font-size: 15px; font-weight: 400; line-height: 1.3; letter-spacing: 0; text-transform: none; cursor: default; }
+html[data-theme="dark"] .date-pop { --pop-paper: #201f1a; --pop-ink: #f0ece2; --pop-soft: #a39d8c; --pop-line: rgba(240, 236, 226, 0.12); --pop-text: #d9bf88; }
+.date-pop:popover-open { display: grid; gap: 10px; animation: date-pop 0.2s ease-out; }
+@keyframes date-pop { from { opacity: 0; transform: translateY(var(--from, -8px)); } }
+.date-pop[data-up] { --from: 8px; translate: 0 -100%; }
+.date-pop button { min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.date-pop button:focus-visible { outline: 2px solid var(--pop-on); outline-offset: 2px; }
+
+.date-head { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; text-align: center; }
+.date-pop .date-title { min-height: 40px; border-radius: 10px; font-size: 17px; font-weight: 600; }
+.date-pop button.date-title:hover { background: color-mix(in srgb, var(--pop-on) 20%, transparent); }
+.date-pop button.date-title::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 9px; border: solid var(--pop-text); border-width: 0 1.6px 1.6px 0; transform: translateY(-3px) rotate(45deg); }
+.date-pop span.date-title { display: grid; place-items: center; }
+.date-pop .date-step { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--pop-line); border-radius: 50%; transition: background-color 0.15s, border-color 0.15s; }
+.date-pop .date-step:hover { border-color: var(--pop-on); background: color-mix(in srgb, var(--pop-on) 20%, transparent); }
+.date-step::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 1.8px 1.8px; transform: translateX(2px) rotate(45deg); }
+.date-step.is-next::before { transform: translateX(-2px) rotate(225deg); }
+[dir="rtl"] .date-step::before { transform: translateX(-2px) rotate(225deg); }
+[dir="rtl"] .date-step.is-next::before { transform: translateX(2px) rotate(45deg); }
+
+.date-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.date-grid.is-days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.date-grid small { padding: 4px 0 6px; font-size: 12px; font-weight: 600; text-align: center; color: var(--pop-soft); }
+.date-pop .date-cell { position: relative; min-height: 48px; border-radius: 12px; font-weight: 500; transition: background-color 0.15s; }
+.date-grid.is-days .date-cell { min-height: 40px; border-radius: 50%; }
+.date-pop .date-cell:hover { background: color-mix(in srgb, var(--pop-on) 24%, transparent); }
+.date-pop .date-cell.is-now { color: var(--pop-text); font-weight: 700; }
+.date-pop .date-cell.is-now::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.date-pop .date-cell[aria-pressed="true"] { background: var(--pop-on); color: #1c1b17; font-weight: 700; }
+.date-pop [aria-disabled="true"] { background: none; color: var(--pop-soft); opacity: 0.45; cursor: default; }
+
+.date-foot { display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--pop-line); }
+.date-foot:empty { display: none; }
+.date-pop .date-foot button { min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--pop-text); }
+.date-pop .date-foot button:hover { background: color-mix(in srgb, var(--pop-on) 22%, transparent); }
+.date-foot .is-clear { margin-inline-start: auto; }
+@media (prefers-reduced-motion: reduce) { .date-pop:popover-open { animation: none; } }

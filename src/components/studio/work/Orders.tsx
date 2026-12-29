@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { DateField } from "@/components/DateField";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { fmt, intlLocale, plur } from "@/lib/studio/i18n/format";
 import { postJson } from "@/lib/studio/post";
@@ -17,8 +18,6 @@ export function OrderStatusPill({ status }: { status: OrderStatus }) {
   const { m } = useStudioI18n();
   return <span className={`wk-pill ${TONE[status]}`}>{m.work.orderStatus[status]}</span>;
 }
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** The order request form of an approved design, filled in from an earlier order when the client orders `again`. */
 /** `countries` comes from countryOptionsFor on the server, so server and browser render the same names. */
@@ -80,7 +79,7 @@ export function OrderForm({ designId, defaultCountry, countries, again }: { desi
         ))}
         {field("city", w.city, <input value={values.city} onChange={set("city")} required maxLength={120} autoComplete="address-level2" />)}
         {field("address", w.address, <input value={values.address} onChange={set("address")} maxLength={500} autoComplete="street-address" />, true, true)}
-        {field("wantedBy", w.wantedBy, <input type="date" min={today()} value={values.wantedBy} onChange={set("wantedBy")} />, true)}
+        {field("wantedBy", w.wantedBy, <DateField kind="date" min="today" value={values.wantedBy} locale={locale} onChange={(wantedBy) => setValues((v) => ({ ...v, wantedBy }))} />, true)}
         {field("notes", w.notes, <textarea rows={3} maxLength={2000} value={values.notes} onChange={set("notes")} placeholder={w.notesHint} />, true, true)}
       </div>
       {message && <p role="status" className={message.tone === "good" ? "studio-auth-ok" : "studio-auth-alert"}>{message.text}</p>}

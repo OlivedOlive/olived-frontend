@@ -24,6 +24,7 @@ import { sendLabelSnapshot } from "@/lib/studio/label-snapshot";
 import { enlargeText, fitLayout, labelSize, layoutOf, layoutProblems, placeFields } from "@/lib/studio/layout";
 import { postJson } from "@/lib/studio/post";
 import type { Artwork, CheckResult, DesignContent, DesignDetail, PackagePart, Panel, PanelFace } from "@/lib/studio/types";
+import { useLeaving } from "@/lib/studio/use-leaving";
 
 const CHECK_INTERVAL_MS = 3000;
 /** Changes are saved by themselves this long after the last one. */
@@ -161,6 +162,8 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
     }, AUTOSAVE_MS);
     return () => clearTimeout(timer);
   }, [content, dirty, editable, busy]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useLeaving(() => { if (latest.current.dirty && editable && !busy) void save(true); });
 
   // Closing the tab or reloading with unsaved changes: the browser asks first.
   useEffect(() => {

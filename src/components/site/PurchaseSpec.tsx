@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { DateField } from "@/components/DateField";
 import { INCOTERMS } from "@/content/ioc-limits";
 import { EVOO_LIMITS } from "@/content/catalog";
 import { LOADS, type LoadId } from "@/content/buyer-tools";
@@ -101,7 +102,7 @@ export function PurchaseSpec({ l, locale, loads, docNames, limitNames, contact }
             <input id={`${id}-to`} className="form-control" maxLength={100} value={text.destination} onChange={(e) => type("destination")(e.target.value)} />
           </Field>
           <Field id={`${id}-month`} label={l.month}>
-            <input id={`${id}-month`} className="form-control" type="month" value={text.month} onChange={(e) => type("month")(e.target.value)} />
+            <DateField kind="month" id={`${id}-month`} className="form-control" value={text.month} min="today" locale={locale} onChange={type("month")} />
           </Field>
         </div>
         <fieldset className="tool-group">

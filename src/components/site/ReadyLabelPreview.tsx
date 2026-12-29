@@ -73,7 +73,8 @@ export function ReadyLabelPreview({ l, materials, preview, studioHref }: { l: Si
   const fits = model.area && valid ? Math.abs(model.area.width - widthMm) <= 3 && Math.abs(model.area.height - heightMm) <= 3 : null;
 
   async function openStudio() {
-    if (opened) await keepLabel(opened.file);
+    // Safari's storage sometimes never answers: the Studio opens all the same.
+    if (opened) await Promise.race([keepLabel(opened.file), new Promise((resolve) => setTimeout(resolve, 4000))]);
     window.location.href = studioHref;
   }
 

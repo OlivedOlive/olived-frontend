@@ -1,6 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { fitCanvas } from "@/lib/studio/canvas-limit";
+import { useFullscreen } from "@/components/studio/useFullscreen";
+import { saveFile } from "@/lib/save-file";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { setPins, usePins } from "@/lib/studio/pins";
 import Image from "next/image";
@@ -13,11 +16,11 @@ import { packModelFor } from "@/lib/studio/bottle-models";
 import { clearLabelCheck } from "@/lib/studio/clear-label";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
-import { labelSize, layoutOf, prepare, renderLabel } from "@/lib/studio/layout";
+import { labelSize, layoutOf, prepare, renderLabel, type Strip } from "@/lib/studio/layout";
 import { bottleArtwork } from "@/lib/studio/bottle-artwork";
 import { readyTemplate, type BottleLabel } from "@/lib/studio/ready-label";
 import { FACES, getLabelReference, getPackaging, LABEL_SIZE, WRAP_PANEL_WIDTH } from "@/lib/studio/label-artwork";
-import { checkPrint, printPdf, withBleed, type PrintReport } from "@/lib/studio/print-check";
+import { BLEED_MM, checkPrint, pixelsOf, printPdf, type PrintReport } from "@/lib/studio/print-check";
 import type { DesignContent, PackagePart, PanelFace } from "@/lib/studio/types";
 import { CartonView } from "./CartonView";
 import { PrintCheckDialog } from "./PrintCheck";
@@ -86,7 +89,7 @@ const EXPORTS = [
 function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "label-artwork" }: {
   sources: ArtworkCanvases;
   faces: PanelFace[];
-  render?: (pxPerMm: number) => Promise<HTMLCanvasElement>;
+  render?: (pxPerMm: number, strip?: Strip) => Promise<HTMLCanvasElement>;
   labelMm?: { width: number; height: number };
   /** The print check of the unit label; with it, the print download opens the check first. */
   inspect?: () => Promise<PrintReport>;
@@ -103,7 +106,7 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
   const target = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  const [fullscreen, setFullscreen] = useState(false);
+  const { fullscreen, filling, toggle: toggleFullscreen } = useFullscreen(frame);
   const [exportMenu, setExportMenu] = useState(false);
   const [exporting, setExporting] = useState<string | null>(null);
   const [shownPx, setShownPx] = useState(0);
@@ -150,11 +153,6 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
     return () => { current = false; clearTimeout(timer); observer.disconnect(); };
   }, [render, labelMm, zoom, fullscreen]);
 
-  useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === frame.current);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
   // Ctrl + wheel zooms, like in other design tools; the plain wheel keeps scrolling.
   useEffect(() => {
     const element = frame.current;
@@ -169,14 +167,7 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
   }, []);
 
   function save(canvas: HTMLCanvasElement, name: string) {
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-    }, "image/png");
+    canvas.toBlob((blob) => saveFile(blob, name), "image/png");
   }
 
   async function download(id: (typeof EXPORTS)[number]["id"], checked = false) {
@@ -190,7 +181,7 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
     const pxPerMm = "dpi" in choice ? choice.dpi / 25.4 : choice.longSide / Math.max(labelMm.width, labelMm.height);
     setExporting(choice.label || t.printLabel);
     try {
-      const canvas = await render(pxPerMm);
+      const canvas = await render(pxPerMm * fitCanvas(labelMm.width * pxPerMm, labelMm.height * pxPerMm));
       save(canvas, `${fileName}-${id}-${canvas.width}x${canvas.height}.png`);
     } finally {
       setExporting(null);
@@ -201,18 +192,18 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
   async function downloadPdf(dpi: 300 | 600) {
     if (!render || !labelMm) return;
     const pxPerMm = dpi / 25.4;
-    const pdf = await printPdf(withBleed(await render(pxPerMm), pxPerMm), labelMm, fileName);
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(pdf);
-    link.download = `${fileName}-print-${dpi}dpi.pdf`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    // Drawn strip by strip: a phone cannot hold a whole label at 600 dpi in one picture.
+    const source = {
+      width: Math.round(labelMm.width * pxPerMm), height: Math.round(labelMm.height * pxPerMm),
+      read: async (from: number, rows: number) => pixelsOf(await render(pxPerMm, { from, rows })),
+    };
+    saveFile(await printPdf(source, labelMm, fileName, BLEED_MM, pxPerMm), `${fileName}-print-${dpi}dpi.pdf`);
   }
 
   const printSize = labelMm && { w: Math.round(labelMm.width * 300 / 25.4), h: Math.round(labelMm.height * 300 / 25.4) };
 
   return (
-    <div ref={frame} className="studio-flat" data-zoomed={zoom > 1} data-fullscreen={fullscreen}>
+    <div ref={frame} className="studio-flat" data-zoomed={zoom > 1} data-fullscreen={fullscreen} data-filling={filling || undefined}>
       <div className="studio-flat-scroll">
         <div className="studio-pin-area" data-placing={(pinnable && pins.placing) || undefined}
           style={{ width: fullscreen ? `min(${zoom * 92}vw, ${zoom * 88}vh * ${width / LABEL_SIZE})` : `calc(min(100%, 26rem) * ${zoom})` }}
@@ -248,7 +239,7 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
           <button type="button" onClick={() => setPins((s) => ({ placing: !s.placing, pending: null, active: null }))} aria-pressed={pins.placing}
             title={m.thread.pinTitle} aria-label={m.thread.pin}>📍</button>
         )}
-        <button type="button" onClick={() => (fullscreen ? document.exitFullscreen() : frame.current?.requestFullscreen())?.catch(() => {})}
+        <button type="button" onClick={toggleFullscreen}
           title={fullscreen ? t.exitFullscreen : t.fullscreen} aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}>{fullscreen ? "⤡" : "⤢"}</button>
         <button type="button" onClick={() => (sharp ? setExportMenu((v) => !v) : void download("2k"))} aria-expanded={sharp ? exportMenu : undefined}
           title={t.savePng} aria-label={t.saveImage} disabled={Boolean(exporting)}>⤓</button>
@@ -329,9 +320,9 @@ export function PackagingPreview({
   // React Compiler memoizes both, so the flat view only redraws when the design or the template changes.
   const size = labelSize(template);
   // The unit label drawn from its layout at any resolution, for the sharp flat view and the downloads.
-  const renderSharp = async (pxPerMm: number) => {
+  const renderSharp = async (pxPerMm: number, strip?: Strip) => {
     const layout = layoutOf(content, template, line);
-    return renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, await prepare(layout), "none");
+    return renderLabel(document.createElement("canvas"), content, layout, size, pxPerMm, await prepare(layout), "none", strip);
   };
   // A clear label: the bottle shows through it, and text too close to its colour is hard to read.
   const clear = part === "unit" && !ready && !legacyPanels ? clearLabelCheck(layoutOf(content, template, line), size, format) : null;
