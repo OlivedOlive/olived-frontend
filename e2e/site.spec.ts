@@ -1,4 +1,4 @@
-import { awake, choose, expect, pickDate, test, type Page } from "./test";
+import { awake, choose, expect, logoFile, pickDate, test, type Page } from "./test";
 
 /**
  * Browser tests of the public website: the enquiry form, the menu, the documents, the languages, the
@@ -1503,6 +1503,8 @@ const TOPIC_PAGES = [
   "/global-export/shipping-times", "/my-olived",
   "/global-export/import-to-uk", "/global-export/import-to-canada", "/global-export/import-to-japan", "/global-export/import-to-germany",
   "/global-export/import-to-saudi-arabia", "/tender", "/packaged-products/sales-kit", "/guides/safe-payment", "/solutions/taste-finder",
+  "/privacy", "/maison/team", "/global-export/import-to-france", "/global-export/import-to-italy", "/global-export/import-to-spain",
+  "/global-export/import-to-netherlands", "/global-export/import-to-south-korea", "/global-export/import-to-uae",
 ];
 
 test("topic pages: all open in a left-to-right, an Arabic and a Chinese language without sideways scroll", async ({ page }) => {
@@ -1575,6 +1577,98 @@ test("import guides: the five new countries have their figures, sources and tari
   }
   await page.goto("/en/global-export/germany");
   await expect(page.locator("main a[href='/en/global-export/import-to-germany']").first()).toBeVisible();
+});
+
+test("import guides: the six later countries have their office, their rule and their sources", async ({ page }) => {
+  for (const [slug, text, source] of [["france", "SYDEREP", "ademe.fr"], ["italy", "CONAI", "conai.org"], ["spain", "RPP", "miteco.gob.es"], ["netherlands", "Verpact", "business.gov.nl"],
+    ["south-korea", "MFDS", "mfds.go.kr"], ["uae", "Montaji", "trade.gov"]] as const) {
+    await page.goto(`/en/global-export/import-to-${slug}`);
+    await expect(page.locator("main"), slug).toContainText(text);
+    await expect(page.locator(`main a[href*="${source}"]`).first(), slug).toBeVisible();
+  }
+  await page.goto("/en/global-export");
+  for (const slug of ["france", "south-korea", "uae"]) await expect(page.locator(`main a[href="/en/global-export/import-to-${slug}"]`).first()).toBeVisible();
+});
+
+test("developer: the card opens from the footer, the team page and the search, and closes", async ({ page }) => {
+  const card = page.locator(".dev-window");
+  for (const lang of ["en", "ar"]) {
+    await page.goto(`/${lang}/privacy`);
+    const button = page.locator(".footer-developer");
+    await button.click();
+    await expect(card.getByRole("heading", { name: "Sami Chatteli" })).toBeVisible();
+    expect(await card.locator("a").evaluateAll((all) => all.map((a) => a.getAttribute("href")!.split(":")[0]))).toEqual(["mailto", "tel", "https", "https"]);
+    expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+    // The page scrolls again, and nothing is wider than the screen.
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.goto("/en/maison/team");
+  await page.locator(".team-developer").filter({ visible: true }).click();
+  await expect(card).toBeVisible();
+  await card.getByRole("button", { name: "Close" }).click();
+  await expect(card).toHaveCount(0);
+  for (const words of ["developer", "developed by", "sami chatteli"]) {
+    await page.locator(".search-toggle").filter({ visible: true }).first().click();
+    await page.locator(".site-search input").fill(words);
+    await page.locator(".site-search-hit", { hasText: "Sami Chatteli" }).click();
+    await expect(page.locator(".site-search")).toHaveCount(0);
+    await expect(card).toBeVisible();
+    // A click beside the card closes it.
+    await card.click({ position: { x: 4, y: 4 } });
+    await expect(card).toHaveCount(0);
+  }
+});
+
+test("privacy and team: linked from the footer and the menu, with a way to write to OLIVED", async ({ page }) => {
+  await page.goto("/en");
+  await page.locator(".site-footer").getByRole("link", { name: "Privacy", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/privacy$/);
+  const main = page.locator("main");
+  await expect(main.locator("h1").filter({ visible: true })).toHaveText("Your data at OLIVED");
+  await expect(main.locator("table tbody tr").filter({ visible: true })).toHaveCount(6);
+  await expect(main.locator('a[href^="mailto:"]').filter({ visible: true }).first()).toBeVisible();
+  await page.goto("/en/maison/team");
+  await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
+  await expect(page.locator('main a[href^="https://wa.me/"]').first()).toBeVisible();
+  // Nobody is shown before OLIVED gives a real name and photo.
+  await expect(page.locator("main figure figcaption strong")).toHaveCount(0);
+});
+
+test("install: the site has what a phone needs, and the client space explains the steps", async ({ page, request }) => {
+  await page.goto("/en");
+  await page.locator(".site-footer").getByRole("link", { name: "Install OLIVED" }).click();
+  await expect(page).toHaveURL(/\/en\/my-olived#install$/);
+  await expect(page.locator("#install ol li")).toHaveCount(3);
+  const link = await page.locator('link[rel="manifest"]').first().getAttribute("href");
+  const manifest = await (await request.get(link!)).json();
+  expect(manifest).toMatchObject({ name: "OLIVED", display: "standalone", start_url: "/my-olived" });
+  for (const icon of [...manifest.icons.map((i: { src: string }) => i.src), "/apple-touch-icon.png"]) expect((await request.get(icon)).status(), icon).toBe(200);
+  for (const url of [manifest.start_url, ...manifest.shortcuts.map((s: { url: string }) => s.url)]) expect((await request.get(url)).status(), url).toBeLessThan(400);
+  // The browser says the site can be installed: the button is there, and asks the browser when pressed.
+  await page.evaluate(() => {
+    const offer = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+      prompt: async () => { document.body.dataset.asked = "yes"; },
+      userChoice: Promise.resolve({ outcome: "dismissed" }),
+    });
+    window.dispatchEvent(offer);
+  });
+  await page.locator("#install").getByRole("button", { name: "Install OLIVED" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-asked", "yes");
+});
+
+test("your logo: a plain background is taken away, a photo is left as it is", async ({ page }) => {
+  await page.goto("/en/private-label/logo-preview");
+  const file = page.locator('.logo-tool input[type="file"]');
+  const clear = page.getByRole("checkbox", { name: "Remove the plain background of the logo" });
+  await file.setInputFiles(await logoFile(page));
+  await expect(clear).toBeChecked();
+  await clear.uncheck();
+  await expect(clear).not.toBeChecked();
+  await file.setInputFiles(await logoFile(page, "photo"));
+  await expect(clear).toHaveCount(0);
 });
 
 test("reserve your oil: the need is written in the contact form", async ({ page }) => {

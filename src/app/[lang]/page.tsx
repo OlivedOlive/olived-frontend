@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Noto_Naskh_Arabic, Playfair_Display } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import containerShip from "@/assets/images/site/container-ship.webp";
+import bulkOil from "@/assets/images/site/bulk-oil.webp";
 import homeFilm from "@/assets/images/home-film.webp";
 import millDecanters from "@/assets/images/site/mill-decanters.webp";
 import orzetaTrio from "@/assets/images/site/orzeta-trio.webp";
@@ -149,7 +149,7 @@ export default async function HomePage() {
         <Tiles
           columns={3}
           items={[
-            { d: s.bulk, title: t.common.nav.bulk, path: "/bulk-olive-oil", image: containerShip },
+            { d: s.bulk, title: t.common.nav.bulk, path: "/bulk-olive-oil", image: bulkOil },
             { d: s.orzeta, title: t.common.nav.packaged, path: "/packaged-products", image: orzetaTrio },
             { d: s.label, title: t.common.nav.privateLabel, path: "/private-label", image: privateLabelLogo },
           ].map(({ d, title, path, image }, i) => ({

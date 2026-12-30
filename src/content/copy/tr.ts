@@ -711,6 +711,7 @@ const copy: DeepPartial<SiteCopy> = {
     logo: "Logo (PNG, JPG veya WebP, en fazla 5 MB)",
     logoHelp: "Dosyanız cihazınızda kalır: bize gönderilmez.",
     logoError: "Bu dosya kullanılamıyor: en fazla 5 MB'lık bir PNG, JPG veya WebP görsel seçin.",
+    clean: "Logonun düz arka planını kaldır",
     removeLogo: "Logoyu kaldır",
     brand: "Marka adı",
     brandPlaceholder: "Markanız",

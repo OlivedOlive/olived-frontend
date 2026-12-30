@@ -22,6 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A project as the list sends it: with its latest content, to draw the label picture. */
 type Project = DesignSummary & { versions?: { number: number; content: DesignContent; createdAt: string }[] };
 
+/** What the buttons of a card need, without the label itself: it can be large. */
+function summary(design: Project): DesignSummary {
+  const copy = { ...design };
+  delete copy.versions;
+  return copy;
+}
+
 const TONE: Record<DesignStatus, string> = { DRAFT: "draft", SUBMITTED: "review", CHANGES_REQUESTED: "changes", APPROVED: "approved" };
 
 const updated = (value: string, locale: StudioLocale, t: Messages["designs"]) => {
@@ -50,6 +57,7 @@ async function DesignList() {
   const [{ user, role }, { designs }, { locale, m }] = await Promise.all([apiGet<Me>("/auth/me"), apiGet<{ designs: Project[] }>("/designs"), getStudioI18n()]);
   if (role === "OLIVED_DIRECTOR") redirect("/studio/director");
   const t = m.designs;
+  const drawn = designs.filter((d) => d.versions?.length).length;
   const count = (status: DesignStatus) => designs.filter((d) => d.status === status).length;
 
   return (
@@ -69,6 +77,7 @@ async function DesignList() {
         <div className="flex flex-wrap gap-3">
           <Link href="/studio/designs/new" className="btn bg-paper text-ink">＋ {t.newDesign}</Link>
           <Link href="/studio/designs/new?label=ready" className="btn ready-launch">↑ {t.uploadLabel}</Link>
+          {drawn > 1 && <Link href="/studio/designs/compare" className="btn ready-launch">{t.compare}</Link>}
         </div>
       </div>
 
@@ -117,7 +126,7 @@ async function DesignList() {
                     <span className="studio-project-action">{status.action} <span className="studio-arrow" aria-hidden="true">→</span></span>
                   </span>
                 </Link>
-                <DesignCardActions id={design.id} name={design.name} status={design.status} />
+                <DesignCardActions design={summary(design)} comparable={drawn > 1 && Boolean(content)} />
               </li>
             );
           })}

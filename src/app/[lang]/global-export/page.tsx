@@ -15,7 +15,7 @@ import Link from "next/link";
 const LEADS = ["/trade-fairs", "/harvest-report", "/newsletter"] as const;
 
 /** The sea time to each port, and the countries with a full import guide of their own, under the list of countries. */
-const GUIDES = ["/global-export/shipping-times", "/global-export/import-to-usa", "/global-export/import-to-china", "/global-export/import-to-brazil", "/global-export/import-to-uk", "/global-export/import-to-canada", "/global-export/import-to-japan", "/global-export/import-to-germany", "/global-export/import-to-saudi-arabia"] as const;
+const GUIDES = ["/global-export/shipping-times", "/global-export/import-to-usa", "/global-export/import-to-china", "/global-export/import-to-brazil", "/global-export/import-to-uk", "/global-export/import-to-canada", "/global-export/import-to-japan", "/global-export/import-to-germany", "/global-export/import-to-saudi-arabia", "/global-export/import-to-france", "/global-export/import-to-italy", "/global-export/import-to-spain", "/global-export/import-to-netherlands", "/global-export/import-to-south-korea", "/global-export/import-to-uae"] as const;
 
 const PATH = "/global-export";
 

@@ -87,6 +87,9 @@ const tr: Dictionary = {
     tagline: "Tunus natürel sızma zeytinyağı üreticisi ve ihracatçısı. ORZETA markasının evi.",
     contact: "İletişim",
     rights: "OLIVED. Tüm hakları saklıdır. Premium Tunus zeytinyağı.",
+    developedBy: "Geliştiren:",
+    portfolio: "Portfolyo",
+    developer: { open: "Geliştirici", role: "Full Stack Geliştirici", email: "E-posta", phone: "Telefon", copy: "E-postayı kopyala", copied: "Kopyalandı", close: "Kapat" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const tr: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "Dökme zeytinyağı ihracatı için deniz konteynerleri",
+          "IBC tankında dökme zeytinyağı ve iki çelik varil",
           "Üç ORZETA şişesi: Sun, Grove ve Organic",
           "Markanıza hazır, boş etiketli üç zeytinyağı şişesi",
         ],

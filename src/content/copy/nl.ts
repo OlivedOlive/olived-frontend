@@ -711,6 +711,7 @@ const copy: DeepPartial<SiteCopy> = {
     logo: "Logo (PNG, JPG of WebP, tot 5 MB)",
     logoHelp: "Uw bestand blijft op uw apparaat: het wordt niet naar ons gestuurd.",
     logoError: "Dit bestand kan niet worden gebruikt: kies een PNG-, JPG- of WebP-afbeelding tot 5 MB.",
+    clean: "Effen achtergrond van het logo verwijderen",
     removeLogo: "Logo verwijderen",
     brand: "Merknaam",
     brandPlaceholder: "Uw merk",

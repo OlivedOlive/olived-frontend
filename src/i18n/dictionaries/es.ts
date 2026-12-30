@@ -87,6 +87,9 @@ const es: Dictionary = {
     tagline: "Productor y exportador de aceite de oliva virgen extra tunecino. La casa de la marca ORZETA.",
     contact: "Contacto",
     rights: "OLIVED. Todos los derechos reservados. Aceite de oliva tunecino premium.",
+    developedBy: "Desarrollado por",
+    portfolio: "Portafolio",
+    developer: { open: "Desarrollador", role: "Desarrollador Full Stack", email: "Correo electrónico", phone: "Teléfono", copy: "Copiar el correo", copied: "Copiado", close: "Cerrar" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const es: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "Contenedores marítimos para la exportación de aceite a granel",
+          "Aceite de oliva a granel en un depósito IBC, con dos bidones de acero",
           "Las tres botellas ORZETA: Sun, Grove y Organic",
           "Tres botellas de aceite con etiquetas en blanco, listas para su marca",
         ],

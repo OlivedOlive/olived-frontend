@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, pickDate, test, type Page } from "./test";
+import { expect, logoFile, pickDate, test, type Page } from "./test";
 
 /**
  * The main path through OLIVED Studio, as a client uses it: sign up, start a design, edit the label,
@@ -241,6 +241,128 @@ test("the confirm box replaces the browser's when deleting a design", async ({ p
   await page.getByRole("button", { name: "Delete" }).first().click();
   await confirm.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
+});
+
+test("from the list: a design is made for another country, then the two are compared in 3D", async ({ page }, info) => {
+  await signUp(page, `compare-${info.project.name}`);
+  await newDesign(page);
+  await skipTour(page);
+  await page.goto("/studio/designs");
+  // One design alone has nothing to be compared with.
+  await expect(page.getByRole("link", { name: "Compare in 3D" })).toHaveCount(0);
+  await page.goto("/studio/designs/compare");
+  await expect(page).toHaveURL(/\/studio\/designs$/);
+  const dialog = page.locator("dialog.wk-dialog");
+  // The page came by a redirect: it can be on screen before its buttons answer.
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await page.getByRole("button", { name: "Other countries" }).filter({ visible: true }).click();
+    await expect(dialog).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await dialog.locator("label", { hasText: "France" }).click();
+  await dialog.getByRole("button", { name: /^Make/ }).click();
+  await expect(dialog.locator(".wk-made li")).toHaveCount(1, { timeout: 30_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog:modal")).toHaveCount(0);
+  await page.getByRole("link", { name: "Compare in 3D" }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/designs\/compare/);
+  const sides = page.locator(".studio-compare > section");
+  await expect(sides).toHaveCount(2);
+  await expect(page.locator(".studio-compare canvas")).toHaveCount(2, { timeout: 30_000 });
+  const chosen = await sides.locator("select").evaluateAll((all) => all.map((s) => (s as HTMLSelectElement).value));
+  expect(new Set(chosen).size).toBe(2);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: info.outputPath("front.png"), fullPage: true });
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  await back.click();
+  await expect(back).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: info.outputPath("compare.png"), fullPage: true });
+  await sides.nth(1).getByRole("link", { name: "Open" }).click();
+  await expect(page).toHaveURL(new RegExp(chosen[1]!));
+});
+
+test("alerts: turned on from the bell, shown by the device itself, opened by a click, and turned off", async ({ page, context, browserName }, info) => {
+  test.skip(browserName !== "chromium", "Safari shows these alerts only to an installed app.");
+  await context.grantPermissions(["notifications"]);
+  // A private test window gets no real address from the browser's service: this one stands for it.
+  await context.addInitScript(() => {
+    const address = {
+      endpoint: "https://fcm.googleapis.com/fcm/send/e2e-" + Math.random().toString(36).slice(2),
+      toJSON() { return { endpoint: this.endpoint, keys: { p256dh: "B".repeat(87), auth: "a".repeat(22) } }; },
+      unsubscribe: async () => true,
+    };
+    PushManager.prototype.subscribe = async () => address as unknown as PushSubscription;
+    PushManager.prototype.getSubscription = async () => address as unknown as PushSubscription;
+  });
+  await signUp(page, `alerts-${info.project.name}`);
+  await page.locator(".studio-bell").click();
+  const saved = page.waitForResponse((res) => res.url().endsWith("/notifications/push") && res.request().method() === "POST");
+  await page.screenshot({ path: info.outputPath("bell.png") });
+  await page.getByRole("button", { name: "Allow alerts" }).click();
+  expect((await saved).status()).toBe(201);
+  await expect(page.getByRole("button", { name: "Allow alerts" })).toHaveCount(0);
+
+  // The news arrives as the browser's service delivers it.
+  const devtools = await context.newCDPSession(page);
+  const registered = new Promise<string>((resolve) => devtools.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => {
+    if (registrations[0]) resolve(registrations[0].registrationId);
+  }));
+  await devtools.send("ServiceWorker.enable");
+  await devtools.send("ServiceWorker.deliverPushMessage", {
+    origin: new URL(page.url()).origin, registrationId: await registered,
+    data: JSON.stringify({ title: "Your order has been shipped", body: "Container OLVU 123", link: "/studio/orders" }),
+  });
+  const shown = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => [n.title, n.body, (n.data as { link: string }).link]));
+  await expect.poll(shown).toEqual([["Your order has been shipped", "Container OLVU 123", "/studio/orders"]]);
+
+  await page.goto("/studio/settings#notifications");
+  const alerts = page.getByRole("switch", { name: "Alerts on this device" });
+  await expect(alerts).toHaveAttribute("aria-checked", "true");
+  const tried = page.waitForResponse((res) => res.url().endsWith("/push/test"));
+  await page.getByRole("button", { name: "Try it" }).click();
+  expect(await (await tried).json()).toEqual({ sent: 1 });
+  await page.locator("#notifications").screenshot({ path: info.outputPath("settings.png") });
+  const off = page.waitForResponse((res) => res.url().endsWith("/push/off"));
+  await alerts.click();
+  expect((await off).ok()).toBe(true);
+  await expect(alerts).toHaveAttribute("aria-checked", "false");
+});
+
+test("library: the plain background of a logo is removed, and the first file stays", async ({ page }, info) => {
+  await signUp(page, `clean-${info.project.name}`);
+  await newDesign(page);
+  await skipTour(page);
+  await page.getByRole("link", { name: "Carton", exact: true }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/carton/);
+  await page.getByRole("button", { name: "Choose a logo" }).click();
+  const library = page.getByRole("dialog", { name: "Logo and image library" });
+  const upload = library.locator('input[type="file"]');
+  await upload.setInputFiles(await logoFile(page, "photo"));
+  await library.getByRole("button", { name: "Remove the background" }).click();
+  const box = library.locator(".studio-clean");
+  await expect(box).toContainText("No plain background was found");
+  await box.getByRole("button", { name: "Close" }).click();
+  await library.getByRole("button", { name: "Delete" }).click();
+  await page.locator("dialog.studio-confirm").getByRole("button", { name: "Delete" }).click();
+  await expect(library.getByText("No images yet")).toBeVisible();
+
+  await upload.setInputFiles(await logoFile(page));
+  await library.getByRole("button", { name: "Remove the background" }).click();
+  await expect(box.locator("img")).toHaveCount(2);
+  await page.screenshot({ path: info.outputPath("clean.png") });
+  await box.getByRole("button", { name: "Save as a new image" }).click();
+  await expect(box).toHaveCount(0);
+  await expect(library.getByText("logo-transparent.png")).toBeVisible();
+  await expect(library.getByText("logo.png", { exact: true })).toBeVisible();
+  // The corner of the new picture is really clear, the ring is not, and the inside is left as it was.
+  const alpha = await library.locator("li", { hasText: "logo-transparent.png" }).locator("img").evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: 240, height: 240 });
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(img, 0, 0, 240, 240);
+    return [[4, 4], [190, 120], [120, 120]].map(([x, y]) => ctx.getImageData(x!, y!, 1, 1).data[3]);
+  });
+  expect(alpha).toEqual([0, 255, 255]);
 });
 
 /** A finished German label (190 × 160 mm + 3 mm bleed) with two mandatory items left out: storage and lot. */

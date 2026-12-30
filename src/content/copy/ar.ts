@@ -712,6 +712,7 @@ const copy: DeepPartial<SiteCopy> = {
     logo: "الشعار (PNG أو JPG أو WebP، حتى 5 ميغابايت)",
     logoHelp: "يبقى ملفك على جهازك: لا يُرسل إلينا.",
     logoError: "لا يمكن استخدام هذا الملف: اختر صورة PNG أو JPG أو WebP حتى 5 ميغابايت.",
+    clean: "إزالة خلفية الشعار ذات اللون الواحد",
     removeLogo: "إزالة الشعار",
     brand: "اسم العلامة",
     brandPlaceholder: "علامتك",

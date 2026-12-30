@@ -787,6 +787,12 @@ const nl: EditorMessages = {
   },
 
   library: {
+    clean: "Achtergrond verwijderen",
+    cleanNone: "Geen effen achtergrond gevonden. Dit werkt voor een logo op één kleur.",
+    cleanInside: "Ook de gesloten delen leegmaken, zoals de binnenkant van een O",
+    cleanSave: "Als nieuwe afbeelding opslaan",
+    before: "Voor",
+    after: "Na",
     dialog: "Bibliotheek met logo’s en afbeeldingen",
     title: "Logo’s en afbeeldingen",
     close: "Sluiten",

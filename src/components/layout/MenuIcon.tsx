@@ -14,12 +14,18 @@ const ICONS: Record<string, string> = {
   "/solutions/reserve-your-oil": "M6 3h12v18l-6-4-6 4zM9 9l2 2 4-4",
   "/global-export/import-to-china": "M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
   "/global-export/import-to-brazil": "M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z",
-  // The five guides of one series share a small flag.
+  // The guides of one series share a small flag.
   "/global-export/import-to-uk": FLAG,
   "/global-export/import-to-canada": FLAG,
   "/global-export/import-to-japan": FLAG,
   "/global-export/import-to-germany": FLAG,
   "/global-export/import-to-saudi-arabia": FLAG,
+  "/global-export/import-to-france": FLAG,
+  "/global-export/import-to-italy": FLAG,
+  "/global-export/import-to-spain": FLAG,
+  "/global-export/import-to-netherlands": FLAG,
+  "/global-export/import-to-south-korea": FLAG,
+  "/global-export/import-to-uae": FLAG,
   "/guides/safe-payment": "M3 7h18v11H3zM3 11h18M7 15h4M15 15h2",
   "/solutions/taste-finder": "M7 4h10l-1 7a4 4 0 0 1-8 0zM12 15v5M9 20h6M7.500 8h9",
   "/bulk-olive-oil/container-planner": "M3 7h18v10H3zM7 7v10M11 7v10M15 7v10M19 7v10",
@@ -43,6 +49,7 @@ const ICONS: Record<string, string> = {
   "/price-box": "M4 5h16v14H4zM4 9h16M9 12l-2 2 2 2M15 12l2 2-2 2",
   // Company
   "/my-olived": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6",
+  "/maison/team": "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c.5-3.500 3-5 6-5s5.500 1.500 6 5M16 5.500a3 3 0 0 1 0 5.500M17.500 14.500c2 .6 3.200 2 3.500 4.500",
   "/maison/film": "M4 5h16v14H4zM10 9l5 3-5 3z",
   "/tunisian-olive-oil/data": "M5 20V10h3v10M10.500 20V4h3v16M16 20v-7h3v7M3 20h18",
   "/company-presentation": "M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 2 2 4-4",

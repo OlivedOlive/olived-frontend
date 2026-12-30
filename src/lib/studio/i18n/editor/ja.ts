@@ -784,6 +784,12 @@ const ja: EditorMessages = {
   },
 
   library: {
+    clean: "背景を消す",
+    cleanNone: "単色の背景が見つかりませんでした。1色の上に置かれたロゴで使えます。",
+    cleanInside: "Oの内側など、閉じた部分も消す",
+    cleanSave: "新しい画像として保存",
+    before: "前",
+    after: "後",
     dialog: "ロゴと画像のライブラリ",
     title: "ロゴと画像",
     close: "閉じる",

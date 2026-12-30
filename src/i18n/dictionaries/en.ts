@@ -89,6 +89,9 @@ const en = {
     tagline: "Producer and exporter of Tunisian extra virgin olive oil. Home of the ORZETA brand.",
     contact: "Contact",
     rights: "OLIVED. All rights reserved. Premium Tunisian Olive Oil.",
+    developedBy: "Developed by",
+    portfolio: "Portfolio",
+    developer: { open: "Developer", role: "Full Stack Developer", email: "Email", phone: "Phone", copy: "Copy the email", copied: "Copied", close: "Close" },
   },
 
   home: {
@@ -187,7 +190,7 @@ const en = {
       },
       offer: {
         photoAlts: [
-          "Shipping containers for bulk olive oil export",
+          "Bulk olive oil in an IBC tank, with two steel drums",
           "The three ORZETA bottles: Sun, Grove and Organic",
           "Three olive oil bottles with blank labels, ready for your brand",
         ],

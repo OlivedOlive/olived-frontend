@@ -87,6 +87,9 @@ const de: Dictionary = {
     tagline: "Produzent und Exporteur von tunesischem nativem Olivenöl extra. Heimat der Marke ORZETA.",
     contact: "Kontakt",
     rights: "OLIVED. Alle Rechte vorbehalten. Premium-Olivenöl aus Tunesien.",
+    developedBy: "Entwickelt von",
+    portfolio: "Portfolio",
+    developer: { open: "Entwickler", role: "Full-Stack-Entwickler", email: "E-Mail", phone: "Telefon", copy: "E-Mail kopieren", copied: "Kopiert", close: "Schließen" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const de: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "Schiffscontainer für den Export von losem Olivenöl",
+          "Loses Olivenöl in einem IBC-Tank, daneben zwei Stahlfässer",
           "Die drei ORZETA-Flaschen: Sun, Grove und Organic",
           "Drei Olivenölflaschen mit leeren Etiketten, bereit für Ihre Marke",
         ],

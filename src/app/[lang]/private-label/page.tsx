@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import labAnalyst from "@/assets/images/quality/lab-analyst.webp";
-import bottling from "@/assets/images/company/bottling.webp";
-import olivesHands from "@/assets/images/company/olives-hands.webp";
-import packGlass from "@/assets/images/private-label/pack-glass.webp";
-import packPet from "@/assets/images/private-label/pack-pet.webp";
-import packTin from "@/assets/images/private-label/pack-tin.webp";
-import yourLogo from "@/assets/images/site/private-label-logo.webp";
+import whyLab from "@/assets/images/private-label/why-lab.webp";
+import whyLabels from "@/assets/images/private-label/why-labels.webp";
+import whyLots from "@/assets/images/private-label/why-lots.webp";
+import whyPallet from "@/assets/images/private-label/why-pallet.webp";
 import { PrefillLink } from "@/components/forms/QuotePrefill";
 import { QuoteSection } from "@/components/forms/QuoteSection";
 import { PrivateLabelMark } from "@/components/landing/PrivateLabelMark";
@@ -39,9 +36,8 @@ const TOOLS = [
   "/private-label/label-design", "/private-label/label-checker", "/private-label/white-label-or-private-label",
   "/private-label/bottle-at-origin", "/private-label/organic", "/private-label/eu-packaging-rules",
 ] as const satisfies readonly MenuPath[];
-/** One photo for each reason and each material, in the dictionary's order. */
-const WHY_PHOTOS = [olivesHands, labAnalyst, yourLogo, bottling];
-const PACK_PHOTOS = [packGlass, packPet, packTin];
+/** One photo for each reason, in the dictionary's order: tagged lot samples, the analysis, label proofs, the packed order. */
+const WHY_PHOTOS = [whyLots, whyLab, whyLabels, whyPallet];
 /** OLIVED Studio is its own part of the site (no language prefix), so it is a full page load. */
 const STUDIO_URL = "/studio";
 const REGIONS: Market["region"][] = ["europe", "americas", "gulf", "asia", "oceania"];
@@ -159,10 +155,9 @@ export default async function PrivateLabelPage() {
             <Button href={href("/private-label/packaging")} label={copy.routes.privateLabelPackaging.name} variant="ghost" />
           </div>
         </div>
-        <ul className="co-trace pl-packs">
-          {p.formats.cards.map((card, i) => (
+        <ul className="pl-packs">
+          {p.formats.cards.map((card) => (
             <li key={card.title}>
-              <CompanyPhoto src={PACK_PHOTOS[i]!} className="co-calm" sizes="(max-width: 900px) 100vw, 33vw" />
               <span className="co-oil-kicker">{card.kicker}</span>
               <h3>{card.title}</h3>
               <p className="co-text">{card.text}</p>

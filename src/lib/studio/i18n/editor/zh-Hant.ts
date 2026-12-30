@@ -784,6 +784,12 @@ const zhHant: EditorMessages = {
   },
 
   library: {
+    clean: "移除背景",
+    cleanNone: "找不到單色背景。此功能適用於單一顏色上的標誌。",
+    cleanInside: "也清除封閉的部分，例如 O 的內部",
+    cleanSave: "另存為新圖片",
+    before: "之前",
+    after: "之後",
     dialog: "標誌與圖片庫",
     title: "標誌與圖片",
     close: "關閉",

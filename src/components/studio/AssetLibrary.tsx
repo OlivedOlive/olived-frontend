@@ -1,5 +1,6 @@
 "use client";
 
+import { CleanImage } from "@/components/studio/CleanImage";
 import { confirmDialog } from "@/components/studio/ConfirmDialog";
 import { useEffect, useRef, useState } from "react";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
@@ -28,6 +29,7 @@ export function AssetLibrary({ onPick, onClose, extra = [] }: { onPick: (url: st
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [cleaning, setCleaning] = useState<Asset | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,20 +51,34 @@ export function AssetLibrary({ onPick, onClose, extra = [] }: { onPick: (url: st
         setMessage(fmt(t.badFile, { name: file.name }));
         continue;
       }
-      try {
-        const res = await fetch("/api/studio/assets", {
-          method: "POST",
-          headers: { "Content-Type": file.type, "X-File-Name": encodeURIComponent(file.name) },
-          body: file,
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) setMessage(`${file.name}: ${data.error ?? t.uploadFailed}`);
-        else setAssets((list) => [data.asset as Asset, ...(list ?? [])]);
-      } catch {
-        setMessage(m.common.networkError);
-      }
+      await send(file, file.name);
     }
     setBusy(false);
+  }
+
+  /** Adds one file to the library; false, with a message, when it was refused. */
+  async function send(file: Blob, name: string) {
+    if (file.size > MAX_BYTES) {
+      setMessage(fmt(t.badFile, { name }));
+      return false;
+    }
+    try {
+      const res = await fetch("/api/studio/assets", {
+        method: "POST",
+        headers: { "Content-Type": file.type, "X-File-Name": encodeURIComponent(name) },
+        body: file,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMessage(`${name}: ${data.error ?? t.uploadFailed}`);
+        return false;
+      }
+      setAssets((list) => [data.asset as Asset, ...(list ?? [])]);
+      return true;
+    } catch {
+      setMessage(m.common.networkError);
+      return false;
+    }
   }
 
   async function remove(asset: Asset) {
@@ -91,6 +107,7 @@ export function AssetLibrary({ onPick, onClose, extra = [] }: { onPick: (url: st
             onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
         </label>
         {message && <p role="status" className="text-sm text-danger">{message}</p>}
+        {cleaning && <CleanImage key={cleaning.id} url={cleaning.url} name={cleaning.name} onSave={send} onClose={() => setCleaning(null)} />}
         <h3 className="text-sm font-semibold">{t.yours}</h3>
         {assets === null ? <p className="text-sm text-mid">{m.common.loading}</p> : assets.length === 0 ? (
           <p className="text-sm text-mid">{t.empty}</p>
@@ -103,6 +120,9 @@ export function AssetLibrary({ onPick, onClose, extra = [] }: { onPick: (url: st
                   <img src={asset.url} alt="" />
                 </button>
                 <span className="truncate text-xs" title={asset.name}>{asset.name}</span>
+                {asset.mimeType !== "image/svg+xml" && (
+                  <button type="button" className="justify-self-start text-start text-xs underline" onClick={() => setCleaning(asset)}>{t.clean}</button>
+                )}
                 <button type="button" className="justify-self-start text-xs text-danger underline" onClick={() => void remove(asset)}>{t.delete}</button>
               </li>
             ))}

@@ -87,6 +87,9 @@ const it: Dictionary = {
     tagline: "Produttore ed esportatore di olio extravergine di oliva tunisino. La casa del marchio ORZETA.",
     contact: "Contatti",
     rights: "OLIVED. Tutti i diritti riservati. Olio d’oliva tunisino premium.",
+    developedBy: "Sviluppato da",
+    portfolio: "Portfolio",
+    developer: { open: "Sviluppatore", role: "Sviluppatore Full Stack", email: "E-mail", phone: "Telefono", copy: "Copia l’e-mail", copied: "Copiato", close: "Chiudi" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const it: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "Container marittimi per l’esportazione di olio sfuso",
+          "Olio d’oliva sfuso in una cisterna IBC, con due fusti in acciaio",
           "Le tre bottiglie ORZETA: Sun, Grove e Organic",
           "Tre bottiglie d’olio con etichette bianche, pronte per il vostro marchio",
         ],

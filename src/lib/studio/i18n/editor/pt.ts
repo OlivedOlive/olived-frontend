@@ -787,6 +787,12 @@ const pt: EditorMessages = {
   },
 
   library: {
+    clean: "Remover o fundo",
+    cleanNone: "Não foi encontrado um fundo liso. Funciona com um logótipo sobre uma só cor.",
+    cleanInside: "Limpar também as partes fechadas, como o interior de um O",
+    cleanSave: "Guardar como nova imagem",
+    before: "Antes",
+    after: "Depois",
     dialog: "Biblioteca de logótipos e imagens",
     title: "Logótipos e imagens",
     close: "Fechar",

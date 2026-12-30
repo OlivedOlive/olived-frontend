@@ -787,6 +787,12 @@ const es: EditorMessages = {
   },
 
   library: {
+    clean: "Quitar el fondo",
+    cleanNone: "No se encontró un fondo liso. Funciona con un logo sobre un solo color.",
+    cleanInside: "Vaciar también las partes cerradas, como el interior de una O",
+    cleanSave: "Guardar como imagen nueva",
+    before: "Antes",
+    after: "Después",
     dialog: "Biblioteca de logotipos e imágenes",
     title: "Logotipos e imágenes",
     close: "Cerrar",

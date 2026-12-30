@@ -2,7 +2,7 @@ import { FactCards, InfoSection, Sources, Tips } from "@/components/site/FactBlo
 import { Faq } from "@/components/site/blocks";
 import { NextPages, ToolPage } from "@/components/site/ToolPage";
 import { fill } from "@/content/copy";
-import { IMPORT_GUIDES, IMPORT_GUIDES_CHECKED_ON, type ImportGuideKey } from "@/content/topic-facts";
+import { IMPORT_GUIDES, guideCheckedOn, type ImportGuideKey } from "@/content/topic-facts";
 import { getPageContext } from "@/lib/page-context";
 
 type Figure = number | string | { percent: number };
@@ -15,7 +15,7 @@ export async function ImportGuide({ guide, path }: { guide: ImportGuideKey; path
   const c = copy.topics[guide];
   // The words every import guide shares are written once, with the Brazil guide.
   const { eyebrow, dataTitle, pointsTitle } = copy.topics.brazil;
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(IMPORT_GUIDES_CHECKED_ON));
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(guideCheckedOn(guide)));
   const show = (f: Figure) =>
     typeof f === "string" ? f : typeof f === "number" ? new Intl.NumberFormat(locale).format(f) : new Intl.NumberFormat(locale, { style: "percent" }).format(f.percent / 100);
   return (

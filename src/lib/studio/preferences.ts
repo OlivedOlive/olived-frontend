@@ -22,7 +22,7 @@ export type StudioPreferences = {
   nudge: 0.5 | 1 | 2;
   /** Red and amber outlines on blocks that overlap or sit on a fold. */
   warnOutlines: boolean;
-  /** A browser alert when news arrives while the Studio is in another tab. */
+  /** Alerts of the phone or computer itself when news arrives (lib/studio/device-alerts). */
   desktopAlerts: boolean;
   /** A short sound when news arrives. */
   sound: boolean;

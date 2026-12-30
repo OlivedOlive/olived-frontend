@@ -158,6 +158,21 @@
 }
 .studio-asset:hover { border-color: #3f5f2f; }
 .studio-asset img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.studio-clean { display: grid; gap: .8rem; padding: 1rem; border: 1px solid var(--color-line); border-radius: .8rem; background: var(--dk-b-f8f6ef, #f8f6ef); }
+.studio-clean-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; max-width: 26rem; }
+.studio-clean-pair .studio-asset { cursor: default; }
+.studio-clean-pair figcaption { margin-top: .25rem; font-size: .8rem; text-align: center; }
+/* Two designs side by side: on a phone too, so the bottles are seen together. */
+.studio-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.studio-compare > section { display: grid; align-content: start; gap: .9rem; min-width: 0; }
+.studio-compare-foot { display: flex; align-items: center; justify-content: space-between; gap: .7rem; font-size: .88rem; }
+@media (max-width: 640px) {
+  .studio-compare { gap: .5rem; }
+  .studio-compare > section { padding: .6rem; }
+  .studio-compare-foot { flex-direction: column; align-items: stretch; }
+  /* Two half-width bottles: only the tools that fit. A finger zooms and turns. */
+  .studio-compare :is(.studio-3d-zoom, .studio-3d-sep, .studio-3d-sep ~ :nth-last-child(-n+2)) { display: none; }
+}
 .le-workspace {
   position: relative; overflow: auto; max-height: 78vh; border: 1px solid var(--dk-b-e1e3d8, #e1e3d8); border-radius: .8rem;
   background: var(--dk-b-e9ebe2, #e9ebe2); padding: 2.5rem; outline: none;
@@ -628,9 +643,9 @@ a.admin-bar:hover { background: var(--dk-b-eef0e0, #eef0e0); }
 .studio-project-tools { position: absolute; right: .7rem; top: 4rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .3rem; max-width: 70%; opacity: 0; transition: opacity .15s; }
 .studio-projects > li:hover .studio-project-tools, .studio-project-tools:focus-within, .studio-project-tools:has([role="alert"]) { opacity: 1; }
 @media (hover: none) { .studio-project-tools { opacity: 1; } }
-.studio-project-tools button { padding: .15rem .6rem; border: 1px solid var(--color-line); border-radius: 999px; background: var(--dk-b-fffdf7, #fffdf7); font-size: .72rem; font-weight: 700; color: var(--color-olive); box-shadow: 0 2px 6px #2a281a1f; }
-.studio-project-tools button:hover:not(:disabled) { border-color: var(--color-leaf); }
-.studio-project-tools button.is-danger { color: var(--color-danger); }
+.studio-project-tools :is(button, a):not(dialog *) { padding: .15rem .6rem; border: 1px solid var(--color-line); border-radius: 999px; background: var(--dk-b-fffdf7, #fffdf7); font-size: .72rem; font-weight: 700; color: var(--color-olive); box-shadow: 0 2px 6px #2a281a1f; }
+.studio-project-tools :is(button:not(:disabled), a):not(dialog *):hover { border-color: var(--color-leaf); }
+.studio-project-tools button.is-danger:not(dialog *) { color: var(--color-danger); }
 .studio-project-tools button:disabled { opacity: .6; }
 .studio-project-tools-error { flex-basis: 100%; padding: .3rem .5rem; border-radius: .5rem; background: var(--dk-b-fffdf7, #fffdf7); font-size: .72rem; color: var(--color-danger); box-shadow: 0 2px 6px #2a281a1f; }
 .studio-project, .studio-project-new {
@@ -975,6 +990,9 @@ a.admin-bar:hover { background: var(--dk-b-eef0e0, #eef0e0); }
 .studio-bell-head button:hover { text-decoration: underline; }
 .studio-bell-list { display: grid; max-height: 24rem; overflow: auto; }
 .studio-bell-empty { padding: 1.5rem 1rem; text-align: center; font-size: .82rem; color: var(--color-mid); }
+.studio-bell-offer { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .7rem 1rem; border-bottom: 1px solid var(--color-line); font-size: .75rem; line-height: 1.4; }
+.studio-bell-offer strong { display: block; font-size: .82rem; }
+.studio-bell-offer button { flex: none; padding: .45rem .8rem; border-radius: .6rem; background: var(--color-olive); color: #fff; font-weight: 700; cursor: pointer; }
 .studio-bell-all { padding: .7rem 1rem; border-top: 1px solid var(--color-line); text-align: center; font-size: .8rem; font-weight: 700; color: var(--color-olive); }
 .studio-bell-all:hover { background: var(--dk-b-f6f0e2, #f6f0e2); }
 .studio-note { display: flex; gap: .7rem; width: 100%; padding: .75rem 1rem; border-bottom: 1px solid var(--dk-b-efe8d8, #efe8d8); text-align: left; cursor: pointer; transition: background .15s; }

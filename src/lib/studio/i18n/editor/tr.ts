@@ -786,6 +786,12 @@ const tr: EditorMessages = {
   },
 
   library: {
+    clean: "Arka planı kaldır",
+    cleanNone: "Düz bir arka plan bulunamadı. Bu, tek renk üzerindeki bir logoda çalışır.",
+    cleanInside: "O harfinin içi gibi kapalı kısımları da temizle",
+    cleanSave: "Yeni görsel olarak kaydet",
+    before: "Önce",
+    after: "Sonra",
     dialog: "Logo ve görsel kitaplığı",
     title: "Logolar ve görseller",
     close: "Kapat",
