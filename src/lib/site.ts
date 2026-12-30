@@ -3,6 +3,7 @@ export const site = {
   name: "OLIVED",
   url: "https://olived.tn",
   email: "Contact@olived.tn",
+  salesEmail: "sales@olived.tn",
   phoneDisplay: "+216 92 300 800",
   phoneHref: "tel:+21692300800",
   whatsappHref: "https://wa.me/21692300800",
