@@ -29,7 +29,7 @@ export type CopyRouteKey =
 export type NavKey = "home" | "maison" | "quality" | "bulk" | "packaged" | "privateLabel" | "contact";
 
 /** The buyer topic pages, whose texts live in content/topics. */
-export type TopicKey = Exclude<keyof TopicsCopy, "questions" | "checked">;
+export type TopicKey = Exclude<keyof TopicsCopy, "questions" | "checked" | "install">;
 
 export type RouteName =
   | { kind: "topic"; key: TopicKey }
@@ -115,6 +115,12 @@ export const routes: Route[] = [
   topic("/global-export/import-to-japan", "/global-export", "importJapan"),
   topic("/global-export/import-to-germany", "/global-export", "importGermany"),
   topic("/global-export/import-to-saudi-arabia", "/global-export", "importSaudi"),
+  topic("/global-export/import-to-france", "/global-export", "importFrance"),
+  topic("/global-export/import-to-italy", "/global-export", "importItaly"),
+  topic("/global-export/import-to-spain", "/global-export", "importSpain"),
+  topic("/global-export/import-to-netherlands", "/global-export", "importNetherlands"),
+  topic("/global-export/import-to-south-korea", "/global-export", "importKorea"),
+  topic("/global-export/import-to-uae", "/global-export", "importEmirates"),
 
   nav("/quality", "quality"),
   page("/quality/certifications", "/quality", "qualityCertifications"),
@@ -159,6 +165,7 @@ export const routes: Route[] = [
   nav("/maison", "maison"),
   page("/maison/history", "/maison", "maisonHistory"),
   page("/maison/groves-and-mill", "/maison", "maisonGroves"),
+  topic("/maison/team", "/maison", "team"),
   page("/company-presentation", "/maison", "companyPresentation"),
   topic("/maison/film", "/maison", "films"),
   topic("/my-olived", "/maison", "account"),
@@ -167,6 +174,7 @@ export const routes: Route[] = [
   page("/book-a-call", "/contact", "bookCall"),
   topic("/tender", "/contact", "tender"),
   unlisted("/cookies", "/", "cookies"),
+  { ...topic("/privacy", "/", "privacy"), listed: false },
 ];
 
 const byPath = new Map(routes.map((r) => [r.path, r]));

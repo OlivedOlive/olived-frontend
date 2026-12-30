@@ -1,20 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { LanguageSwitcher } from "@/components/studio/LanguageSwitcher";
-import { alertPermission, playChime, showAlert } from "@/lib/studio/alerts";
+import { needsHomeScreen, playChime, setAlerts, tryAlert, useAlertPermission } from "@/lib/studio/device-alerts";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import { fmt } from "@/lib/studio/i18n/format";
 import { resetPreferences, setPreferences, usePreferences, type StudioPreferences, type ThemeChoice } from "@/lib/studio/preferences";
 import { SettingsRow, SettingsSection } from "./SettingsSection";
-
-const PERMISSION_EVENT = "olived-alert-permission";
-const subscribePermission = (onChange: () => void) => {
-  window.addEventListener(PERMISSION_EVENT, onChange);
-  window.addEventListener("focus", onChange);
-  return () => { window.removeEventListener(PERMISSION_EVENT, onChange); window.removeEventListener("focus", onChange); };
-};
 
 /** An on/off switch. */
 function Switch({ on, onChange, labelledBy }: { on: boolean; onChange: (on: boolean) => void; labelledBy: string }) {
@@ -33,20 +26,12 @@ export function SettingsPanels() {
   const { locale, m } = useStudioI18n();
   const s = m.settings;
   const prefs = usePreferences();
-  const permission = useSyncExternalStore(subscribePermission, alertPermission, () => "default" as const);
+  const permission = useAlertPermission();
   const set = (change: Partial<StudioPreferences>) => setPreferences(change);
   const switchRow = (key: "largeText" | "reduceMotion" | "guides" | "snap" | "warnOutlines" | "sound", label: string, hint: string, after?: (on: boolean) => void) => (
     <SettingsRow id={`set-${key}`} label={label} hint={hint}
       control={<Switch labelledBy={`set-${key}`} on={prefs[key]} onChange={(on) => { set({ [key]: on }); after?.(on); }} />} />
   );
-
-  async function toggleAlerts(on: boolean) {
-    if (!on) { set({ desktopAlerts: false }); return; }
-    let state = alertPermission();
-    if (state === "default") state = await Notification.requestPermission();
-    window.dispatchEvent(new Event(PERMISSION_EVENT));
-    set({ desktopAlerts: state === "granted" });
-  }
 
   return (
     <>
@@ -100,13 +85,13 @@ export function SettingsPanels() {
       <SettingsSection id="notifications" title={s.notifications.title} lead={s.notifications.lead}>
         <SettingsRow id="set-desktop" label={s.notifications.desktop}
           hint={permission === "denied" ? <span className="set-warn">{s.notifications.blocked}</span>
-            : permission === "unsupported" ? s.notifications.unsupported : s.notifications.desktopHint}
+            : permission === "unsupported" ? (needsHomeScreen() ? s.notifications.iphone : s.notifications.unsupported) : s.notifications.desktopHint}
           control={
             <div className="set-inline">
               {prefs.desktopAlerts && permission === "granted" && (
-                <button type="button" className="set-small" onClick={() => showAlert(m.common.studio, s.notifications.testBody)}>{s.notifications.test}</button>
+                <button type="button" className="set-small" onClick={() => void tryAlert(m.common.studio, s.notifications.testBody)}>{s.notifications.test}</button>
               )}
-              <Switch labelledBy="set-desktop" on={prefs.desktopAlerts && permission === "granted"} onChange={(on) => void toggleAlerts(on)} />
+              <Switch labelledBy="set-desktop" on={prefs.desktopAlerts && permission === "granted"} onChange={(on) => void setAlerts(on)} />
             </div>
           } />
         {switchRow("sound", s.notifications.sound, s.notifications.soundHint, (on) => { if (on) playChime(); })}

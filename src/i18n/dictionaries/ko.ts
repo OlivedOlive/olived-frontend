@@ -87,6 +87,9 @@ const ko: Dictionary = {
     tagline: "튀니지산 엑스트라 버진 올리브오일 생산자이자 수출업체. ORZETA 브랜드의 본고장.",
     contact: "문의",
     rights: "OLIVED. All rights reserved. 프리미엄 튀니지 올리브오일.",
+    developedBy: "개발:",
+    portfolio: "포트폴리오",
+    developer: { open: "개발자", role: "풀스택 개발자", email: "이메일", phone: "전화", copy: "이메일 복사", copied: "복사됨", close: "닫기" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const ko: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "벌크 올리브오일 수출용 컨테이너",
+          "IBC 탱크에 담긴 벌크 올리브오일과 철제 드럼 두 개",
           "세 가지 ORZETA 병: Sun, Grove, Organic",
           "당신의 브랜드를 기다리는 빈 라벨의 올리브오일 병 세 개",
         ],

@@ -787,6 +787,12 @@ const fr: EditorMessages = {
   },
 
   library: {
+    clean: "Enlever le fond",
+    cleanNone: "Aucun fond uni trouvé. Cela marche pour un logo sur une seule couleur.",
+    cleanInside: "Vider aussi les parties fermées, comme l’intérieur d’un O",
+    cleanSave: "Enregistrer comme nouvelle image",
+    before: "Avant",
+    after: "Après",
     dialog: "Bibliothèque de logos et d’images",
     title: "Logos et images",
     close: "Fermer",

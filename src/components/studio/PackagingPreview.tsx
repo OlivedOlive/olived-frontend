@@ -394,7 +394,7 @@ export function PackagingPreview({
           )}
           <div className="studio-segment flex-wrap sm:col-span-2" aria-label={t.cameras}>
               {VIEWS.map(([name, angle]) => (
-                <button key={name} type="button" aria-pressed={yaw === angle && Math.abs(pitch) <= 1} onClick={() => { setYaw(angle); setPitch(0); }}>{t.views[name]}</button>
+                <button key={name} type="button" aria-pressed={(yaw - angle) % 360 === 0 && Math.abs(pitch) <= 1} onClick={() => { setYaw(angle); setPitch(0); }}>{t.views[name]}</button>
               ))}
               <button type="button" onClick={() => { setYaw(0); setPitch(90); }}>{t.views.top}</button>
               <button type="button" onClick={() => { setYaw(0); setPitch(-90); }}>{t.views.bottom}</button>

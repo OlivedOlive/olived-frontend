@@ -8,9 +8,10 @@ import { routeAt } from "@/lib/routes";
 import { listedPages } from "@/lib/site-pages";
 import { footerMore, navItems, orzetaSite, site } from "@/lib/site";
 import { CopyrightYear } from "./CopyrightYear";
+import { DeveloperButton } from "./DeveloperButton";
 
 /** The company, then the menu again: each main page with the pages inside it. */
-// The cookies page is linked at the bottom. Social links and the Privacy / Terms pages are intentionally absent until they exist
+// The privacy and cookies pages are linked at the bottom. Social links and the Terms page are intentionally absent until they exist
 // (the static site linked them to "#"). Add them here once real URLs are available.
 export async function Footer() {
   const { t, names, href } = await getPageContext();
@@ -81,7 +82,12 @@ export async function Footer() {
           <p className="footer-copyright">
             © <CopyrightYear /> {t.footer.rights}
           </p>
-          <Link href={href("/cookies")} className="footer-copyright footer-cookies">{names.copy.routes.cookies.name}</Link>
+          <nav className="footer-legal" aria-label={names.copy.topics.privacy.name}>
+            <Link href={`${href("/my-olived")}#install`}>{names.copy.topics.install.button}</Link>
+            <Link href={href("/privacy")}>{names.copy.topics.privacy.name}</Link>
+            <Link href={href("/cookies")}>{names.copy.routes.cookies.name}</Link>
+            <DeveloperButton className="footer-developer"><i className="code-mark" aria-hidden="true" />{t.footer.developer.open}</DeveloperButton>
+          </nav>
         </div>
       </div>
     </footer>

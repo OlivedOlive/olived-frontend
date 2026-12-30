@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { openDeveloperCard } from "@/lib/developer-card";
 import type { SearchGroup, SearchItem, SearchLabels } from "@/lib/search";
 
 const GROUP_ORDER: SearchGroup[] = ["actions", "pages", "sections", "downloads", "questions"];
@@ -237,6 +238,18 @@ export function SiteSearch({ items, labels, suggested }: { items: SearchItem[]; 
                       </span>
                     </>
                   );
+                  if (hit.card) {
+                    // The search button takes the focus back first: it returns there when the card closes.
+                    const openCard = () => {
+                      hide();
+                      openDeveloperCard();
+                    };
+                    return (
+                      <button key={hit.href} type="button" {...props} onClick={openCard}>
+                        {body}
+                      </button>
+                    );
+                  }
                   return hit.file ? (
                     <a key={hit.href + i} href={hit.href} download {...props}>
                       {body}

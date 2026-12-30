@@ -796,6 +796,12 @@ const en = {
   },
 
   library: {
+    clean: "Remove the background",
+    cleanNone: "No plain background was found. This works for a logo on one single colour.",
+    cleanInside: "Also clear the closed parts, such as the inside of an O",
+    cleanSave: "Save as a new image",
+    before: "Before",
+    after: "After",
     dialog: "Logo and image library",
     title: "Logos and images",
     close: "Close",

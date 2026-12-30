@@ -787,6 +787,12 @@ const de: EditorMessages = {
   },
 
   library: {
+    clean: "Hintergrund entfernen",
+    cleanNone: "Kein einfarbiger Hintergrund gefunden. Das klappt bei einem Logo auf einer einzigen Farbe.",
+    cleanInside: "Auch geschlossene Teile leeren, etwa das Innere eines O",
+    cleanSave: "Als neues Bild speichern",
+    before: "Vorher",
+    after: "Nachher",
     dialog: "Bibliothek für Logos und Bilder",
     title: "Logos und Bilder",
     close: "Schließen",

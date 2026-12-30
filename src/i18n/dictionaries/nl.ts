@@ -87,6 +87,9 @@ const nl: Dictionary = {
     tagline: "Producent en exporteur van Tunesische extra vierge olijfolie. Het huis van het merk ORZETA.",
     contact: "Contact",
     rights: "OLIVED. Alle rechten voorbehouden. Premium Tunesische olijfolie.",
+    developedBy: "Ontwikkeld door",
+    portfolio: "Portfolio",
+    developer: { open: "Ontwikkelaar", role: "Full-stackontwikkelaar", email: "E-mail", phone: "Telefoon", copy: "E-mail kopiëren", copied: "Gekopieerd", close: "Sluiten" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const nl: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "Zeecontainers voor de export van olijfolie in bulk",
+          "Olijfolie in bulk in een IBC-tank, met twee stalen vaten",
           "De drie ORZETA-flessen: Sun, Grove en Organic",
           "Drie olijfolieflessen met blanco etiketten, klaar voor uw merk",
         ],

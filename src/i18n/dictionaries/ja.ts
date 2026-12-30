@@ -87,6 +87,9 @@ const ja: Dictionary = {
     tagline: "チュニジア産エクストラバージンオリーブオイルの生産者・輸出者。ORZETAブランドの本拠地。",
     contact: "お問い合わせ",
     rights: "OLIVED. All rights reserved. プレミアムチュニジア産オリーブオイル。",
+    developedBy: "開発：",
+    portfolio: "ポートフォリオ",
+    developer: { open: "開発者", role: "フルスタックエンジニア", email: "メール", phone: "電話", copy: "メールアドレスをコピー", copied: "コピーしました", close: "閉じる" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const ja: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "バルクオリーブオイル輸出用の輸送コンテナ",
+          "IBCタンクに入ったバルクオリーブオイルと2本のスチールドラム",
           "ORZETAの3本のボトル：Sun、Grove、Organic",
           "あなたのブランドを待つ、無地ラベルのオリーブオイルボトル3本",
         ],

@@ -6,6 +6,7 @@ import type { SiteCopy } from "@/content/copy";
 import { packLabel, PREVIEW_PACKS, type PreviewPackId } from "@/lib/studio/bottle-models";
 import en, { type EditorMessages } from "@/lib/studio/i18n/editor/en";
 import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
+import { withoutBackground } from "@/lib/remove-background";
 import { FACES } from "@/lib/studio/label-artwork";
 import { LABEL_COLOURS, type LabelColour } from "@/lib/studio/label-colours";
 import { drawFaces } from "@/lib/studio/logo-label";
@@ -33,6 +34,10 @@ export function LogoPreview({ l, materials, preview, studioHref, quoteHref }: {
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  /** The logo without its plain background: null when it has none, and the reader's choice to use it. */
+  const [clear, setClear] = useState<HTMLImageElement | null>(null);
+  const [useClear, setUseClear] = useState(true);
+  const shown = useClear && clear ? clear : logo;
   const [brand, setBrand] = useState("");
   const [product, setProduct] = useState(l.productDefault);
   const [bottle, setBottle] = useState<PreviewPackId>("marasca-750");
@@ -44,12 +49,12 @@ export function LogoPreview({ l, materials, preview, studioHref, quoteHref }: {
     // Fonts first, so the label is not drawn in a fallback face.
     let live = true;
     void document.fonts.ready.then(() => {
-      if (live) setArtwork(drawFaces(colour, logo, brand || l.brandPlaceholder, product, model.volume, model.format));
+      if (live) setArtwork(drawFaces(colour, shown, brand || l.brandPlaceholder, product, model.volume, model.format));
     });
     return () => {
       live = false;
     };
-  }, [colour, logo, brand, product, model.volume, model.format, l.brandPlaceholder]);
+  }, [colour, shown, brand, product, model.volume, model.format, l.brandPlaceholder]);
 
   useEffect(() => () => {
     if (logoUrl) URL.revokeObjectURL(logoUrl);
@@ -74,6 +79,12 @@ export function LogoPreview({ l, materials, preview, studioHref, quoteHref }: {
     }
     setLogoUrl(url);
     setLogo(img);
+    setClear(null);
+    const canvas = withoutBackground(img, false);
+    if (!canvas) return;
+    const cleared = new Image();
+    cleared.src = canvas.toDataURL("image/png");
+    await cleared.decode().then(() => setClear(cleared), () => {});
   }
 
   return (
@@ -92,8 +103,13 @@ export function LogoPreview({ l, materials, preview, studioHref, quoteHref }: {
           />
           <p id={`${id}-logo-help`} className="calc-hint">{l.logoHelp}</p>
           {error && <p className="tool-warn" role="alert">{l.logoError}</p>}
+          {clear && (
+            <label className="logo-clear">
+              <input type="checkbox" checked={useClear} onChange={(e) => setUseClear(e.target.checked)} /> {l.clean}
+            </label>
+          )}
           {logo && (
-            <button type="button" className="tool-link" onClick={() => { setLogo(null); setLogoUrl(null); }}>
+            <button type="button" className="tool-link" onClick={() => { setLogo(null); setLogoUrl(null); setClear(null); }}>
               {l.removeLogo}
             </button>
           )}

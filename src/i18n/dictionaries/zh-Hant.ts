@@ -87,6 +87,9 @@ const zhHant: Dictionary = {
     tagline: "突尼西亞特級初榨橄欖油的生產商與出口商。ORZETA品牌的家。",
     contact: "聯絡我們",
     rights: "OLIVED. 版權所有。優質突尼西亞橄欖油。",
+    developedBy: "開發：",
+    portfolio: "作品集",
+    developer: { open: "開發者", role: "全端開發工程師", email: "電子郵件", phone: "電話", copy: "複製電子郵件", copied: "已複製", close: "關閉" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const zhHant: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "用於散裝橄欖油出口的貨櫃",
+          "IBC 儲罐中的散裝橄欖油，旁邊有兩個鋼桶",
           "三瓶ORZETA：Sun、Grove與Organic",
           "三瓶貼著空白標籤的橄欖油，等待您的品牌",
         ],

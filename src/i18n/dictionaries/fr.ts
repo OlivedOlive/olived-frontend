@@ -88,6 +88,9 @@ const fr: Dictionary = {
     tagline: "Producteur et exportateur d'huile d'olive vierge extra tunisienne. La maison de la marque ORZETA.",
     contact: "Contact",
     rights: "OLIVED. Tous droits réservés. Huile d'olive tunisienne premium.",
+    developedBy: "Développé par",
+    portfolio: "Portfolio",
+    developer: { open: "Développeur", role: "Développeur Full Stack", email: "E-mail", phone: "Téléphone", copy: "Copier l’e-mail", copied: "Copié", close: "Fermer" },
   },
 
   home: {
@@ -186,7 +189,7 @@ const fr: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "Conteneurs pour l'export d'huile d'olive en vrac",
+          "Huile d'olive en vrac dans une cuve IBC, avec deux fûts en acier",
           "Les trois bouteilles ORZETA : Sun, Grove et Organic",
           "Trois bouteilles d'huile d'olive aux étiquettes vierges, prêtes pour votre marque",
         ],

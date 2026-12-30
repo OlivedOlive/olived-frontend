@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FactCards, InfoSection } from "@/components/site/FactBlocks";
 import { Faq } from "@/components/site/blocks";
+import { InstallApp } from "@/components/site/InstallApp";
 import { NextPages, ToolPage } from "@/components/site/ToolPage";
 import { getPageContext, sectionPageMetadata } from "@/lib/page-context";
 
@@ -34,10 +35,13 @@ export default async function MyOlivedPage() {
       <InfoSection id="features" n={2} eyebrow={c.eyebrow} title={c.pointsTitle} tinted>
         <FactCards items={c.points} />
       </InfoSection>
-      <InfoSection id="questions" n={3} eyebrow={c.eyebrow} title={copy.topics.questions}>
+      <InfoSection id="install" n={3} eyebrow={c.eyebrow} title={copy.topics.install.title} lead={copy.topics.install.lead}>
+        <InstallApp l={copy.topics.install} />
+      </InfoSection>
+      <InfoSection id="questions" n={4} eyebrow={c.eyebrow} title={copy.topics.questions} tinted>
         <Faq items={c.faq} />
       </InfoSection>
-      <NextPages ctx={ctx} n={4} pages={["/global-export/shipping-times", "/sample-box", "/private-label/label-design"]} />
+      <NextPages ctx={ctx} n={5} pages={["/global-export/shipping-times", "/sample-box", "/private-label/label-design"]} />
     </ToolPage>
   );
 }

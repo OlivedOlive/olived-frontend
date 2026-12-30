@@ -711,6 +711,7 @@ const copy: DeepPartial<SiteCopy> = {
     logo: "標誌（PNG、JPG或WebP，最大5 MB）",
     logoHelp: "檔案只留在您的裝置上，不會傳送給我們。",
     logoError: "無法使用此檔案：請選擇5 MB以內的PNG、JPG或WebP圖片。",
+    clean: "移除標誌的單色背景",
     removeLogo: "移除標誌",
     brand: "品牌名稱",
     brandPlaceholder: "您的品牌",

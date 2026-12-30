@@ -781,6 +781,7 @@ const en = {
     logo: "Logo (PNG, JPG or WebP, up to 5 MB)",
     logoHelp: "Your file stays on your device: it is not sent to us.",
     logoError: "This file cannot be used: choose a PNG, JPG or WebP image of up to 5 MB.",
+    clean: "Remove the plain background of the logo",
     removeLogo: "Remove the logo",
     brand: "Brand name",
     brandPlaceholder: "Your brand",

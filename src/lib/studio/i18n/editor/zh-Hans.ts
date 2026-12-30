@@ -785,6 +785,12 @@ const zhHans: EditorMessages = {
   },
 
   library: {
+    clean: "移除背景",
+    cleanNone: "找不到单色背景。此功能适用於单一颜色上的标志。",
+    cleanInside: "也清除封闭的部分，例如 O 的内部",
+    cleanSave: "另存为新图片",
+    before: "之前",
+    after: "之后",
     dialog: "标志与图片库",
     title: "标志与图片",
     close: "关闭",

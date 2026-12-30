@@ -88,6 +88,9 @@ const zhHans: Dictionary = {
     tagline: "突尼斯特级初榨橄榄油的生产商与出口商。ORZETA品牌的家。",
     contact: "联系我们",
     rights: "OLIVED. 版权所有。优质突尼斯橄榄油。",
+    developedBy: "开发：",
+    portfolio: "作品集",
+    developer: { open: "开发者", role: "全栈开发工程师", email: "电子邮件", phone: "电话", copy: "复制电子邮件", copied: "已复制", close: "关闭" },
   },
 
   home: {
@@ -186,7 +189,7 @@ const zhHans: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "用于散装橄榄油出口的集装箱",
+          "IBC 储罐中的散装橄榄油，旁边有两个钢桶",
           "三瓶ORZETA：Sun、Grove与Organic",
           "三瓶贴着空白标签的橄榄油，等待您的品牌",
         ],

@@ -87,6 +87,9 @@ const pt: Dictionary = {
     tagline: "Produtor e exportador de azeite virgem extra tunisino. A casa da marca ORZETA.",
     contact: "Contacto",
     rights: "OLIVED. Todos os direitos reservados. Azeite tunisino premium.",
+    developedBy: "Desenvolvido por",
+    portfolio: "Portefólio",
+    developer: { open: "Programador", role: "Programador Full Stack", email: "E-mail", phone: "Telefone", copy: "Copiar o e-mail", copied: "Copiado", close: "Fechar" },
   },
 
   home: {
@@ -185,7 +188,7 @@ const pt: Dictionary = {
       },
       offer: {
         photoAlts: [
-          "Contentores marítimos para a exportação de azeite a granel",
+          "Azeite a granel num contentor IBC, com dois tambores de aço",
           "As três garrafas ORZETA: Sun, Grove e Organic",
           "Três garrafas de azeite com rótulos em branco, prontas para a sua marca",
         ],

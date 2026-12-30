@@ -32,7 +32,7 @@ export const addressLine = `${site.address.street}, ${site.address.city}, ${site
  * (common.nav[key]); hrefs get the language prefix.
  */
 export const navItems = [
-  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: ["/my-olived", "/maison/film", "/company-presentation", "/tunisian-olive-oil/data", "/book-a-call"] },
+  { href: "/maison", key: "maison", links: ["/maison#figures", "/maison#groves", "/maison#story", "/maison#request"], tools: ["/my-olived", "/maison/team", "/maison/film", "/company-presentation", "/tunisian-olive-oil/data", "/book-a-call"] },
   {
     href: "/quality",
     key: "quality",
@@ -99,6 +99,7 @@ export const toolGroups = [
       "/global-export/shipping-times", "/global-export/import-duties", "/global-export/duty-free-quotas", "/global-export/eu-quota-news",
       "/global-export/import-to-usa", "/global-export/tunisia-or-spain-for-usa", "/global-export/import-to-canada", "/global-export/import-to-uk", "/global-export/import-to-germany",
       "/global-export/import-to-china", "/global-export/import-to-japan", "/global-export/import-to-brazil", "/global-export/import-to-saudi-arabia",
+      "/global-export/import-to-france", "/global-export/import-to-italy", "/global-export/import-to-spain", "/global-export/import-to-netherlands", "/global-export/import-to-south-korea", "/global-export/import-to-uae",
     ],
   },
   {
@@ -122,3 +123,12 @@ export const orzetaProductPages: Record<string, string> = {
 
 /** Base URL of the olived-backend API. */
 export const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+
+/** Who made the website, named at the bottom of every page. */
+export const developer = {
+  name: "Sami Chatteli",
+  email: "samichatteli@gmail.com",
+  phoneDisplay: "+216 96 116 040",
+  phoneHref: "tel:+21696116040",
+  portfolios: ["https://sami-portfoli.netlify.app/", "https://chatteli-portfolio.netlify.app/"],
+};

@@ -49,7 +49,11 @@ export const BRAZIL = {
  * the order a, b, c of the texts: a string is shown as written, a number in the reader's language. No duty or tax is
  * given for Saudi Arabia: no official page with the rate was found.
  */
-export const IMPORT_GUIDES_CHECKED_ON = "2026-12-25";
+const IMPORT_GUIDES_CHECKED_ON = "2026-12-25";
+/** The guides of the second series were read later. */
+const LATER_GUIDES_CHECKED_ON = "2026-12-30";
+const LATER = ["importFrance", "importItaly", "importSpain", "importNetherlands", "importKorea", "importEmirates"];
+export const guideCheckedOn = (guide: string) => (LATER.includes(guide) ? LATER_GUIDES_CHECKED_ON : IMPORT_GUIDES_CHECKED_ON);
 export const IMPORT_GUIDES = {
   importUk: {
     code: "GB",
@@ -99,6 +103,65 @@ export const IMPORT_GUIDES = {
       { name: "SFDA · Questions about importing", url: "https://frcs.sfda.gov.sa/FAQ.aspx" },
     ],
   },
+  importFrance: {
+    code: "FR",
+    figures: [56_700, "09.4032", "SYDEREP"],
+    next: ["/global-export/duty-free-quotas", "/global-export/france", "/private-label/eu-packaging-rules"],
+    sources: [
+      { name: "Regulation (EU) 2020/761 · EUR-Lex", url: "https://eur-lex.europa.eu/eli/reg_impl/2020/761/oj/eng" },
+      { name: "FranceAgriMer · Import licences (AGRIM)", url: "https://www.franceagrimer.fr/Accompagner/International/Certificats-Export-Import/Certificats-d-importation-AGRIM" },
+      { name: "ADEME · Unique identification number of packaging producers", url: "https://filieres-rep.ademe.fr/en/identifiant-unique" },
+    ],
+  },
+  importItaly: {
+    code: "IT",
+    figures: [56_700, "09.4032", "CONAI"],
+    next: ["/global-export/duty-free-quotas", "/global-export/italy", "/private-label/eu-packaging-rules"],
+    sources: [
+      { name: "Regulation (EU) 2020/761 · EUR-Lex", url: "https://eur-lex.europa.eu/eli/reg_impl/2020/761/oj/eng" },
+      { name: "Ministero degli Affari Esteri · Olio di oliva dalla Tunisia", url: "https://www.esteri.it/it/temi/politica_commerciale//import-export/agroalimentare/settore-olio-importazioni-di-olio-di-oliva-dalla-tunisia-in-regime-di-contingente-tariffario" },
+      { name: "CONAI · Who joins and how", url: "https://www.conai.org/en/companies/services-for-managing-consortium-obligations-and-business-opportunities/mandatory-subjects-and-enrollment-procedures/" },
+    ],
+  },
+  importSpain: {
+    code: "ES",
+    figures: [56_700, "09.4032", "RPP"],
+    next: ["/global-export/duty-free-quotas", "/global-export/spain", "/private-label/eu-packaging-rules"],
+    sources: [
+      { name: "Regulation (EU) 2020/761 · EUR-Lex", url: "https://eur-lex.europa.eu/eli/reg_impl/2020/761/oj/eng" },
+      { name: "Secretaría de Estado de Comercio · AGRIM", url: "https://comercio.gob.es/ImportacionExportacion/Regimenes/Paginas/informaciongeneral.aspx" },
+      { name: "MITECO · Registro de Productores de Producto, envases", url: "https://www.miteco.gob.es/es/calidad-y-evaluacion-ambiental/temas/prevencion-y-gestion-residuos/registro-productores-producto/registro-productores-producto-seccion-envases.html" },
+    ],
+  },
+  importNetherlands: {
+    code: "NL",
+    figures: [56_700, "09.4032", "Verpact"],
+    next: ["/global-export/duty-free-quotas", "/global-export/netherlands", "/private-label/eu-packaging-rules"],
+    sources: [
+      { name: "Regulation (EU) 2020/761 · EUR-Lex", url: "https://eur-lex.europa.eu/eli/reg_impl/2020/761/oj/eng" },
+      { name: "RVO · 09.4032, olijfolie uit Tunesië", url: "https://www.rvo.nl/tariefcontingenten/094032-olijfolie-uit-tunesie" },
+      { name: "Business.gov.nl · Packaging waste management fee", url: "https://business.gov.nl/regulations/packaging-waste-management-contribution/" },
+    ],
+  },
+  importKorea: {
+    code: "KR",
+    figures: ["MFDS", 3, "1509.20"],
+    next: ["/global-export/south-korea", "/private-label/label-checker", "/global-export/shipping-times"],
+    sources: [
+      { name: "MFDS · Imported food safety", url: "https://www.mfds.go.kr/eng/wpge/m_11/de011002l001.do" },
+      { name: "Special Act on Imported Food Safety Control", url: "https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=72691" },
+    ],
+  },
+  importEmirates: {
+    code: "AE",
+    figures: ["GAFTA", "Montaji+", "1509.20"],
+    next: ["/global-export/united-arab-emirates", "/private-label/label-checker", "/global-export/shipping-times"],
+    sources: [
+      { name: "International Trade Administration (US) · UAE trade agreements", url: "https://www.trade.gov/country-commercial-guides/united-arab-emirates-trade-agreements" },
+      { name: "International Trade Administration (US) · UAE labelling", url: "https://www.trade.gov/knowledge-product/united-arab-emirates-labelingmarking-requirements" },
+      { name: "Dubai Municipality · Digital food safety services, Gulfood 2026", url: "https://www.dm.gov.ae/?p=374592" },
+    ],
+  },
 } as const;
 export type ImportGuideKey = keyof typeof IMPORT_GUIDES;
 
@@ -106,6 +169,8 @@ export type ImportGuideKey = keyof typeof IMPORT_GUIDES;
 export const IMPORT_GUIDE_OF: Partial<Record<string, string>> = {
   US: "/global-export/import-to-usa", BR: "/global-export/import-to-brazil", GB: "/global-export/import-to-uk", CA: "/global-export/import-to-canada",
   JP: "/global-export/import-to-japan", DE: "/global-export/import-to-germany", SA: "/global-export/import-to-saudi-arabia",
+  FR: "/global-export/import-to-france", IT: "/global-export/import-to-italy", ES: "/global-export/import-to-spain",
+  NL: "/global-export/import-to-netherlands", KR: "/global-export/import-to-south-korea", AE: "/global-export/import-to-uae",
 };
 
 /** European Court of Auditors, special report 01/2026, paragraphs 65 and 66. */

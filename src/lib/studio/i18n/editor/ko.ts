@@ -784,6 +784,12 @@ const ko: EditorMessages = {
   },
 
   library: {
+    clean: "배경 지우기",
+    cleanNone: "단색 배경을 찾지 못했습니다. 한 가지 색 위의 로고에 쓸 수 있습니다.",
+    cleanInside: "O 안쪽처럼 닫힌 부분도 지우기",
+    cleanSave: "새 이미지로 저장",
+    before: "전",
+    after: "후",
     dialog: "로고와 이미지 라이브러리",
     title: "로고와 이미지",
     close: "닫기",

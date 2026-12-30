@@ -6,9 +6,11 @@ import { orzetaPacks } from "@/content/orzeta-packs";
 import { localizeHref, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { categoryLabels } from "./categories";
+import { DEVELOPER_CARD_HREF } from "./developer-card";
 import { glossaryLetter } from "./glossary";
 import { routeName } from "./route-names";
 import { routeAt, routes } from "./routes";
+import { developer } from "./site";
 import { listedPages } from "./site-pages";
 
 export type SearchGroup = "pages" | "sections" | "downloads" | "questions" | "actions";
@@ -24,6 +26,8 @@ export type SearchItem = {
   keywords?: string;
   /** A file: opened as a download, not as a page. */
   file?: boolean;
+  /** Opens the card about the developer, not a page. */
+  card?: boolean;
 };
 
 /** Words buyers type for the buyer tools, not shown; the translated name and text find them too. */
@@ -76,6 +80,14 @@ const TOOL_KEYWORDS: Record<string, string> = {
   "/global-export/import-to-japan": "japan 日本 tokyo quarantine notification mhlw import duty japanese label",
   "/global-export/import-to-germany": "germany deutschland eu quota 09.4032 lucid packaging register zoll einfuhr ble eur.1 german label",
   "/global-export/import-to-saudi-arabia": "saudi arabia ksa السعودية sfda ghad fasah gulf arabic label riyadh jeddah import duty",
+  "/global-export/import-to-france": "france français paris eu quota 09.4032 franceagrimer syderep ademe citeo epr french label import douane",
+  "/global-export/import-to-italy": "italy italia rome milan eu quota 09.4032 conai agrim maeci italian label import dogana",
+  "/global-export/import-to-spain": "spain españa madrid barcelona eu quota 09.4032 agrim rpp registro envases spanish label import aduana",
+  "/global-export/import-to-netherlands": "netherlands holland nederland rotterdam amsterdam eu quota 09.4032 rvo verpact dutch label import douane",
+  "/global-export/import-to-south-korea": "south korea korean 한국 seoul busan mfds impfood facility registration korean label import duty",
+  "/global-export/import-to-uae": "uae united arab emirates dubai abu dhabi الإمارات gafta montaji municipality arabic label import duty",
+  "/maison/team": "team people contact who export sales quality label manager staff",
+  "/privacy": "privacy policy data protection personal gdpr rgpd delete my data",
   "/tender": "tender rfq rfp rfi call for bids specification upload send file offer quotation supermarket private label buyer appel d'offres ausschreibung licitacion gara",
   "/packaged-products/sales-kit": "sales kit media photos pictures images download press product texts sheet pdf distributor reseller marketing catalogue orzeta zip",
   "/tunisian-olive-oil/data": "open data csv download statistics press journalist figures",
@@ -176,5 +188,10 @@ export async function buildSearchIndex(locale: Locale, t: Dictionary): Promise<S
   items.push({ href: contact({ interest: "sample" }), title: categories.sample, text: copy.commercial.sampleLead, group: "actions", keywords: "sample samples test" });
 
   const listed = await listedPages();
-  return items.filter((item) => listed(stripLocale(item.href.split(/[?#]/)[0]!)));
+  const found = items.filter((item) => listed(stripLocale(item.href.split(/[?#]/)[0]!)));
+
+  // Who made the website: a card over the page.
+  const dev = t.footer.developer;
+  found.push({ href: DEVELOPER_CARD_HREF, title: `${dev.open} · ${developer.name}`, text: dev.role, group: "actions", keywords: `developer developed by web designer website made by creator programmer portfolio ${t.footer.developedBy} ${t.footer.portfolio} ${developer.email}`, card: true });
+  return found;
 }

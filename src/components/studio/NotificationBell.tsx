@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import type { StudioLocale } from "@/lib/studio/i18n/config";
 import { plur, timeAgo } from "@/lib/studio/i18n/format";
-import { playChime, showAlert } from "@/lib/studio/alerts";
+import { alertFromPage, connectDevice, playChime, setAlerts, useAlertPermission } from "@/lib/studio/device-alerts";
 import { postJson } from "@/lib/studio/post";
-import { getPreferences } from "@/lib/studio/preferences";
+import { getPreferences, usePreferences } from "@/lib/studio/preferences";
 
 export type StudioNotification = {
   id: string;
@@ -27,9 +27,10 @@ const ICON: Record<string, React.ReactNode> = {
   "design.approved": <path d="M5 12.5l4.2 4.2L19 7" />,
   "design.changes": <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   "design.message": <path d="M4 5h16v11H9l-5 4z" />,
+  "enquiry.new": <path d="M4 6h16v12H4zM4 7l8 6 8-6" />,
   "enquiry.waiting": <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.500l3 2" />,
 };
-const TONE: Record<string, string> = { "design.submitted": "review", "design.approved": "approved", "design.changes": "changes", "design.message": "message", "enquiry.waiting": "changes" };
+const TONE: Record<string, string> = { "design.submitted": "review", "design.approved": "approved", "design.changes": "changes", "design.message": "message", "enquiry.new": "review", "enquiry.waiting": "changes" };
 
 /** "3 min ago", "yesterday", or the date, in the reader's language. Shown only once loaded in the browser. */
 export function useAgo() {
@@ -94,6 +95,10 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const { items, unread, markRead } = useNotifications();
+  const permission = useAlertPermission();
+  const { desktopAlerts } = usePreferences();
+  // A new login on a browser with alerts: the server learns that they now belong to this one.
+  useEffect(() => { if (getPreferences().desktopAlerts) void connectDevice(); }, []);
   // News that arrives after the page opened: an alert and a chime, if the settings ask for them.
   const known = useRef<Set<string> | null>(null);
   useEffect(() => {
@@ -103,11 +108,9 @@ export function NotificationBell() {
     if (!fresh.length) return;
     const prefs = getPreferences();
     if (prefs.sound) playChime();
-    if (prefs.desktopAlerts && document.visibilityState === "hidden") {
-      const [first] = fresh;
-      if (fresh.length === 1) showAlert(first!.title, first!.body, first!.link);
-      else showAlert(plur(locale, m.notes.bellUnread, fresh.length), first!.title, "/studio/notifications");
-    }
+    const [first] = fresh;
+    if (fresh.length === 1) alertFromPage(first!.title, first!.body, first!.link);
+    else alertFromPage(plur(locale, m.notes.bellUnread, fresh.length), first!.title, "/studio/notifications");
   }, [items, locale, m]);
 
   useEffect(() => {
@@ -139,6 +142,12 @@ export function NotificationBell() {
             <strong>{m.notes.title}</strong>
             {unread > 0 && <button type="button" onClick={() => void markRead()}>{m.notes.markAll}</button>}
           </div>
+          {!desktopAlerts && (permission === "default" || permission === "granted") && (
+            <div className="studio-bell-offer">
+              <span><strong>{m.settings.notifications.desktop}</strong>{m.settings.notifications.desktopHint}</span>
+              <button type="button" onClick={() => void setAlerts(true)}>{m.settings.notifications.allow}</button>
+            </div>
+          )}
           <div className="studio-bell-list">
             {items === null ? <p className="studio-bell-empty">{m.common.loading}</p>
               : items.length === 0 ? <p className="studio-bell-empty">{m.notes.bellEmpty}</p>

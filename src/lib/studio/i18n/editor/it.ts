@@ -787,6 +787,12 @@ const it: EditorMessages = {
   },
 
   library: {
+    clean: "Togli lo sfondo",
+    cleanNone: "Nessuno sfondo uniforme trovato. Funziona con un logo su un solo colore.",
+    cleanInside: "Svuota anche le parti chiuse, come l’interno di una O",
+    cleanSave: "Salva come nuova immagine",
+    before: "Prima",
+    after: "Dopo",
     dialog: "Libreria di loghi e immagini",
     title: "Loghi e immagini",
     close: "Chiudi",

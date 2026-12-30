@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { ClosedLinks } from "@/components/ClosedLinks";
 import { InlineScript } from "@/components/InlineScript";
 import { CookieBanner } from "@/components/layout/CookieBanner";
+import { DeveloperCard } from "@/components/layout/DeveloperCard";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { RouteShell } from "@/components/layout/RouteShell";
@@ -16,6 +17,7 @@ import { buildSearchIndex } from "@/lib/search";
 import { SiteJsonLd } from "@/components/site/SiteJsonLd";
 import { localeDir, locales, localizeHref } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { installScript } from "@/lib/install";
 import { cyrillic, sans } from "@/lib/fonts";
 import { buildMenus } from "@/lib/menu";
 import { openGraphDefaults, site } from "@/lib/site";
@@ -74,6 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html lang={locale} dir={localeDir[locale]} className={fonts} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <InlineScript html={themeScript} />
+        <InlineScript html={installScript} />
         <ClosedLinks locale={locale} />
       </head>
       <body suppressHydrationWarning>
@@ -105,6 +108,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           more={copy.routes.cookies.name}
           href={localizeHref(locale, "/cookies")}
         />
+        <DeveloperCard labels={{ developedBy: t.footer.developedBy, portfolio: t.footer.portfolio, developer: t.footer.developer }} />
         <WhatsAppFloat label={t.common.whatsapp} />
         <QuoteDock
           homeHref={localizeHref(locale, "/")}
