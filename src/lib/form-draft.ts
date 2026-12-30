@@ -53,4 +53,7 @@ export function writeDraftFor(search: string, values: FormValues) {
   change({ ...base, values: { ...base.values, ...given } });
 }
 
+/** What is written so far for the page shown. Call from an event. */
+export const readDraft = () => fitting(draft, window.location.search).values;
+
 export const clearDraft = () => change(EMPTY);

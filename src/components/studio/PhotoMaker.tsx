@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { saveFile } from "@/lib/save-file";
 import type { PhotoAngle, PhotoFormat, PhotoScene, PhotoStudio } from "@/lib/studio/bottle-photo";
 import { useEditorText } from "@/lib/studio/i18n/editor-client";
 import { fmt } from "@/lib/studio/i18n/format";
@@ -65,11 +66,7 @@ export function PhotoMaker({ content, template, name }: { content: DesignContent
       const picture = await take(1);
       const blob = await new Promise<Blob | null>((resolve) => (picture ? picture.toBlob(resolve, `image/${type}`, .93) : resolve(null)));
       if (!blob) throw new Error("No picture");
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `${name.normalize("NFKD").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 50) || "bottle"}-${scene}-${format}.${type === "jpeg" ? "jpg" : "png"}`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      saveFile(blob, `${name.normalize("NFKD").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 50) || "bottle"}-${scene}-${format}.${type === "jpeg" ? "jpg" : "png"}`);
       setState("ready");
     } catch {
       setState("failed");

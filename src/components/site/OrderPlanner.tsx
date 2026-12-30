@@ -5,6 +5,7 @@ import {
   HARVEST_MONTHS, ORDER_OFFERS, ORDER_REGIONS, PRODUCTION_WEEKS, STEP_WEEKS, TRANSIT_WEEKS,
   type OrderOffer, type OrderRegion, type OrderStep,
 } from "@/content/buyer-tools";
+import { DateField } from "@/components/DateField";
 import type { SiteCopy } from "@/content/copy";
 import { fill } from "@/content/copy";
 import { Choices } from "./ContainerPlanner";
@@ -58,7 +59,7 @@ export function OrderPlanner({ l, locale, quoteHref }: { l: SiteCopy["orderPlann
         <h3 id={`${id}-in`}>{l.planTitle}</h3>
         <div className="calc-field">
           <label className="form-label" htmlFor={`${id}-date`}>{l.date}</label>
-          <input id={`${id}-date`} className="form-control" type="date" value={chosen} min={todayIso || undefined} onChange={(e) => setDate(e.target.value)} />
+          <DateField kind="date" id={`${id}-date`} className="form-control" value={chosen} min="today" clearable={false} locale={locale} onChange={setDate} />
         </div>
         <Choices<OrderOffer> name={`${id}-offer`} legend={l.offer} options={ORDER_OFFERS.map((o) => ({ value: o, label: l.offers[o] }))} value={offer} onChange={setOffer} />
         <Choices<OrderRegion> name={`${id}-region`} legend={l.region} options={ORDER_REGIONS.map((r) => ({ value: r, label: l.regions[r] }))} value={region} onChange={setRegion} />

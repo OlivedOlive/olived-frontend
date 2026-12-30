@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { saveFile } from "@/lib/save-file";
 import { fill } from "@/content/copy";
 import { usePrices } from "./PriceUnits";
 
@@ -48,12 +49,7 @@ export function PriceTable({ rows, columns, labels, file, find }: {
       ...rows.map((r) => [r.name, r.when, amount(r.price).toFixed(digits), ...r.cells]),
     ];
     // The mark at the start tells Excel that the accents are UTF-8.
-    const url = URL.createObjectURL(new Blob([`\uFEFF${lines.map((l) => l.map(quoted).join(",")).join("\r\n")}`], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${file}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    saveFile(new Blob([`\uFEFF${lines.map((l) => l.map(quoted).join(",")).join("\r\n")}`], { type: "text/csv;charset=utf-8" }), `${file}.csv`);
   };
 
   return (

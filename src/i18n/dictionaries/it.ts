@@ -625,6 +625,8 @@ const it: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "Progettate l’etichetta online e vedetela sulla bottiglia",
       text: "OLIVED Studio è il nostro strumento di design online, facoltativo, per importatori e distributori. Partite dal modello del vostro mercato, personalizzatelo e inviatecelo per la verifica tecnica.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "Il vostro marchio sul nostro olio d’oliva, per importatori e distributori. Partite dal modello del vostro mercato, personalizzatelo e inviatecelo per la verifica tecnica.",
       points: [
         "Le diciture obbligatorie del vostro mercato, pronte da compilare",
         "Spostate, ridimensionate e modificate lo stile di ogni blocco; aggiungete i vostri loghi",
@@ -692,7 +694,6 @@ const it: Dictionary = {
     organicPreference: "Categoria di olio d'oliva",
     selectOption: "Scegliete un’opzione",
     preferredFormat: "Formato preferito",
-    selectFormat: "Scegliete un formato",
     targetSpec: "Specifica desiderata o impiego",
     targetSpecPlaceholder: "es. uso previsto o specifica desiderata",
     message: "Messaggio",

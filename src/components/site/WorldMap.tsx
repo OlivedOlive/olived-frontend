@@ -7,13 +7,15 @@ import type { OrderRegion } from "@/content/buyer-tools";
 import type { Locale } from "@/i18n/config";
 import { countryName } from "@/lib/country-name";
 import { loadPlaces, type Place, type Places } from "@/lib/map-places";
+import { CountryPicker } from "./CountryPicker";
 
 /**
  * The export map: land as dots, drawn from Natural Earth (public domain) on a flat grid of 350 degrees by 133.
  * The coloured regions are parts of the world, not a list of countries sold to.
  * A click on a point gives its region the green of OLIVED and shows the export pages of its countries. A click on any dot
- * names its country, with the state or province of a large one, and gives that country a colour of its own. Left alone,
- * the map goes from country to country in a random order.
+ * names its country, with the state or province of a large one, and gives that country a colour of its own. Soon after,
+ * the map goes on from country to country in a random order, in colours that match the one of the country pressed.
+ * A field on it finds a country by its name.
  */
 const [WIDTH, HEIGHT] = [350, 159.6];
 const point = ([lon, lat]: readonly [number, number]) => [lon + 170, (77 - lat) * 1.2] as const;
@@ -35,10 +37,30 @@ const line = ([x, y]: readonly [number, number]) =>
   `M${SFAX[0]} ${SFAX[1]}Q${(SFAX[0] + x) / 2} ${Math.min(SFAX[1], y) - Math.abs(x - SFAX[0]) * 0.22} ${x} ${y}`;
 
 /** How long the map stays on each country, and how many colours a country can take (.world-c0 … in site.css). */
-const TOUR_STEP = 2600;
+const TOUR_STEP = 2500;
 const COLOURS = 6;
-/** The map moves on by itself this long after the mouse, or a finger, has left it. */
-const REST = { mouse: 8000, touch: 20000 };
+/** The colours that match the one of the country pressed: its hue, turned by these degrees. */
+const TURNS = [-70, -45, -22, 22, 45, 70];
+/** The hues of the six colours, and the ones too near the gold of the map to be seen on it. */
+const HUES = [127, 38, 228, 322, 167, 10];
+const isGold = (hue: number) => hue > 48 && hue < 112;
+/** A country with fewer dots than this gets a ring around it. */
+const SMALL = 8;
+/** The map moves on by itself this long after a click, and a finger has more time to swipe the pages of a country. */
+const REST = 3000;
+const REST_SWIPE = 15000;
+
+type Tone = { base: number; turn: number; own: boolean };
+/** The next country of the tour: any other colour, or one that matches once the visitor has pressed a country. */
+const nextTone = ({ base, turn, own }: Tone): Tone => {
+  if (!own) return { base: otherColour(base), turn: 0, own };
+  const others = TURNS.filter((t) => t !== turn && !isGold((HUES[base]! + t + 360) % 360));
+  return { base, turn: others[Math.floor(Math.random() * others.length)]!, own };
+};
+const otherColour = (last: number) => (last + 1 + Math.floor(Math.random() * (COLOURS - 1))) % COLOURS;
+
+/** What people type for these, beside the name in their language, in English and the code. */
+const SHORT: Record<string, string> = { US: "USA America", GB: "UK England Scotland Wales Britain", AE: "UAE Emirates Dubai", KR: "Korea", SA: "KSA", CZ: "Czech Republic", TR: "Turkey", NL: "Holland", CD: "DRC Congo", CI: "Ivory Coast", CV: "Cape Verde", SZ: "Swaziland", MM: "Burma" };
 
 export type MapRegion = { id: RegionId; name: string; countries: { code: string; href: string; name: string }[] };
 
@@ -55,16 +77,19 @@ function PlaceName({ place: { code, state, at }, locale, kind }: { place: Place;
   );
 }
 
-export function WorldMap({ regions, home, locale, quote, page, children }: { regions: MapRegion[]; home: string; locale: Locale; quote: string; page: string; children: ReactNode }) {
+export function WorldMap({ regions, home, locale, quote, page, find, children }: {
+  regions: MapRegion[]; home: string; locale: Locale; quote: string; page: string; find: { search: string; none: string }; children: ReactNode;
+}) {
   const [active, setActive] = useState<RegionId | null>(regions[0]!.id);
   const [pick, setPick] = useState<Place | null>(null);
   const [over, setOver] = useState<Place | null>(null);
   const [places, setPlaces] = useState<Places | null>(null);
   const [seen, setSeen] = useState(false);
   const [touring, setTouring] = useState(true);
-  const [colour, setColour] = useState(0);
+  const [tone, setTone] = useState<Tone>({ base: 0, turn: 0, own: false });
   const map = useRef<HTMLDivElement>(null);
   const block = useRef<HTMLDivElement>(null);
+  const pages = useRef<HTMLDivElement>(null);
   const rest = useRef(0);
 
   // The movement starts when the map comes on screen, and rests while it is away.
@@ -74,20 +99,25 @@ export function WorldMap({ regions, home, locale, quote, page, children }: { reg
     return () => observer.disconnect();
   }, []);
 
-  /** A country takes a random colour, never the one before. */
   const show = useCallback((next: Place) => {
-    setColour((last) => (last + 1 + Math.floor(Math.random() * (COLOURS - 1))) % COLOURS);
     setPick(next);
     setActive(null);
   }, []);
 
-  // From country to country, in a random order, while the map is on screen and the visitor does not use it.
+  /** The country the visitor asks for takes a random colour, never the one before. */
+  const press = (next: Place) => {
+    setTone(({ base }) => ({ base: otherColour(base), turn: 0, own: true }));
+    show(next);
+  };
+
+  // From country to country, in a random order, while the map is on screen.
   useEffect(() => {
     if (!seen || !touring || !places || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let list: Place[] = [];
     const timer = window.setInterval(() => {
       // Tunisia has its own point and name.
       if (!list.length) list = places.shuffled().filter((next) => next.code !== "TN");
+      setTone(nextTone);
       show(list.shift()!);
     }, TOUR_STEP);
     return () => window.clearInterval(timer);
@@ -112,25 +142,42 @@ export function WorldMap({ regions, home, locale, quote, page, children }: { reg
   const choose = (region: RegionId) => {
     setPick(null);
     setActive(region);
+    // The first colour is the green of the regions.
+    setTone({ base: 0, turn: 0, own: true });
   };
   const dots = useMemo(() => (pick && places ? places.dots(pick) : null), [pick, places]);
   const picked = pick && { name: countryName(pick.code, locale), page: regions.flatMap((r) => r.countries).find((c) => c.code === pick.code) };
+  // Every country of the map by its name, for the field.
+  const countries = useMemo(() => (places ? places.shuffled() : [])
+    .map((at) => ({ code: at.code, at, name: countryName(at.code, locale), words: `${countryName(at.code, "en")} ${at.code} ${SHORT[at.code] ?? ""}` }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale)), [places, locale]);
   const stop = () => {
     window.clearTimeout(rest.current);
     setTouring(false);
   };
-  const resume = (after: number) => {
+  const resume = (after = REST) => {
     window.clearTimeout(rest.current);
     rest.current = window.setTimeout(() => {
-      const used = block.current?.matches(":has(:focus-visible)") || (matchMedia("(hover: hover)").matches && block.current?.matches(":hover"));
+      // Not while the visitor types, uses the keyboard, or is about to press one of the pages below.
+      const used = block.current?.matches(":has(:focus-visible)") || (matchMedia("(hover: hover)").matches && pages.current?.matches(":hover"));
       if (!used) setTouring(true);
     }, after);
   };
   useEffect(() => () => window.clearTimeout(rest.current), []);
   return (
-    <div ref={block} className={`world-block world-c${colour}`} onPointerEnter={stop} onPointerDown={stop} onFocus={stop}
-      onPointerLeave={(event) => resume(event.pointerType === "mouse" ? REST.mouse : REST.touch)} onBlur={() => resume(REST.mouse)}>
+    <div ref={block} className={`world-block world-c${tone.base}${tone.turn ? " is-turned" : ""}`} style={{ "--turn": tone.turn } as CSSProperties}
+      onPointerDown={stop} onPointerUp={() => resume()} onPointerCancel={() => resume()} onFocus={stop} onBlur={() => resume()}>
       <div className="world-stage">
+        <div className="world-find">
+          <CountryPicker id="world-country" countries={countries} value={touring ? "" : pick?.code ?? ""} labels={{ search: find.search, none: places ? find.none : "…" }}
+            onPick={(code) => {
+              press(countries.find((c) => c.code === code)!.at);
+              // On a phone the keyboard goes, and the map is there to see.
+              if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+              map.current!.scrollIntoView({ block: "nearest", behavior: "smooth" });
+              resume();
+            }} />
+        </div>
         <div
           ref={map}
           className={`world${seen ? " world-on" : ""}${over ? " is-over" : ""}`}
@@ -139,7 +186,7 @@ export function WorldMap({ regions, home, locale, quote, page, children }: { reg
             const found = placeAt(event);
             if (!found) return;
             setOver(null);
-            show(found);
+            press(found);
           }}
           onPointerMove={(event) => {
             if (event.pointerType !== "mouse") return;
@@ -157,6 +204,8 @@ export function WorldMap({ regions, home, locale, quote, page, children }: { reg
               <g key={pick!.code} className="world-picked">
                 <path d={dots.country} />
                 <path d={dots.state} className="world-state" />
+                {/* A country of a few dots is hard to see: a ring shows where it is. */}
+                {dots.country.split("M").length <= SMALL && <circle cx={pick!.at[0]} cy={pick!.at[1]} r={5} />}
               </g>
             )}
             {regions.map(({ id }, i) => (
@@ -167,7 +216,7 @@ export function WorldMap({ regions, home, locale, quote, page, children }: { reg
             ))}
           </svg>
           <span className="world-home" style={place(SFAX)}>
-            <b dir="auto">{home}</b>
+            {pick?.code !== "TN" && <b dir="auto">{home}</b>}
           </span>
           {regions.map(({ id, name }) => (
             <button key={id} type="button" className={`world-port world-port-${id}`} style={place(PORTS[id])} aria-pressed={id === active} aria-label={name}
@@ -180,12 +229,12 @@ export function WorldMap({ regions, home, locale, quote, page, children }: { reg
             </button>
           ))}
           {over && <PlaceName place={over} locale={locale} kind="over" />}
-          {pick && <PlaceName key={`${pick.id} ${colour}`} place={pick} locale={locale} kind="pick" />}
+          {pick && <PlaceName key={`${pick.id} ${tone.base} ${tone.turn}`} place={pick} locale={locale} kind="pick" />}
         </div>
         {children}
       </div>
       {/* All regions share one place, as high as the longest list: nothing moves below when the region changes. */}
-      <div className="world-countries">
+      <div ref={pages} className="world-countries" onPointerEnter={stop} onPointerLeave={(event) => resume(event.pointerType === "mouse" ? REST : REST_SWIPE)}>
         {regions.map(({ id, name, countries }) => (
           <div key={id} className={id === active ? "is-active" : undefined}>
             <strong>{name}</strong>

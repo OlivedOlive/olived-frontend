@@ -26,7 +26,9 @@ const everywhere = [
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Old Flash and PDF plug-ins look for a policy file here: there is none.
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), display-capture=()" },
 ];
 
 const nextConfig: NextConfig = {
@@ -68,6 +70,11 @@ const nextConfig: NextConfig = {
         // The price box is made to be shown inside other websites: plain HTML without a script (app/embed).
         source: "/embed/:path*",
         headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *" }, ...everywhere],
+      },
+      {
+        // Private pages: not kept by the browser or a proxy (the next person at this computer sees nothing with Back), nor listed by search engines.
+        source: "/studio/:path((?!login|register|forgot).+)",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
         // The films never change under the same name (content/films.ts): the browser keeps them, so a second visit loads nothing.

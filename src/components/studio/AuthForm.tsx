@@ -9,6 +9,7 @@ import { StudioMark } from "@/components/studio/StudioMark";
 import { afterLogin } from "@/lib/studio/after-login";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
 import type { Messages } from "@/lib/studio/i18n/messages/en";
+import { digits } from "@/lib/studio/linked-code";
 import { postJson } from "@/lib/studio/post";
 import { useSubmitType } from "@/lib/use-ready";
 
@@ -40,17 +41,31 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
+  // The OLIVED team also needs the code from their email: what was typed waits here for it.
+  const [waiting, setWaiting] = useState<Record<string, FormDataEntryValue> | null>(null);
+  const [code, setCode] = useState("");
   const { m } = useStudioI18n();
   const isLogin = mode === "login";
   const copy = m.auth[mode];
   const to = useTo();
   const page = afterLogin(to);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    void send(waiting ? { ...waiting, code } : Object.fromEntries(new FormData(event.currentTarget)));
+  }
+
+  async function send(input: Record<string, FormDataEntryValue>) {
     setBusy(true);
     setError("");
-    const result = await postJson(`/auth/${mode}`, Object.fromEntries(new FormData(event.currentTarget)));
+    setFields({});
+    const result = await postJson<{ codeNeeded?: boolean }>(`/auth/${mode}`, input);
+    if (result.ok && result.data.codeNeeded) {
+      setWaiting(input);
+      setCode("");
+      setBusy(false);
+      return;
+    }
     if (result.ok) {
       // A full page load with the new login cookie, so nothing from another account is reused.
       // /studio sends each person to their own start page.
@@ -89,12 +104,22 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
         <div className="studio-auth-card">
           <div className="grid gap-1.5">
-            <h1>{copy.title}</h1>
-            <p className="text-sm text-mid">{copy.lead}</p>
+            <h1>{waiting ? m.forgot.code : copy.title}</h1>
+            <p className="text-sm text-mid">{waiting ? m.forgot.artText : copy.lead}</p>
           </div>
 
-          <form onSubmit={submit} className="grid gap-4">
-            {inputsFor(mode, m).map(({ name, label, type, autoComplete, placeholder, hint }) => {
+          <form method="post" onSubmit={submit} className="grid gap-4">
+            {waiting && (
+              <label className="studio-auth-field">
+                <span>{m.forgot.code}</span>
+                <span className="studio-auth-input" data-invalid={Boolean(fields.code)}>
+                  <input className="studio-code-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={12} required autoFocus
+                    placeholder="000000" value={code} onChange={(e) => setCode(digits(e.target.value))} />
+                </span>
+                {fields.code && <span className="studio-auth-error">{fields.code}</span>}
+              </label>
+            )}
+            {!waiting && inputsFor(mode, m).map(({ name, label, type, autoComplete, placeholder, hint }) => {
               const isPassword = type === "password";
               const invalid = Boolean(fields[name]);
               return (
@@ -124,10 +149,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               );
             })}
             {error && <p role="alert" className="studio-auth-alert">{error}</p>}
-            <button type={submitType} className="studio-cta studio-auth-submit" disabled={busy}>
+            <button type={submitType} className="studio-cta studio-auth-submit" disabled={busy || (waiting !== null && code.length !== 6)}>
               {busy ? <><span className="studio-spinner" aria-hidden="true" />{copy.busy}</> : <>{copy.submit} <span className="studio-arrow" aria-hidden="true">→</span></>}
             </button>
           </form>
+          {waiting && (
+            <div className="studio-reset-links">
+              <button type="button" disabled={busy} onClick={() => void send({ login: waiting.login!, password: waiting.password! })}>{m.forgot.resend}</button>
+              <button type="button" onClick={() => { setWaiting(null); setPassword(""); setError(""); setFields({}); }}>{m.forgot.otherEmail}</button>
+            </div>
+          )}
 
           <p className="studio-auth-switch">
             {copy.switchText} <Link href={`${isLogin ? "/studio/register" : "/studio/login"}${page ? `?to=${to}` : ""}`}>{copy.switchLink}</Link>

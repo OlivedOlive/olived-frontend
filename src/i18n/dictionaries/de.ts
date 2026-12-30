@@ -625,6 +625,8 @@ const de: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "Gestalten Sie Ihr Etikett online, sehen Sie es auf der Flasche",
       text: "OLIVED Studio ist unser optionales Online-Designtool für Importeure und Händler. Beginnen Sie mit der Vorlage Ihres Markts, passen Sie sie an und senden Sie sie uns zur technischen Prüfung.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "Ihre eigene Marke auf unserem Olivenöl, für Importeure und Händler. Beginnen Sie mit der Vorlage Ihres Markts, passen Sie sie an und senden Sie sie uns zur technischen Prüfung.",
       points: [
         "Die Pflichtangaben Ihres Marktes, bereit zum Ausfüllen",
         "Jeden Block verschieben, skalieren und gestalten; Ihre Logos hinzufügen",
@@ -692,7 +694,6 @@ const de: Dictionary = {
     organicPreference: "Olivenölkategorie",
     selectOption: "Option wählen",
     preferredFormat: "Bevorzugtes Format",
-    selectFormat: "Format wählen",
     targetSpec: "Zielspezifikation oder Anwendung",
     targetSpecPlaceholder: "z. B. geplante Verwendung oder Zielspezifikation",
     message: "Nachricht",

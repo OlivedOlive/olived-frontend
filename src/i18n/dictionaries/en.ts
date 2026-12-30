@@ -627,6 +627,8 @@ const en = {
       eyebrow: "OLIVED Studio",
       title: "Design your label online, see it on the bottle",
       text: "OLIVED Studio is our optional online design tool for importers and distributors. Start from your market's template, make it yours, and send it to us for technical review.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "Your own brand on our olive oil, for importers and distributors. Start from your market's template, make it yours, and send it to us for technical review.",
       points: [
         "Your market's required wording, ready to fill in",
         "Move, resize and restyle every block; add your logos",
@@ -694,7 +696,6 @@ const en = {
     organicPreference: "Olive Oil Category",
     selectOption: "Select an option",
     preferredFormat: "Preferred Format",
-    selectFormat: "Select a format",
     targetSpec: "Target Specification or Application",
     targetSpecPlaceholder: "e.g. intended use or specification target",
     message: "Message",

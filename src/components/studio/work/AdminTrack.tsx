@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { DateField } from "@/components/DateField";
 import { postJson } from "@/lib/studio/post";
 import { SAMPLE_STEPS, TRACK_STEPS, type Track, type TrackStep } from "@/lib/studio/types";
 import type { PaperTarget } from "./OrderPapers";
@@ -50,8 +51,8 @@ export function AdminTrack({ target, track, sample = false, email }: { target: P
           ))}
         </div>
         <div className="wk-track-fields">
-          <label className="studio-auth-field"><span>Day of this step</span><span className="studio-auth-input"><input type="date" max={today()} value={at} disabled={!step} onChange={(e) => setAt(e.target.value)} /></span></label>
-          <label className="studio-auth-field"><span>Expected arrival</span><span className="studio-auth-input"><input type="date" value={eta} onChange={(e) => setEta(e.target.value)} /></span></label>
+          <label className="studio-auth-field"><span>Day of this step</span><span className="studio-auth-input"><DateField kind="date" max={today()} value={at} disabled={!step} clearable={false} locale="en" onChange={setAt} /></span></label>
+          <label className="studio-auth-field"><span>Expected arrival</span><span className="studio-auth-input"><DateField kind="date" value={eta} locale="en" onChange={setEta} /></span></label>
           <label className="studio-auth-field"><span>Container or parcel number</span><span className="studio-auth-input"><input value={container} maxLength={80} onChange={(e) => setContainer(e.target.value)} /></span></label>
         </div>
         <label className="studio-auth-field"><span>Message to the client <em className="studio-optional">(the client reads it)</em></span><span className="studio-auth-input"><textarea rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></span></label>

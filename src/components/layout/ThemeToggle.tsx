@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** What the visitor chose. "system" follows the device's light or dark setting, live. */
 type Pref = "light" | "dark" | "system";
@@ -8,12 +8,15 @@ type Pref = "light" | "dark" | "system";
 const KEY = "theme";
 const media = () => window.matchMedia("(prefers-color-scheme: dark)");
 
+// Private mode saves nothing: the choice is kept here until the tab closes or loads a new page.
+let unsaved: Pref = "system";
+
 function readPref(): Pref {
   try {
     const saved = localStorage.getItem(KEY);
     if (saved === "light" || saved === "dark") return saved;
   } catch {
-    // Private mode: nothing saved, so the device decides.
+    return unsaved;
   }
   return "system";
 }
@@ -24,11 +27,18 @@ function apply(pref: Pref) {
   document.documentElement.setAttribute("data-theme", theme);
 }
 
-// The choice lives in localStorage; components re-read it when it changes.
+// The choice lives in localStorage; components re-read it when it changes: here, in another tab, or
+// while this page was kept aside by the browser (Back from the Studio).
 const listeners = new Set<() => void>();
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
-  return () => listeners.delete(onChange);
+  window.addEventListener("storage", onChange);
+  window.addEventListener("pageshow", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("pageshow", onChange);
+  };
 }
 const serverPref = (): Pref => "system";
 
@@ -37,7 +47,7 @@ function choose(pref: Pref) {
     if (pref === "system") localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, pref);
   } catch {
-    // Private mode: the choice applies to this page only.
+    unsaved = pref;
   }
   apply(pref);
   listeners.forEach((l) => l());
@@ -63,19 +73,32 @@ const icons = {
   ),
 };
 
-export function ThemeToggle({ labels }: { labels: { label: string; light: string; dark: string; system: string } }) {
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * Keeps the theme on <html>. A change of language renders a new <html> without it, and the script of
+ * the root layout runs only on a full page load, so it is put back here, before the browser paints.
+ */
+export function ThemeSync() {
   const pref = useSyncExternalStore(subscribe, readPref, serverPref);
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
+  // On every render, and read again: while the page hydrates, pref is still the server's "system".
+  useBrowserLayoutEffect(() => apply(readPref()));
 
   // With "system", follow the device when it switches between light and dark.
   useEffect(() => {
     if (pref !== "system") return;
     const mq = media();
-    const onChange = () => apply("system");
+    const onChange = () => apply(readPref());
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [pref]);
+  return null;
+}
+
+export function ThemeToggle({ labels }: { labels: { label: string; light: string; dark: string; system: string } }) {
+  const pref = useSyncExternalStore(subscribe, readPref, serverPref);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
 
   // Close on a click outside or on Escape.
   useEffect(() => {

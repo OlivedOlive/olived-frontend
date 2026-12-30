@@ -625,6 +625,8 @@ const nl: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "Ontwerp uw etiket online en zie het op de fles",
       text: "OLIVED Studio is onze optionele online ontwerptool voor importeurs en distributeurs. Begin met het sjabloon van uw markt, maak het eigen en stuur het ons voor technische controle.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "Uw eigen merk op onze olijfolie, voor importeurs en distributeurs. Begin met het sjabloon van uw markt, maak het eigen en stuur het ons voor technische controle.",
       points: [
         "De verplichte vermeldingen van uw markt, klaar om in te vullen",
         "Verplaats, verschaal en restyle elk blok; voeg uw logo's toe",
@@ -692,7 +694,6 @@ const nl: Dictionary = {
     organicPreference: "Categorie olijfolie",
     selectOption: "Kies een optie",
     preferredFormat: "Gewenst formaat",
-    selectFormat: "Kies een formaat",
     targetSpec: "Gewenste specificatie of toepassing",
     targetSpecPlaceholder: "bijv. beoogd gebruik of gewenste specificatie",
     message: "Bericht",

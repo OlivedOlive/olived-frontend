@@ -13,6 +13,7 @@ import type { Messages } from "@/lib/studio/i18n/messages/en";
 import type { RequestView } from "@/lib/studio/request-view";
 import type { MyRequest } from "@/lib/studio/types";
 import { OrderPapers } from "./OrderPapers";
+import { RequestAnswers } from "./RequestAnswers";
 import { TrackSteps } from "./TrackSteps";
 
 const TONE: Record<MyRequest["state"], string> = { RECEIVED: "wk-pill-gold", ANSWERED: "wk-pill-ok", ORDER: "wk-pill-ok", CLOSED: "wk-pill-off" };
@@ -100,36 +101,7 @@ function RequestCard({ request, view }: Shown) {
 
       <div className="wk-request-body">
         <div className="wk-request-main">
-          {view.order && (
-            <section>
-              <h4 className="wk-label">{view.order.title}</h4>
-              <table className="wk-items">
-                <thead><tr>{view.order.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-                <tbody>
-                  {view.order.rows.map(([product, format, size, quantity], i) => (
-                    <tr key={i}>
-                      <th scope="row">{product}</th>
-                      <td>{format}</td>
-                      <td><bdi dir={/^\d/.test(size) ? "ltr" : undefined}>{size}</bdi></td>
-                      <td>{quantity}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {view.order.total && <p className="wk-items-total">{view.order.total}</p>}
-            </section>
-          )}
-          {view.facts.length > 0 && (
-            <dl className="wk-order-facts">
-              {view.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd><bdi>{f.value}</bdi></dd></div>)}
-            </dl>
-          )}
-          {words && (
-            <section>
-              <h4 className="wk-label">{t.details}</h4>
-              <p className="wk-words" dir="auto">{words}</p>
-            </section>
-          )}
+          <RequestAnswers view={view} words={words} wordsTitle={t.details} />
           {track && track.documents.length > 0 && <OrderPapers documents={track.documents} target={`request/${request.id}`} admin={false} />}
           {/* The website is a different root layout: a plain link, so the page loads in full. */}
           {order && <a href={`${localizeHref(locale, "/contact")}?${again}#enquiry`} className="btn btn-outline min-h-9 justify-self-start px-4 text-sm">{m.work.orderAgain}</a>}

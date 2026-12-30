@@ -625,6 +625,8 @@ const pt: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "Desenhe o seu rótulo online e veja-o na garrafa",
       text: "O OLIVED Studio é a nossa ferramenta de design online, opcional, para importadores e distribuidores. Parta do modelo do seu mercado, adapte-o e envie-nos para revisão técnica.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "A sua própria marca no nosso azeite, para importadores e distribuidores. Parta do modelo do seu mercado, adapte-o e envie-nos para revisão técnica.",
       points: [
         "As menções obrigatórias do seu mercado, prontas a preencher",
         "Mova, redimensione e mude o estilo de cada bloco; acrescente os seus logótipos",
@@ -692,7 +694,6 @@ const pt: Dictionary = {
     organicPreference: "Categoria de azeite",
     selectOption: "Escolha uma opção",
     preferredFormat: "Formato preferido",
-    selectFormat: "Escolha um formato",
     targetSpec: "Especificação pretendida ou utilização",
     targetSpecPlaceholder: "ex.: utilização prevista ou especificação pretendida",
     message: "Mensagem",

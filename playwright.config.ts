@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * the API on port 4100 with the TEST database (emptied first, see olived-backend/src/scripts/e2e-server.ts)
  * and the site on port 3100 in its own .next-e2e folder. Edge, already on Windows, runs them.
  *
- *   npx playwright test            all tests, desktop and phone
+ *   npx playwright test            all tests: desktop, phone and iPhone
  *   npx playwright test --ui       watch them run
  */
 const SITE = "http://localhost:3100";
@@ -32,6 +32,8 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Edge"], channel: "msedge", viewport: { width: 1440, height: 900 } } },
     { name: "phone", use: { ...devices["Pixel 7"], channel: "msedge" } },
+    // Safari's own engine. Once per computer: npx playwright install webkit
+    { name: "iphone", use: { ...devices["iPhone 15"], channel: undefined } },
   ],
   webServer: [
     {

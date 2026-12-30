@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { saveFile } from "@/lib/save-file";
 import orzeta from "@/assets/images/orzeta-grove.webp";
 import oussoul from "@/assets/images/studio/oussoul.webp";
 import privateLabel from "@/assets/images/studio/private-label-bottle.webp";
@@ -123,11 +124,7 @@ export function NewDesignForm({ userId, products, markets }: { userId: string; p
 
   function saveEmptyLabel() {
     if (!area || !packaging) return;
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([emptyLabel(area)], { type: "image/svg+xml" }));
-    link.download = `olived-label-${packaging.format.split(" ")[0]!.toLowerCase()}-${packaging.volume}ml-${area.width}x${area.height}mm.svg`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    saveFile(new Blob([emptyLabel(area)], { type: "image/svg+xml" }), `olived-label-${packaging.format.split(" ")[0]!.toLowerCase()}-${packaging.volume}ml-${area.width}x${area.height}mm.svg`);
   }
 
   const bottleInfo = packaging && variant && (

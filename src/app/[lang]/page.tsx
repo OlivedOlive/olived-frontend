@@ -48,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
  *  3 Quality: who vouches for the oil, and the limits each lot is measured against
  *  4 From the groves to the buyer's port, in five steps
  *  5 Export: the map, and four numbers: countries, formats, terms, label rules
- *  6 The label designed online: the visitor's brand on a 3D bottle, and OLIVED Studio
+ *  6 The label designed online: the visitor's brand on a 3D bottle, and the way to private label
  *  7 The quote form (#quote), beside the four steps of a purchase and the direct contacts
  * The questions, the export details, the calculators and the guides have their own
  * pages: /solutions#tools lists them all.
@@ -233,7 +233,8 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-          <WorldMap regions={regions} home={countryName("TN", locale)} locale={locale} quote={t.common.requestQuote} page={copy.routes.globalExport.name}>
+          <WorldMap regions={regions} home={countryName("TN", locale)} locale={locale} quote={t.common.requestQuote} page={copy.routes.globalExport.name}
+            find={{ search: copy.labelChecker.search, none: copy.labelChecker.none }}>
             {/* Four small cards on the seas of the map; under it on a small screen. */}
             <dl className="world-cards">
               {(
@@ -265,19 +266,18 @@ export default async function HomePage() {
         <div className="home-studio">
           <div className="ux-feature-copy">
             <div>
-              <Tag>{studio.eyebrow}</Tag>
+              <Tag>{t.common.nav.label}</Tag>
               <Heading id="studio-title">{studio.title}</Heading>
-              <p className="ux-lead">{studio.text}</p>
+              <p className="ux-lead">{studio.homeText}</p>
             </div>
             <ul className="home-ticks">
               {studio.points.slice(0, 4).map((point) => <li key={point}>{point}</li>)}
             </ul>
             <div>
               <div className="ux-actions">
-                <Button href="/studio" label={studio.button} />
+                <Button href={href("/private-label")} label={t.common.nav.label} />
                 <Button href={href("/private-label/logo-preview")} label={linkName("/private-label/logo-preview", names).name} variant="ghost" />
               </div>
-              <p className="s-note">{studio.account}</p>
             </div>
           </div>
           <StudioDemo l={copy.logoPreview} materials={copy.containerPlanner.materials} preview={EDITOR[locale as StudioLocale].preview} />

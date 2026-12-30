@@ -68,7 +68,13 @@ function subscribe(onChange: () => void) {
   const onStorage = (event: StorageEvent) => { if (event.key === KEY || event.key === THEME_KEY) onChange(); };
   window.addEventListener(EVENT, onChange);
   window.addEventListener("storage", onStorage);
-  return () => { window.removeEventListener(EVENT, onChange); window.removeEventListener("storage", onStorage); };
+  // Back from the website, where the theme may have changed while the browser kept this page aside.
+  window.addEventListener("pageshow", onChange);
+  return () => {
+    window.removeEventListener(EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("pageshow", onChange);
+  };
 }
 
 /** The settings, live: components update as soon as a setting changes (in this tab or another). */

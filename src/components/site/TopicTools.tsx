@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
+import { DateField } from "@/components/DateField";
 import { fill, type SiteCopy } from "@/content/copy";
 import { CARBON, HEATS, LIGHTS, PACKS, storageRisk, type Storage } from "@/content/topic-facts";
 import { writeDraftFor } from "@/lib/form-draft";
@@ -68,10 +69,10 @@ export function ReserveOil({ l, locale, contact }: { l: Topics["reserve"]; local
         <NumberField id={`${id}-quantity`} label={l.quantity} value={quantity} onChange={setQuantity} />
         <div className="calc-fields">
           <Field id={`${id}-from`} label={l.first}>
-            <input id={`${id}-from`} className="form-control" type="month" min={today || undefined} value={first} placeholder="YYYY-MM" onChange={(e) => setFrom(e.target.value)} />
+            <DateField kind="month" id={`${id}-from`} className="form-control" min="today" value={first} clearable={false} locale={locale} onChange={setFrom} />
           </Field>
           <Field id={`${id}-to`} label={l.last}>
-            <input id={`${id}-to`} className="form-control" type="month" min={first || undefined} value={last} placeholder="YYYY-MM" onChange={(e) => setTo(e.target.value)} />
+            <DateField kind="month" id={`${id}-to`} className="form-control" min={first || undefined} value={last} clearable={false} locale={locale} onChange={setTo} />
           </Field>
         </div>
       </section>

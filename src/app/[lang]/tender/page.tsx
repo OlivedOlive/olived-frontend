@@ -14,13 +14,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A supermarket or an importer sends its own specification, and the export team answers it. */
 export default async function TenderPage() {
   const ctx = await getPageContext();
-  const { t, copy } = ctx;
+  const { locale, t, copy } = ctx;
   const c = copy.topics.tender;
   return (
     <ToolPage ctx={ctx} path={PATH} block={c} anchor={{ href: "#send", label: c.submit }}>
       <InfoSection id="send" n={1} eyebrow={c.eyebrow} title={c.formTitle}>
         <div className="info-form">
-          <TenderForm t={t.form} q={copy.quote} c={c} />
+          <TenderForm locale={locale} t={t.form} q={copy.quote} c={c} />
         </div>
       </InfoSection>
       <InfoSection id="after" n={2} eyebrow={c.eyebrow} title={c.stepsTitle} tinted>

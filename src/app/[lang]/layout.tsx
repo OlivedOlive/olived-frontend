@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { RouteShell } from "@/components/layout/RouteShell";
 import { ScrollMotion } from "@/components/layout/ScrollMotion";
+import { ThemeSync } from "@/components/layout/ThemeToggle";
 import { VisitCounter } from "@/components/layout/VisitCounter";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteDock } from "@/components/site/QuoteDock";
@@ -96,6 +97,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <main id="main">{children}</main>
           <Footer />
         </RouteShell>
+        <ThemeSync />
         <ScrollMotion />
         <VisitCounter locale={locale} />
         <CookieBanner

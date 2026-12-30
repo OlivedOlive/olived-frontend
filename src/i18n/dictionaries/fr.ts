@@ -643,6 +643,8 @@ const fr: Dictionary = {
       eyebrow: "OLIVED Studio",
       title: "Créez votre étiquette en ligne, voyez-la sur la bouteille",
       text: "OLIVED Studio est notre outil de création en ligne, facultatif, pour importateurs et distributeurs. Partez du modèle de votre marché, personnalisez-le et envoyez-le-nous pour vérification technique.",
+      /** The same on the Home page, where the tool is not named. */
+      homeText: "Votre propre marque sur notre huile d'olive, pour importateurs et distributeurs. Partez du modèle de votre marché, personnalisez-le et envoyez-le-nous pour vérification technique.",
       points: [
         "Les mentions obligatoires de votre marché, prêtes à remplir",
         "Déplacez, redimensionnez et stylisez chaque bloc ; ajoutez vos logos",
@@ -710,7 +712,6 @@ const fr: Dictionary = {
     organicPreference: "Catégorie d'huile d'olive",
     selectOption: "Choisissez une option",
     preferredFormat: "Format souhaité",
-    selectFormat: "Choisissez un format",
     targetSpec: "Spécification cible ou application",
     targetSpecPlaceholder: "ex. usage prévu ou spécification visée",
     message: "Message",

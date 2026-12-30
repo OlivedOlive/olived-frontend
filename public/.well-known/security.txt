@@ -1,0 +1,4 @@
+Contact: mailto:contact@olived.tn
+Expires: 2027-12-28T00:00:00.000Z
+Preferred-Languages: en, fr, ar
+Canonical: https://olived.tn/.well-known/security.txt

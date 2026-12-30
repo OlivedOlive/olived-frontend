@@ -7,8 +7,10 @@ import { AdminAddOrder } from "@/components/studio/work/AdminAddOrder";
 import { AdminTrack } from "@/components/studio/work/AdminTrack";
 import { AddOrderPaper, OrderPapers } from "@/components/studio/work/OrderPapers";
 import { OrderCard } from "@/components/studio/work/Orders";
+import { RequestAnswers } from "@/components/studio/work/RequestAnswers";
 import { TrackSteps } from "@/components/studio/work/TrackSteps";
 import { apiGet } from "@/lib/studio/api";
+import { requestViews } from "@/lib/studio/request-view";
 import { countryOptionsFor } from "@/lib/studio/countries";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 import { plur } from "@/lib/studio/i18n/format";
@@ -81,7 +83,10 @@ const KINDS: Record<string, string> = { bulk: "Bulk olive oil", packaged: "ORZET
 
 /** Website requests that became an order, and samples to send. The administration is in English. */
 async function AdminRequests() {
-  const { requests, total } = await apiGet<{ requests: AdminRequest[]; total: number }>("/admin/requests?take=100");
+  const [{ requests, total }, viewOf] = await Promise.all([
+    apiGet<{ requests: AdminRequest[]; total: number }>("/admin/requests?take=100"),
+    requestViews("en"),
+  ]);
   return (
     <>
       <Lists current="requests" />
@@ -104,8 +109,8 @@ async function AdminRequests() {
                   </div>
                   <span className={`wk-pill ${r.account ? "wk-pill-ok" : "wk-pill-gold"}`}>{r.account ? "Has an account" : "No account yet"}</span>
                 </div>
-                <p className="text-sm">{[kinds, r.volume, r.format].filter(Boolean).join(" · ")}</p>
-                {r.message && <details className="wk-more"><summary>Message</summary><p className="wk-order-notes">{r.message}</p></details>}
+                <p className="font-semibold">{kinds}</p>
+                <RequestAnswers view={viewOf(r)} words={r.words} wordsTitle="Message from the buyer" orderTitle="What they ask for" />
                 <TrackSteps track={r.track} sample={r.sample} />
                 <OrderPapers documents={r.track?.documents ?? []} target={target} admin />
                 <AddOrderPaper target={target} />

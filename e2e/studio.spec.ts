@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, pickDate, test, type Page } from "./test";
 
 /**
  * The main path through OLIVED Studio, as a client uses it: sign up, start a design, edit the label,
@@ -159,9 +159,16 @@ test("the shipping carton is designed in 3D, saved, and downloaded for the carto
   await expect(page.locator("main")).toContainText("The last digit should be 4");
   await code.fill("16191234567894");
   await expect(page.locator("main")).toContainText("The number is correct");
-  await expect(page.locator("main")).toContainText("Saved ✓");
+  await expect(page.locator(".wk-carton-saved")).toHaveText("Saved ✓");
   await page.reload();
   await expect(code).toHaveValue("16191234567894");
+  // Changed and left at once: that is saved too.
+  const id = page.url().split("/designs/")[1]!.split("/")[0]!;
+  await code.fill("26191234567891");
+  await page.goto("/studio/help");
+  await expect.poll(async () => JSON.stringify(await (await page.request.get(`/api/studio/designs/${id}`)).json())).toContain("26191234567891");
+  await page.goto(`/studio/designs/${id}/carton`);
+  await expect(code).toHaveValue("26191234567891");
   const [pdf] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PDF for the carton maker" }).click()]);
   expect(pdf.suggestedFilename()).toMatch(/\.pdf$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
@@ -287,6 +294,8 @@ test("a label tried on the website is waiting in the Studio", async ({ page }, i
   await page.locator('.logo-tool input[type="file"]').setInputFiles(LABEL);
   await expect(page.locator(".ready-facts li")).toHaveCount(3);
   await expect(page.locator(".ready-flat")).toBeVisible();
+  // The flat label comes a moment later and moves the button down.
+  await expect(page.locator(".ready-flat")).toBeVisible();
   await page.locator(".logo-tool .calc-foot button").click();
   await expect(page).toHaveURL(/\/studio\//);
   await page.goto("/studio/designs");
@@ -298,6 +307,8 @@ test("on a shared computer, the next account never sees the label, the designs o
   await expect(page.getByRole("radio", { name: "A ready label design" })).toBeChecked();
   await page.locator('.logo-tool input[type="file"]').setInputFiles(LABEL);
   await expect(page.locator(".ready-facts li")).toHaveCount(3);
+  // The flat label comes a moment later and moves the button down.
+  await expect(page.locator(".ready-flat")).toBeVisible();
   await page.locator(".logo-tool .calc-foot button").click();
   // Not before the Studio has sent the visitor to the login page: that would win over opening the sign-up page.
   await expect(page).toHaveURL(/\/studio\/login/);
@@ -323,7 +334,7 @@ test("on a shared computer, the next account never sees the label, the designs o
 /** Every tin and PET size: the label the client uploads is shown on that pack in 3D. */
 for (const [pack, model] of [["Tin · 250", "tin-250ml"], ["Tin · 500", "tin-500ml"], ["Tin · 750", "tin-750ml"], ["Tin · 1000", "tin-1l"], ["Tin · 2000", "tin-2l"], ["Tin · 5000", "tin-5l"], ["PET · 1000", "pet-1l"], ["PET · 5000", "pet-5l"]] as const) {
   test(`an uploaded label is shown on the ${model} model`, async ({ page }, info) => {
-    test.skip(info.project.name === "phone", "The same model on both screens.");
+    test.skip(info.project.name !== "desktop", "The same model on both screens.");
     const models: string[] = [];
     page.on("response", (r) => { if (r.url().includes("/studio/models/") && r.ok()) models.push(r.url()); });
     await signUp(page, model);
@@ -354,7 +365,8 @@ async function logIn(page: Page, email: string) {
   await page.locator('input[name="login"]').fill(email);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await page.locator('form button[type="submit"]').click();
-  await expect(page).not.toHaveURL(/\/studio\/login/);
+  // The team is sent on from the designs to its own desk.
+  await expect(page).toHaveURL(email.startsWith("e2e-admin") ? /\/studio\/admin/ : /\/studio\/(?!login)/);
   await expect(page.locator("main h1").first()).toBeVisible();
   await page.waitForLoadState("networkidle");
 }
@@ -404,7 +416,7 @@ test("orders: the client orders an approved design, OLIVED adds a paper, the cli
 test("admin: a website request gets a status and a note, the list is saved for Excel, and the visitors are shown", async ({ page }, info) => {
   const name = `Desk Buyer ${info.project.name}`;
   const sent = await page.request.post("http://localhost:4100/api/enquiries", {
-    data: { source: "contact", fullName: name, company: "Desk Foods", email: "desk@example.com", country: "Japan", interests: ["bulk"], volume: "20 MT", message: "First order", page: "/contact", landing: "/market-prices", referrer: "www.google.com", fillMs: 9000 },
+    data: { source: "contact", fullName: name, company: "Desk Foods", email: "desk@example.com", country: "Japan", interests: ["bulk"], volume: "20 MT", details: { order: "Bulk, organic EVOO · Flexitank · 20 MT", port: "Yokohama" }, message: "First order", page: "/contact", landing: "/market-prices", referrer: "www.google.com", fillMs: 9000 },
   });
   expect(sent.ok()).toBe(true);
   await logIn(page, "e2e-admin@example.com");
@@ -412,11 +424,17 @@ test("admin: a website request gets a status and a note, the list is saved for E
   await page.waitForLoadState("networkidle");
   const row = page.locator("#enquiries > li", { hasText: name });
   await row.locator("summary").click();
-  await expect(row.locator(".admin-facts")).toContainText("/market-prices");
-  await expect(row.locator(".admin-facts")).toContainText("Bulk olive oil");
+  await expect(row.locator(".admin-origin")).toContainText("/market-prices");
+  await expect(row.getByRole("heading", { name: "Bulk olive oil" })).toBeVisible();
+  // The answers are read one by one, not as a block of text.
+  await expect(row.locator(".wk-items tbody tr")).toContainText(/Flexitank.*20 Tonnes/);
+  await expect(row.locator(".wk-order-facts")).toContainText("Yokohama");
+  await expect(row.locator(".wk-words")).toHaveText("First order");
+  await expect(row.getByRole("link", { name: "Reply by email" })).toHaveAttribute("href", /^mailto:desk@example\.com\?subject=OLIVED/);
+  await expect(row).not.toContainText("Item 1");
   await row.locator("textarea").fill("Offer sent by email");
   await row.getByRole("button", { name: "Save note" }).click();
-  await expect(row.locator('[role="status"]')).toHaveText("Saved");
+  await expect(row.locator('.admin-enquiry-action [role="status"]')).toHaveText("Saved");
   await page.screenshot({ path: info.outputPath("admin-enquiries.png"), fullPage: true });
   await row.getByRole("button", { name: "Won", exact: true }).click();
   // It leaves the list of new requests and is found under Won.
@@ -463,18 +481,21 @@ test("password code: the email's button opens the page with the code filled in, 
   await expect(code).toHaveValue("");
 });
 
-test("reference: the Copy button of an email opens a page that copies it, and nothing else", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("reference: the Copy button of an email opens a page that copies it, and nothing else", async ({ page, context, browserName }) => {
+  // Safari copies only after a tap, and shows a test nothing of what was copied.
+  const safari = browserName === "webkit";
+  if (!safari) await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/studio/reference#OLV-261228-30A425");
   await expect(page.locator(".wk-ref-code")).toHaveText("OLV-261228-30A425");
+  if (safari) await page.locator(".wk-copy").click();
   await expect(page.getByText("You can go back to your email")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("OLV-261228-30A425");
+  if (!safari) expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("OLV-261228-30A425");
   await page.goto("/studio/reference#Call-0900-123");
   await expect(page.locator(".wk-copy")).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText("0900");
 });
 
-test("My OLIVED: the emailed code opens the website requests, and the client follows the steps of an order added by the team", async ({ page, browser }, info) => {
+test("My OLIVED: the emailed code opens the website requests, and the client follows the steps of an order added by the team", async ({ page, browser, browserName }, info) => {
   const email = `e2e-track-${info.project.name}@example.com`;
   // The code is already in the test database (e2e-server.ts): asking for a new one is answered here.
   await page.route("**/api/studio/orders/email-code", (route) => route.fulfill({ json: { success: true } }));
@@ -508,10 +529,10 @@ test("My OLIVED: the emailed code opens the website requests, and the client fol
   // The reference is copied, and written already in a message to OLIVED.
   const reference = (await page.locator(".wk-ref-code").innerText()).trim();
   expect(reference).toMatch(/^OLV-\d{6}-[0-9A-F]{6}$/);
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  if (browserName !== "webkit") await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.locator(".wk-ref-copy").click();
   await expect(page.locator(".wk-ref-copy")).toContainText("Copied");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(reference);
+  if (browserName !== "webkit") expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(reference);
   await expect(page.locator(".wk-ref-ask a").first()).toHaveAttribute("href", new RegExp(`^mailto:.*${reference}`));
   await expect(page.locator(".wk-ref-ask a").last()).toHaveAttribute("href", new RegExp(`^https://wa\\.me/.*${reference}`));
 
@@ -533,16 +554,16 @@ test("My OLIVED: the emailed code opens the website requests, and the client fol
   await card.getByText("Update the steps").click();
   await card.getByRole("button", { name: "Shipped" }).click();
   await card.getByLabel("Container or parcel number").fill("TEST1234567");
-  await card.getByLabel("Expected arrival").fill("2030-02-01");
+  await pickDate(card.getByRole("combobox", { name: "Expected arrival" }), "2030-02-01");
   await card.getByRole("button", { name: "Save the step" }).click();
   await expect(card.locator('.wk-track-admin [role="status"]')).toHaveText("Saved");
   await card.locator('input[type="file"]').setInputFiles({ name: "Bill of lading.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%test\n") });
   await expect(card.locator(".wk-papers a")).toHaveText("Bill of lading.pdf");
-  await admin.screenshot({ path: info.outputPath("admin-requests.png"), fullPage: true });
+  await admin.screenshot({ path: info.outputPath("admin-requests.png") });
   // The team pastes the reference and reads the request, answered or not.
   await admin.goto(`/studio/admin?tab=enquiries&state=lost&q=${reference}`);
   await expect(admin.locator("#enquiries > li")).toHaveCount(1);
-  await expect(admin.locator("#enquiries .admin-facts")).toContainText(reference);
+  await expect(admin.locator("#enquiries .wk-ref-code")).toHaveText(reference);
   await office.close();
 
   await page.reload();
@@ -562,10 +583,12 @@ test("My OLIVED: the emailed code opens the website requests, and the client fol
 });
 
 test("director: an own dashboard, hidden from admins, that blocks and deletes people and hides and deletes pages", async ({ page, browser, request }, info) => {
-  const phone = info.project.name === "phone";
   // Each screen size changes its own pages, and no other test opens these: the runs share one website.
-  const hide = { path: phone ? "/buyers/food-manufacturers" : "/quality/trust-centre" };
-  const close = phone ? "/maison/history" : "/maison/groves-and-mill";
+  const [hidden, close] = ({
+    phone: ["/buyers/food-manufacturers", "/maison/history"],
+    iphone: ["/buyers/foodservice", "/guides/start-private-label"],
+  } as Record<string, [string, string]>)[info.project.name] ?? ["/quality/trust-centre", "/maison/groves-and-mill"];
+  const hide = { path: hidden };
   const name = `Leaving ${info.project.name}`;
   const email = `e2e-leaving-${Date.now()}@example.com`;
   expect((await request.post("/api/studio/auth/register", { data: { name, company: name, email, password: PASSWORD } })).ok()).toBe(true);
@@ -630,7 +653,7 @@ test("director: an own dashboard, hidden from admins, that blocks and deletes pe
       expect((await site.request.get(`/en${close}`, { maxRedirects: 0 })).status()).toBe(307);
     }).toPass({ timeout: 15_000 });
     await visitor.goto(`/en${close}`);
-    await expect(visitor).toHaveURL(/\/en\/maison$/);
+    await expect(visitor).toHaveURL(new RegExp(`/en/${close.split("/")[1]}$`));
     // Pages are renewed behind the visitors: the next visits get the new menus.
     // Gone from the menu, the footer and the sitemap, and no button inside a page leads there.
     const gone = [hide.path, close].map((path) => `a[href="/en${path}"]`).join(",");
@@ -679,4 +702,50 @@ test("director: an own dashboard, hidden from admins, that blocks and deletes pe
   await expect(admin.locator(".admin-tabs")).toHaveCount(0);
   await expect(admin.locator("body")).toContainText("404");
   await office.close();
+});
+
+test("login of the team: after the password, the code from the email", async ({ page }) => {
+  // The server's side is tested in olived-backend (security.test.ts); here it answers as it does in production.
+  const sent: Record<string, string>[] = [];
+  await page.route("**/api/studio/auth/login", async (route) => {
+    const body = route.request().postDataJSON() as Record<string, string>;
+    sent.push(body);
+    if (!body.code) return route.fulfill({ status: 202, json: { codeNeeded: true } });
+    if (body.code !== "135790") return route.fulfill({ status: 400, json: { error: "This code is wrong or has expired." } });
+    return route.continue({ postData: JSON.stringify({ login: body.login, password: body.password }) });
+  });
+  await page.goto("/studio/login");
+  await page.locator('input[name="login"]').fill("e2e-admin@example.com");
+  await page.locator('input[name="password"]').fill(PASSWORD);
+  await page.locator(".studio-auth-submit").click();
+  const code = page.locator(".studio-code-input");
+  await expect(code).toBeFocused();
+  await expect(page.locator(".studio-auth-submit")).toBeDisabled();
+  await code.fill("111 222");
+  await page.locator(".studio-auth-submit").click();
+  await expect(page.locator(".studio-auth-alert")).toContainText("wrong");
+  await page.locator(".studio-reset-links button").first().click();
+  await expect(code).toHaveValue("");
+  await code.fill("135790");
+  await page.locator(".studio-auth-submit").click();
+  await expect(page).toHaveURL(/\/studio\/admin/);
+  expect(sent.map((s) => s.code)).toEqual([undefined, "111222", undefined, "135790"]);
+  expect(sent.every((s) => s.login === "e2e-admin@example.com" && s.password === PASSWORD)).toBe(true);
+});
+
+test("protection headers: private pages are not kept or listed, and nobody may frame the site", async ({ request }) => {
+  const at = async (path: string) => (await request.get(path, { maxRedirects: 0 })).headers();
+  const home = await at("/en");
+  expect(home["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(home["strict-transport-security"]).toBeTruthy();
+  expect(home["x-content-type-options"]).toBe("nosniff");
+  expect(home["x-powered-by"]).toBeUndefined();
+  expect(home["x-robots-tag"]).toBeUndefined();
+  for (const path of ["/studio/designs", "/studio/admin", "/studio/share/not-a-link"]) {
+    const headers = await at(path);
+    expect(headers["cache-control"], path).toContain("no-store");
+    expect(headers["x-robots-tag"], path).toContain("noindex");
+  }
+  const contact = await request.get("/.well-known/security.txt");
+  expect(await contact.text()).toContain("mailto:contact@olived.tn");
 });

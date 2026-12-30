@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
+import { DateField } from "@/components/DateField";
+import { saveFile } from "@/lib/save-file";
 import { HARVEST_MONTHS, ORDER_OFFERS, ORDER_REGIONS, PRODUCTION_WEEKS, STEP_WEEKS, TRANSIT_WEEKS, type OrderOffer, type OrderRegion } from "@/content/buyer-tools";
 import type { SiteCopy } from "@/content/copy";
 import { fill } from "@/content/copy";
@@ -84,12 +86,7 @@ export function SupplyPlanner({ l, order, print, tool, locale, contact }: {
       `SUMMARY:${text(fill(l.event, { month: inMonth.format(d.month) }))}`, `DESCRIPTION:${text(quantity(d.quantity))}`, "END:VEVENT",
     ]);
     const file = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OLIVED//Supply planner//EN", ...events, "END:VCALENDAR", ""].join("\r\n");
-    const url = URL.createObjectURL(new Blob([file], { type: "text/calendar;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "olive-oil-supply-plan.ics";
-    link.click();
-    URL.revokeObjectURL(url);
+    saveFile(new Blob([file], { type: "text/calendar;charset=utf-8" }), "olive-oil-supply-plan.ics");
   };
 
   return (
@@ -106,7 +103,7 @@ export function SupplyPlanner({ l, order, print, tool, locale, contact }: {
             </select>
           </Field>
           <Field id={`${id}-start`} label={l.first}>
-            <input id={`${id}-start`} className="form-control" type="month" value={month} min={today.slice(0, 7) || undefined} placeholder="YYYY-MM" onChange={(e) => setStart(e.target.value)} />
+            <DateField kind="month" id={`${id}-start`} className="form-control" value={month} min="today" clearable={false} locale={locale} onChange={setStart} />
           </Field>
           <Field id={`${id}-times`} label={l.times}>
             <select id={`${id}-times`} className="form-control" value={times} onChange={(e) => fresh(setTimes)(Number(e.target.value))}>

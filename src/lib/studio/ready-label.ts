@@ -1,3 +1,4 @@
+import { fitCanvas } from "./canvas-limit";
 import type { DesignContent, PanelFace, ReadyFile, ReadyLabel } from "./types";
 import type { LabelElement, Layout } from "./layout";
 import { LABEL_SIZE } from "./label-artwork";
@@ -55,7 +56,7 @@ export async function openLabel(file: File): Promise<OpenedLabel> {
 }
 
 async function openPdf(file: File, mimeType: string): Promise<OpenedLabel> {
-  const pdf = await import("pdfjs-dist");
+  const pdf = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdf.GlobalWorkerOptions.workerSrc = `${TOOLS}/pdf/pdf.worker.min.mjs`;
   const task = pdf.getDocument({
     data: new Uint8Array(await file.arrayBuffer()),
@@ -67,7 +68,8 @@ async function openPdf(file: File, mimeType: string): Promise<OpenedLabel> {
     const document_ = await task.promise;
     const page = await document_.getPage(1);
     const full = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: Math.min(300 / 72, DRAWN_PX / Math.max(full.width, full.height)) });
+    const scale = Math.min(300 / 72, DRAWN_PX / Math.max(full.width, full.height));
+    const viewport = page.getViewport({ scale: scale * fitCanvas(full.width * scale, full.height * scale) });
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(viewport.width);
     canvas.height = Math.round(viewport.height);
@@ -94,7 +96,8 @@ async function openImage(file: File, mimeType: string): Promise<OpenedLabel> {
     const vector = mimeType === "image/svg+xml";
     const [w, h] = [image.naturalWidth || 1000, image.naturalHeight || 1000];
     if (!vector && Math.min(w, h) < MIN_PX) throw new LabelFileError("small");
-    const scale = vector ? DRAWN_PX / 1.5 / Math.max(w, h) : Math.min(1, 8000 / Math.max(w, h));
+    const wanted = vector ? DRAWN_PX / 1.5 / Math.max(w, h) : Math.min(1, 8000 / Math.max(w, h));
+    const scale = wanted * fitCanvas(w * wanted, h * wanted);
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
@@ -343,10 +346,14 @@ function store<T>(mode: IDBTransactionMode, run: (files: IDBObjectStore) => IDBR
 /** Removes the kept label: it was saved, dropped, or its owner logs out. */
 export const forgetLabel = () => store("readwrite", (files) => files.clear()).catch(() => undefined);
 
+/** The file as its bytes: Safari cannot keep a file itself in a private tab. */
+type Kept = { name: string; type: string; bytes: ArrayBuffer };
+
 /** A label tried on the website, kept in this browser until its owner saves it in the Studio. */
 export async function keepLabel(file: File) {
   await forgetLabel();
-  await store("readwrite", (files) => files.put(file, "label")).catch(() => undefined);
+  const kept: Kept = { name: file.name, type: file.type, bytes: await file.arrayBuffer() };
+  await store("readwrite", (files) => files.put(kept, "label")).catch(() => undefined);
 }
 
 /**
@@ -354,8 +361,9 @@ export async function keepLabel(file: File) {
  * computer another account never gets it, and it is removed instead.
  */
 export async function keptLabel(userId: string): Promise<File | undefined> {
-  const file = await store<File | undefined>("readonly", (files) => files.get("label")).catch(() => undefined);
-  if (!file) return undefined;
+  const kept = await store<Kept | File | undefined>("readonly", (files) => files.get("label")).catch(() => undefined);
+  if (!kept) return undefined;
+  const file = kept instanceof File ? kept : new File([kept.bytes], kept.name, { type: kept.type });
   const owner = await store<string | undefined>("readonly", (files) => files.get("owner")).catch(() => undefined);
   if (owner && owner !== userId) {
     await forgetLabel();
