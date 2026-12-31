@@ -49,8 +49,9 @@ export default async function TeamPage() {
       <InfoSection id="reach" n={2} eyebrow={c.eyebrow} title={c.reachTitle} lead={c.reachText} tinted>
         <div className="ux-actions">
           <a className="ux-button ux-button-primary" href={`mailto:${site.email}`}><span dir="ltr">{site.email}</span></a>
-          <a className="ux-button ux-button-ghost" href={site.phoneHref}><span dir="ltr">{site.phoneDisplay}</span></a>
-          <a className="ux-button ux-button-ghost" href={site.whatsappHref} target="_blank" rel="noopener noreferrer"><span>{t.common.whatsapp}</span></a>
+          <a className="ux-button ux-button-primary" href={`mailto:${site.salesEmail}`}><span dir="ltr">{site.salesEmail}</span></a>
+          <a className="ux-button ux-button-secondary" href={site.phoneHref}><span dir="ltr">{site.phoneDisplay}</span></a>
+          <a className="ux-button ux-button-secondary" href={site.whatsappHref} target="_blank" rel="noopener noreferrer"><span>{t.common.whatsapp}</span></a>
         </div>
       </InfoSection>
       <InfoSection id="prepare" n={3} eyebrow={c.eyebrow} title={copy.bookCall.prepareTitle}>

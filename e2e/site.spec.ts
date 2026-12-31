@@ -1590,6 +1590,20 @@ test("import guides: the six later countries have their office, their rule and t
   for (const slug of ["france", "south-korea", "uae"]) await expect(page.locator(`main a[href="/en/global-export/import-to-${slug}"]`).first()).toBeVisible();
 });
 
+test("home on a phone: the film carries the title and the buttons, the mission is read under it", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  for (const lang of ["en", "de", "ar", "ru"]) {
+    await page.goto(`/${lang}`);
+    const bottom = async (selector: string) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().bottom);
+    const top = async (selector: string) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().top);
+    const film = await bottom(".co-hero-film > img");
+    expect(await top(".co-hero-film > img")).toBeLessThan(await top(".co-hero-film h1"));
+    expect(await bottom(".co-hero-foot .ux-actions")).toBeLessThanOrEqual(film + 1);
+    expect(await top(".co-commitment")).toBeGreaterThanOrEqual(film - 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  }
+});
+
 test("developer: the card opens from the footer, the team page and the search, and closes", async ({ page }) => {
   const card = page.locator(".dev-window");
   for (const lang of ["en", "ar"]) {
@@ -1631,7 +1645,9 @@ test("privacy and team: linked from the footer and the menu, with a way to write
   await expect(main.locator("table tbody tr").filter({ visible: true })).toHaveCount(6);
   await expect(main.locator('a[href^="mailto:"]').filter({ visible: true }).first()).toBeVisible();
   await page.goto("/en/maison/team");
-  await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
+  for (const email of ["Contact@olived.tn", "sales@olived.tn"]) {
+    await expect(page.locator(`main a[href="mailto:${email}"]`).filter({ visible: true })).toBeVisible();
+  }
   await expect(page.locator('main a[href^="https://wa.me/"]').first()).toBeVisible();
   // Nobody is shown before OLIVED gives a real name and photo.
   await expect(page.locator("main figure figcaption strong")).toHaveCount(0);
