@@ -126,12 +126,12 @@ export function OrderCard({ order, countries, showDesign = true, admin = false }
       <p className="text-xs text-mid">{fmt(w.requested, { date: date(order.createdAt) })} · {fmt(w.by, { name: order.createdBy.name })}{admin ? ` · ${order.createdBy.email}` : ""}</p>
       {order.status !== "CANCELLED" && (order.track || order.status === "CONFIRMED") && <TrackSteps track={order.track} />}
       {(admin || order.documents.length > 0 || order.status === "CONFIRMED") && <OrderPapers documents={order.documents} target={`label/${order.id}`} admin={admin} />}
-      {admin && <AddOrderPaper target={`label/${order.id}`} />}
+      {admin && <div data-option="admin-orders"><AddOrderPaper target={`label/${order.id}`} /></div>}
       {!admin && (order.design.status === "APPROVED"
         ? <Link href={`/studio/designs/${order.design.id}/order?again=${order.id}`} className="btn btn-outline min-h-9 justify-self-start px-4 text-sm">{w.orderAgain}</Link>
         : <p className="text-xs text-mid">{w.orderLocked}</p>)}
-      {admin && <AdminOrderControls order={order} />}
-      {admin && order.status !== "CANCELLED" && <AdminTrack target={`label/${order.id}`} track={order.track} email={order.createdBy.email} />}
+      {admin && <div data-option="admin-orders"><AdminOrderControls order={order} /></div>}
+      {admin && order.status !== "CANCELLED" && <div data-option="admin-orders"><AdminTrack target={`label/${order.id}`} track={order.track} email={order.createdBy.email} /></div>}
     </article>
   );
 }

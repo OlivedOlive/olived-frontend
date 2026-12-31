@@ -57,6 +57,8 @@ const fr: Messages = {
     logout: "Déconnexion",
     staffReviewer: "Validation OLIVED",
     staffAdmin: "Administration OLIVED",
+    closedTitle: "Le Studio est fermé pour le moment",
+    closedText: "Vos créations sont en sécurité et vous les retrouverez à la réouverture. Pour toute urgence, écrivez à",
   },
   landing: {
     accountNav: "Compte",

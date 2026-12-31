@@ -41,7 +41,7 @@ export function ReminderSettings({ saved }: { saved: Reminders }) {
   }
 
   return (
-    <div className="set-remind">
+    <div className="set-remind" data-option="admin-reminders">
       <h3>{t.title}</h3>
       <p>{t.lead}</p>
       <SettingsRow id="set-remind-days" label={t.after}

@@ -42,20 +42,20 @@ async function Account() {
     <>
       <section className="admin-section" id="profile">
         <h2 className="admin-section-title">{t.profile}</h2>
-        <ProfileForm user={me.user} />
+        <div data-option="profile"><ProfileForm user={me.user} /></div>
         <dl className="admin-facts-list mt-2">
           <div><dt>{t.email}</dt><dd dir="ltr">{me.user.email}</dd></div>
           {role && <div><dt>{t.role}</dt><dd>{role}</dd></div>}
         </dl>
       </section>
-      <section className="admin-section" id="company">
+      <section className="admin-section" id="company" data-option="profile">
         <h2 className="admin-section-title">{t.company}</h2>
         <p className="text-sm text-mid">{t.companyLead}</p>
         <CompanyForm key={me.organization.id} company={me.organization} countries={countryOptionsFor(locale)}
           canEdit={me.role === "CLIENT_ADMIN" || isAdminRole(me.role)} />
       </section>
       {team && (
-        <section className="admin-section" id="team">
+        <section className="admin-section" id="team" data-option="team">
           <h2 className="admin-section-title">{m.team.title}</h2>
           <TeamSection team={team} meId={me.user.id} />
         </section>

@@ -57,6 +57,8 @@ const ko: Messages = {
     logout: "로그아웃",
     staffReviewer: "OLIVED 검토자",
     staffAdmin: "OLIVED 관리자",
+    closedTitle: "Studio가 현재 닫혀 있습니다",
+    closedText: "디자인은 안전하게 보관되어 있으며 다시 열리면 이용하실 수 있습니다. 급한 용무는 다음 주소로 문의해 주세요:",
   },
   landing: {
     accountNav: "계정",

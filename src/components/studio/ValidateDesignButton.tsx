@@ -19,7 +19,7 @@ export function ValidateDesignButton({ designId, versionId }: { designId: string
   }
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2" data-option="admin-review">
       <p className="text-sm text-mid">Run the checklist to reveal the review actions or return missing fields to the client.</p>
       <button type="button" className="btn justify-self-start" onClick={validate} disabled={busy}>
         {busy ? "Validating…" : "Run validation"}

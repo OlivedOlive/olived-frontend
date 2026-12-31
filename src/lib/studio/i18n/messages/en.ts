@@ -60,6 +60,8 @@ const en = {
     logout: "Log out",
     staffReviewer: "OLIVED reviewer",
     staffAdmin: "OLIVED admin",
+    closedTitle: "The Studio is closed for now",
+    closedText: "Your designs are safe and will be here when it opens again. For anything urgent, write to",
   },
   landing: {
     accountNav: "Account",

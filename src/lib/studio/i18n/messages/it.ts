@@ -57,6 +57,8 @@ const it: Messages = {
     logout: "Esci",
     staffReviewer: "Revisore OLIVED",
     staffAdmin: "Amministratore OLIVED",
+    closedTitle: "Lo Studio è chiuso per il momento",
+    closedText: "I suoi progetti sono al sicuro e li ritroverà alla riapertura. Per qualsiasi urgenza, scriva a",
   },
   landing: {
     accountNav: "Account",

@@ -876,6 +876,141 @@ test("director: an own dashboard, hidden from admins, that blocks and deletes pe
   await office.close();
 });
 
+test("content control: the owner hides a design and a notification, shows them again and deletes them", async ({ page, browser }, info) => {
+  const tag = `control-${info.project.name}`;
+  const email = await signUp(page, tag);
+  await newDesign(page);
+  await skipTour(page);
+  const { designs } = await (await page.request.get("/api/studio/designs")).json();
+  expect(designs).toHaveLength(1);
+  const owned = async () => (await (await page.request.get("/api/studio/designs")).json()).designs.length;
+
+  const office = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const owner = await office.newPage();
+  await logIn(owner, "e2e-director@example.com");
+  await expect(owner).toHaveURL(/\/studio\/director$/);
+  await owner.getByRole("link", { name: /Content/ }).first().click();
+  await expect(owner.locator(".dir-item").first()).toBeVisible();
+  await owner.screenshot({ path: info.outputPath("content-all.png") });
+
+  // The design: hidden from its client, then shown again.
+  await owner.goto(`/studio/director?tab=content&kind=designs&q=${encodeURIComponent(email)}`);
+  const row = owner.locator(".dir-item").filter({ visible: true });
+  await expect(row).toHaveCount(1);
+  await row.getByRole("button", { name: "Hide" }).click();
+  await expect(owner.locator(".dir-toast")).toHaveText("Hidden: 1 design.");
+  await expect(row.locator(".admin-pill")).toHaveText("Hidden");
+  expect(await owned()).toBe(0);
+  await row.getByRole("button", { name: "Show again" }).click();
+  await expect(row.locator(".admin-pill")).toHaveCount(0);
+  expect(await owned()).toBe(1);
+
+  // A message from the team rings the client's bell; the owner takes that notification away.
+  expect((await owner.request.post(`/api/studio/admin/designs/${designs[0].id}/messages`, { data: { body: "Please look at the back label" }, headers: { Origin: info.project.use.baseURL! } })).status()).toBe(201);
+  const bell = async () => (await (await page.request.get("/api/studio/notifications")).json()).notifications.length;
+  expect(await bell()).toBe(1);
+  await owner.goto(`/studio/director?tab=content&kind=notifications&q=${encodeURIComponent(email)}`);
+  await expect(row).toHaveCount(1);
+  await owner.getByLabel("Choose all").check();
+  await expect(owner.locator(".dir-pick")).toContainText("1 chosen");
+  await owner.screenshot({ path: info.outputPath("content-chosen.png") });
+  await owner.getByRole("button", { name: "Delete 1", exact: true }).click();
+  await owner.locator(".studio-confirm").getByRole("button", { name: "Delete" }).click();
+  await expect(row).toHaveCount(0);
+  expect(await bell()).toBe(0);
+
+  await owner.goto(`/studio/director?tab=content&kind=designs&q=${encodeURIComponent(email)}`);
+  await row.getByRole("button", { name: "Delete" }).click();
+  await expect(owner.locator(".studio-confirm")).toContainText("for good");
+  await owner.locator(".studio-confirm").getByRole("button", { name: "Delete" }).click();
+  await expect(row).toHaveCount(0);
+  expect(await owned()).toBe(0);
+  expect(await owner.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await office.close();
+});
+
+test("director: locks options and the whole Studio, stops emails, and reads the database", async ({ page, browser }, info) => {
+  await signUp(page, `locks-${info.project.name}`);
+  await newDesign(page);
+  await skipTour(page);
+  const share = page.getByRole("button", { name: "Share" }).filter({ visible: true });
+  const styles = page.locator('.le-rail-item[data-key="styles"]').filter({ visible: true });
+  const carton = page.getByRole("link", { name: "Carton", exact: true }).filter({ visible: true });
+  await expect(share).toHaveCount(1);
+  await expect(styles).toHaveCount(1);
+  const editor = page.url();
+
+  const office = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const owner = await office.newPage();
+  await logIn(owner, "e2e-director@example.com");
+  await expect(owner).toHaveURL(/\/studio\/director$/);
+  const lock = async (name: string, to: string) => {
+    const button = owner.getByRole("group", { name, exact: true }).getByRole("button", { name: to });
+    const sure = owner.locator(".studio-confirm").getByRole("button", { name: "Close the Studio" });
+    // Again if the page was not ready for the first click yet.
+    await expect(async () => {
+      if (await sure.isHidden()) await button.click({ timeout: 2000 });
+      if (name === "The whole Studio" && to !== "Everyone") await sure.click({ timeout: 2000 });
+      await expect(button).toHaveAttribute("aria-pressed", "true", { timeout: 2000 });
+    }).toPass();
+  };
+  try {
+    await owner.goto("/studio/director?tab=controls");
+    await expect(owner.locator(".dir-master")).toContainText("The Studio is open");
+    await lock("Share links", "Only me");
+    await lock("Styles", "Only me");
+    await lock("Shipping carton", "Team");
+    await owner.screenshot({ path: info.outputPath("controls.png"), fullPage: true });
+    // The client's buttons are gone, and the page behind one sends them back.
+    await page.reload();
+    await expect(page.locator(".le-workspace")).toBeVisible();
+    await expect(share).toHaveCount(0);
+    await expect(styles).toHaveCount(0);
+    await expect(carton).toHaveCount(0);
+    await page.goto(`${editor.split("?")[0]}/carton`);
+    await expect(page).toHaveURL(/\/studio\/designs$/);
+
+    // The whole Studio: the client only reads that it is closed.
+    await lock("The whole Studio", "Only me");
+    await page.goto("/studio/designs");
+    await expect(page.locator(".studio-closed").filter({ visible: true })).toContainText("The Studio is closed for now");
+    await expect(page.locator(".studio-shell").filter({ visible: true })).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath("closed.png") });
+    // Also from a page that asks the server for nothing locked.
+    await page.goto("/studio/help");
+    await expect(page).toHaveURL(/\/studio\/closed$/);
+    await lock("The whole Studio", "Everyone");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: /packaging projects/i }).filter({ visible: true })).toBeVisible();
+
+    // One kind of email off and on again, and an address blocked and opened.
+    await owner.goto("/studio/director?tab=emails");
+    const prices = owner.getByRole("switch", { name: "Price alerts" });
+    await expect(async () => {
+      if (await prices.getAttribute("aria-checked") === "true") await prices.click({ timeout: 2000 });
+      await expect(prices).toHaveAttribute("aria-checked", "false", { timeout: 2000 });
+    }).toPass();
+    await owner.getByLabel("Address to block").fill("@blocked.example.org");
+    await owner.getByRole("button", { name: "Block", exact: true }).click();
+    await expect(owner.getByText("@blocked.example.org", { exact: true })).toBeVisible();
+    await owner.screenshot({ path: info.outputPath("emails.png"), fullPage: true });
+    await owner.getByRole("button", { name: "Unblock" }).click();
+    await expect(owner.getByText("No address is blocked.")).toBeVisible();
+    await prices.click();
+    await expect(prices).toHaveAttribute("aria-checked", "true");
+
+    await owner.goto("/studio/director?tab=data&table=users&q=e2e-admin");
+    await expect(owner.locator(".dir-data tbody tr").filter({ visible: true })).toHaveCount(1);
+    await expect(owner.locator(".dir-data")).toContainText("e2e-admin@example.com");
+    await owner.screenshot({ path: info.outputPath("data.png"), fullPage: true });
+    expect(await owner.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  } finally {
+    for (const key of ["studio", "share", "styles", "carton"]) await owner.request.post("/api/studio/director/options", { data: { key, access: "EVERYONE" }, headers: { Origin: info.project.use.baseURL! } });
+    await owner.request.post("/api/studio/director/emails", { data: {}, headers: { Origin: info.project.use.baseURL! } });
+    await office.close();
+  }
+});
+
 test("login of the team: after the password, the code from the email", async ({ page }) => {
   // The server's side is tested in olived-backend (security.test.ts); here it answers as it does in production.
   const sent: Record<string, string>[] = [];

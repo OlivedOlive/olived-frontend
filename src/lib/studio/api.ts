@@ -12,6 +12,8 @@ export async function apiGet<T>(path: string): Promise<T> {
     cache: "no-store",
   });
   if (res.status === 401) redirect("/studio/login");
+  // The director keeps the whole Studio for itself: say so instead of "not found".
+  if (res.status === 403 && (await getMe())?.closed.includes("option:studio")) redirect("/studio/closed");
   if (res.status === 403 || res.status === 404) notFound();
   if (!res.ok) throw new Error(`API ${path} answered ${res.status}`);
   return res.json();

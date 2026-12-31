@@ -57,6 +57,8 @@ const nl: Messages = {
     logout: "Uitloggen",
     staffReviewer: "OLIVED-beoordelaar",
     staffAdmin: "OLIVED-beheerder",
+    closedTitle: "De Studio is momenteel gesloten",
+    closedText: "Uw ontwerpen zijn veilig en staan klaar zodra de Studio weer opent. Is het dringend, schrijf dan naar",
   },
   landing: {
     accountNav: "Account",

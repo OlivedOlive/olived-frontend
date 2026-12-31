@@ -194,7 +194,7 @@ export function ReadyLabelProject({ design }: { design: DesignDetail }) {
             </p>
             {editable && (
               <div className="flex flex-wrap items-center gap-3">
-                <button type="button" className="btn" disabled={busy || !results || errors.length > 0} onClick={submit}>{t.submit}</button>
+                <button type="button" data-option="submit" className="btn" disabled={busy || !results || errors.length > 0} onClick={submit}>{t.submit}</button>
                 {message && <p role="status" className="text-sm">{message}</p>}
               </div>
             )}
@@ -214,7 +214,7 @@ export function ReadyLabelProject({ design }: { design: DesignDetail }) {
                     <span><strong>{file.place === "wrap" ? t.file : file.place === "front" ? t.front : text.preview.views.back}</strong>
                       <span dir="ltr">{file.name}</span>
                       <span>{file.widthMm} × {file.heightMm} mm{file.vector ? "" : ` · ${file.widthPx} × ${file.heightPx} px`}</span></span>
-                    <a className="btn btn-outline" href={file.original ?? file.src} download={file.name}>{t.download}</a>
+                    <a data-option="download" className="btn btn-outline" href={file.original ?? file.src} download={file.name}>{t.download}</a>
                   </li>
                 ))}
               </ul>

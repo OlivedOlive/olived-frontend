@@ -37,7 +37,7 @@ export function OrderPapers({ documents, target, admin }: { documents: OrderPape
               <a href={`/api/studio/orders/documents/${d.id}`} download={d.name}>{d.name}</a>
               <span>
                 {size(d.sizeBytes)}
-                {admin && <button type="button" aria-label={`${w.documentRemove}: ${d.name}`} onClick={() => remove(d.id, d.name)}>{w.documentRemove}</button>}
+                {admin && <button type="button" data-option="admin-orders" aria-label={`${w.documentRemove}: ${d.name}`} onClick={() => remove(d.id, d.name)}>{w.documentRemove}</button>}
               </span>
             </li>
           ))}

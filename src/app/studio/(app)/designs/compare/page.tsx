@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CompareDesigns, type Comparable } from "@/components/studio/CompareDesigns";
 import { Loading } from "@/components/studio/Loading";
+import { StudioGate } from "@/components/studio/StudioGate";
 import { apiGet } from "@/lib/studio/api";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
 import type { DesignContent, DesignSummary } from "@/lib/studio/types";
@@ -26,7 +27,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
         <p className="text-mid">{t.compareLead}</p>
       </div>
       <Suspense fallback={<Loading label={t.loading} />}>
-        <Compare searchParams={searchParams} />
+        <StudioGate page="option:compare" />
+      <Compare searchParams={searchParams} />
       </Suspense>
     </div>
   );

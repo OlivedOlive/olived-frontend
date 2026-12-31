@@ -53,13 +53,13 @@ export function DesignCardActions({ design: { id, name, status, market, template
 
   return (
     <div className="studio-project-tools" role="group" aria-label={fmt(t.actions, { name })}>
-      <button type="button" onClick={copy} disabled={busy !== null} title={t.copyTitle}>
+      <button type="button" data-option="copy" onClick={copy} disabled={busy !== null} title={t.copyTitle}>
         {busy === "copy" ? t.copying : t.copy}
       </button>
-      <button type="button" onClick={() => setMarkets(true)} disabled={busy !== null} aria-haspopup="dialog">{countries}</button>
+      <button type="button" data-option="markets" onClick={() => setMarkets(true)} disabled={busy !== null} aria-haspopup="dialog">{countries}</button>
       {comparable && <Link href={`/studio/designs/compare?a=${encodeURIComponent(id)}`}>{t.compare}</Link>}
       {DELETABLE.includes(status) && (
-        <button type="button" className="is-danger" onClick={remove} disabled={busy !== null} title={t.deleteTitle}>
+        <button type="button" data-option="delete" className="is-danger" onClick={remove} disabled={busy !== null} title={t.deleteTitle}>
           {busy === "delete" ? t.deleting : t.delete}
         </button>
       )}

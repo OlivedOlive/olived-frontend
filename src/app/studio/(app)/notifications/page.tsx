@@ -1,3 +1,5 @@
+import { StudioGate } from "@/components/studio/StudioGate";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { NotificationsList } from "@/components/studio/DesignMessages";
 import { getStudioI18n } from "@/lib/studio/i18n/server";
@@ -16,6 +18,7 @@ export default async function NotificationsPage() {
         <h1 className="text-5xl">{m.notes.title}</h1>
         <p className="mt-1 text-sm text-mid">{m.notes.lead}</p>
       </div>
+      <Suspense><StudioGate page="option:bell" /></Suspense>
       <NotificationsList />
     </div>
   );

@@ -57,6 +57,8 @@ const ja: Messages = {
     logout: "ログアウト",
     staffReviewer: "OLIVED 審査担当",
     staffAdmin: "OLIVED 管理者",
+    closedTitle: "Studio は現在ご利用いただけません",
+    closedText: "デザインは安全に保管されており、再開後にご利用いただけます。お急ぎの場合はこちらまでご連絡ください：",
   },
   landing: {
     accountNav: "アカウント",

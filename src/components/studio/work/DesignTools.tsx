@@ -41,12 +41,12 @@ export function DesignTools({ design }: { design: DesignDetail }) {
   return (
     <div className="wk-tools">
       <Link href={`/studio/designs/${id}/history`} className="wk-tool"><Icon name="history" />{w.history}</Link>
-      <button type="button" className="wk-tool" onClick={() => setOpen("share")} aria-haspopup="dialog"><Icon name="share" />{w.share}</button>
-      <button type="button" className="wk-tool" onClick={() => setOpen("size")} aria-haspopup="dialog"><Icon name="size" />{w.otherSize}</button>
-      <button type="button" className="wk-tool" onClick={() => setOpen("markets")} aria-haspopup="dialog"><Icon name="markets" />{k.markets}</button>
+      <button type="button" data-option="share" className="wk-tool" onClick={() => setOpen("share")} aria-haspopup="dialog"><Icon name="share" />{w.share}</button>
+      <button type="button" data-option="copy" className="wk-tool" onClick={() => setOpen("size")} aria-haspopup="dialog"><Icon name="size" />{w.otherSize}</button>
+      <button type="button" data-option="markets" className="wk-tool" onClick={() => setOpen("markets")} aria-haspopup="dialog"><Icon name="markets" />{k.markets}</button>
       <Link href={`/studio/designs/${id}/carton`} className="wk-tool"><Icon name="carton" />{k.carton}</Link>
       <Link href={`/studio/designs/${id}/photos`} className="wk-tool"><Icon name="photos" />{k.photos}</Link>
-      {design.versions.length > 0 && <button type="button" className="wk-tool" onClick={() => setOpen("table")} aria-haspopup="dialog"><Icon name="table" />{k.table}</button>}
+      {design.versions.length > 0 && <button type="button" data-option="table" className="wk-tool" onClick={() => setOpen("table")} aria-haspopup="dialog"><Icon name="table" />{k.table}</button>}
       {status === "APPROVED" && (
         <Link href={`/studio/designs/${id}/order`} className="wk-tool wk-tool-main"><Icon name="order" />{w.order}</Link>
       )}

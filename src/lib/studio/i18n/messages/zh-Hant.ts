@@ -57,6 +57,8 @@ const zhHant: Messages = {
     logout: "登出",
     staffReviewer: "OLIVED 審核人員",
     staffAdmin: "OLIVED 管理員",
+    closedTitle: "Studio 目前暫停開放",
+    closedText: "您的設計已妥善保存，重新開放後即可使用。如有急事，請來信：",
   },
   landing: {
     accountNav: "帳號",

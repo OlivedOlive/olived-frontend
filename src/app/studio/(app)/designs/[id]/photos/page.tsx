@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";import { Suspense } from "react";
 import { PhotoMaker } from "@/components/studio/PhotoMaker";
 import { Loading } from "@/components/studio/Loading";
 import { StatusBadge } from "@/components/studio/StatusBadge";
+import { StudioGate } from "@/components/studio/StudioGate";
 import { apiGet } from "@/lib/studio/api";
 import { EDITOR } from "@/lib/studio/i18n/editor";
 import { EditorI18nProvider } from "@/lib/studio/i18n/editor-client";
@@ -19,6 +20,7 @@ export default async function PhotosPage({ params }: PageProps<"/studio/designs/
   const { m } = await getStudioI18n();
   return (
     <Suspense fallback={<Loading label={m.common.loading} lines={4} />}>
+      <StudioGate page="option:photos" />
       <Photos params={params} />
     </Suspense>
   );

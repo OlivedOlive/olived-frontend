@@ -57,6 +57,8 @@ const tr: Messages = {
     logout: "Çıkış yap",
     staffReviewer: "OLIVED inceleyicisi",
     staffAdmin: "OLIVED yöneticisi",
+    closedTitle: "Studio şu anda kapalı",
+    closedText: "Tasarımlarınız güvende ve yeniden açıldığında burada olacak. Acil bir konu için şu adrese yazın:",
   },
   landing: {
     accountNav: "Hesap",
