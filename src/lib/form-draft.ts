@@ -50,7 +50,8 @@ export function writeDraft(values: FormValues, file?: File | null) {
 export function writeDraftFor(search: string, values: FormValues) {
   const base = fitting(draft, search);
   const given = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined));
-  change({ ...base, values: { ...base.values, ...given } });
+  // Sent again after the buyer removed it: the card is back.
+  change({ ...base, values: { ...base.values, noCard: undefined, ...given } });
 }
 
 /** What is written so far for the page shown. Call from an event. */

@@ -2467,6 +2467,8 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Текущая деятельность",
     experiencePlaceholder: "Бренды, которые вы дистрибутируете, годы на рынке…",
     reference: "Ваш номер заявки",
+    /** What a guide or a tool sends with the request. */
+    card: { label: "Отправляется с вашим запросом", remove: "Убрать", all: "Показать всё ({n})", less: "Свернуть", words: "Ваше сообщение (необязательно)" },
     referenceHint: "Назовите этот номер, когда пишете или звоните нам. Мы сразу найдём ваш запрос.",
     copy: "Копировать",
     copied: "Скопировано",

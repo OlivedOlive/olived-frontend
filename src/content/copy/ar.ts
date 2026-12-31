@@ -2447,6 +2447,8 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "الأنشطة الحالية",
     experiencePlaceholder: "العلامات التي توزعونها، سنوات الخبرة في السوق…",
     reference: "مرجعكم",
+    /** What a guide or a tool sends with the request. */
+    card: { label: "يُرسل مع طلبكم", remove: "إزالة", all: "عرض الكل ({n})", less: "عرض أقل", words: "رسالتكم (اختياري)" },
     referenceHint: "اذكر هذا المرجع عندما تكتب إلينا أو تتصل بنا، فنجد طلبك فورًا.",
     copy: "نسخ",
     copied: "تم النسخ",

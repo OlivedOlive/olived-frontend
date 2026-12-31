@@ -2424,6 +2424,8 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "現在の事業内容",
     experiencePlaceholder: "取扱ブランド、市場での年数…",
     reference: "受付番号",
+    /** What a guide or a tool sends with the request. */
+    card: { label: "ご依頼と一緒に送信される内容", remove: "削除", all: "すべて表示（{n}）", less: "閉じる", words: "メッセージ（任意）" },
     referenceHint: "メールやお電話の際は、この参照番号をお伝えください。お問い合わせ内容をすぐに確認できます。",
     copy: "コピー",
     copied: "コピーしました",

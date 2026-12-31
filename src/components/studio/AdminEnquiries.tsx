@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminEnquiryAction } from "@/components/studio/AdminEnquiryAction";
+import { AdminReply, type SentReply } from "@/components/studio/AdminReply";
 import { dateTime, number } from "@/components/studio/AdminParts";
 import { CopyButton } from "@/components/CopyButton";
 import { RequestAnswers } from "@/components/studio/work/RequestAnswers";
@@ -13,6 +14,7 @@ import type { RequestParts } from "@/lib/studio/types";
 type Enquiry = RequestParts & {
   id: string; reference: string; source: string; fullName: string; company: string; email: string; phone: string; country: string;
   interests: unknown; hasArtwork: boolean; mailed: boolean; handledAt: string | null; receivedAt: string;
+  replies?: SentReply[];
   status: EnquiryStatus; note: string | null; page: string; landing: string; referrer: string;
 };
 type EnquiryPage = { enquiries: Enquiry[]; total: number; open: number; waiting: number; byStatus: Record<EnquiryStatus, number> };
@@ -33,11 +35,11 @@ const interestText = (value: unknown) => (Array.isArray(value) ? value.map((v) =
 const REFERENCE = /\bOLV[\s-]*\d{6}[\s-]*[0-9a-f]{6}\b/i;
 
 const DAY = 86_400_000;
-/** Days a new request has waited for an answer, from the second day on; the same rule as olived-backend modules/enquiries/waiting.ts. */
+/** Days a new request has waited for an answer, from the first full day on; the same rule as olived-backend modules/enquiries/waiting.ts. */
 function waitingDays(e: Enquiry) {
   if (e.status !== "NEW" || ["harvest", "newsletter", "team"].includes(e.source)) return 0;
   const days = Math.floor((Date.now() - new Date(e.receivedAt).getTime()) / DAY);
-  return days >= 2 ? days : 0;
+  return days >= 1 ? days : 0;
 }
 
 /** A page of the website, as the team says it. */
@@ -45,7 +47,7 @@ const pageName = (path: string) => (path === "/" ? "Home page" : path);
 /** The number for a WhatsApp link: only when it has its country code. */
 const whatsapp = (phone: string) => (/^\s*(\+|00)/.test(phone) ? phone.replace(/\D/g, "").replace(/^00/, "") : "");
 
-/** Every request from the website in one list: the ones to answer first, the oldest on top, then answered, won and not won. */
+/** Every request from the website in one list: the ones to answer first, then answered, won and not won; the newest on top. */
 export async function AdminEnquiries({ query }: { query: Query }) {
   const interest = typeof query.interest === "string" && query.interest in INTERESTS ? query.interest : "";
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 160) : "";
@@ -82,7 +84,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex flex-wrap gap-1.5" aria-label="Enquiry status">
           {STATES.map(([id, label, status]) => (
-            <Link key={id} href={link({ state: id })} scroll={false} className="admin-chip" data-tone={id === "waiting" && result.waiting > 0 ? "changes" : undefined} aria-current={state === id ? "true" : undefined}>
+            <Link key={id} href={link({ state: id })} scroll={false} className="admin-chip" data-tone={id === "waiting" && result.waiting > 0 ? "late" : undefined} aria-current={state === id ? "true" : undefined}>
               {label} <span>{number(count(status))}</span>
             </Link>
           ))}
@@ -102,7 +104,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
         {(search || interest) && <Link href={`?tab=enquiries${state === "open" ? "" : `&state=${state}`}`} className="btn btn-outline min-h-10">Clear</Link>}
       </form>
       {result.enquiries.length === 0 ? (
-        <p className="admin-ok">{state === "waiting" && !search && !interest ? "✓ No request has waited more than 2 days." : state === "open" && !search && !interest ? "✓ Every enquiry has been answered." : "No enquiries found."}</p>
+        <p className="admin-ok">{state === "waiting" && !search && !interest ? "✓ No request has waited more than 1 day." : state === "open" && !search && !interest ? "✓ Every enquiry has been answered." : "No enquiries found."}</p>
       ) : (
         <ul className="grid gap-2" id="enquiries">
           {result.enquiries.map((enquiry) => {
@@ -116,7 +118,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
             const chat = whatsapp(enquiry.phone);
             return (
               <li key={enquiry.id}>
-                <details className="admin-org" open={byReference}>
+                <details className="admin-org" data-late={waited > 0 || undefined} open={byReference}>
                   <summary>
                     <span className="grid min-w-0">
                       <span className="truncate font-semibold">{enquiry.fullName} <span className="font-normal text-mid">· {enquiry.company}</span></span>
@@ -124,7 +126,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
                       {wanted && <span className="admin-wanted">{wanted}</span>}
                     </span>
                     <span className="admin-org-counts">
-                      {waited > 0 && <span className="admin-pill admin-pill-bad">No answer for {waited} days</span>}
+                      {waited > 0 && <span className="admin-pill admin-pill-late">No answer for {waited} {waited === 1 ? "day" : "days"}</span>}
                       {enquiry.note && <span title={enquiry.note}>✎ Note</span>}
                       {!enquiry.mailed && <span className="admin-pill admin-pill-bad" title="The notification email to the team was not sent">Not emailed</span>}
                       <span className={`admin-pill ${PILL[enquiry.status]}`}>{enquiry.status === "WON" ? "★ " : ""}{STATUS[enquiry.status]}</span>
@@ -139,6 +141,14 @@ export async function AdminEnquiries({ query }: { query: Query }) {
                         {origin.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                         {enquiry.handledAt && <div><dt>First answered</dt><dd>{dateTime(enquiry.handledAt)}</dd></div>}
                       </dl>
+                      {(enquiry.replies ?? []).map((r) => (
+                        <article key={r.id} className="admin-sent">
+                          <p><strong>{r.subject}</strong><span>Sent {dateTime(r.sentAt)} by {r.author}</span></p>
+                          <div>{r.text}</div>
+                          {r.files.length > 0 && <ul aria-label="Files sent">{r.files.map((f) => <li key={f.name}>{f.name}</li>)}</ul>}
+                        </article>
+                      ))}
+                      <AdminReply id={enquiry.id} reference={enquiry.reference} name={enquiry.fullName} email={enquiry.email} about={enquiry.facts.find((f) => f.key === "subject")?.value || interests} />
                     </div>
                     <section className="wk-ref" aria-label="Contact">
                       <div className="admin-ref">
@@ -153,7 +163,7 @@ export async function AdminEnquiries({ query }: { query: Query }) {
                         {enquiry.phone && <div><dt>Phone</dt><dd><a href={`tel:${enquiry.phone.replace(/[^\d+]/g, "")}`}>{enquiry.phone}</a></dd></div>}
                       </dl>
                       <p className="admin-reply">
-                        <a className="btn min-h-10 px-4" href={`mailto:${enquiry.email}?subject=${subject}&body=${encodeURIComponent(`Hello ${enquiry.fullName},\n\n`)}`}>Reply by email</a>
+                        <a className="btn min-h-10 px-4" href={`#reply-${enquiry.id}`}>Reply by email</a>
                         {chat && <a className="btn btn-outline min-h-10 px-4" href={`https://wa.me/${chat}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
                       </p>
                     </section>

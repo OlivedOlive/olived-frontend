@@ -2423,6 +2423,8 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "現有業務",
     experiencePlaceholder: "代理的品牌、市場經營年資…",
     reference: "您的參考編號",
+    /** What a guide or a tool sends with the request. */
+    card: { label: "隨您的需求一併送出", remove: "移除", all: "顯示全部（{n}）", less: "收合", words: "您的留言（選填）" },
     referenceHint: "來信或來電時請提供此編號，我們就能立即找到您的詢問。",
     copy: "複製",
     copied: "已複製",

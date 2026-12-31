@@ -360,7 +360,7 @@ test("enquiry: a document is requested without writing a message", async ({ page
     await page.locator("#export .co-paper a.co-ask").first().click({ timeout: 3000 });
     await page.waitForURL(/contact/, { timeout: 3000 });
   }).toPass();
-  await expect(page.locator('[name="subject"]')).toHaveValue(/Certificate of origin/);
+  await expect(page.locator(".req-card")).toContainText("Certificate of origin");
   await fillDetails(page);
   await review(page);
   await send(page);
@@ -1050,9 +1050,10 @@ test("purchase specification: the sheet follows the choices, prints alone and re
   await page.emulateMedia({ media: "screen" });
   await page.getByRole("button", { name: "Send it to OLIVED" }).click();
   await page.waitForURL(/\/en\/contact\?/);
-  const message = page.locator('textarea[name="message"]');
-  await expect(message).toHaveValue(/Free acidity: ≤ 0\.30 %/);
-  await expect(message).toHaveValue(/Port or city of delivery: Hamburg/);
+  const card = page.locator(".req-card");
+  await card.getByRole("button", { name: /^Show all/ }).click();
+  await expect(card.locator("li").filter({ hasText: "Free acidity" })).toContainText("≤ 0.30 %");
+  await expect(card.locator("li").filter({ hasText: "Port or city of delivery" })).toContainText("Hamburg");
   await expect(page.locator('input[name="company"]')).toHaveValue("Test Foods");
   await expect(page.locator('input[name="order-quantity"]')).toHaveValue("20");
 });
@@ -1238,7 +1239,7 @@ test("supply planner: the year is shared, changed and sent to the form", async (
   expect(ics.suggestedFilename()).toBe("olive-oil-supply-plan.ics");
   await box.locator(".ux-actions button").first().click();
   await page.waitForURL(/\/en\/contact\?/);
-  await expect(page.locator('textarea[name="message"]')).toHaveValue(/20,000 kg/);
+  await expect(page.locator(".req-card")).toContainText("20,000 kg");
 });
 
 test("market news: the report months, the harvest table and the quota news with their sources", async ({ page }) => {
@@ -1706,7 +1707,8 @@ test("reserve your oil: the need is written in the contact form", async ({ page 
   await expect(tool.locator(".tool-ok")).toContainText("10 t");
   await tool.getByRole("button", { name: "Send this request" }).click();
   await expect(page).toHaveURL(/\/en\/contact/);
-  await expect(page.locator('[name="message"]')).toHaveValue(/60[\s\S]*February 2027[\s\S]*July 2027/);
+  await page.locator(".req-card-more").click();
+  await expect(page.locator(".req-card")).toContainText(/60[\s\S]*February 2027[\s\S]*July 2027/);
 });
 
 test("supplier checks: ten ticks, and the supplier file asks for the chosen documents", async ({ page }) => {
@@ -1723,7 +1725,39 @@ test("supplier checks: ten ticks, and the supplier file asks for the chosen docu
   await page.locator(".topic-docs input").nth(4).check();
   await send.click();
   await expect(page).toHaveURL(/\/en\/contact/);
-  await expect(page.locator('[name="message"]')).toHaveValue(/- Certificates\n- Traceability/);
+  await expect(page.locator(".req-card li")).toHaveText([/documents/i, "Certificates", "Traceability"]);
+});
+
+test("a guide's list is a card in the request form: sent with the buyer's own words, or removed", async ({ page }) => {
+  const sent = await answerEnquiries(page);
+  await page.goto("/en/guides/avoid-fake-olive-oil");
+  const ask = page.locator(".topic-checks .ux-button-primary");
+  await ask.click();
+  await page.waitForURL(/\/en\/contact/);
+  const card = page.locator(".req-card");
+  await expect(card).toContainText("How to avoid fake olive oil");
+  await expect(card.locator("li")).toHaveCount(4);
+  await card.getByRole("button", { name: "Show all (10)" }).click();
+  await expect(card.locator("li")).toHaveCount(10);
+  // The message is left to the buyer, and the subject is not asked twice.
+  const message = page.locator('.quote-form [name="message"]');
+  await expect(message).toHaveValue("");
+  await expect(page.locator('.quote-form [name="subject"]')).toHaveCount(0);
+  await message.fill("Can you answer before Friday?");
+  await fillDetails(page);
+  await review(page);
+  await expect(page.locator(".quote-review")).toContainText("10. ");
+  await send(page);
+  await expect(page.locator(".quote-done")).toBeVisible();
+  expect(String(sent[0]!.message)).toMatch(/^1\. [\s\S]+\n10\. .+\n\nCan you answer before Friday\?$/);
+  expect(sent[0]!.details).toEqual({ subject: "How to avoid fake olive oil" });
+
+  // Removed: an ordinary question again.
+  await page.goto("/en/contact?interest=general&topic=Lot+123#enquiry");
+  await expect(card).toContainText("Lot 123");
+  await card.getByRole("button", { name: "Remove" }).click();
+  await expect(card).toHaveCount(0);
+  await expect(page.locator('.quote-form [name="subject"]')).toHaveValue("");
 });
 
 test("safe payment: the list is only done when all is ticked, and the button opens the contact form", async ({ page }) => {
@@ -1753,7 +1787,7 @@ test("taste finder: four answers give an oil and a sample request already writte
   await expect(result).toContainText("organic certificate");
   await result.getByRole("button", { name: "Ask for this sample" }).click();
   await expect(page).toHaveURL(/\/en\/contact/);
-  await expect(page.locator('[name="message"]')).toHaveValue(/We would like to taste this oil:\n- Start with: .+\n- A green, strong taste/);
+  await expect(page.locator(".req-card")).toContainText(/We would like to taste this oil:[\s\S]*Start with[\s\S]*A green, strong taste/);
 });
 
 test("storage and carbon: the answers follow the choices", async ({ page }) => {
