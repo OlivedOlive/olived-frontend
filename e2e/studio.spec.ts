@@ -552,9 +552,40 @@ test("admin: a website request gets a status and a note, the list is saved for E
   await expect(row.locator(".wk-items tbody tr")).toContainText(/Flexitank.*20 Tonnes/);
   await expect(row.locator(".wk-order-facts")).toContainText("Yokohama");
   await expect(row.locator(".wk-words")).toHaveText("First order");
-  await expect(row.getByRole("link", { name: "Reply by email" })).toHaveAttribute("href", /^mailto:desk@example\.com\?subject=OLIVED/);
+  // The answer is written here, with files. When the sending fails, nothing is lost.
+  await row.getByRole("link", { name: "Reply by email" }).click();
+  const answer = row.locator(".admin-answer");
+  await expect(answer).toBeInViewport();
+  await expect(answer.getByRole("button", { name: "Send answer" })).toBeDisabled();
+  await answer.locator('input[type="file"]').setInputFiles([
+    { name: "Offer.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7 offer") },
+    { name: "mill.jpg", mimeType: "image/jpeg", buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]) },
+    { name: "tool.exe", mimeType: "application/octet-stream", buffer: Buffer.from("MZ") },
+  ]);
+  await expect(answer.locator(".admin-files li")).toHaveText([/Offer\.pdf1 KB/, /mill\.jpg1 KB/, /not accepted/]);
+  await answer.getByRole("button", { name: "Remove tool.exe" }).click();
+  await expect(answer.getByLabel("Subject")).toHaveValue("Re: Bulk olive oil");
+  await answer.getByLabel("Your answer").fill("Hello,\nour offer is attached.");
+  await page.screenshot({ path: info.outputPath("admin-answer.png"), fullPage: true });
+  await page.route("**/api/studio/admin/enquiries/*/reply", (route) => route.fulfill({ status: 502, json: { error: "The email could not be sent." } }), { times: 1 });
+  await answer.getByRole("button", { name: "Send with 2 files" }).click();
+  await expect(answer.getByRole("alert")).toContainText("could not be sent");
+  await expect(answer.getByLabel("Your answer")).toHaveValue("Hello,\nour offer is attached.");
+  await expect(answer.locator(".admin-files li")).toHaveCount(2);
+  // Tried again, it leaves: the request is answered, and shows what was sent. (The test server's mailer sends nothing.)
+  await answer.getByRole("button", { name: "Send with 2 files" }).click();
+  await expect(page).toHaveURL(/q=OLV-/);
+  await expect(row.locator(".admin-sent")).toContainText(/our offer is attached\.\s*Offer\.pdfmill\.jpg/);
+  await expect(row.locator(".admin-files li")).toHaveCount(0);
+  await expect(row.locator(".admin-org-counts")).toContainText("Answered");
+  // Back to the list of new requests, for the rest.
+  await row.getByRole("button", { name: "New", exact: true }).click();
+  await expect(row.locator(".admin-org-counts")).toContainText("New");
+  await page.goto(`/studio/admin?tab=enquiries&q=${encodeURIComponent(name)}`);
+  await page.waitForLoadState("networkidle");
+  await row.locator("summary").click();
   await expect(row).not.toContainText("Item 1");
-  await row.locator("textarea").fill("Offer sent by email");
+  await row.getByLabel(/^Our note/).fill("Offer sent by email");
   await row.getByRole("button", { name: "Save note" }).click();
   await expect(row.locator('.admin-enquiry-action [role="status"]')).toHaveText("Saved");
   await page.screenshot({ path: info.outputPath("admin-enquiries.png"), fullPage: true });
@@ -564,9 +595,28 @@ test("admin: a website request gets a status and a note, the list is saved for E
   await page.locator(".admin-chip", { hasText: /^Won/ }).first().click();
   await expect(row).toContainText("Won");
   await row.locator("summary").click();
-  await expect(row.locator("textarea")).toHaveValue("Offer sent by email");
+  await expect(row.getByLabel(/^Our note/)).toHaveValue("Offer sent by email");
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download for Excel" }).click()]);
   expect(file.suggestedFilename()).toMatch(/^olived-enquiries-.*\.csv$/);
+
+  // When the team is reminded of a request without an answer.
+  await page.goto("/studio/settings#notifications");
+  const remind = page.locator(".set-remind");
+  await expect(remind.locator(".set-days button")).toHaveText(["1 day", "3 days", "7 days", "15 days", "30 days"]);
+  // One choice for the whole team, so only one of the screens tested side by side changes it.
+  if (info.project.name === "desktop") {
+    const day = remind.getByRole("button", { name: "15 days" });
+    for (const on of ["false", "true"]) {
+      const saved = page.waitForResponse((r) => r.url().endsWith("/enquiries/reminders") && r.request().method() === "POST");
+      await day.click();
+      expect((await saved).ok()).toBe(true);
+      await page.reload();
+      await expect(day).toHaveAttribute("aria-pressed", on);
+    }
+  }
+  await remind.getByRole("button", { name: "Send a test" }).click();
+  await expect(remind.getByRole("status")).toContainText("Test sent to");
+  await remind.screenshot({ path: info.outputPath("reminders.png") });
 
   await page.goto("/studio/admin?tab=visitors&days=7");
   await expect(page.locator(".admin-day")).toHaveCount(7);

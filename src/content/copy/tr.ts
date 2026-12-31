@@ -2459,6 +2459,8 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Mevcut faaliyetler",
     experiencePlaceholder: "Dağıttığınız markalar, pazardaki yıllarınız…",
     reference: "Referansınız",
+    /** What a guide or a tool sends with the request. */
+    card: { label: "Talebinizle birlikte gönderilir", remove: "Kaldır", all: "Tümünü göster ({n})", less: "Daha az göster", words: "Mesajınız (isteğe bağlı)" },
     referenceHint: "Bize yazarken veya bizi ararken bu referansı belirtin. Talebinizi hemen buluruz.",
     copy: "Kopyala",
     copied: "Kopyalandı",

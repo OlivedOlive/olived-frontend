@@ -2424,6 +2424,8 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "现有业务",
     experiencePlaceholder: "代理的品牌、市场经营年资…",
     reference: "您的参考编号",
+    /** What a guide or a tool sends with the request. */
+    card: { label: "随您的需求一并送出", remove: "移除", all: "显示全部（{n}）", less: "收起", words: "您的留言（选填）" },
     referenceHint: "来信或来电时请提供此编号，我们就能立即找到您的询问。",
     copy: "复制",
     copied: "已复制",

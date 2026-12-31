@@ -2550,6 +2550,8 @@ const en = {
     experience: "Existing activities",
     experiencePlaceholder: "Brands you distribute, years in the market…",
     reference: "Your reference",
+    /** What a guide or a tool sends with the request. */
+    card: { label: "Sent with your request", remove: "Remove", all: "Show all ({n})", less: "Show less", words: "Your message (optional)" },
     referenceHint: "Give this reference when you write or call us. We find your request at once.",
     copy: "Copy",
     copied: "Copied",

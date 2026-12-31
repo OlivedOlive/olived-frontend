@@ -92,7 +92,7 @@ export function ReserveOil({ l, locale, contact }: { l: Topics["reserve"]; local
               <button
                 type="button"
                 className="ux-button ux-button-primary"
-                onClick={() => request(contact[packing], { message: [l.summaryTitle, ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n"), requiredBy: first })}
+                onClick={() => request(contact[packing], { attached: [l.summaryTitle, ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n"), requiredBy: first })}
               >
                 <span>{l.send}</span>
                 <i aria-hidden="true">→</i>
@@ -140,7 +140,7 @@ export function SupplierCheck({ l, askHref, send = true }: { send?: boolean; l: 
         </ul>
         <p className={level === "high" ? "tool-ok" : "tool-warn"} data-level={level}>{l.results[level]}</p>
         <div className="ux-actions">
-          <button type="button" className="ux-button ux-button-primary" onClick={() => request(askHref, send ? { message: l.checks.map((c, i) => `${i + 1}. ${c}`).join("\n") } : {})}>
+          <button type="button" className="ux-button ux-button-primary" onClick={() => request(askHref, send ? { attached: l.checks.map((c, i) => `${i + 1}. ${c}`).join("\n") } : {})}>
             <span>{l.ask}</span>
             <i aria-hidden="true">→</i>
           </button>
@@ -188,7 +188,7 @@ export function TasteFinder({ l, names, contact }: {
             {use !== "all" && <p>{use === "cook" ? l.cookNote : l.finishNote}</p>}
             {organic === "yes" && <p>{l.organicNote}</p>}
             <button type="button" className="ux-button ux-button-primary" onClick={() => request(contact, {
-              message: [l.message, `- ${l.start}: ${oil}`, `- ${result.title}`, `- ${l.use} ${l.uses[use as keyof typeof l.uses]}`, `- ${l.organic} ${l.organics[organic as keyof typeof l.organics]}`, `- ${l.sale} ${l.sales[sale as keyof typeof l.sales]}`].join("\n"),
+              attached: [l.message, `- ${l.start}: ${oil}`, `- ${result.title}`, `- ${l.use} ${l.uses[use as keyof typeof l.uses]}`, `- ${l.organic} ${l.organics[organic as keyof typeof l.organics]}`, `- ${l.sale} ${l.sales[sale as keyof typeof l.sales]}`].join("\n"),
             })}>
               <span>{l.sample}</span>
               <i aria-hidden="true">→</i>
@@ -238,7 +238,7 @@ export function SupplierFile({ l, contact }: { l: Topics["supplierFile"]; contac
         </ul>
         <p className="calc-hint">{l.note}</p>
         <div className="ux-actions">
-          <button type="button" className="ux-button ux-button-primary" disabled={names.length === 0} onClick={() => request(contact, { message: [l.message, ...names.map((x) => `- ${x}`)].join("\n") })}>
+          <button type="button" className="ux-button ux-button-primary" disabled={names.length === 0} onClick={() => request(contact, { attached: [l.message, ...names.map((x) => `- ${x}`)].join("\n") })}>
             <span>{l.send}</span>
             <i aria-hidden="true">→</i>
           </button>

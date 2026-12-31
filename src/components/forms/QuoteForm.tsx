@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { DateField } from "@/components/DateField";
+import { RequestCard } from "./RequestCard";
 import { CopyButton } from "@/components/CopyButton";
 import { ArrowRight } from "@/components/icons";
 import type { SiteCopy } from "@/content/copy";
@@ -130,7 +131,11 @@ export function QuoteForm({
   const linked = new URLSearchParams(search);
   const { values, file } = useFormDraft(search);
   const language = usePathname().split("/")[1];
-  const topic = (linked.get("topic") ?? defaultTopic)?.slice(0, 200);
+  // What a guide, a tool or a link of the site brings is a card above the questions, until the buyer removes it.
+  const attached = String(values.attached ?? "");
+  const linkTopic = values.noCard ? undefined : linked.get("topic")?.slice(0, 200);
+  const hasCard = Boolean(linkTopic || attached);
+  const topic = linkTopic ?? (values.noCard ? undefined : defaultTopic?.slice(0, 200));
   const type = only ?? TYPES.find((v) => v === linked.get("interest")) ?? defaultType ?? null;
   const product = linked.get("product");
   const orzetaFormat = Object.keys(sizes).find((f) => f === linked.get("format")) ?? "";
@@ -141,7 +146,7 @@ export function QuoteForm({
     destination: linked.get("destination")?.slice(0, 120),
     products: product ? [product] : undefined,
     subject: topic,
-    message: topic && type !== "general" ? `${topic}\n\n` : undefined,
+    message: !hasCard && topic && type !== "general" ? `${topic}\n\n` : undefined,
   };
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -188,6 +193,12 @@ export function QuoteForm({
     // Also draws the form again, which reads the new address.
     setErrors({});
   };
+
+  const removeCard = () => {
+    flushSync(() => writeDraft({ attached: undefined, subject: undefined, noCard: "1" }));
+    formRef.current?.querySelector<HTMLElement>(only ? "input:not([name=hp_ref_x7]), select" : "[name='buyerType']:checked, [name='buyerType']")?.focus({ preventScroll: true });
+  };
+  const cardTitle = hasCard ? (type === "general" && read("subject")) || topic || "" : "";
 
   // ----- The questions of each category -----
   const opt = (v: string) => t.options[v as keyof FormText["options"]] ?? v;
@@ -260,9 +271,9 @@ export function QuoteForm({
     general: [
       // A link that names its subject has said it already.
       ...(topic ? [] : [{ kind: "select", name: "about", label: ask.about, full: true, choices: [...said(SUBJECTS, ask.subjects), other] } satisfies FieldDef]),
-      { kind: "text", name: "subject", label: q.subject, full: true, max: 200 },
+      ...(hasCard ? [] : [{ kind: "text", name: "subject", label: q.subject, full: true, max: 200 } satisfies FieldDef]),
       // A link that asks for a document has written the subject already: nothing more is needed.
-      { ...additional, label: t.message, required: !topic },
+      { ...additional, label: hasCard ? q.card.words : t.message, required: !topic && !hasCard, max: hasCard ? Math.max(500, Math.min(4000, 4700 - attached.length)) : 4000 },
     ],
   };
   const details: FieldDef[] = [
@@ -371,7 +382,7 @@ export function QuoteForm({
       email: read("email").trim(),
       phone: read("phone").trim(),
       country: read("country").trim(),
-      message: a.message,
+      message: [type === "general" ? "" : cardTitle, attached, a.message].filter(Boolean).join("\n\n"),
       requestId: requestId.current,
       website,
       fillMs: openedAt.current ? msSince(openedAt.current) : undefined,
@@ -393,7 +404,7 @@ export function QuoteForm({
       case "sample":
         return { ...payload, volume, details: keep("order", "purpose", "destination", "address", "futureVolume") };
       case "general":
-        return { ...payload, message: a.message || (topic && a.subject === topic ? topic : ""), details: keep("about", "subject") };
+        return { ...payload, message: payload.message || cardTitle || (topic && a.subject === topic ? topic : ""), details: { ...keep("about", "subject"), ...(cardTitle && { subject: cardTitle }) } };
     }
   }
 
@@ -637,7 +648,7 @@ export function QuoteForm({
       {failure}
     </p>
   );
-  const summary = type ? [...questions[type], ...details].map((f) => ({ name: f.name, label: f.label, value: editing ? "" : shown(f) })).filter((r) => r.value) : [];
+  const summary = type ? [...(hasCard ? [{ name: "card", label: q.card.label, value: editing ? "" : [cardTitle, attached].filter(Boolean).join("\n") }] : []), ...questions[type], ...details].map((f) => ("value" in f ? f : { name: f.name, label: f.label, value: editing ? "" : shown(f) })).filter((r) => r.value) : [];
 
   return (
     <>
@@ -653,6 +664,8 @@ export function QuoteForm({
           aria-hidden="true"
           className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0 [clip-path:inset(50%)]"
         />
+
+        {hasCard && <RequestCard key={attached} title={cardTitle} text={attached} t={q.card} onRemove={removeCard} />}
 
         {!only && (
           <fieldset className="quote-step" aria-describedby={errors.interests ? id("interests-error") : undefined}>

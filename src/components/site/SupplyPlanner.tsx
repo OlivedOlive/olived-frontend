@@ -66,7 +66,7 @@ export function SupplyPlanner({ l, order, print, tool, locale, contact }: {
   const send = () => {
     const url = contact[offer];
     writeDraftFor(new URL(url, window.location.origin).search, {
-      message: [
+      attached: [
         l.resultTitle,
         `${order.offer}: ${order.offers[offer]}`,
         `${order.region}: ${order.regions[region]}`,

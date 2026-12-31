@@ -2470,6 +2470,8 @@ const copy: DeepPartial<SiteCopy> = {
     experience: "Actividades actuales",
     experiencePlaceholder: "Marcas que distribuye, años en el mercado…",
     reference: "Su referencia",
+    /** What a guide or a tool sends with the request. */
+    card: { label: "Se envía con su solicitud", remove: "Quitar", all: "Ver todo ({n})", less: "Ver menos", words: "Su mensaje (opcional)" },
     referenceHint: "Indique esta referencia cuando nos escriba o nos llame. Encontramos su solicitud al momento.",
     copy: "Copiar",
     copied: "Copiado",

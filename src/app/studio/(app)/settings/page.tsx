@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LogoutButton } from "@/components/studio/LogoutButton";
 import { ResetSettings, SettingsPanels } from "@/components/studio/settings/SettingsPanels";
+import { ReminderSettings, type Reminders as TeamReminders } from "@/components/studio/settings/ReminderSettings";
 import { SettingsNav } from "@/components/studio/settings/SettingsNav";
 import { SettingsLink, SettingsRow, SettingsSection, type SettingsKey } from "@/components/studio/settings/SettingsSection";
 import { apiGet } from "@/lib/studio/api";
@@ -53,7 +54,7 @@ export default async function SettingsPage() {
       <div className="set-layout">
         <SettingsNav label={s.sections} back={s.back} items={SECTIONS.map((key) => ({ key, title: s[key].title }))} />
         <div className="set-main">
-          <SettingsPanels />
+          <SettingsPanels reminders={<Suspense fallback={null}><Reminders /></Suspense>} />
 
           <SettingsSection id="account" title={s.account.title}
             lead={<Suspense fallback={m.common.loading}><SignedIn /></Suspense>}>
@@ -100,6 +101,14 @@ export default async function SettingsPage() {
 async function SignedIn() {
   const [me, { m }] = await Promise.all([apiGet<Me>("/auth/me"), getStudioI18n()]);
   return <>{fmt(m.settings.account.lead, { name: me.user.name, email: me.user.email })}</>;
+}
+
+/** The reminders of requests without an answer: for the OLIVED team, and only while the requests are open to them. */
+async function Reminders() {
+  const me = await apiGet<Me>("/auth/me");
+  if (me.role !== "OLIVED_ADMIN" && me.role !== "OLIVED_DIRECTOR") return null;
+  const saved = await apiGet<TeamReminders>("/admin/enquiries/reminders").catch(() => null);
+  return saved && <ReminderSettings saved={saved} />;
 }
 
 /** The team is a client company's; OLIVED staff are managed on the admin page. */

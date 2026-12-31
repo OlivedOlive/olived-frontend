@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { LanguageSwitcher } from "@/components/studio/LanguageSwitcher";
 import { needsHomeScreen, playChime, setAlerts, tryAlert, useAlertPermission } from "@/lib/studio/device-alerts";
 import { useStudioI18n } from "@/lib/studio/i18n/client";
@@ -10,7 +10,7 @@ import { resetPreferences, setPreferences, usePreferences, type StudioPreference
 import { SettingsRow, SettingsSection } from "./SettingsSection";
 
 /** An on/off switch. */
-function Switch({ on, onChange, labelledBy }: { on: boolean; onChange: (on: boolean) => void; labelledBy: string }) {
+export function Switch({ on, onChange, labelledBy }: { on: boolean; onChange: (on: boolean) => void; labelledBy: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-labelledby={labelledBy} className="set-switch" onClick={() => onChange(!on)}>
       <span className="set-switch-knob" aria-hidden="true" />
@@ -22,7 +22,7 @@ const THEMES: ThemeChoice[] = ["light", "dark", "system"];
 const NUDGES: StudioPreferences["nudge"][] = [0.5, 1, 2];
 
 /** The settings kept in this browser: language, appearance, editor and notifications. */
-export function SettingsPanels() {
+export function SettingsPanels({ reminders }: { /** For the OLIVED team only. */ reminders?: ReactNode }) {
   const { locale, m } = useStudioI18n();
   const s = m.settings;
   const prefs = usePreferences();
@@ -97,6 +97,7 @@ export function SettingsPanels() {
         {switchRow("sound", s.notifications.sound, s.notifications.soundHint, (on) => { if (on) playChime(); })}
         <SettingsRow label={s.notifications.email} hint={s.notifications.emailHint}
           control={<Link href="/studio/notifications" className="set-small">{s.notifications.open}</Link>} />
+        {reminders}
       </SettingsSection>
     </>
   );

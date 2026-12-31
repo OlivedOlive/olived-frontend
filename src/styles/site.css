@@ -1628,14 +1628,41 @@ html[lang="ar"] :is(.co-value, .co-number strong, .co-fact dd) { letter-spacing:
 .quote-only textarea.form-control { min-height: 96px; }
 .quote-only .quote-step-title { margin-bottom: 12px; }
 .quote-only .quote-step + .quote-step { margin-top: 22px; }
-.quote-only .form-control { border-radius: 12px; border-color: transparent; transition: border-color 0.2s, box-shadow 0.2s; }
-.quote-only .form-control:hover { border-color: #c9ad74; }
-.quote-only .form-control:focus { border-color: #c9ad74; box-shadow: 0 0 0 3px rgba(201, 173, 116, 0.35); }
 /* The drop-downs: a gold arrow in a round badge, and the list in the panel's colours. */
-.quote-only select.form-control { padding-inline-end: 48px; font-weight: 500; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='13' fill='%23c9ad74'/%3E%3Cpath d='M8.5 11l4.5 4.5 4.5-4.5' stroke='%231c1b17' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: 26px 26px; background-position: right 10px center; }
-[dir="rtl"] .quote-only select.form-control { background-position: left 10px center; }
-.quote-only select.form-control option { background: #fbf8f1; color: #1c1b17; font-weight: 400; }
+.quote-form select.form-control { padding-inline-end: 48px; font-weight: 500; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='13' fill='%23c9ad74'/%3E%3Cpath d='M8.5 11l4.5 4.5 4.5-4.5' stroke='%231c1b17' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: 26px 26px; background-position: right 10px center; }
+[dir="rtl"] .quote-form select.form-control { background-position: left 10px center; }
 .quote-only .quote-quantity select.form-control { min-width: 150px; }
+/* ----- What a guide or a tool sends with the request: a card above the questions ----- */
+.req-card { padding: clamp(18px, 1.8vw, 26px); border: 1px solid rgba(201, 173, 116, 0.45); border-radius: 18px; background: linear-gradient(150deg, rgba(201, 173, 116, 0.16), rgba(201, 173, 116, 0.04) 60%); }
+.req-card-top { display: flex; align-items: center; gap: 14px; }
+.req-card-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #c9ad74; color: #1c1b17; }
+.req-card-icon svg { width: 22px; height: 22px; }
+.req-card-name { flex: 1; min-width: 0; }
+.req-card-name small { display: block; font-size: 13px; line-height: 1.4; color: #c9ad74; }
+.req-card-name strong { display: block; margin-top: 2px; font-size: 18px; font-weight: 600; line-height: 1.35; color: #f0ece2; overflow-wrap: anywhere; }
+.req-card button { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid rgba(240, 236, 226, 0.28); border-radius: 999px; background: none; font: inherit; font-size: 13px; color: rgba(240, 236, 226, 0.85); cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.req-card button:hover { border-color: #c9ad74; background: rgba(201, 173, 116, 0.16); }
+.req-card button:focus-visible { outline: 2px solid #c9ad74; outline-offset: 2px; }
+.req-card ul { display: grid; margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid rgba(240, 236, 226, 0.14); }
+.req-card li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(240, 236, 226, 0.1); font-size: 15px; line-height: 1.5; color: rgba(240, 236, 226, 0.88); }
+.req-card li > i { flex: none; min-width: 20px; font-size: 13px; font-style: normal; font-weight: 600; color: #c9ad74; }
+.req-card li > i[data-dot]::before { content: ""; display: block; width: 7px; height: 7px; border-radius: 50%; background: #c9ad74; transform: translateY(-2px); }
+.req-card li > span { min-width: 0; overflow-wrap: anywhere; }
+.req-card li[data-pair] { justify-content: space-between; gap: 20px; }
+.req-card li[data-pair] > span { color: rgba(240, 236, 226, 0.65); }
+.req-card li[data-pair] > strong { min-width: 0; max-width: 62%; font-weight: 500; text-align: end; color: #f0ece2; overflow-wrap: anywhere; }
+.req-card li[data-head] { padding-top: 14px; font-weight: 600; color: #f0ece2; }
+.req-card .req-card-more { margin-top: 14px; }
+@media (max-width: 560px) { .req-card-top { flex-wrap: wrap; } .req-card-name { flex-basis: calc(100% - 58px); } .req-card-icon { align-self: flex-start; } .req-card-top button { margin-inline-start: 58px; } }
+
+/* ----- The fields of the dark request panel: part of the panel, not white boxes ----- */
+.ux-cta-form .form-control { padding: 13px 16px; border: 1px solid rgba(240, 236, 226, 0.2); border-radius: 12px; background-color: rgba(240, 236, 226, 0.06); color: #f0ece2; color-scheme: dark; transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s; }
+.ux-cta-form .form-control::placeholder { color: rgba(240, 236, 226, 0.55); opacity: 1; }
+.ux-cta-form .form-control:hover { border-color: rgba(201, 173, 116, 0.7); }
+.ux-cta-form .form-control:is(:focus, :focus-within) { border-color: #c9ad74; background-color: rgba(240, 236, 226, 0.09); box-shadow: 0 0 0 3px rgba(201, 173, 116, 0.28); }
+.ux-cta-form .form-control[aria-invalid="true"] { border-color: #f0a493; }
+.ux-cta-form .form-control:-webkit-autofill { -webkit-text-fill-color: #f0ece2; caret-color: #f0ece2; box-shadow: 0 0 0 100px #35332c inset; }
+.ux-cta-form select.form-control option { background: #fbf8f1; color: #1c1b17; }
 /* The open drop-down list. Edge and Chrome let us draw it; other browsers keep their own list. */
 @supports (appearance: base-select) {
   .quote-form select.form-control, .quote-form select.form-control::picker(select) { appearance: base-select; }

@@ -67,7 +67,7 @@ export function PurchaseSpec({ l, locale, loads, docNames, limitNames, contact }
       ...(text.notes.trim() ? ["", `${l.notes}: ${text.notes.trim()}`] : []),
     ].join("\n");
     writeDraftFor(new URL(url, window.location.origin).search, {
-      message,
+      attached: message,
       company: text.company.trim() || undefined,
       destination: text.destination.trim() || undefined,
       quantity: text.quantity || undefined,
