@@ -57,6 +57,8 @@ const ru: Messages = {
     logout: "Выйти",
     staffReviewer: "Проверяющий OLIVED",
     staffAdmin: "Администратор OLIVED",
+    closedTitle: "Studio временно закрыта",
+    closedText: "Ваши макеты в безопасности и будут доступны после открытия. По срочным вопросам пишите на",
   },
   landing: {
     accountNav: "Аккаунт",

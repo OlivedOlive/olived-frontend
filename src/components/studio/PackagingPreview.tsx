@@ -241,10 +241,10 @@ function FlatArtwork({ sources, faces, render, labelMm, inspect, fileName = "lab
         )}
         <button type="button" onClick={toggleFullscreen}
           title={fullscreen ? t.exitFullscreen : t.fullscreen} aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}>{fullscreen ? "⤡" : "⤢"}</button>
-        <button type="button" onClick={() => (sharp ? setExportMenu((v) => !v) : void download("2k"))} aria-expanded={sharp ? exportMenu : undefined}
+        <button type="button" data-option="download" onClick={() => (sharp ? setExportMenu((v) => !v) : void download("2k"))} aria-expanded={sharp ? exportMenu : undefined}
           title={t.savePng} aria-label={t.saveImage} disabled={Boolean(exporting)}>⤓</button>
         {inspect && (
-          <button type="button" className="studio-print-btn" onClick={() => { setExportMenu(false); setPrinting(true); }} title={text.printCheck.printButton}>
+          <button type="button" data-option="download" className="studio-print-btn" onClick={() => { setExportMenu(false); setPrinting(true); }} title={text.printCheck.printButton}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" /></svg>
             <span>{text.printCheck.printButton}</span>
           </button>
@@ -465,7 +465,7 @@ export function ReviewPreview({ content, template, marketCode }: { content: Desi
       )}
       {/* The print file of an uploaded label, for its company and the OLIVED team; a share link has none. */}
       {content.artwork?.ready?.files.filter((file) => file.name).map((file) => (
-        <a key={file.place} className="btn btn-outline justify-self-start" href={file.original ?? file.src} download={file.name}>{t.ready.download}: {file.name}</a>
+        <a key={file.place} data-option="download" className="btn btn-outline justify-self-start" href={file.original ?? file.src} download={file.name}>{t.ready.download}: {file.name}</a>
       ))}
     </div>
   );

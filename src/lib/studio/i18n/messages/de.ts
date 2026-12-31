@@ -57,6 +57,8 @@ const de: Messages = {
     logout: "Abmelden",
     staffReviewer: "OLIVED-Prüfung",
     staffAdmin: "OLIVED-Admin",
+    closedTitle: "Das Studio ist derzeit geschlossen",
+    closedText: "Ihre Entwürfe sind sicher und stehen nach der Wiedereröffnung bereit. In dringenden Fällen schreiben Sie an",
   },
   landing: {
     accountNav: "Konto",

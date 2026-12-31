@@ -158,7 +158,7 @@ export function CartonEditor({ design }: { design: DesignDetail }) {
             <label className="wk-ink">{k.cartonInk}<input type="color" value={carton.ink} onChange={(e) => change({ ink: e.target.value })} /></label>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-outline" onClick={() => setLibrary(true)}>{carton.logo ? k.cartonLogoChange : k.cartonLogo}</button>
+            <button type="button" data-option="images" className="btn btn-outline" onClick={() => setLibrary(true)}>{carton.logo ? k.cartonLogoChange : k.cartonLogo}</button>
             {carton.logo && <button type="button" className="btn btn-outline" onClick={() => change({ logo: undefined })}>{k.cartonLogoRemove}</button>}
           </div>
         </section>

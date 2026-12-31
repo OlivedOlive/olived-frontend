@@ -94,7 +94,7 @@ async function AdminRequests() {
         A request appears here when it is marked “Won” in <Link className="underline" href="/studio/admin?tab=enquiries">Enquiries</Link>, or when it asks for samples.
         The client follows the steps in “My OLIVED”, with an account on the same email address.
       </p>
-      <AdminAddOrder />
+      <div data-option="admin-orders"><AdminAddOrder /></div>
       {requests.length === 0 ? <p className="card text-mid">No order or sample to follow yet.</p> : (
         <div className="grid gap-3">
           {requests.map((r) => {
@@ -113,8 +113,8 @@ async function AdminRequests() {
                 <RequestAnswers view={viewOf(r)} words={r.words} wordsTitle="Message from the buyer" orderTitle="What they ask for" />
                 <TrackSteps track={r.track} sample={r.sample} />
                 <OrderPapers documents={r.track?.documents ?? []} target={target} admin />
-                <AddOrderPaper target={target} />
-                <AdminTrack target={target} track={r.track} sample={r.sample} email={r.email} />
+                <div data-option="admin-orders"><AddOrderPaper target={target} /></div>
+                <div data-option="admin-orders"><AdminTrack target={target} track={r.track} sample={r.sample} email={r.email} /></div>
               </article>
             );
           })}

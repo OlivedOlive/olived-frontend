@@ -70,7 +70,7 @@ export function CartonView({ carton, content, template, title, downloads = false
         : drawn ? <CartonScene faces={drawn.faces} size={drawn.size} label={k.cartonAlt} failed={t.preview.failed3d} /> : <div className="wk-carton-stage" />}
       <p className="text-xs text-mid">{view === "flat" ? k.cartonFlatNote : k.cartonDrag}</p>
       {downloads && (
-        <div className="flex flex-wrap gap-2">
+        <div data-option="download" className="flex flex-wrap gap-2">
           <button type="button" className="btn" disabled={busy} onClick={() => download("pdf")}>{k.cartonPdf}</button>
           <button type="button" className="btn btn-outline" disabled={busy} onClick={() => download("png")}>{k.cartonPng}</button>
         </div>

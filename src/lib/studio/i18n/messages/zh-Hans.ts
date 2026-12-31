@@ -58,6 +58,8 @@ const zhHans: Messages = {
     logout: "退出登录",
     staffReviewer: "OLIVED 审核人员",
     staffAdmin: "OLIVED 管理员",
+    closedTitle: "Studio 目前暂停开放",
+    closedText: "您的设计已妥善保存，重新开放后即可使用。如有急事，请来信：",
   },
   landing: {
     accountNav: "账号",

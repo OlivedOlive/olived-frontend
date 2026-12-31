@@ -518,7 +518,7 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
                   </select>
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className="btn btn-outline" onClick={() => setLibrary(true)}>{artwork.logo ? e.changeBoxLogo : e.chooseBoxLogo}</button>
+                  <button type="button" data-option="images" className="btn btn-outline" onClick={() => setLibrary(true)}>{artwork.logo ? e.changeBoxLogo : e.chooseBoxLogo}</button>
                   {artwork.logo && <button type="button" className="btn btn-outline" onClick={() => {
                     const remaining = { ...artwork };
                     delete remaining.logo;
@@ -566,7 +566,7 @@ export function DesignEditor({ design }: { design: DesignDetail }) {
             )}
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="btn btn-outline" disabled={busy} onClick={() => goTo("sides")}>{e.back}</button>
-              {editable && <button type="button" className="btn" disabled={busy} onClick={() => run("submit")}>{e.submit}</button>}
+              {editable && <button type="button" data-option="submit" className="btn" disabled={busy} onClick={() => run("submit")}>{e.submit}</button>}
               {editable && <button type="button" className="btn btn-outline" disabled={busy || !dirty} onClick={() => run("save")}>{dirty ? e.save : e.savedShort}</button>}
               {message ? <p role="status" className="text-sm text-mid">{message}</p>
                 : autosaveNote && <p role="status" className="text-xs text-mid">{autosaveNote}</p>}

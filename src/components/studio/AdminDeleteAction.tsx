@@ -29,7 +29,7 @@ export function AdminDeleteAction({ id, type, name, redirectTo }: {
     else router.refresh();
   }
 
-  if (!confirm) return <button type="button" className="justify-self-start text-sm font-medium text-danger underline"
+  if (!confirm) return <button type="button" data-option="admin-delete" className="justify-self-start text-sm font-medium text-danger underline"
     onClick={() => setConfirm(true)}>Delete {type}</button>;
 
   return (

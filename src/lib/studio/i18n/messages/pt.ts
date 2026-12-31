@@ -57,6 +57,8 @@ const pt: Messages = {
     logout: "Terminar sessão",
     staffReviewer: "Revisor OLIVED",
     staffAdmin: "Administrador OLIVED",
+    closedTitle: "O Studio está fechado por agora",
+    closedText: "Os seus projetos estão seguros e estarão aqui quando reabrir. Para algo urgente, escreva para",
   },
   landing: {
     accountNav: "Conta",

@@ -1121,18 +1121,18 @@ export function LabelEditor({
             ))}
           </span>
         )}
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => addText()}>{t.addText}</button>
-        <label className="le-tool">{t.addField}
+        <button type="button" data-option="blocks" className="le-tool" disabled={!editable} onClick={() => addText()}>{t.addText}</button>
+        <label className="le-tool" data-option="blocks">{t.addField}
           <select className="max-w-40 bg-transparent text-xs" disabled={!editable} value="" onChange={(e) => e.target.value && addField(e.target.value)}>
             <option value="">{unplaced.length ? plur(locale, t.notOnLabel, unplaced.length) : t.choose}</option>
             {unplaced.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
             {fields.filter((f) => placed.has(f.key)).map((f) => <option key={f.key} value={f.key}>{fmt(t.again, { name: f.label })}</option>)}
           </select>
         </label>
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => setLibrary("add")}>{t.addImage}</button>
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("rect")}>{t.box}</button>
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("ellipse")}>{t.ellipse}</button>
-        <button type="button" className="le-tool" disabled={!editable} onClick={() => addShape("line")}>{t.line}</button>
+        <button type="button" data-option="images" className="le-tool" disabled={!editable} onClick={() => setLibrary("add")}>{t.addImage}</button>
+        <button type="button" data-option="blocks" className="le-tool" disabled={!editable} onClick={() => addShape("rect")}>{t.box}</button>
+        <button type="button" data-option="blocks" className="le-tool" disabled={!editable} onClick={() => addShape("ellipse")}>{t.ellipse}</button>
+        <button type="button" data-option="blocks" className="le-tool" disabled={!editable} onClick={() => addShape("line")}>{t.line}</button>
         <span className="mx-1 h-6 w-px bg-line" />
         <button type="button" className="le-tool" disabled={!editable || !undo.length} onClick={doUndo} title={t.undoTitle}>{t.undo}</button>
         <button type="button" className="le-tool" disabled={!editable || !redo.length} onClick={doRedo} title={t.redoTitle}>{t.redo}</button>
@@ -1143,7 +1143,7 @@ export function LabelEditor({
         <button type="button" className="le-tool" aria-pressed={showGuides} onClick={() => setGuidesToggle(!showGuides)}>{t.guides}</button>
         <button type="button" className="le-tool" onClick={startEditorTour} title={editorText.tour.replay}>? {editorText.tour.replay}</button>
         <EditorTour />
-        <button type="button" className="le-tool" aria-pressed={stylesOpen} aria-expanded={stylesOpen} disabled={!editable} onClick={() => {
+        <button type="button" data-option="styles" className="le-tool" aria-pressed={stylesOpen} aria-expanded={stylesOpen} disabled={!editable} onClick={() => {
           chooseTool("styles");
         }}>{t.styles}</button>
         {problemCount > 0 && (
@@ -1521,7 +1521,7 @@ export function LabelEditor({
 
               {element.type === "image" && (<>
                 {element.src && logoTools(element, false)}
-                <button type="button" className="le-tool justify-self-start" onClick={() => setLibrary("replace")}>{t.replaceImage}</button>
+                <button type="button" data-option="images" className="le-tool justify-self-start" onClick={() => setLibrary("replace")}>{t.replaceImage}</button>
               </>)}
 
               {allowed.length > 1 && (
@@ -1580,7 +1580,7 @@ export function LabelEditor({
                   </>)}
                   {readingLogo ? t.readingLogo : logoSrc ? t.generateFromLogo : t.noLogo}
                 </button>
-                <button type="button" className="le-tool le-generate" onClick={() => { setPhotoStyle(undefined); setLibrary("photo"); }} title={t.photoHint}>
+                <button type="button" data-option="images" className="le-tool le-generate" onClick={() => { setPhotoStyle(undefined); setLibrary("photo"); }} title={t.photoHint}>
                   {currentPhoto && (<>
                     {/* eslint-disable-next-line @next/next/no-img-element -- the client's own photo, any size */}
                     <img src={currentPhoto} alt="" />

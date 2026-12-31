@@ -42,7 +42,7 @@ export function ReviewActions({
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3" data-option="admin-review">
       <label className="field">
         Comment for the client
         <textarea className="input py-2" rows={2} maxLength={2000} disabled={busy} value={comment} onChange={(e) => setComment(e.target.value)} />

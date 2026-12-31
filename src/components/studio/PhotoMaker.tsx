@@ -112,8 +112,8 @@ export function PhotoMaker({ content, template, name }: { content: DesignContent
           </div>
         </section>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn" disabled={state !== "ready"} onClick={() => download("jpeg")}>{k.photosJpg}</button>
-          <button type="button" className="btn btn-outline" disabled={state !== "ready"} onClick={() => download("png")}>{k.photosPng}</button>
+          <button type="button" className="btn" disabled={state !== "ready"} data-option="download" onClick={() => download("jpeg")}>{k.photosJpg}</button>
+          <button type="button" className="btn btn-outline" disabled={state !== "ready"} data-option="download" onClick={() => download("png")}>{k.photosPng}</button>
         </div>
         <p className="text-xs text-mid">{k.photosNote}</p>
       </div>

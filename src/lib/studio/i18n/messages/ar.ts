@@ -57,6 +57,8 @@ const ar: Messages = {
     logout: "تسجيل الخروج",
     staffReviewer: "مراجع OLIVED",
     staffAdmin: "مسؤول OLIVED",
+    closedTitle: "الاستوديو مغلق حاليًا",
+    closedText: "تصاميمك محفوظة وستجدها هنا عند إعادة الفتح. للأمور العاجلة، راسلنا على",
   },
   landing: {
     accountNav: "الحساب",
